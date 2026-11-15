@@ -755,9 +755,10 @@ def legend(chat=None):
         ga, _gm = active_provider(jid)
         g_own = ((_provider_state().get("groups") or {}).get(jid) or {}).get("provider") in _providers()
         groups.append({"jid": jid, "name": v.get("name") or jid, "purpose": v.get("purpose") or "",
-                       "primary": jid == primary(), "guest": bool(v.get("guest")), "model": mi["current"],
+                       "primary": jid == primary(), "guest": bool(v.get("guest")),
+                       "whatsapp_scope": bool(v.get("whatsapp_scope")), "model": mi["current"],
                        "ai": (_providers().get(ga) or {}).get("short") or ga, "ai_own": g_own,
-                       "code": "agent/groups.json · " + (v.get("instructions") or "groups/*.md"),
+                       "code": "agent/groups.json · " + ("whatsapp_scope · " if v.get("whatsapp_scope") else "") + (v.get("instructions") or "groups/*.md"),
                        "phone": "בקבוצה עצמה: /מודל · /סשן · /עצור · /תור"})
     pname, pmodel = active_provider(chat if chat in convs else None)
     gname, gmodel = active_provider()

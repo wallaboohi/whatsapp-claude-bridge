@@ -12,6 +12,12 @@ TOOL_ROOT = os.environ.get("WA_TOOL_ROOT") or os.path.dirname(os.path.dirname(os
 MESSAGES_DB_PATH = os.path.join(TOOL_ROOT, 'whatsapp-bridge', 'store', 'messages.db')
 WHATSAPP_API_BASE_URL = "http://127.0.0.1:8765/api"
 TOKEN_FILE = os.path.join(TOOL_ROOT, "whatsapp-bridge", "store", "api_token")
+CHAT_SCOPE = os.environ.get("WA_CHAT_SCOPE", "").strip()
+
+
+def _scope_allows(chat_jid: Optional[str]) -> bool:
+    """When a conversation is scoped, deny every chat except its exact WhatsApp JID."""
+    return not CHAT_SCOPE or chat_jid == CHAT_SCOPE
 
 
 def _auth():
@@ -145,6 +151,9 @@ def list_messages(
     context_after: int = 1
 ) -> List[Message]:
     """Get messages matching the specified criteria with optional context."""
+    if CHAT_SCOPE and chat_jid and chat_jid != CHAT_SCOPE:
+        return []
+    chat_jid = CHAT_SCOPE or chat_jid
     try:
         conn = sqlite3.connect(MESSAGES_DB_PATH)
         cursor = conn.cursor()
@@ -181,6 +190,8 @@ def list_messages(
         if chat_jid:
             where_clauses.append("messages.chat_jid = ?")
             params.append(chat_jid)
+        if CHAT_SCOPE:
+            where_clauses.append("messages.is_from_me = 0")
             
         if query:
             where_clauses.append("LOWER(messages.content) LIKE LOWER(?)")
@@ -255,6 +266,8 @@ def get_message_context(
         
         if not msg_data:
             raise ValueError(f"Message with ID {message_id} not found")
+        if not _scope_allows(msg_data[7]) or (CHAT_SCOPE and bool(msg_data[4])):
+            raise ValueError("Message is outside this conversation's WhatsApp scope")
             
         target_message = Message(
             timestamp=datetime.fromisoformat(msg_data[0]),
@@ -268,11 +281,12 @@ def get_message_context(
         )
         
         # Get messages before
-        cursor.execute("""
+        cursor.execute(f"""
             SELECT messages.timestamp, messages.sender, chats.name, messages.content, messages.is_from_me, chats.jid, messages.id, messages.media_type
             FROM messages
             JOIN chats ON messages.chat_jid = chats.jid
             WHERE messages.chat_jid = ? AND messages.timestamp < ?
+            {"AND messages.is_from_me = 0" if CHAT_SCOPE else ""}
             ORDER BY messages.timestamp DESC
             LIMIT ?
         """, (msg_data[7], msg_data[0], before))
@@ -291,11 +305,12 @@ def get_message_context(
             ))
         
         # Get messages after
-        cursor.execute("""
+        cursor.execute(f"""
             SELECT messages.timestamp, messages.sender, chats.name, messages.content, messages.is_from_me, chats.jid, messages.id, messages.media_type
             FROM messages
             JOIN chats ON messages.chat_jid = chats.jid
             WHERE messages.chat_jid = ? AND messages.timestamp > ?
+            {"AND messages.is_from_me = 0" if CHAT_SCOPE else ""}
             ORDER BY messages.timestamp ASC
             LIMIT ?
         """, (msg_data[7], msg_data[0], after))
@@ -335,6 +350,8 @@ def list_chats(
     sort_by: str = "last_active"
 ) -> List[Chat]:
     """Get chats matching the specified criteria."""
+    if CHAT_SCOPE:
+        include_last_message = False
     try:
         conn = sqlite3.connect(MESSAGES_DB_PATH)
         cursor = conn.cursor()
@@ -359,6 +376,10 @@ def list_chats(
             
         where_clauses = []
         params = []
+
+        if CHAT_SCOPE:
+            where_clauses.append("chats.jid = ?")
+            params.append(CHAT_SCOPE)
         
         if query:
             where_clauses.append("(LOWER(chats.name) LIKE LOWER(?) OR chats.jid LIKE ?)")
@@ -403,6 +424,9 @@ def list_chats(
 
 def search_contacts(query: str) -> List[Contact]:
     """Search contacts by name or phone number."""
+    if CHAT_SCOPE:
+        # Contact-directory search spans private chats; group messages remain readable through list_messages.
+        return []
     try:
         conn = sqlite3.connect(MESSAGES_DB_PATH)
         cursor = conn.cursor()
@@ -451,6 +475,8 @@ def get_contact_chats(jid: str, limit: int = 20, page: int = 0) -> List[Chat]:
         limit: Maximum number of chats to return (default 20)
         page: Page number for pagination (default 0)
     """
+    if CHAT_SCOPE:
+        return []
     try:
         conn = sqlite3.connect(MESSAGES_DB_PATH)
         cursor = conn.cursor()
@@ -496,6 +522,8 @@ def get_contact_chats(jid: str, limit: int = 20, page: int = 0) -> List[Chat]:
 
 def get_last_interaction(jid: str) -> str:
     """Get most recent message involving the contact."""
+    if CHAT_SCOPE:
+        return None
     try:
         conn = sqlite3.connect(MESSAGES_DB_PATH)
         cursor = conn.cursor()
@@ -545,6 +573,10 @@ def get_last_interaction(jid: str) -> str:
 
 def get_chat(chat_jid: str, include_last_message: bool = True) -> Optional[Chat]:
     """Get chat metadata by JID."""
+    if not _scope_allows(chat_jid):
+        return None
+    if CHAT_SCOPE:
+        include_last_message = False
     try:
         conn = sqlite3.connect(MESSAGES_DB_PATH)
         cursor = conn.cursor()
@@ -593,6 +625,8 @@ def get_chat(chat_jid: str, include_last_message: bool = True) -> Optional[Chat]
 
 def get_direct_chat_by_contact(sender_phone_number: str) -> Optional[Chat]:
     """Get chat metadata by sender phone number."""
+    if CHAT_SCOPE:
+        return None
     try:
         conn = sqlite3.connect(MESSAGES_DB_PATH)
         cursor = conn.cursor()
@@ -750,6 +784,20 @@ def download_media(message_id: str, chat_jid: str) -> Optional[str]:
     Returns:
         The local file path if download was successful, None otherwise
     """
+    if not _scope_allows(chat_jid):
+        return None
+    if CHAT_SCOPE:
+        try:
+            conn = sqlite3.connect(f"file:{MESSAGES_DB_PATH}?mode=ro", uri=True, timeout=10)
+            row = conn.execute("SELECT 1 FROM messages WHERE id = ? AND chat_jid = ? AND is_from_me = 0",
+                               (message_id, CHAT_SCOPE)).fetchone()
+        except sqlite3.Error:
+            return None
+        finally:
+            if 'conn' in locals():
+                conn.close()
+        if not row:
+            return None
     try:
         url = f"{WHATSAPP_API_BASE_URL}/download"
         payload = {
