@@ -4305,7 +4305,7 @@ def _desktop_ai_cmds(p, args):
     git_ssh = r"C:\Program Files\Git\usr\bin\ssh.exe"
     ssh = git_ssh if os.path.exists(git_ssh) else "ssh"
     aliases = p.get("ssh") if isinstance(p.get("ssh"), list) else [p.get("ssh")]
-    return [[ssh, "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", a, line] for a in aliases if a]
+    return [[ssh, "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", *RUN_ALIVE, a, line] for a in aliases if a]
 
 
 def desktop_ai_call(p, args, stdin_text=None, timeout=240):
@@ -4373,12 +4373,19 @@ def _run_desktop_app(name, p, prompt, chat, on_stage, timeout):
 _remote_cli_cache = {}
 
 
+RUN_ALIVE = ["-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=8"]
+# Owner 19.11 18:55: a long run on another PC over ssh (Codex / Claude work on the laptop) hung 2+ hours after the link
+# dropped (laptop asleep / Tailscale path change): the remote side was gone, the local ssh waited forever and the group's
+# queue froze behind it ("בתור לפניה: 7"). ServerAlive ends such a dead session within ~2 minutes (exit 255); a live run
+# of any length is not affected.
+
+
 def _remote_cli_cmds(c, line):
     """One ssh command per alias of the CLI's computer (config "cli": {"ssh": "<alias>" | [aliases]}), running line in HOME there."""
     git_ssh = r"C:\Program Files\Git\usr\bin\ssh.exe"
     ssh = git_ssh if os.path.exists(git_ssh) else "ssh"
     aliases = c.get("ssh") if isinstance(c.get("ssh"), list) else [c.get("ssh")]
-    return [[ssh, "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", a, "cd /d %USERPROFILE% && " + line] for a in aliases if a]
+    return [[ssh, "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", *RUN_ALIVE, a, "cd /d %USERPROFILE% && " + line] for a in aliases if a]
 
 
 def remote_cli_ready(c):
@@ -4711,7 +4718,7 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
         if rp.get("kind") == "claude-remote" and not guest and tools is None:  # owner 17.11: the same run, on the other computer's Claude account
             if resume and resume != kv_get(K("rsession:" + _ctx.provider_used, chat or PRIMARY)):
                 resume = None  # owner 19.11: a session id of this computer's Claude does not exist there ("No conversation found", exit in 1 s)
-            cmd = [ssh_exe(), "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", rp.get("ssh"),
+            cmd = [ssh_exe(), "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", *RUN_ALIVE, rp.get("ssh"),
                    f'cd /d {rp.get("home")} && claude -p --output-format stream-json --verbose --permission-mode {mode}'
                    + (" --input-format stream-json --replay-user-messages" if live else "")
                    + (f" --model {model}" if model and re.fullmatch(r"[\w.\[\]-]+", model) else "")]
