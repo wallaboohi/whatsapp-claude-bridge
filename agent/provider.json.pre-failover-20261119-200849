@@ -1,0 +1,32 @@
+{
+  "provider": "claude_work",
+  "model": "",
+  "at": "2026-11-15T05:28:23",
+  "groups": {
+    "local": {
+      "provider": "opencode",
+      "model": "",
+      "at": "2026-11-14T15:15:03"
+    },
+    "120363415200476330@g.us": {
+      "provider": "codex_work",
+      "model": "",
+      "at": "2026-11-19T17:58:24"
+    },
+    "120363412177199876@g.us": {
+      "provider": "opencode",
+      "model": "opencode/big-pickle",
+      "at": "2026-11-19T07:38:15"
+    },
+    "x@g.us": {
+      "provider": "cloudflare",
+      "model": "",
+      "at": "2026-11-17T07:43:06"
+    },
+    "120363431750792742@g.us": {
+      "provider": "claude_work",
+      "model": "",
+      "at": "2026-11-19T18:50:35"
+    }
+  }
+}
