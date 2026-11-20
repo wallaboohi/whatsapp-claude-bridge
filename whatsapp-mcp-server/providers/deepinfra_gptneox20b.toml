@@ -1,0 +1,5 @@
+[provider]
+name = "deepinfra_gptneox20b"
+# DeepInfra public endpoint for GPT-NeoX-20B – no API key required (rate limited)
+base_url = "https://api.deepinfra.com/v1/openai/completions"
+api_key = ""
