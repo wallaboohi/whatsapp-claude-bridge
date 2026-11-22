@@ -1225,7 +1225,33 @@ def load_groups():
     for jid, v in g.items():  # the name always comes from WhatsApp (one source for every place that shows it)
         if jid != LOCAL and live.get(jid):
             v["name"] = live[jid]
+    sync_control_groups(g)
     return g
+
+
+_ctl_sync_at = [0.0]
+
+
+def sync_control_groups(groups):
+    """Owner 22.11 19:40: every conversation Claude answers in (a guest group such as Rita's too) must be in send_policy.json
+    "control_groups", otherwise the bridge turns each reply into a draft card in the control group. The dashboard syncs this only
+    when it connects a group; a group added by groups.json alone was missed. Adds what is missing, never removes (checked every 60 s)."""
+    if time.time() - _ctl_sync_at[0] < 60:
+        return
+    _ctl_sync_at[0] = time.time()
+    try:
+        with open(SEND_POLICY, encoding="utf-8") as f:
+            pol = json.load(f)
+        have = set(pol.get("control_groups") or []) | {pol.get("control_group")}
+        miss = [j for j in groups if j != LOCAL and j.endswith("@g.us") and j not in have]
+        if miss:
+            pol["control_groups"] = list(pol.get("control_groups") or []) + miss
+            with open(SEND_POLICY + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(pol, f, ensure_ascii=False, indent=2)
+            os.replace(SEND_POLICY + ".tmp", SEND_POLICY)
+            log("control_groups completed from groups.json:", miss)
+    except Exception:
+        log("control_groups sync failed", traceback.format_exc()[-300:])
 
 
 def serves_here(chat):
