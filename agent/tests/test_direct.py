@@ -399,3 +399,17 @@ def test_code_is_not_changed_when_the_pull_from_hub_fails(box, monkeypatch):
     assert (box / "x.py").read_text(encoding="utf-8") == "a = 1\n", "nothing was changed"
     monkeypatch.setattr(subprocess, "run", lambda args, **kw: R(1) if args[1] == "check-ignore" else R(0))
     assert "edited" in bd.tool_edit_file("x.py", "a = 1", "a = 2")
+
+
+def test_a_lean_provider_gets_tool_results_cut_to_its_minute_budget(monkeypatch):
+    """Owner 23.11 (routing test: Groq 'Request too large' on the 15 older messages): lean -> tool results cut to 1500 characters."""
+    import bridge_direct as bd
+    sent = []
+    rounds = [{"choices": [{"message": {"tool_calls": [{"id": "1", "function": {"name": "bridge_call", "arguments": '{"name": "recent_messages", "args": {}}'}}]}}]},
+              {"choices": [{"finish_reason": "stop", "message": {"content": "סיימתי"}}]}]
+    monkeypatch.setattr(bd, "_post", lambda name, p, key, body, timeout: sent.append([dict(x) for x in body["messages"]]) or rounds.pop(0))
+    monkeypatch.setattr(bd, "_append", lambda *a, **k: None)
+    monkeypatch.setattr(bd, "call_tool", lambda name, tool, args, mcp: "x" * 9000)
+    bd.run("px", {"lean": True}, [""], "m", "", "שאלה")
+    tool_msg = [x for x in sent[1] if x.get("role") == "tool"][0]["content"]
+    assert len(tool_msg) < 1700 and "מגבלת הספק לדקה" in tool_msg

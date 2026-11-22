@@ -948,7 +948,13 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
                 args_short = " ".join(json.dumps(a.get("args") or {}, ensure_ascii=False).split())[:120]
                 notes.append(f"{a.get('name', '')}({args_short}) → {' '.join(str(res).split())[:200]}")
                 _append(os.path.join(provider_dir(name), "tools.log"), {"at": _now(), "tool": a.get("name", ""), "ok": ok, "seconds": round(time.time() - t0, 1)})
-            msgs.append({"role": "tool", "tool_call_id": c.get("id") or fn, "content": str(res)[:OUT_CAP]})
+            # owner 23.11 (routing test: Groq "Request too large" on the 15 older messages): a lean provider gets the tool result
+            # cut to providers.json "tool_cap" (default 1500 characters) — its whole minute budget is ~8000 tokens
+            tcap = int(p.get("tool_cap") or (1500 if p.get("lean") else OUT_CAP))
+            res_s = str(res)
+            if len(res_s) > tcap:
+                res_s = res_s[:tcap] + f"\n[…מקוצר ל-{tcap} תווים מתוך {len(res_s)} (מגבלת הספק לדקה); בקש חלק מצומצם יותר אם צריך]"
+            msgs.append({"role": "tool", "tool_call_id": c.get("id") or fn, "content": res_s})
         if time.time() > end:
             break
     # owner 22.11: NVIDIA went round the tools 12 times without answering — one last round without tools, to answer with what it found
