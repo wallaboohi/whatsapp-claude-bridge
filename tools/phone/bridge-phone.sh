@@ -26,7 +26,9 @@ while true; do
       up*)  am broadcast -a com.tailscale.ipn.CONNECT_VPN $TS > /dev/null 2>&1; date +%s > ~/.bridge_last_up; rm -f ~/.bridge_idle_off
             pgrep -x sshd > /dev/null || sshd; log "up"; reply "up-ok $(date +%T)";;
       down) am broadcast -a com.tailscale.ipn.DISCONNECT_VPN $TS > /dev/null 2>&1; log "down"; reply "down-ok $(date +%T)";;
-      ping) reply "pong $(date +%T) bat=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null)";;
+      ping) # owner 22.11: the phone helper's state too (phone-ack/status.json: connected, linked, queued, last_ack)
+            ACK=$(tr -d '\n ' < ~/phone-ack/status.json 2>/dev/null); pgrep -f "phone-ack/phone-ack" > /dev/null && RUN=1 || RUN=0
+            reply "pong $(date +%T) bat=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null) ack_run=$RUN ack=${ACK:-none}";;
       sshd) pgrep -x sshd > /dev/null || sshd; reply "sshd-ok";;
       *) [ -n "$line" ] && log "ignored: $line";;
     esac

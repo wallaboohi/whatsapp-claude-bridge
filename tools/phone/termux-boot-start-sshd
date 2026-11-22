@@ -2,3 +2,5 @@
 termux-wake-lock
 sshd
 nohup sh ~/bin/bridge-phone.sh > /dev/null 2>&1 &
+# owner 22.11: the phone helper (phone-ack) starts only once it is switched on (~/phone-ack/.enabled); run.sh checks it too
+[ -f ~/phone-ack/.enabled ] && nohup sh ~/phone-ack/run.sh > /dev/null 2>&1 &

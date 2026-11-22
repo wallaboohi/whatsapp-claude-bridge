@@ -1937,7 +1937,48 @@ def daily_engine_probe():
     engine_status_report(live=False)  # the inventory snapshot, with no model calls at all
     daily_model_check()  # owner 16.11: a real answer from every model, and a message only when something changed
     refresh_all_meters()
+    phone_helper_check()
     log("engine response probe completed (with usage meters)")
+
+
+def phone_helper_check():
+    """Owner 22.11 (PHONE-HELPER-PLAN.md): once a day, is the phone helper (phone-ack in Termux) alive and linked? Asked over ntfy
+    (tools/phone_net.py ping: no Tailscale needed); only a fault is told, in the bridge-log group. Off until the helper is set up
+    (config phone_helper_check: true)."""
+    if not CFG.get("phone_helper_check"):
+        return ""
+    try:
+        r = subprocess.run([shutil.which("uv") or "uv", "run", "-q", "--no-project", "python", "-I", "-X", "utf8",
+                            os.path.join(ROOT, "tools", "phone_net.py"), "ping"], cwd=ROOT, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=120, creationflags=NO_WINDOW)
+        answer = (json.loads((r.stdout or "{}").strip().splitlines()[-1]).get("answer") or "")
+    except Exception as e:
+        answer, r = "", None
+        log("phone helper check failed", e)
+    why = phone_helper_fault(answer)
+    if why:
+        broadcast_system_notice("⚠️ עזר הטלפון: " + why + ". בלעדיו לא תקבל 👀 והתראה כשהגשר למטה (PHONE-HELPER-PLAN.md).")
+    else:
+        log("phone helper ok:", answer[:120])
+    return why
+
+
+def phone_helper_fault(answer):
+    """'' when the ping answer says the helper runs and is linked to WhatsApp, else why (Hebrew)."""
+    if not answer.startswith("pong"):
+        return "המאזין בטלפון לא ענה (Termux לא רץ, או שהטלפון כבוי / בלי אינטרנט)"
+    if "ack_run=1" not in answer:
+        return "התוכנה לא רצה בטלפון"
+    m = re.search(r"ack=(\{.*\})", answer)
+    try:
+        st = json.loads(m.group(1)) if m else {}
+    except ValueError:
+        st = {}
+    if not st.get("linked"):
+        return "התוכנה לא מקושרת לווצאפ"
+    if not st.get("connected"):
+        return "התוכנה רצה אבל מנותקת מווצאפ"
+    return ""
 
 
 def _probe_model(name, p, model, timeout=120):
@@ -5819,6 +5860,9 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
     # config "permission_mode" (default "auto"; e.g. "bypassPermissions" on a PC where nothing should wait for a click);
     # restricted runs over other people's text never get more than "auto"
     mode = "auto" if tools == "" else CFG.get("permission_mode", "auto")
+    note = getattr(_ctx, "late_note", "") or ""
+    if note and tools != "" and not getattr(_ctx, "probe", False):  # owner 22.11: the time an old message was written (late_note)
+        prompt = note + (prompt or "")  # every try of this command gets it (each call starts from the raw prompt)
     guest = guest_cfg(chat)
     if guest:  # isolated guest group: never the owner's tools, connectors or browser; owner 13.11: no permission prompt may block its allowed tools (web search was refused headless)
         mode = guest.get("permission_mode") or "auto"  # owner 15.11: "bypassPermissions" is refused together with --restricted ("not supported in restricted mode") → Claude gave no answer; the allowed tools are listed in --allowedTools below instead
@@ -8698,6 +8742,23 @@ def _stall_check(cid, chat, mid, src):
         _stall_probe["busy"].discard(cid)
 
 
+def late_note(when, min_minutes=3):
+    """Owner 22.11 (the phone helper, OWNER-SPEC #6 "the queue goes into the next session's context"): a message answered minutes
+    after it was written — the bridge was down, or it waited in a queue — reaches the AI with the time it was written, so the
+    answer fits ("tomorrow", "now" ...). '' for a fresh message."""
+    try:
+        w = dt.datetime.fromisoformat(str(when).replace("Z", "+00:00"))
+        if w.tzinfo is not None:
+            w = w.astimezone().replace(tzinfo=None)
+        mins = int((dt.datetime.now() - w).total_seconds() // 60)
+    except (TypeError, ValueError):
+        return ""
+    if mins < min_minutes:
+        return ""
+    ago = f"{mins} דקות" if mins < 120 else f"{mins // 60} שעות"
+    return f"(הודעה זו נכתבה ב-{w:%d.%m %H:%M}, לפני {ago}, ונענית רק עכשיו — הגשר לא היה זמין או שההודעה חיכתה בתור. התייחס לזמן הכתיבה.)\n\n"
+
+
 def run_command(row):
     """Answer one owner command (in the calling thread; _ctx = its conversation)."""
     cid, mid, text, when, chat, src, sync = row
@@ -8706,6 +8767,7 @@ def run_command(row):
     if src == "pc":
         text = pc_voice_to_text(text)
     _ctx.chat, _ctx.src, _ctx.sync, _ctx.auto_pick, _ctx.ctx_blocks = chat, src, sync, False, None
+    _ctx.late_note = late_note(when)
     _ctx.automation_cmd = str(mid or "").startswith("att-")  # owner 15.11: Dolev's / Zion's messages (queued by the automation) may go to any free AI
     g = load_groups().get(chat) or {}
     parked = False

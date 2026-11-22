@@ -153,7 +153,20 @@ func main() {
 }
 
 func (a *ack) writeStatus() {
-	b, _ := json.Marshal(map[string]interface{}{"at": time.Now().Format(time.RFC3339), "connected": a.client.IsConnected(), "groups": len(a.groups)})
+	// owner 22.11: the bridge's daily check reads this over ntfy (bridge-phone.sh "ping"): alive, linked, how many waited
+	queued, last := 0, ""
+	if b, err := os.ReadFile(filepath.Join(a.dir, "queue.jsonl")); err == nil {
+		lines := strings.Split(strings.TrimSpace(string(b)), "\n")
+		if len(lines) > 0 && lines[0] != "" {
+			queued = len(lines)
+			var rec map[string]interface{}
+			if json.Unmarshal([]byte(lines[len(lines)-1]), &rec) == nil {
+				last, _ = rec["at"].(string)
+			}
+		}
+	}
+	b, _ := json.Marshal(map[string]interface{}{"at": time.Now().Format(time.RFC3339), "connected": a.client.IsConnected(),
+		"linked": a.client.Store.ID != nil, "groups": len(a.groups), "queued": queued, "last_ack": last})
 	_ = os.WriteFile(filepath.Join(a.dir, "status.json"), b, 0o600)
 }
 
@@ -198,8 +211,9 @@ func (a *ack) onMessage(v *events.Message) {
 		return
 	}
 	text := messageText(v.Message)
-	if text == "" || strings.HasPrefix(text, "🤖") || strings.HasPrefix(strings.TrimSpace(text), "_") {
-		return // the bridge's own messages
+	// the bridge's own messages start with 🤖 (owner 22.11: an owner message in italics, "_..._", is still the owner's)
+	if text == "" || strings.HasPrefix(strings.TrimSpace(text), "🤖") {
+		return
 	}
 	if time.Since(v.Info.Timestamp) > time.Duration(a.cfg.MaxAgeSec)*time.Second {
 		return // old backlog after a reconnect
