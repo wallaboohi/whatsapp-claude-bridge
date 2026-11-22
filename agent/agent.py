@@ -6206,6 +6206,8 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             log("direct run:", name, m, "daily quota used up until", time.strftime("%H:%M", time.localtime(bd.exhausted_until(name, m))), "->", alt)
             m = alt
     system = "" if probe else ((group_prompt(chat) or "") + "\n\n" + HEBREW_RULE).strip()
+    # owner 22.11: the bridge's own tools follow this conversation's automations (draft_message adds 🤖 and the signature by itself)
+    bd.CTX.update(chat=chat or PRIMARY, automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []))
     user = (prompt if probe else conversation_pack(chat or PRIMARY, name=name) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt + HEBREW_TAIL)
     if on_stage:
         on_stage(f"🧠 {AI_HE.get(name) or p.get('short') or name} חושב", "")

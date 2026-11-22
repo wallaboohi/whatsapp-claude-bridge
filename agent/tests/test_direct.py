@@ -341,3 +341,19 @@ def test_the_translation_tool_chain_never_needs_claude_code(monkeypatch):
     tr._cache.clear()
     monkeypatch.setattr(tr, "mymemory", lambda text, email="": (_ for _ in ()).throw(RuntimeError("quota")))
     assert tr.to_hebrew("hello world") == ("", ""), "nothing answered: empty, never English passed off as Hebrew"
+
+
+def test_a_draft_follows_the_conversations_automation_by_code(monkeypatch):
+    """Owner 22.11 (כלל בסיס: כל דבר נבנה כקוד בגשר): Gemini could not find the segment D draft rules and invented — the bridge adds
+    the 🤖 opening and the signature itself, once, and only in that automation's conversation."""
+    import bridge_direct as bd
+    sig = bd.AUTOMATION_STYLE["segment_d"]["signature"]
+    t = bd.draft_text("אח שלי, הנה הטופס.", ["segment_d"])
+    assert t.startswith("🤖 ") and t.endswith(sig) and t.count(sig) == 1
+    assert bd.draft_text(t, ["segment_d"]) == t, "never twice"
+    assert bd.draft_text("שלום", []) == "שלום", "other conversations: no signature"
+    calls = []
+    monkeypatch.setattr(bd, "MCP", type("M", (), {"call": lambda self, n, a: calls.append((n, a)) or "ok"})())
+    monkeypatch.setitem(bd.CTX, "automations", ["segment_d"])
+    out = bd.tool_draft_message("972500000000", "תזכורת")
+    assert calls[0][0] == "send_message" and calls[0][1]["message"].endswith(sig) and sig in out

@@ -310,7 +310,44 @@ def _schema(props, required=()):
 
 
 S = {"type": "string"}
+# owner 22.11 (כלל בסיס: כל דבר נבנה כקוד בגשר): the conversation a run belongs to, set by the agent before each run — a bridge tool
+# can follow that conversation's own rules (its automations) instead of the AI having to find them in the rules file
+CTX = {"chat": "", "automations": []}
+
+# the automations' fixed message rules — from the rules file into code (Gemini, 22.11: could not find them and invented a draft)
+AUTOMATION_STYLE = {
+    "segment_d": {"open": "🤖 ", "signature": "בנחת, בנועם, בשלווה ובאהבת הבריאות 🙏"},
+}
+
+
+def draft_text(text, automations=None):
+    """The message exactly as it will go: the automation's opening icon and its signature on lines of their own (once, never twice)."""
+    t = (text or "").strip()
+    for a in (automations if automations is not None else CTX.get("automations") or []):
+        st = AUTOMATION_STYLE.get(a)
+        if not st:
+            continue
+        if st.get("open") and not t.startswith(st["open"].strip()):
+            t = st["open"] + t
+        if st.get("signature") and st["signature"] not in t:
+            t = t.rstrip() + "\n\n" + st["signature"]
+    return t
+
+
+def tool_draft_message(to, text, quoted_message_id=""):
+    """A message to a person or another group, as a draft for the owner's approval — the bridge adds the conversation's automation
+    rules (opening icon, signature) and creates the draft card itself. The AI gives only the recipient and the words."""
+    msg = draft_text(text)
+    res = MCP.call("send_message", {"recipient": to, "message": msg, "quoted_message_id": quoted_message_id or ""})
+    return (f"{res}\n\nהנוסח שנשלח לטיוטה — הצג אותו ליקיר בדיוק כך, כולל הפתיחה והחתימה שהגשר הוסיף, ואמור שהטיוטה ממתינה "
+            f"לאישור בכרטיס בקבוצה:\n{msg}")
+
+
 BRIDGE_TOOLS = {
+    "draft_message": (tool_draft_message, "Message to a person or another group = a draft for the owner's approval. Give only `to` (phone with "
+                      "country code, or a group JID / name) and `text`; the bridge itself adds this conversation's automation rules "
+                      "(🤖 opening, signature) and creates the draft card. Never write the signature yourself.",
+                      _schema({"to": S, "text": S, "quoted_message_id": S}, ["to", "text"])),
     "run_command": (tool_run_command, "Run a PowerShell command on the bridge computer (in the bridge folder) and return its output.",
                     _schema({"command": S, "timeout": {"type": "integer"}}, ["command"])),
     "read_file": (tool_read_file, "Read a text file (path absolute or relative to the bridge folder), with line numbers.",
@@ -483,6 +520,8 @@ def connection_text(provider):
             f"כללי הגשר: הכללים המסומנים 'כלל בסיס' מופיעים כאן במלואם; לשאר יש תוכן עניינים — לפני פעולה שנוגעת לכלל, קרא אותו עם "
             f"bridge_rules ומספר. התשובה הסופית שלך נשלחת לקבוצה אוטומטית. "
             # owner 22.11 (מנגנון ההקשר המתמשך): the AI must always know where its continuing context lives
+            f"הודעה לאדם או לקבוצה אחרת = טיוטה לאישור יקיר: רק bridge_call draft_message עם to ו-text — הגשר מוסיף בעצמו את "
+            f"עיצוב האוטומציה של השיחה (🤖, חתימה) ויוצר את כרטיס הטיוטה; אל תכתוב חתימה בעצמך ואל תמציא נוסח. "
             f"ההקשר המתמשך שלך בקבצים (קרא עם bridge_call read_file כשצריך): תקציר הסשן של כל שיחה ב-agent/home/handoff*.md "
             f"(פתוח לכל ספק); הזיכרון שלך — ההודעות המכווצות ומה שהכלים מצאו — ב-{rel}/memory/; ארגז הכלים שלך ב-{rel}/tools/. "
             f"הנתיבים המדויקים של השיחה הנוכחית כתובים בסוף ההקשר. אם קובץ לא נמצא או לא נפתח — כתוב זאת בתשובה, אל תנחש.")
