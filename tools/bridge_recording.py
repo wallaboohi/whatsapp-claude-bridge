@@ -18,7 +18,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AGENT = os.path.join(ROOT, "agent")
-FAULT_RE = re.compile(r"(?i)\b(error|failed|traceback|exception|database is locked|timed out|could not be sent)\b")
+FAULT_RE = re.compile(r"(?i)\b(error|failed|traceback|exception|database is locked|timed out|could not be sent|db lock)\b")
 
 
 def _kind(line):

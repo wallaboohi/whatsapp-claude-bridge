@@ -167,15 +167,21 @@ def fault_digest_loop():
         fault_digest()
 
 
-def db_lock_watch(every=20, after=60):
+def db_lock_watch(every=20, after=30):
     """Owner 23.11 (the 24-hour recording: learn from getting stuck): agent.db was held for writing ~3.5 minutes (01:05-01:09) by a thread
     of the agent itself — every other thread failed ("database is locked"), the heartbeat stopped. Every `every` s: can a write start
     within 1 s? Locked longer than `after` s: every thread's stack goes to agent.log once per event, so the recording shows which
     function holds it. Read-only for the database (BEGIN IMMEDIATE + rollback)."""
     import traceback
     since, dumped = None, False
+    tally, hour = [0, 0], time.time()  # owner 23.11: short locks too (seen every few minutes under load) — a count once an hour
     while True:
         time.sleep(every)
+        if time.time() - hour >= 3600:
+            if tally[0]:
+                log(f"db lock samples: {tally[0]} of {tally[1]} found agent.db locked for writing (1 s each) in the last hour")
+            tally, hour = [0, 0], time.time()
+        tally[1] += 1
         try:
             db = sqlite3.connect(AGENT_DB, timeout=1)
             try:
@@ -187,6 +193,7 @@ def db_lock_watch(every=20, after=60):
             finally:
                 db.close()
         except sqlite3.OperationalError:
+            tally[0] += 1
             since = since or time.time()
             if not dumped and time.time() - since >= after:
                 dumped = True
