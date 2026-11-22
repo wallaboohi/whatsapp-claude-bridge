@@ -1,4 +1,4 @@
-"""Owner 22.11.2026 14:25: daily forecast for Argaman (Jordan Valley), 3 days (today + 2), 3-cell bars, Open-Meteo.
+"""Owner 22.11.2026 14:25: daily forecast for Argaman (Jordan Valley), 3 days (today + 2), 7-cell bars, Open-Meteo.
     uv run --no-project python -X utf8 tools/weather_forecast.py   (prints the message)"""
 import json, math, os, sys, urllib.request
 from datetime import datetime
@@ -8,7 +8,7 @@ import progress_bars as pb  # noqa: E402
 
 LAT, LON = 32.09, 35.43   # Argaman
 ELEVATION_M = -200        # approx.; Open-Meteo then returns the local absolute pressure
-W = 3
+W = 7
 DAYS_HE = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון"]
 
 
@@ -18,11 +18,11 @@ def cells(frac, colors, empty="⬜", width=W):
 
 
 def bar_temp(c):  # cold -> hot gradient, scale 0..45C
-    return "[" + cells(c / 45, ["🟦", "🟨", "🟥"]) + "]"
+    return "[" + cells(c / 45, ["🟦", "🟩", "🟨", "🟨", "🟧", "🟥", "🟥"]) + "]"
 
 
 def bar_uv(u):    # WHO scale, 0..11+
-    return "[" + cells(u / 11, ["🟩", "🟧", "🟪"]) + "]"
+    return "[" + cells(u / 11, ["🟩", "🟩", "🟨", "🟧", "🟧", "🟥", "🟪"]) + "]"
 
 
 def bar_pressure(kpa):  # dot on a track, 95..110 kPa
