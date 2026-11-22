@@ -8060,11 +8060,12 @@ def commands_index():
     for head, group in split_by_place([n for n in provider_order() if n != "auto"]):
         out.append(head)
         out += [f"  {provider_line(n)}" for n in group]
-    out += ["", "*🧩 מודלים:* /מודל אוטו (מודל לפי מורכבות, בתוך הספק שבחרת) · /ספק (הרשימה המלאה) · /N M (מודל M של בינה N) · /מודל (מודלי Claude) · /sonnet /opus /haiku · /מודל חינמי",
+    out += ["", "*⚡ קיצורי אות ראשונה:* /ס = /ספק · /מ = /מודל (גם עם מלל: /מ אופוס) · /ה = /הפעל מחדש · /ב = /זמינות",
+            "", "*🧩 מודלים:* /מודל אוטו (מודל לפי מורכבות, בתוך הספק שבחרת) · /ספק (הרשימה המלאה) · /N M (מודל M של בינה N) · /מודל (מודלי Claude) · /sonnet /opus /haiku · /מודל חינמי",
             "*🔎 בדיקות:* /זמינות (זמינות) · /בדוק מענה (תשובה אמיתית מכולן) · /יומן (ציונים לפי ימים) · /רמות (איזה מודל אוטו בוחר) · /מצב <בינה>",
             "*⚙️ שליטה:* /ספק כאן איפוס · /ספק מחשב <שם> · /מנוע · /הפעל מחדש · /סשן חדש · /תקרה (שימוש) · /בריאות · /מחכים",
             "*🖥️ מחשבים וחשבונות:* /חשבונות · /גיבוי (מעבר בין הנייח לנייד) · /העבר גשר <חדר|סלון|לפטופ|נייח> · /גרסה · /🛞 (הקראה)",
-            "*📑 אחר:* /חפש <מלל> · /כלל בסיס <כלל> · /כרום · /טלפון (מדליק Tailscale בטלפון) · /תוכן (זה)"]
+            "*📑 אחר:* /חפש <מלל> · /כלל בסיס <כלל> · /פתוחים (נושאים פתוחים; /פתוחים סגור N) · /כרום · /טלפון (מדליק Tailscale בטלפון) · /תוכן (זה)"]
     return "\n".join(out)
 
 
@@ -8785,11 +8786,26 @@ def late_note(when, min_minutes=3):
     return f"(הודעה זו נכתבה ב-{w:%d.%m %H:%M}, לפני {ago}, ונענית רק עכשיו — הגשר לא היה זמין או שההודעה חיכתה בתור. התייחס לזמן הכתיבה.)\n\n"
 
 
+LETTER_CMDS = {"ס": "ספק", "מ": "מודל", "ה": "הפעל מחדש", "ב": "זמינות"}  # owner 22.11 20:21: the first letter alone = the full command
+
+
+def expand_letter_command(text):
+    """/ס = /ספק, /מ = /מודל (both also with arguments: "/מ אופוס"), /ה = /הפעל מחדש, /ב = /זמינות (alone only)."""
+    m = re.match(r"^(\s*!*\s*)/([סמהב])(?:\s+([\s\S]*))?$", text or "")
+    if not m:
+        return text
+    word, rest = LETTER_CMDS[m.group(2)], (m.group(3) or "").strip()
+    if m.group(2) in "הב" and rest:
+        return text
+    return f"{m.group(1)}/{word}" + (f" {rest}" if rest else "")
+
+
 def run_command(row):
     """Answer one owner command (in the calling thread; _ctx = its conversation)."""
     cid, mid, text, when, chat, src, sync = row
     chat, src, sync = chat or PRIMARY, src or "wa", sync or 0
     text = re.sub(r"^(\s*!*)\s*/\s+", r"\1/", text or "")  # "/ מודל" == "/מודל" for every slash command (owner 09.11)
+    text = expand_letter_command(text)
     if src == "pc":
         text = pc_voice_to_text(text)
     _ctx.chat, _ctx.src, _ctx.sync, _ctx.auto_pick, _ctx.ctx_blocks = chat, src, sync, False, None
