@@ -2377,6 +2377,62 @@ def note_continuity(name, chat, question, answer, tools):
     return rec
 
 
+SUPERVISION_LOG = os.path.join(HERE, "supervision.log")
+
+
+def supervision_note(name, model, chat, question, r=None, error=""):
+    """Owner 22.11 (the memory supervision log, in the short log format, duplicates merged): who, when, for which of the owner's
+    messages, what it opened / edited / ran, a failed process, a loop, a context too fat, stuck in the routing. One line a run."""
+    r = r or {}
+    q = " ".join(str(question or "").split("ההודעה הנוכחית (ענה עליה):")[-1].split())[:70]
+    notes = list(r.get("tool_notes") or [])
+    tools = list(r.get("tools") or [])
+    opened = sorted({t for t in tools if t in ("bridge_rules", "bridge_tools", "read_file", "history_search", "recent_messages",
+                                                  "list_messages", "search_text")})
+    edited = [n.split("(", 1)[1][:60].rstrip(")") for n in notes if n.startswith(("write_file(", "edit_file(", "save_tool("))]
+    ran = [n.split("(", 1)[1][:50] for n in notes if n.startswith("run_command(")]
+    flags = []
+    if error:
+        flags.append("❌ נכשל: " + " ".join(str(error).split())[:80])
+        if "tool rounds" in str(error):
+            flags.append("🔁 תקוע בניתוב (אין תשובה סופית)")
+    if tools and max(tools.count(t) for t in set(tools)) >= 5 or (r.get("rounds") or 0) >= 10:
+        flags.append(f"🔁 לולאה ({r.get('rounds') or len(tools)} סבבים)")
+    lim = model_limit(model)
+    sent = r.get("in_max") or 0
+    if sent > 30000 or (lim and sent > lim * 0.5):
+        flags.append(f"🐘 הקשר שמן ({sent:,}" + (f" מתוך {lim:,}" if lim else "") + ")")
+    line = " | ".join(x for x in [prov_short(name), short_model(model) if model else "", f"\"{q}\"" if q else "",
+                                  ("פתח: " + ", ".join(opened)) if opened else "", ("ערך: " + ", ".join(edited[:3])) if edited else "",
+                                  ("הריץ: " + "; ".join(ran[:2])) if ran else "", " · ".join(flags)] if x)
+    key = re.sub(r"\"[^\"]*\"", "", line)  # the same thing again for another message counts as a duplicate
+    try:
+        prev = open(SUPERVISION_LOG, encoding="utf-8").read().splitlines() if os.path.exists(SUPERVISION_LOG) else []
+        if prev:
+            m = re.match(r"^(\S+ \S+) (?:×(\d+) )?(.*)$", prev[-1])
+            if m and re.sub(r"\"[^\"]*\"", "", m.group(3)) == key:
+                prev[-1] = f"{dt.datetime.now():%d.%m %H:%M} ×{int(m.group(2) or 1) + 1} {m.group(3)}"
+                with open(SUPERVISION_LOG, "w", encoding="utf-8") as f:
+                    f.write("\n".join(prev[-3000:]) + "\n")
+                return prev[-1]
+        with open(SUPERVISION_LOG, "a", encoding="utf-8") as f:
+            f.write(f"{dt.datetime.now():%d.%m %H:%M} {line}\n")
+    except OSError:
+        pass
+    return line
+
+
+def supervision_report(n=15):
+    """/פיקוח: the last lines of the memory supervision log (duplicates already merged)."""
+    try:
+        rows = open(SUPERVISION_LOG, encoding="utf-8").read().splitlines()[-n:]
+    except OSError:
+        rows = []
+    if not rows:
+        return "יומן פיקוח הזיכרון ריק (נרשם אחרי כל תשובה מעכשיו)."
+    return f"{RLM}🔎 *יומן פיקוח הזיכרון — {len(rows)} אחרונים:*\n" + "\n".join(f"{RLM}{x}" for x in reversed(rows))
+
+
 def _continuity_rows(n=500):
     try:
         return [json.loads(l) for l in open(CONTINUITY_LOG, encoding="utf-8").read().splitlines()[-n:] if l.strip()]
@@ -5476,12 +5532,32 @@ def provider_has_memory(name):
     return False
 
 
+OWNER_PROMPT_FILE = os.path.join(HOME, "OWNER-PROMPT.md")
+
+
+def owner_prompt():
+    """Owner 22.11: his own fixed prompt to every AI (who he is, what he builds, what he expects) — agent/home/OWNER-PROMPT.md."""
+    try:
+        return open(OWNER_PROMPT_FILE, encoding="utf-8").read().strip()
+    except OSError:
+        return ""
+
+
+def owner_prompt_reminder():
+    """Daily: remind the owner (log group) to update his fixed prompt."""
+    p = owner_prompt()
+    broadcast_system_notice("📝 *תזכורת יומית — הפרומט הקבוע שלך לכל בינה:*\n" + (p or "(ריק)")
+                            + "\n\nלעדכון: /פרומט ואחריו הנוסח החדש · לצפייה: /פרומט")
+
+
 def bridge_map_text(name, chat):
     """Owner 22.11 (מנגנון ההקשר המתמשך): the routing at the end of every context — the bridge's fixed base, this AI's kind of memory,
     the 30-message pool (15 here, 15 by recent_messages, older in the Y history), and the path of every file it may need."""
     rel = lambda pth: os.path.relpath(pth, ROOT).replace("\\", "/")
     mem = provider_has_memory(name) if name else False
-    lines = ["מפת הגשר (מנגנון ההקשר המתמשך) — כל מה שתצטרך, עם נתיבים; אל תחפש בעצמך ואל תנחש:",
+    owner = owner_prompt()
+    lines = ([f"מי אני (יקיר, הפרומט הקבוע שלו):\n{owner}", ""] if owner else []) + [
+             "מפת הגשר (מנגנון ההקשר המתמשך) — כל מה שתצטרך, עם נתיבים; אל תחפש בעצמך ואל תנחש:",
              "• הבסיס הקבוע: הגשר הוא תוכנה עצמאית של יקיר ולא תלוי באף ספק; הכל עובד ברמת התוכנה, ומה שאתה בונה — כלים, "
              "אוטומציות, תיקונים — אתה בונה ישירות לתוך הגשר (save_tool / write_file), כדי שיעבוד גם בלעדיך.",
              ("• הזיכרון שלך: יש לך זיכרון סשן משלך. הסשן מתאפס אחרי 15 ריצות ומתחיל מהתקציר שהגשר בנה לך."
@@ -6350,6 +6426,11 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
     except bd.DirectError as e:
         reason, minutes = classify_down(e.raw) or (("unreachable", 5) if e.code == 0 else ("error", 15))
         _ctx.failed_model = m  # owner 22.11: the "did not answer" message names the model and offers the ones that answer
+        if not probe:
+            try:
+                supervision_note(name, m, chat or PRIMARY, prompt, None, server_error_text(e.raw) or e.raw)
+            except Exception:
+                pass
         raise ProviderDown(name, reason, minutes, raw=e.raw[-600:]) from None
     finally:
         _ctx.run_seconds = time.time() - t0
@@ -6366,6 +6447,7 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
         history_note(name, m, chat or PRIMARY, prompt, r["text"], r.get("tool_notes"))  # owner 22.11: long-term memory on Y
         try:
             note_continuity(name, chat or PRIMARY, prompt, r["text"], r.get("tools"))  # owner 22.11: the supervision (4.3)
+            supervision_note(name, m, chat or PRIMARY, prompt, r)  # owner 22.11: the memory supervision log
         except Exception as e:
             log("continuity note failed", e)
         try:  # owner 22.11 (ACTION-PLAN 3.1): the token measurement of this answer
@@ -8694,6 +8776,20 @@ def owner_command(text, chat=None):
         return tokens_report()
     if re.match(r"^/\s*(זיכרון|memory)\s*$", text.strip()):  # owner 22.11 (ACTION-PLAN 4.3): the continuing-context supervision
         return memory_report()
+    if re.match(r"^/\s*(פיקוח|supervision)\s*$", text.strip()):  # owner 22.11: the memory supervision log
+        return supervision_report()
+    m = re.match(r"^/\s*פרומט(?:\s+(.+))?$", text.strip(), re.S)  # owner 22.11: his fixed prompt to every AI — view / update
+    if m:
+        if not m.group(1):
+            return "📝 *הפרומט הקבוע שלך לכל בינה* (agent/home/OWNER-PROMPT.md):\n" + (owner_prompt() or "(ריק)")
+        try:
+            if os.path.exists(OWNER_PROMPT_FILE):
+                shutil.copy2(OWNER_PROMPT_FILE, OWNER_PROMPT_FILE + f".bak-{dt.datetime.now():%Y%m%d-%H%M%S}")
+            with open(OWNER_PROMPT_FILE, "w", encoding="utf-8") as f:
+                f.write(m.group(1).strip() + "\n")
+            return "✅ הפרומט הקבוע עודכן. כל בינה תקבל אותו מההודעה הבאה (הקודם נשמר בצד)."
+        except OSError as e:
+            return f"⚠️ לא הצלחתי לשמור את הפרומט: {e}"
     m = re.match(r"^\s*/?(כן|אשר|אישור|בטל|לא)\s*$", text.strip())
     if m:  # owner 14.11: the answer to "this will take N minutes, continue?"
         sr = slow_reply(chat or PRIMARY, m.group(1))
@@ -15192,6 +15288,7 @@ def scheduler():
                          (CFG.get("nas_backup_check_time", "08:05"), "nas_backup_check", nas_backup_check),
                          (CFG.get("history_quota_time", "03:40"), "history_quota", history_quota_check),
                          (CFG.get("history_summaries_time", "03:50"), "history_summaries", history_summaries_job),
+                         (CFG.get("owner_prompt_reminder_time", "09:00"), "owner_prompt_reminder", owner_prompt_reminder),
                          (CFG.get("auto_update_time", "23:50"), "auto_update", auto_update),
                          (CFG.get("monthly_jobs_time", "02:00"), "monthly_jobs", monthly_jobs),
                          (CFG.get("health_report_time", "08:00"), "weekly_health", weekly_health),

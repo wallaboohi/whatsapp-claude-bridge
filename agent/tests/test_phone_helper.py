@@ -113,3 +113,30 @@ def test_the_supervision_sees_forgetting_and_uncited_rules(agent, monkeypatch, t
         mod.note_continuity("gemini", "x@g.us", "שכחת?", "לא", [])
     assert said and "3 פעמים" in said[-1]
     assert "Gemini" in mod.memory_report() or "gemini" in mod.memory_report().lower()
+
+
+def test_the_supervision_log_is_short_merges_duplicates_and_flags_loops_and_fat_context(agent, monkeypatch, tmp_path):
+    """Owner 22.11: who, for which message, what it opened / edited, failures, loops, fat context — duplicates merged (×N)."""
+    mod, _ = agent
+    monkeypatch.setattr(mod, "SUPERVISION_LOG", str(tmp_path / "s.log"))
+    monkeypatch.setattr(mod, "model_limit", lambda m: 100000)
+    r = {"tools": ["read_file", "write_file"], "tool_notes": ['write_file({"path": "agent/x.py"}) → ok'], "rounds": 2, "in_max": 5000}
+    line = mod.supervision_note("gemini", "m1", "x@g.us", "תתקן את הקובץ", r)
+    assert "פתח: read_file" in line and "ערך:" in line and '"תתקן את הקובץ"' in line
+    mod.supervision_note("gemini", "m1", "x@g.us", "עוד בקשה דומה", r)
+    rows = open(tmp_path / "s.log", encoding="utf-8").read().splitlines()
+    assert len(rows) == 1 and "×2" in rows[0], "the same thing again is merged"
+    loop = mod.supervision_note("nvidia", "m2", "x@g.us", "חפש", {"tools": ["history_search"] * 6, "rounds": 12, "in_max": 60000})
+    assert "לולאה" in loop and "הקשר שמן" in loop
+    fail = mod.supervision_note("kilo", "m3", "x@g.us", "שאלה", None, "no final answer after 12 tool rounds")
+    assert "נכשל" in fail and "תקוע בניתוב" in fail
+    assert "יומן פיקוח" in mod.supervision_report()
+
+
+def test_the_owner_prompt_is_in_every_map_and_can_be_updated(agent, monkeypatch, tmp_path):
+    mod, _ = agent
+    monkeypatch.setattr(mod, "OWNER_PROMPT_FILE", str(tmp_path / "p.md"))
+    (tmp_path / "p.md").write_text("אני יקיר. אל תמציא.", encoding="utf-8")
+    assert "אני יקיר. אל תמציא." in mod.bridge_map_text("gemini", mod.PRIMARY)
+    assert "עודכן" in mod.owner_command("/פרומט אני יקיר, מדויק בלבד", mod.PRIMARY)
+    assert mod.owner_prompt() == "אני יקיר, מדויק בלבד"
