@@ -701,6 +701,9 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         "conversation_and_message": len(user_text or ""),
         "tools": len(json.dumps(META_TOOLS, ensure_ascii=False))}})
     room_retry = False
+    in_max = rounds = 0
+    sizes = {"התחברות": len(connection_text(name)), "כללים": len(sent_rules), "הקשר והודעה": len(user_text or ""),
+             "הגדרות כלים": len(json.dumps(META_TOOLS, ensure_ascii=False))}
     notes, fresh_from = [], len(msgs)  # owner 22.11: what each tool found, in short (to the AI's memory and the session summary)
     for _ in range(MAX_ROUNDS):
         # owner 22.11: tool results of earlier rounds go again in short — only the last round's are whole (a search plus a page read
@@ -718,6 +721,7 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         out = _post(name, p, key, body, timeout=max(30, min(300, end - time.time())))
         u = out.get("usage") or {}
         tin, tout = tin + (u.get("prompt_tokens") or 0), tout + (u.get("completion_tokens") or 0)
+        in_max, rounds = max(in_max, u.get("prompt_tokens") or 0), rounds + 1  # owner 22.11: the largest round against the limit
         ch = (out.get("choices") or [{}])[0] or {}
         m = ch.get("message") or {}
         calls = m.get("tool_calls") or []
@@ -733,7 +737,8 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
             if not text:
                 raise DirectError(0, f"empty answer: finish_reason={finish or '?'}, completion_tokens={u.get('completion_tokens')}, "
                                      f"thinking_chars={len(thinking)}" + (f", cap={body.get(field)}" if body.get(field) else ""))
-            return {"text": text, "in": tin, "out": tout, "tools": used, "tool_notes": notes}
+            return {"text": text, "in": tin, "out": tout, "tools": used, "tool_notes": notes, "in_max": in_max, "rounds": rounds,
+                    "sizes": sizes}
         fresh_from = len(msgs)
         msgs.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": calls})
         for c in calls:

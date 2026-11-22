@@ -111,3 +111,5 @@ outbox/
 agent/providers/INDEX.md
 # each AI's conversation memory (owner 22.11): conversation content, never in git (backed up to the NAS)
 agent/providers/*/memory/
+agent/model_limits.json
+agent/token_usage.jsonl

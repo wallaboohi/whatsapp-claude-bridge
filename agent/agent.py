@@ -2253,7 +2253,83 @@ def _models_from_http(p):
     except Exception:
         return []
     rows = d.get("data") if isinstance(d.get("data"), list) else (d.get("models") or [])
+    _note_model_limits(p, rows)
     return [model_id(m.get("id")) for m in rows if isinstance(m, dict) and m.get("id")]
+
+
+MODEL_LIMITS_FILE = os.path.join(HERE, "model_limits.json")
+
+
+def _note_model_limits(p, rows):
+    """Owner 22.11 (ACTION-PLAN 3.1): each model's own limits from the provider's list (context, answer) — kept on this PC."""
+    found = {}
+    for m in rows:
+        if not isinstance(m, dict) or not m.get("id"):
+            continue
+        ctx = m.get("context_length") or m.get("context_window") or (m.get("top_provider") or {}).get("context_length")
+        out = m.get("max_completion_tokens") or m.get("max_output_length") or (m.get("top_provider") or {}).get("max_completion_tokens")
+        if ctx:
+            found[model_id(m["id"])] = {"context": int(ctx), "answer": int(out) if out else None}
+    if not found:
+        return
+    try:
+        cur = json.load(open(MODEL_LIMITS_FILE, encoding="utf-8"))
+    except (OSError, ValueError):
+        cur = {}
+    cur.update(found)
+    try:
+        json.dump(cur, open(MODEL_LIMITS_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+    except OSError:
+        pass
+
+
+def model_limit(model):
+    """The model's context limit in tokens, or None when its provider does not publish it (NVIDIA, Gemini, Cloudflare)."""
+    try:
+        return (json.load(open(MODEL_LIMITS_FILE, encoding="utf-8")).get(model) or {}).get("context")
+    except (OSError, ValueError):
+        return None
+
+
+TOKEN_LOG = os.path.join(HERE, "token_usage.jsonl")
+
+
+def note_tokens(name, model, chat, r):
+    """Owner 22.11 (ACTION-PLAN 3.1): after every answer — the model's limit, what was sent (the largest round), the parts of the
+    context, the answer, and the share of the limit used. agent/token_usage.jsonl; /טוקנים shows the latest."""
+    import bridge_direct as bd
+    parts = dict(getattr(_ctx, "pack_parts", {}) or {})
+    rec = {"at": dt.datetime.now().isoformat(timespec="seconds"), "provider": name, "model": model, "chat": chat,
+           "limit": model_limit(model), "sent_max": r.get("in_max"), "sent_total": r.get("in"), "answer": r.get("out"),
+           "rounds": r.get("rounds"), "parts_chars": parts}
+    if rec["limit"] and rec["sent_max"]:
+        rec["pct"] = round(100 * (rec["sent_max"] + (r.get("out") or 0)) / rec["limit"], 1)
+    try:
+        with open(TOKEN_LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+    return rec
+
+
+def tokens_report(n=8):
+    """/טוקנים: the latest measurements, one line each."""
+    try:
+        rows = [json.loads(l) for l in open(TOKEN_LOG, encoding="utf-8").read().splitlines()[-n:] if l.strip()]
+    except (OSError, ValueError):
+        rows = []
+    if not rows:
+        return "אין עדיין מדידות טוקנים (נרשמות אחרי כל תשובה מעכשיו)."
+    lines = [f"{RLM}📏 *מדידת טוקנים — {len(rows)} התשובות האחרונות:*"]
+    for x in reversed(rows):
+        lim = f"{x['limit']:,}" if x.get("limit") else "לא ידוע"
+        pc = x.get("parts_chars") or {}
+        parts = " · ".join(f"{k} {v:,}" for k, v in pc.items() if v)
+        lines.append(f"{RLM}*{x['at'][11:16]}* · {prov_short(x['provider'])} · {short_model(x['model'])}\n"
+                     f"{RLM}   נשלח {x.get('sent_max') or 0:,} · תשובה {x.get('answer') or 0:,} · מגבלה {lim}"
+                     + (f" · *{x['pct']}%*" if x.get("pct") is not None else "") + f" · {x.get('rounds') or 1} סבבים"
+                     + (f"\n{RLM}   _תווים: {parts}_" if parts else ""))
+    return "\n".join(lines)
 
 
 def model_id(m):
@@ -5379,6 +5455,9 @@ def conversation_pack(chat, n=None, name=None):
         parts.append(f"{len(older)} ההודעות הקודמות (מכווצות, מהישנה לחדשה):\n" + "\n".join(older))
     if recent:
         parts.append(f"{len(recent)} ההודעות האחרונות במלואן (מהישנה לחדשה):\n" + "\n\n".join(recent))
+    # owner 22.11 (ACTION-PLAN 3.1): the size of each part, for the token measurement
+    _ctx.pack_parts = {"תקציר": len(parts[0]) if parts and parts[0].startswith("סיכום הסשן") else 0,
+                       "מכווץ": sum(len(x) for x in older), "מלא": sum(len(x) for x in recent)}
     try:  # owner 22.11 (ACTION-PLAN 1.4): parallel runs are wanted — a message answered right now in another run is not answered twice
         with adb() as db:
             others = [r[0] for r in db.execute("SELECT text FROM commands WHERE coalesce(chat_jid, ?) = ? AND status = 'running' AND id != ?",
@@ -6144,6 +6223,11 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
                     f.write("".join(f"🔧 [{dt.datetime.now():%d.%m %H:%M}] {t}\n" for t in r["tool_notes"][-8:]))
             except OSError as e:
                 log("memory tools note failed", name, e)
+        try:  # owner 22.11 (ACTION-PLAN 3.1): the token measurement of this answer
+            _ctx.pack_parts = dict(getattr(_ctx, "pack_parts", {}) or {}, **(r.get("sizes") or {}))
+            note_tokens(name, m, chat or PRIMARY, r)
+        except Exception as e:
+            log("token measurement failed", e)
         note_answer_for_summary(chat or PRIMARY, name, p, m)
     if not r["text"]:
         raise ProviderDown(name, "error", 15, raw="empty answer")
@@ -8459,6 +8543,8 @@ def owner_command(text, chat=None):
         return handover_cmd(m.group(1))
     if re.match(r"^/\s*(טלפון|פלאפון|phone)\s*$", text.strip()):   # owner 18.11 23:58: Tailscale of the phone on, from WhatsApp (ntfy)
         return phone_up_text()
+    if re.match(r"^/\s*(טוקנים|tokens)\s*$", text.strip()):  # owner 22.11 (ACTION-PLAN 3.1): the token measurement
+        return tokens_report()
     m = re.match(r"^\s*/?(כן|אשר|אישור|בטל|לא)\s*$", text.strip())
     if m:  # owner 14.11: the answer to "this will take N minutes, continue?"
         sr = slow_reply(chat or PRIMARY, m.group(1))
