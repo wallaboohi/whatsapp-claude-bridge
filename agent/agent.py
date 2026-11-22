@@ -19,6 +19,7 @@ import importlib.util
 import wa_format  # WhatsApp formatting tools (owner 17.11)
 import emoji_icons  # 🔥 = emoji icons in the owner's own message (owner 18.11)
 import asks  # owner 19.11 21:14: what the owner raised and is not yet in the code
+import hashlib
 import json
 import re
 import os
@@ -1403,9 +1404,11 @@ def provider_host(p, model=None, max_age=20):
 
 AUTO_LADDER = ("claude", "gemini", "groq", "openrouter_free", "deepseek", "openai")
 BILLING_RE = re.compile(r"(?i)(insufficient (balance|funds|credit)|no credits|credit balance|billing|payment required|\b402\b)")
-RATE_RE = re.compile(r"(?i)(\b429\b|rate.?limit|quota|too many requests|overloaded|\b50[234]\b|resource.?exhausted|\b413\b|request too large|tokens per minute|\b410\b)")
+RATE_RE = re.compile(r"(?i)(\b429\b|rate.?limit|quota|too many requests|overloaded|\b50[234]\b|resource.?exhausted|tokens per minute|\b410\b)")
+# owner 22.11: Groq's 413 "request too large" was shown as "נגמרה המכסה או עומס" and the provider was skipped for 15 minutes
+TOO_LARGE_RE = re.compile(r"(?i)(\b413\b|request too large|payload too large|context.?length|maximum context|too many tokens|prompt is too long|input is too long)")
 QUOTA_RE = re.compile(r"(?i)(usage limit|hit your [^\n]{0,40}limit|(monthly|daily|weekly) quota|exhausted your|plan limit|try again at)")  # owner 16.11: Codex / Copilot / Gemini CLI say a periodic quota ran out in these words
-DENIED_RE = re.compile(r"(?i)(\b40[13]\b|unauthori[sz]ed|invalid api key|authentication)")
+DENIED_RE = re.compile(r"(?i)(\b40[13]\b|unauthori[sz]ed|invalid api key|authentication|key is (paused|disabled|revoked)|access disabled)")
 DOWN_RE = re.compile(r"(?i)(connection refused|econnrefused|enotfound|fetch failed|timed out|unreachable|socket hang up)")
 REJECT_RE = re.compile(r"(?i)((api error|http|status|code)\D{0,10}\b400\b|\b400 bad request|bad input|bad request|invalid request|oneof at)")  # the provider refused the request itself (owner 14.11: Cloudflare 400); a bare "400" in other text is not one
 LOGIN_RE = re.compile(r"(?i)(oauth (session|token) expired|failed to authenticate|please run /login|not logged in|run the '?/login'? command|"
@@ -1430,6 +1433,8 @@ class ProviderDown(Exception):
 
 def classify_down(text):
     """(reason, minutes to skip the provider) for an error text of a provider run; None when it is not a provider problem."""
+    if TOO_LARGE_RE.search(text) and not QUOTA_RE.search(text):
+        return "too_large", 0  # this message is too big for it: the provider itself is fine and is never skipped for it
     if QUOTA_RE.search(text) and "insufficient_quota" not in text and not re.search(r"(?i)insufficient (balance|funds|credit)|402", text):
         return "quota", 60
     if RATE_RE.search(text) and "insufficient_quota" not in text and not re.search(r"(?i)insufficient (balance|funds|credit)|402", text):
@@ -2479,7 +2484,7 @@ def _run_auto(*a, **k):
 
 
 MONTHS_EN = {m: i + 1 for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"))}
-REASON_SHORT_HE = {"quota": "מכסת השימוש נגמרה", "rate": "מגבלת קצב או עומס אצל הספק", "billing": "אין יתרה או בעיית חיוב",
+REASON_SHORT_HE = {"too_large": "ההודעה וההקשר גדולים מדי לספק הזה", "quota": "מכסת השימוש נגמרה", "rate": "מגבלת קצב או עומס אצל הספק", "billing": "אין יתרה או בעיית חיוב",
                    "key": "המפתח או ההתחברות נדחו", "unreachable": "אין חיבור לספק", "rejected": "הספק דחה את הבקשה (פורמט)",
                    "login": "ההתחברות פגה", "error": "לא החזיר תשובה", "bridge": "תקלה בצד הגשר (החיבור הפנימי), לא בבינה"}
 
@@ -2717,6 +2722,78 @@ def _provider_status_line(name):
     return f"{RLM}{command}\u00a0{text}{gap}{location}"
 
 
+def server_error_text(raw):
+    """Owner 22.11: the exact error the provider's server sent — the message inside its JSON (error.message / message / detail /
+    errors[0].message), else the last non-empty line — whole, not a 200-character tail."""
+    raw = (raw or "").strip()
+    for chunk in (raw, raw[raw.find("{"):] if "{" in raw else ""):
+        try:
+            d = json.loads(chunk)
+        except (ValueError, TypeError):
+            continue
+        if isinstance(d, list) and d:
+            d = d[0]
+        if isinstance(d, dict):
+            e = d.get("error") if isinstance(d.get("error"), dict) else d
+            msg = (e.get("message") if isinstance(e, dict) else "") or d.get("message") or d.get("detail") or \
+                  ((d.get("errors") or [{}])[0].get("message") if isinstance(d.get("errors"), list) and d.get("errors") else "")
+            if isinstance(msg, dict):
+                msg = msg.get("message") or json.dumps(msg, ensure_ascii=False)
+            if msg:
+                return " ".join(str(msg).split())[:600]
+    return next((l.strip() for l in reversed(raw.splitlines()) if l.strip()), "")[:600]
+
+
+# owner 22.11: the common provider errors in Hebrew (the exact English is always shown above it)
+ERROR_PHRASES_HE = [
+    (r"(?i)free tier rate limit \((\d+) RPM\)", lambda m: f"מגבלת הקצב של המסלול החינמי: {m.group(1)} בקשות בדקה. נסה שוב בעוד דקה."),
+    (r"(?i)key is (paused|disabled)|access disabled", lambda m: "הספק השהה את המפתח או חסם את הגישה. צריך לבדוק את מצב המפתח באתר של הספק."),
+    (r"(?i)request too large.*?limit (\d+).*?requested (\d+)", lambda m: f"הבקשה גדולה מדי: מותר {m.group(1)} טוקנים, נשלחו {m.group(2)}."),
+    (r"(?i)request too large|payload too large|context.?length|maximum context|prompt is too long", lambda m: "הבקשה (ההודעה וההקשר) גדולה מדי למודל הזה."),
+    (r"(?i)empty answer: finish_reason=length", lambda m: "למודל נגמר המקום לתשובה (הוא חשב עד התקרה ולא הספיק לכתוב תשובה)."),
+    (r"(?i)empty answer", lambda m: "המודל סיים בלי לכתוב תשובה."),
+    (r"(?i)exceeded your current quota|quota exceeded", lambda m: "מכסת השימוש בחשבון נגמרה."),
+    (r"(?i)daily free allocation", lambda m: "ההקצאה החינמית היומית נגמרה (מתאפסת ב-02:00 שעון ישראל)."),
+    (r"(?i)(insufficient|no) (balance|credit|funds)|balance is \$?0", lambda m: "אין יתרה בחשבון אצל הספק."),
+    (r"(?i)temporarily rate.?limited|rate.?limit", lambda m: "הספק מגביל את הקצב כרגע (יותר מדי בקשות). נסה שוב בעוד רגע."),
+    (r"(?i)overloaded|high demand|unavailable|\b503\b", lambda m: "השרת של הספק עמוס או לא זמין כרגע."),
+    (r"(?i)(model|function).{0,40}(not found|does not exist|is not (supported|available))|no endpoints found", lambda m: "המודל לא קיים או לא זמין אצל הספק."),
+    (r"(?i)invalid api key|unauthori[sz]ed|authentication (error|failed)", lambda m: "המפתח נדחה (לא תקין או לא מורשה)."),
+    (r"(?i)timed? ?out|read operation timed out", lambda m: "הספק לא ענה בזמן."),
+    (r"(?i)connection refused|unreachable|name or service not known", lambda m: "אין חיבור לשרת של הספק."),
+]
+
+
+def error_he(msg, reason=""):
+    """The provider's exact error in Hebrew: a known phrase, else a short translation by a ready provider (cached; 10 s at most), else
+    the category's meaning."""
+    for rx, fn in ERROR_PHRASES_HE:
+        m = re.search(rx, msg or "")
+        if m:
+            return fn(m)
+    if not msg or hebrew_share(msg) >= 0.35:
+        return ""
+    key = "errhe:" + hashlib.sha1(msg.encode("utf-8")).hexdigest()[:16]
+    cached = kv_get(key)
+    if cached:
+        return cached
+    try:
+        import bridge_direct as bd
+        for n in ("groq", "gemini", "nvidia"):
+            p = providers().get(n) or {}
+            if not p.get("upstream") or p.get("disabled"):
+                continue
+            out = bd._post(n, p, bd.keys_for(p, ""), {"model": p.get("model"), "max_tokens": 200, "messages": [{"role": "user", "content":
+                  "תרגם לעברית בקצרה ובפשטות את הודעת השגיאה הזו של שרת בינה מלאכותית (רק התרגום, בלי הסברים):\n" + msg[:500]}]}, 10)
+            t = " ".join((((out.get("choices") or [{}])[0].get("message") or {}).get("content") or "").split())[:300]
+            if t and hebrew_share(t) >= 0.35:
+                kv_set(key, t)
+                return t
+    except Exception as e:
+        log("error translation failed", str(e)[:120])
+    return (ERROR_HE.get(reason) or ("",))[0]
+
+
 def ai_down_text(name, why, raw="", reason=""):
     """Owner 15.11 / 16.11: the chosen AI did not answer: the reason (with the provider's code and when it returns), then every AI by number,
     grouped by what the bridge saw of it. Never a silent switch to another AI."""
@@ -2731,8 +2808,11 @@ def ai_down_text(name, why, raw="", reason=""):
     # owner 19.11 08:49: "ספק זה לא זמין מהסיבה: … / למעבר, בינות פעילות הם: …" — the reason the provider (or ssh) itself gave
     head = f"⚠️ *{prov_short(name)}* לא זמין מהסיבה: {why_he}" + (f" (קוד {code}: {CODE_HE[code]})" if code in CODE_HE else f" (קוד {code})" if code else "")
     hint = retry_hint_he(raw)
-    detail = next((l.strip() for l in reversed((raw or "").splitlines()) if l.strip()), "")[:200]
-    return (head + (f", {hint}" if hint else "") + "\n" + (f"פירוט מהספק: `{detail}`\n" if detail else "")
+    # owner 22.11: every error carries exactly what the server returned, with a Hebrew translation
+    exact = server_error_text(raw)
+    he = error_he(exact, reason) if exact else ""
+    detail = (f"📄 השגיאה מהשרת: `{exact}`\n" if exact else "") + (f"🇮🇱 בעברית: {he}\n" if he else "")
+    return (head + (f", {hint}" if hint else "") + "\n" + detail
             + "לא עברתי לבינה אחרת.\n\nלמעבר בין ספקים שלח /ספק *מספר* או שם; למעבר בין מודלים שלח /מודל *מספר*.\n"
             + "\n".join(ai_status_lines(skip=(name,))) + "\n\nכל הרשימה: /ספק · בדיקת מענה לכולן: /בדוק מענה")
 

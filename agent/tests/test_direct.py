@@ -292,3 +292,16 @@ def test_an_answer_only_in_the_thinking_field_is_used_and_a_real_empty_answer_sa
         raise AssertionError("must fail")
     except bd.DirectError as e:
         assert "finish_reason=length" in e.raw
+
+
+def test_every_error_shows_the_servers_exact_text_with_hebrew():
+    """Owner 22.11: "כל שגיאה תכיל בדיוק את השגיאה שחזרה מהשרת עם תרגום לעברית" — Gonka's errors were shown as "לא החזיר תשובה"."""
+    import agent as a
+    raw = '{"error":{"message":"API key is paused or access disabled. Check its status: https://app.gonkabroker.com/api-keys"}}'
+    assert a.server_error_text(raw).startswith("API key is paused") and a.classify_down(raw)[0] == "key"
+    assert "השהה את המפתח" in a.error_he(a.server_error_text(raw))
+    big = 'Error code: 413 - {"error":{"message":"Request too large for model x on tokens per minute (TPM): Limit 8000, Requested 14965"}}'
+    assert a.classify_down(big) == ("too_large", 0), "a too-big message is not a quota and never skips the provider"
+    assert "8000" in a.error_he(a.server_error_text(big)) and "14965" in a.error_he(a.server_error_text(big))
+    text = a.ai_down_text("groq", "x", raw=big)
+    assert "השגיאה מהשרת" in text and "Request too large" in text and "בעברית" in text
