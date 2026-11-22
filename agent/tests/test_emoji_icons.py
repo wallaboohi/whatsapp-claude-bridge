@@ -145,11 +145,12 @@ def test_fire_ignores_others_media_and_bot_answers(agent, monkeypatch):
     monkeypatch.setattr(mod.time, "sleep", lambda s: None)
     for m in ("O1", "O2", "O3", "missing"):
         mod.fire_icons(chat, m)
-    # owner 19.11 "האש לא עובדת": nothing is edited and nothing goes to the other person, but a 🔥 that changes nothing
-    # is explained in the control group (others' message, media, missing); the bot's own answer stays silent
-    assert not [c for c in calls if c and c[0] == "/edit_message"]
-    assert all(c[0] == mod.PRIMARY for c in calls)
-    assert len(calls) == 3
+    # owner 22.11: no limits - his own robot-prefixed message is edited too; someone else's message / media / missing
+    # are answered in the control group only (never to the other person)
+    edits = [c for c in calls if c and c[0] == "/edit_message"]
+    assert len(edits) == 1 and edits[0][1]["id"] == "O3"
+    assert all(c[0] == mod.PRIMARY for c in calls if c[0] != "/edit_message")
+    assert len(calls) == 4
 
 
 def test_fire_reaction_is_queued_once(agent, monkeypatch):
