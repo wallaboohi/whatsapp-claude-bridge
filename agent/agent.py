@@ -9630,7 +9630,7 @@ def fire_icons(chat, mid):
         return
     content, ts = r[0], r[3]
     try:
-        new = emoji_icons.iconize(content, ai=fire_ai)
+        new = emoji_icons.iconize(content, ai=None)  # owner 22.11: 🔥 is a bridge tool, never connected to any AI (the table only)
     except Exception as e:
         log("fire iconize failed", e)
         return
