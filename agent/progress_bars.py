@@ -35,6 +35,8 @@ def render(style, pct, width=10):
     if b["kind"] == "ascii":
         head = ">" if 0 < n < width else ""
         return "[" + b["fill"] * max(0, n - len(head)) + head + b["empty"] * (width - n) + "]"
+    if b["kind"] == "bracket":
+        return "[" + b["fill"] * n + b["empty"] * (width - n) + "]"
     if b["kind"] == "race":
         track = [b["empty"]] * width
         track[min(width - 1, n)] = b["fill"]

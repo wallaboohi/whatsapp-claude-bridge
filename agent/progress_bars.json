@@ -587,6 +587,254 @@
    ]
   },
   {
+   "id": "br_blocks",
+   "name": "בלוקים בסוגריים",
+   "kind": "bracket",
+   "fill": "█",
+   "empty": "░",
+   "steps": null,
+   "explanation": "[████░░░░░░] הסגנון הקלאסי והנקי, קל לקריאה מהירה (יקיר 22.11).",
+   "contexts": [
+    "תהליך",
+    "התקדמות עם אחוז",
+    "חיווי זמן",
+    "מכסה"
+   ]
+  },
+  {
+   "id": "br_shade",
+   "name": "בלוקים מוצללים בסוגריים",
+   "kind": "bracket",
+   "fill": "▓",
+   "empty": "░",
+   "steps": null,
+   "explanation": "[▓▓▓▓▓░░░░░] מילוי רך בסוגריים.",
+   "contexts": [
+    "תהליך",
+    "עומס",
+    "מכסה",
+    "מצב ריצה"
+   ]
+  },
+  {
+   "id": "br_squares",
+   "name": "ריבועים בסוגריים",
+   "kind": "bracket",
+   "fill": "■",
+   "empty": "□",
+   "steps": null,
+   "explanation": "[■■■□□□□□□□] ריבועים נקיים בתוך סוגריים.",
+   "contexts": [
+    "מכסה",
+    "חיווי מצב",
+    "מדד פשוט"
+   ]
+  },
+  {
+   "id": "br_thin",
+   "name": "פסים דקים בסוגריים",
+   "kind": "bracket",
+   "fill": "▰",
+   "empty": "▱",
+   "steps": null,
+   "explanation": "[▰▰▰▱▱▱▱▱▱▱] מראה מודרני בסוגריים.",
+   "contexts": [
+    "טעינה",
+    "סרגל אחוזים",
+    "זמן"
+   ]
+  },
+  {
+   "id": "br_green",
+   "name": "ריבועים ירוקים בסוגריים",
+   "kind": "bracket",
+   "fill": "🟩",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "[🟩🟩🟩⬜⬜] מכסה או הצלחה בצבע.",
+   "contexts": [
+    "מכסה",
+    "הצלחה",
+    "כיסוי"
+   ]
+  },
+  {
+   "id": "dots_big",
+   "name": "נקודות גדולות",
+   "kind": "bar",
+   "fill": "⬤",
+   "empty": "◯",
+   "steps": null,
+   "explanation": "• • ⬤ ◯ ◯: נקודה מלאה מול ריקה, תחושת זרימה.",
+   "contexts": [
+    "זמן",
+    "תהליך שרץ ברקע",
+    "שלבים"
+   ]
+  },
+  {
+   "id": "play",
+   "name": "חצי ניגון",
+   "kind": "bar",
+   "fill": "▶",
+   "empty": "▸",
+   "steps": null,
+   "explanation": "▶▶▸▸▸: ריצה פעילה קדימה.",
+   "contexts": [
+    "עיבוד נתונים פעיל",
+    "תהליך רץ",
+    "התקדמות קדימה"
+   ]
+  },
+  {
+   "id": "stars_spark",
+   "name": "כוכבים נוצצים",
+   "kind": "bar",
+   "fill": "✦",
+   "empty": "☆",
+   "steps": null,
+   "explanation": "✦✦☆☆☆: ניצוצות במקום כוכבים מלאים.",
+   "contexts": [
+    "מכסה",
+    "התרעה חזותית",
+    "איכות"
+   ]
+  },
+  {
+   "id": "grad",
+   "name": "מדרג הצללה",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "░▒▓█",
+   "explanation": "מצב אחד מתוך ארבעה, מבהיר עד כהה.",
+   "contexts": [
+    "עומס",
+    "נפח נתונים",
+    "עוצמה",
+    "עננים"
+   ]
+  },
+  {
+   "id": "energy",
+   "name": "אנרגיה",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "▂▃▅▇█",
+   "explanation": "גלים עולים, מראים עוצמה או פעילות.",
+   "contexts": [
+    "תהליך פעיל",
+    "חשיבה",
+    "עבודה על תשובה",
+    "עוצמה"
+   ]
+  },
+  {
+   "id": "wave",
+   "name": "גלים ומים",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "≈∿≂═",
+   "explanation": "קו גלים שמתעבה.",
+   "contexts": [
+    "זמן",
+    "תהליך שרץ ברקע",
+    "מים",
+    "ים",
+    "רוח"
+   ]
+  },
+  {
+   "id": "braille_steps",
+   "name": "ברייל מדורג",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "⣀⣤⣶⣿",
+   "explanation": "נקודות שמתמלאות בהדרגה.",
+   "contexts": [
+    "טעינה הדרגתית",
+    "תהליך שרץ",
+    "מילוי עדין"
+   ]
+  },
+  {
+   "id": "braille_spin",
+   "name": "ספינר ברייל",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏",
+   "explanation": "ספינר עצמאי בזמן שהמודל מעבד תשובה.",
+   "contexts": [
+    "טעינה בלי יעד ידוע",
+    "ממתין לתשובה",
+    "מעבד"
+   ]
+  },
+  {
+   "id": "quota5",
+   "name": "מכסה בחמש דרגות",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🟢🟡🟠🔴⚫",
+   "explanation": "ירוק רגוע בתחילת היום, אדום ושחור כשהמכסה עומדת להיגמר.",
+   "contexts": [
+    "מכסה",
+    "שימוש",
+    "ניצול",
+    "התרעה"
+   ]
+  },
+  {
+   "id": "quota_sq",
+   "name": "מכסה בריבועים צבעוניים",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🟩🟨🟧🟥",
+   "explanation": "צבע המכסה משתנה לפי האחוז.",
+   "contexts": [
+    "מכסה",
+    "חומרה",
+    "מצב ניצול",
+    "UV"
+   ]
+  },
+  {
+   "id": "phase",
+   "name": "שלבי תהליך",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "⏳🔄✅",
+   "explanation": "קבלה ← חשיבה ← תשובה.",
+   "contexts": [
+    "שלב נוכחי",
+    "תהליך",
+    "סטטוס",
+    "קבלה"
+   ]
+  },
+  {
+   "id": "dot_track",
+   "name": "נקודה על ציר",
+   "kind": "race",
+   "fill": "●",
+   "empty": "─",
+   "steps": null,
+   "explanation": "─── ● ───: נקודה נעה על ציר הזמן או העלות.",
+   "contexts": [
+    "זמן",
+    "עלות",
+    "חיווי חי",
+    "מיקום על סקאלה"
+   ]
+  },
+  {
    "id": "steps_num",
    "name": "שלבים ממוספרים",
    "kind": "steps",
