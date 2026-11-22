@@ -1,0 +1,603 @@
+{
+ "_comment": "קטלוג ברי התקדמות וטעינה (יקיר 22.11.2026). נבנה ב-tools/build_progress_bars.py",
+ "bars": [
+  {
+   "id": "blocks",
+   "name": "בלוקים מלאים",
+   "kind": "bar",
+   "fill": "█",
+   "empty": "░",
+   "steps": null,
+   "explanation": "הבר הקלאסי: בלוק מלא מול בלוק מוצל. ברור גם בקטן.",
+   "contexts": [
+    "התקדמות כללית",
+    "העלאה",
+    "הורדה",
+    "עיבוד קובץ",
+    "סטטוס עבודה"
+   ]
+  },
+  {
+   "id": "shade",
+   "name": "בלוקים מוצללים",
+   "kind": "bar",
+   "fill": "▓",
+   "empty": "░",
+   "steps": null,
+   "explanation": "מילוי כהה מול רקע בהיר; מראה רך יותר מהבלוקים המלאים.",
+   "contexts": [
+    "עיבוד",
+    "תמלול",
+    "בנייה",
+    "אינדוקס"
+   ]
+  },
+  {
+   "id": "squares",
+   "name": "ריבועים קטנים",
+   "kind": "bar",
+   "fill": "■",
+   "empty": "□",
+   "steps": null,
+   "explanation": "ריבוע מלא מול ריק, נקי ומינימלי.",
+   "contexts": [
+    "שלבים",
+    "רשימת משימות",
+    "מדד פשוט"
+   ]
+  },
+  {
+   "id": "thin",
+   "name": "פסים דקים",
+   "kind": "bar",
+   "fill": "▰",
+   "empty": "▱",
+   "steps": null,
+   "explanation": "מקבילית מלאה מול ריקה, מראה מודרני.",
+   "contexts": [
+    "טעינה",
+    "התקדמות בדוח",
+    "מצב ריצה"
+   ]
+  },
+  {
+   "id": "line",
+   "name": "קו",
+   "kind": "bar",
+   "fill": "━",
+   "empty": "─",
+   "steps": null,
+   "explanation": "קו עבה מול קו דק, צר ואלגנטי.",
+   "contexts": [
+    "הודעה קצרה",
+    "שורת סטטוס",
+    "התקדמות בתוך משפט"
+   ]
+  },
+  {
+   "id": "bars",
+   "name": "מלבנים",
+   "kind": "bar",
+   "fill": "▬",
+   "empty": "▭",
+   "steps": null,
+   "explanation": "מלבן אופקי מלא מול ריק.",
+   "contexts": [
+    "העלאת קבצים",
+    "שליחה",
+    "העברה"
+   ]
+  },
+  {
+   "id": "pillars",
+   "name": "עמודים",
+   "kind": "bar",
+   "fill": "▮",
+   "empty": "▯",
+   "steps": null,
+   "explanation": "עמוד אנכי מלא מול ריק.",
+   "contexts": [
+    "מכסה",
+    "שימוש",
+    "כמה נוצל"
+   ]
+  },
+  {
+   "id": "sq_green",
+   "name": "ריבועים ירוקים",
+   "kind": "bar",
+   "fill": "🟩",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "ירוק = טוב ומתקדם.",
+   "contexts": [
+    "הצלחה",
+    "נוכחות",
+    "ציוד שהגיע",
+    "משימה שמתקדמת כרגיל"
+   ]
+  },
+  {
+   "id": "sq_yellow",
+   "name": "ריבועים צהובים",
+   "kind": "bar",
+   "fill": "🟨",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "צהוב = בטיפול או בזהירות.",
+   "contexts": [
+    "ממתין",
+    "בבדיקה",
+    "דורש תשומת לב קלה"
+   ]
+  },
+  {
+   "id": "sq_orange",
+   "name": "ריבועים כתומים",
+   "kind": "bar",
+   "fill": "🟧",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "כתום = התראה בינונית.",
+   "contexts": [
+    "מתקרב לגבול",
+    "איחור קל",
+    "מכסה בעלייה"
+   ]
+  },
+  {
+   "id": "sq_red",
+   "name": "ריבועים אדומים",
+   "kind": "bar",
+   "fill": "🟥",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "אדום = חריגה או סכנה.",
+   "contexts": [
+    "מכסה כמעט מלאה",
+    "תקלה",
+    "חוסר",
+    "מועד שחלף"
+   ]
+  },
+  {
+   "id": "sq_blue",
+   "name": "ריבועים כחולים",
+   "kind": "bar",
+   "fill": "🟦",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "כחול = מידע ופעולה שוטפת.",
+   "contexts": [
+    "הורדה",
+    "סנכרון",
+    "פעולה ברקע"
+   ]
+  },
+  {
+   "id": "sq_purple",
+   "name": "ריבועים סגולים",
+   "kind": "bar",
+   "fill": "🟪",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "סגול = תהליך מיוחד.",
+   "contexts": [
+    "בינה",
+    "תכנון",
+    "ניתוח עמוק"
+   ]
+  },
+  {
+   "id": "sq_brown",
+   "name": "ריבועים חומים",
+   "kind": "bar",
+   "fill": "🟫",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "חום = עבודת שטח.",
+   "contexts": [
+    "ציוד",
+    "בנייה",
+    "גדר",
+    "עבודות עפר"
+   ]
+  },
+  {
+   "id": "sq_black",
+   "name": "ריבועים שחורים",
+   "kind": "bar",
+   "fill": "⬛",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "מראה חד בשחור-לבן.",
+   "contexts": [
+    "דוחות",
+    "נתונים",
+    "מצב טכני"
+   ]
+  },
+  {
+   "id": "dots",
+   "name": "עיגולים",
+   "kind": "bar",
+   "fill": "●",
+   "empty": "○",
+   "steps": null,
+   "explanation": "נקודה מלאה מול ריקה.",
+   "contexts": [
+    "שלבים בתהליך",
+    "מספר ניסיונות",
+    "דירוג"
+   ]
+  },
+  {
+   "id": "dots_blue",
+   "name": "עיגולים כחולים",
+   "kind": "bar",
+   "fill": "🔵",
+   "empty": "⚪",
+   "steps": null,
+   "explanation": "עיגול כחול מול לבן.",
+   "contexts": [
+    "תהליך שוטף",
+    "שלבים"
+   ]
+  },
+  {
+   "id": "dots_green",
+   "name": "עיגולים ירוקים",
+   "kind": "bar",
+   "fill": "🟢",
+   "empty": "⚪",
+   "steps": null,
+   "explanation": "עיגול ירוק מול לבן.",
+   "contexts": [
+    "הצלחה מדורגת",
+    "כמה שלבים הושלמו"
+   ]
+  },
+  {
+   "id": "dots_red",
+   "name": "עיגולים אדומים",
+   "kind": "bar",
+   "fill": "🔴",
+   "empty": "⚪",
+   "steps": null,
+   "explanation": "עיגול אדום מול לבן.",
+   "contexts": [
+    "אזהרה מדורגת",
+    "חומרה"
+   ]
+  },
+  {
+   "id": "diamonds",
+   "name": "יהלומים",
+   "kind": "bar",
+   "fill": "◆",
+   "empty": "◇",
+   "steps": null,
+   "explanation": "מעוין מלא מול ריק.",
+   "contexts": [
+    "דרגות",
+    "רמות",
+    "הישגים"
+   ]
+  },
+  {
+   "id": "stars",
+   "name": "כוכבים",
+   "kind": "bar",
+   "fill": "★",
+   "empty": "☆",
+   "steps": null,
+   "explanation": "כוכב מלא מול ריק.",
+   "contexts": [
+    "דירוג",
+    "ציון",
+    "איכות"
+   ]
+  },
+  {
+   "id": "hearts",
+   "name": "לבבות",
+   "kind": "bar",
+   "fill": "❤️",
+   "empty": "🤍",
+   "steps": null,
+   "explanation": "לב אדום מול לב לבן.",
+   "contexts": [
+    "בריאות",
+    "חיים",
+    "תודה",
+    "הודעה חמה"
+   ]
+  },
+  {
+   "id": "braille",
+   "name": "ברייל",
+   "kind": "bar",
+   "fill": "⣿",
+   "empty": "⣀",
+   "steps": null,
+   "explanation": "מילוי צפוף בתבנית נקודות.",
+   "contexts": [
+    "טעינה עדינה",
+    "תצוגה דקה"
+   ]
+  },
+  {
+   "id": "ascii",
+   "name": "אסקי בסוגריים",
+   "kind": "ascii",
+   "fill": "=",
+   "empty": " ",
+   "steps": null,
+   "explanation": "[====>    ] סגנון טרמינל קלאסי.",
+   "contexts": [
+    "ריצת קוד",
+    "בנייה",
+    "בדיקות",
+    "פקודה"
+   ]
+  },
+  {
+   "id": "ascii_hash",
+   "name": "אסקי סולמיות",
+   "kind": "ascii",
+   "fill": "#",
+   "empty": "-",
+   "steps": null,
+   "explanation": "[#####-----] סגנון טרמינל עם סולמיות.",
+   "contexts": [
+    "התקנה",
+    "בנייה",
+    "גיבוי"
+   ]
+  },
+  {
+   "id": "spark",
+   "name": "עמודות עולות",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "▁▂▃▄▅▆▇█",
+   "explanation": "תו אחד שגובהו משקף את האחוז.",
+   "contexts": [
+    "מדד קטן בתוך שורה",
+    "עומס",
+    "מכסה"
+   ]
+  },
+  {
+   "id": "battery",
+   "name": "סוללה",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🪫🪫🔋🔋🔋",
+   "explanation": "סוללה ריקה עד מלאה לפי אחוז.",
+   "contexts": [
+    "מכסה",
+    "שארית שימוש",
+    "מצב מכשיר"
+   ]
+  },
+  {
+   "id": "moon",
+   "name": "שלבי ירח",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🌑🌘🌗🌖🌕",
+   "explanation": "ירח שהולך ומתמלא.",
+   "contexts": [
+    "תהליך ארוך",
+    "יומי",
+    "ליליות",
+    "שלבי המתנה"
+   ]
+  },
+  {
+   "id": "clock",
+   "name": "שעון",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🕛🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚",
+   "explanation": "מחוגי שעון שמתקדמים.",
+   "contexts": [
+    "זמן שחלף",
+    "ממתין",
+    "שעת יעד",
+    "ספירה לאחור"
+   ]
+  },
+  {
+   "id": "pie",
+   "name": "עוגה",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "○◔◑◕●",
+   "explanation": "עיגול שמתמלא ברבעים.",
+   "contexts": [
+    "אחוז מתוך שלם",
+    "מכסה",
+    "חלק מהסכום"
+   ]
+  },
+  {
+   "id": "growth",
+   "name": "צמיחה",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🌱🌿🌳🍎",
+   "explanation": "זרע שהופך לעץ פורח.",
+   "contexts": [
+    "פרויקט שגדל",
+    "בנייה הדרגתית",
+    "ציוד שמצטבר"
+   ]
+  },
+  {
+   "id": "signal",
+   "name": "קליטה",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "▂▄▆█",
+   "explanation": "עוצמת קליטה מדורגת.",
+   "contexts": [
+    "חיבור",
+    "רשת",
+    "איכות שירות",
+    "זמינות"
+   ]
+  },
+  {
+   "id": "traffic",
+   "name": "רמזור",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🔴🟠🟡🟢",
+   "explanation": "מצב לפי צבע: אדום עד ירוק.",
+   "contexts": [
+    "בריאות מערכת",
+    "סטטוס",
+    "נוכחות",
+    "כיסוי"
+   ]
+  },
+  {
+   "id": "fuel",
+   "name": "דלק",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🔴🟠🟡🟢",
+   "explanation": "מד דלק: אדום = ריק, ירוק = מלא.",
+   "contexts": [
+    "רכבים",
+    "שארית",
+    "מלאי",
+    "מכסה"
+   ]
+  },
+  {
+   "id": "thermo",
+   "name": "מד חום",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🧊❄️🌡️🔥",
+   "explanation": "מקור לקור עד חום.",
+   "contexts": [
+    "עומס",
+    "חום",
+    "מזג אוויר",
+    "לחץ"
+   ]
+  },
+  {
+   "id": "spinner",
+   "name": "ספינר",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "◐◓◑◒",
+   "explanation": "סימן שמסתובב, בלי אחוז.",
+   "contexts": [
+    "טעינה בלי יעד ידוע",
+    "ממתין לתשובה"
+   ]
+  },
+  {
+   "id": "hourglass",
+   "name": "שעון חול",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "⏳⌛",
+   "explanation": "שעון חול מתהפך.",
+   "contexts": [
+    "המתנה",
+    "תורים",
+    "זמן עיבוד לא ידוע"
+   ]
+  },
+  {
+   "id": "race",
+   "name": "מירוץ",
+   "kind": "race",
+   "fill": "🏃",
+   "empty": "·",
+   "steps": null,
+   "explanation": "רץ מתקדם בדרך אל הדגל 🏁.",
+   "contexts": [
+    "משימה עם יעד",
+    "מרוץ זמן",
+    "מועד אחרון"
+   ]
+  },
+  {
+   "id": "car",
+   "name": "רכב בדרך",
+   "kind": "race",
+   "fill": "🚗",
+   "empty": "·",
+   "steps": null,
+   "explanation": "רכב נוסע בדרך אל 🏁.",
+   "contexts": [
+    "משלוח",
+    "הגעה",
+    "לוגיסטיקה",
+    "ציוד בדרך"
+   ]
+  },
+  {
+   "id": "truck",
+   "name": "משאית",
+   "kind": "race",
+   "fill": "🚚",
+   "empty": "·",
+   "steps": null,
+   "explanation": "משאית בדרך ליעד.",
+   "contexts": [
+    "הובלה",
+    "אספקה",
+    "ציוד לאתר",
+    "משאית"
+   ]
+  },
+  {
+   "id": "rocket",
+   "name": "רקטה",
+   "kind": "race",
+   "fill": "🚀",
+   "empty": "·",
+   "steps": null,
+   "explanation": "רקטה שעולה לעבר היעד.",
+   "contexts": [
+    "השקה",
+    "שחרור גרסה",
+    "פרסום"
+   ]
+  },
+  {
+   "id": "steps_num",
+   "name": "שלבים ממוספרים",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "0️⃣1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣8️⃣9️⃣🔟",
+   "explanation": "ספרה לפי עשירית.",
+   "contexts": [
+    "שלב נוכחי מתוך עשרה",
+    "שלבי נוהל"
+   ]
+  }
+ ]
+}

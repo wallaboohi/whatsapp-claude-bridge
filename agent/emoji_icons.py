@@ -839,6 +839,9 @@ def merge_extra(legend, extra):
 LEGEND = merge_extra(_load_legend(), _load_extra_contexts())  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
 
 
+_EN_GENERIC = {"sign", "symbol", "button", "mark", "face", "with", "of", "the", "and", "in", "on", "a"}  # owner 22.11: generic words of the Unicode layer
+
+
 def by_description(desc, used=(), n=1):
     """Owner 19.11: pick icon(s) BY DESCRIPTION from the legend: the icon whose description words match most of the words of
     `desc` (a word = exact or a prefix-stripped form), earlier words in the icon's list weigh more. Icons in `used` are skipped."""
@@ -847,7 +850,7 @@ def by_description(desc, used=(), n=1):
     for emo, ws in LEGEND.items():
         if emo in used:
             continue
-        s = sum(1.0 / (1 + i * 0.05) for i, w in enumerate(ws) if w in words or any(p in words for p in w.split()))
+        s = sum(1.0 / (1 + i * 0.05) for i, w in enumerate(ws) if w in words or any(p in words for p in w.split() if p not in _EN_GENERIC))
         if s:
             scored.append((s, emo))
     scored.sort(key=lambda t: -t[0])
