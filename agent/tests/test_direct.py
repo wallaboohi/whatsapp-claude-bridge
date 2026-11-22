@@ -357,3 +357,45 @@ def test_a_draft_follows_the_conversations_automation_by_code(monkeypatch):
     monkeypatch.setitem(bd.CTX, "automations", ["segment_d"])
     out = bd.tool_draft_message("972500000000", "תזכורת")
     assert calls[0][0] == "send_message" and calls[0][1]["message"].endswith(sig) and sig in out
+
+
+def test_a_draft_file_path_is_made_absolute_and_a_report_goes_as_one_pdf(box, monkeypatch):
+    """Owner 16.11 + 11.11 (RULES-TO-CODE 2, 3): the bridge completes the path; a report as an image is refused, a PDF goes."""
+    import attach
+    d = box / "agent" / "home" / "draft_files"
+    d.mkdir(parents=True)
+    (d / "report.pdf").write_bytes(b"%PDF-1.4 x")
+    (d / "report.png").write_bytes(b"png")
+    monkeypatch.setattr(attach, "ROOT", str(box))
+    monkeypatch.setattr(attach, "DRAFT_FILES", str(d))
+    sent = []
+    monkeypatch.setattr(bd, "_bridge_send", lambda body: sent.append(body) or '{"success": true}')
+    out = bd.tool_draft_message("972500000000", "הדוח היומי", file="report.pdf")
+    assert sent and os.path.isabs(sent[0]["media_path"]) and sent[0]["media_path"].endswith("report.pdf")
+    assert sent[0]["message"].startswith("🤖")
+    out = bd.tool_draft_message("972500000000", "הדוח היומי", file="report.png")
+    assert "לא נוצרה" in out and "PDF" in out and len(sent) == 1
+    assert "לא נמצא" in bd.tool_draft_message("972500000000", "שלום", file="missing.pdf")
+
+
+def test_code_is_not_changed_when_the_pull_from_hub_fails(box, monkeypatch):
+    """Owner 15.11 (RULES-TO-CODE 11): before an AI changes the bridge's code — pull from hub; not a fast-forward: stop and ask."""
+    import subprocess
+    (box / ".git").mkdir()
+    (box / "x.py").write_text("a = 1\n", encoding="utf-8")
+    monkeypatch.setattr(bd, "_PULLED", [0.0])
+
+    class R:
+        def __init__(self, code, err=""):
+            self.returncode, self.stdout, self.stderr = code, "", err
+    calls = []
+
+    def fake(args, **kw):
+        calls.append(args[1])
+        return R(1) if args[1] == "check-ignore" else R(128, "fatal: Not possible to fast-forward, aborting.")
+    monkeypatch.setattr(subprocess, "run", fake)
+    out = bd.tool_edit_file("x.py", "a = 1", "a = 2")
+    assert "לא בוצע" in out and "שאל את יקיר" in out
+    assert (box / "x.py").read_text(encoding="utf-8") == "a = 1\n", "nothing was changed"
+    monkeypatch.setattr(subprocess, "run", lambda args, **kw: R(1) if args[1] == "check-ignore" else R(0))
+    assert "edited" in bd.tool_edit_file("x.py", "a = 1", "a = 2")

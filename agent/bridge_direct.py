@@ -223,8 +223,42 @@ def tool_read_file(path, offset=0, limit=400):
     return ("\n".join(f"{i + 1}\t{l}" for i, l in enumerate(rows[o:o + n], start=o)) + (f"\n… ({len(rows)} lines)" if len(rows) > o + n else ""))[:OUT_CAP * 2]
 
 
+_PULLED = [0.0]
+
+
+def _pull_before_code(p):
+    """Owner 15.11 (a law for the whole bridge, in code 23.11 — RULES-TO-CODE 11): the owner may edit code at any moment, so before
+    an AI changes a file of the bridge's code: `git pull --ff-only hub main` (at most once in 5 minutes). Not a fast-forward, or
+    a local change in the way: the change is refused and the AI must stop and ask. Returns "" to go on, else the refusal."""
+    ap = os.path.abspath(p)
+    if (not ap.lower().startswith(os.path.abspath(ROOT).lower() + os.sep) or time.time() - _PULLED[0] < 300
+            or not os.path.exists(os.path.join(ROOT, ".git"))):
+        return ""
+
+    def git(*a, t=60):
+        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=t, creationflags=NO_WINDOW)
+    try:
+        if git("check-ignore", "-q", ap).returncode == 0:
+            return ""  # not code in git (logs, memory, the AI's own files)
+        r = git("pull", "--ff-only", "hub", "main", t=120)
+    except (OSError, subprocess.SubprocessError):
+        return ""  # git missing or hub too slow: nothing newer could be pulled; the change goes on
+    out = (r.stdout or "") + (r.stderr or "")
+    if r.returncode == 0:
+        _PULLED[0] = time.time()
+        return ""
+    if re.search(r"(?i)could not resolve|unable to access|could not read from remote|connection", out):
+        return ""  # hub not reachable: no newer code can be pulled now; the change goes on
+    return ("השינוי לא בוצע — לפני שינוי קוד הגשר מושך מ-hub (חוק יקיר 15.11), והמשיכה נכשלה: "
+            + " ".join(out.split())[:300] + "\nעצור כאן ושאל את יקיר; לא דורסים ולא ממזגים בכוח.")
+
+
 def tool_write_file(path, content):
     p = _path(path)
+    stop = _pull_before_code(p)
+    if stop:
+        return stop
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
         f.write(content or "")
@@ -233,6 +267,9 @@ def tool_write_file(path, content):
 
 def tool_edit_file(path, old, new, replace_all=False):
     p = _path(path)
+    stop = _pull_before_code(p)
+    if stop:
+        return stop
     s = open(p, encoding="utf-8").read()
     n = s.count(old or "")
     if not old or n == 0:
@@ -335,10 +372,33 @@ def draft_text(text, automations=None):
     return t
 
 
-def tool_draft_message(to, text, quoted_message_id=""):
+def _bridge_send(body):
+    """POST /api/send of the WhatsApp bridge (draft mode: a message to anyone but the owner becomes a draft + card)."""
+    tok = open(os.path.join(ROOT, "whatsapp-bridge", "store", "api_token"), encoding="utf-8").read().strip()
+    req = urllib.request.Request("http://127.0.0.1:8765/api/send", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + tok})
+    try:
+        return urllib.request.urlopen(req, timeout=180).read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
+
+
+def tool_draft_message(to, text, quoted_message_id="", file=""):
     """A message to a person or another group, as a draft for the owner's approval — the bridge adds the conversation's automation
     rules (opening icon, signature) and creates the draft card itself. The AI gives only the recipient and the words."""
     msg = draft_text(text)
+    if file:  # owner 16.11 + 11.11 (RULES-TO-CODE 2, 3): the path made absolute by the bridge; a report as one file of its real type
+        import attach
+        path = attach.resolve(file)
+        why = attach.problem(path, msg)
+        if why:
+            return f"הטיוטה לא נוצרה: {why}"
+        body = {"recipient": to, "message": msg if msg.startswith("🤖") else "🤖 " + msg, "media_path": path}
+        if quoted_message_id:
+            body["quoted_id"] = quoted_message_id
+        res = _bridge_send(body)
+        return (f"{res}\n\nקובץ מצורף: {path}\nהנוסח שנשלח לטיוטה — הצג אותו ליקיר בדיוק כך, ואמור שהטיוטה עם הקובץ ממתינה "
+                f"לאישור בכרטיס בקבוצה:\n{body['message']}")
     res = MCP.call("send_message", {"recipient": to, "message": msg, "quoted_message_id": quoted_message_id or ""})
     return (f"{res}\n\nהנוסח שנשלח לטיוטה — הצג אותו ליקיר בדיוק כך, כולל הפתיחה והחתימה שהגשר הוסיף, ואמור שהטיוטה ממתינה "
             f"לאישור בכרטיס בקבוצה:\n{msg}")
@@ -393,8 +453,10 @@ BRIDGE_TOOLS = {
                        _schema({"query": S, "topic": S, "chat": S, "since": S, "until": S, "limit": {"type": "integer"}})),
     "draft_message": (tool_draft_message, "Message to a person or another group = a draft for the owner's approval. Give only `to` (phone with "
                       "country code, or a group JID / name) and `text`; the bridge itself adds this conversation's automation rules "
-                      "(🤖 opening, signature) and creates the draft card. Never write the signature yourself.",
-                      _schema({"to": S, "text": S, "quoted_message_id": S}, ["to", "text"])),
+                      "(🤖 opening, signature) and creates the draft card. Never write the signature yourself. A file goes in "
+                      "`file` (any path — the bridge makes it absolute); a report or document = ONE file of its real type (a "
+                      "report as one PDF, never images).",
+                      _schema({"to": S, "text": S, "quoted_message_id": S, "file": S}, ["to", "text"])),
     "run_command": (tool_run_command, "Run a PowerShell command on the bridge computer (in the bridge folder) and return its output.",
                     _schema({"command": S, "timeout": {"type": "integer"}}, ["command"])),
     "read_file": (tool_read_file, "Read a text file (path absolute or relative to the bridge folder), with line numbers.",

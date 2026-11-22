@@ -152,3 +152,27 @@ def test_a_rule_spoken_of_without_a_source_gets_its_source_from_the_bridge(agent
     assert "חתימת טיוטות מקטע D" in src
     assert mod.rule_source_for("לפי כלל 4 ב-agent/home/bridge_rules.md", "x@g.us") == "", "already has a source"
     assert mod.rule_source_for("לפי הכלל משהו אחר לגמרי", "x@g.us") == "", "too few shared words: no guess"
+
+
+def test_a_person_is_named_never_a_number(agent, monkeypatch):
+    """Owner 09.11 (RULES-TO-CODE 1): a known number / JID / LID becomes the name; an unknown JID becomes 'unknown contact';
+    asked for the number, inside code, or a plain number with no name — left as is."""
+    mod, _ = agent
+    monkeypatch.setattr(mod, "_contact_names", lambda: {"972501234567": "דולב", "123456789012345": "ציון"})
+    assert mod.names_not_numbers("שלחתי ל-050-123-4567 וגם ל-972501234567@s.whatsapp.net") == "שלחתי ל-דולב וגם ל-דולב"
+    assert mod.names_not_numbers("ענה 123456789012345@lid") == "ענה ציון"
+    assert mod.names_not_numbers("ענה 999999999999@lid") == "ענה " + mod.UNKNOWN_CONTACT
+    assert mod.names_not_numbers("המספר 0501234567", "מה המספר של דולב?") == "המספר 0501234567"
+    assert mod.names_not_numbers("```0501234567```") == "```0501234567```"
+    assert mod.names_not_numbers("חברה 0529999999") == "חברה 0529999999"
+
+
+def test_a_daily_budget_provider_near_its_quota_gets_the_90_percent_note(agent, monkeypatch):
+    mod, _ = agent
+    monkeypatch.setattr(mod, "meter_get", lambda name, max_age=0: {})
+    monkeypatch.setattr(mod, "_blocked_until", lambda name: None)
+    monkeypatch.setattr(mod, "quota_limit", lambda name: 100)
+    monkeypatch.setattr(mod, "quota_used", lambda name: 92)
+    assert mod.meter_high("groq") == ("יומי", 92)
+    monkeypatch.setattr(mod, "quota_used", lambda name: 50)
+    assert mod.meter_high("groq") is None

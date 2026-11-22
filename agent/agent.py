@@ -7585,6 +7585,9 @@ def meter_high(name, share=None):
         return ("חסום", 100)
     snap = meter_get(name, max_age=1800) or {}
     top = max(snap.get("windows") or [], key=lambda x: x["pct"], default=None)
+    if not top and quota_limit(name):  # owner 23.11 (RULES-TO-CODE 12): a provider with a daily budget counts too, not only metered ones
+        pct = int(quota_used(name) * 100 / quota_limit(name))
+        return ("יומי", pct) if pct >= share else None
     return (top["w"], top["pct"]) if top and top["pct"] >= share else None
 
 
@@ -9610,6 +9613,10 @@ def run_command(row):
             out = ensure_hebrew(out, chat)
         if answer and not stopped:
             out = wa_format.md_to_wa(out)  # owner 17.11: Markdown from an AI becomes WhatsApp formatting (no rules, no ** or # left)
+            try:
+                out = names_not_numbers(out, text)  # owner 09.11 (RULES-TO-CODE 1): a person is named, never a number — in code now
+            except Exception as e:
+                log("names filter failed", e)
         if rm and rm.group(2).strip():  # owner 09.11: every rule answer says how many rules there are now
             out += f"\n\n📜 יש עכשיו {rules_count(rules_text(chat))} כללים בשיחה הזו (/כלל בסיס להצגה)."
         if rec:
@@ -14688,6 +14695,31 @@ def _contact_names():
 
 
 UNKNOWN_CONTACT = "איש קשר לא מזוהה"
+PHONE_RE = re.compile(r"(?<![\d/])(?:\+?972[-\s]?|0)(5\d)[-\s]?(\d{3})[-\s]?(\d{4})(?![\d/])")
+JID_RE = re.compile(r"(?<![\w/])(\d{8,16})@(s\.whatsapp\.net|lid|c\.us)\b")
+ASKS_NUMBER_RE = re.compile(r"(מספר|טלפון|נייד|פלאפון|\bphone\b|\bnumber\b|jid|lid)", re.I)
+
+
+def names_not_numbers(text, question=""):
+    """Owner 09.11 (a rule for the whole bridge, in code 23.11): no phone number, LID or JID in place of a person. A number the bridge
+    knows becomes the person's name; a JID / LID it does not know becomes "איש קשר לא מזוהה". Left as is: when the owner asked for a
+    number, inside code blocks, and a plain phone number the bridge has no name for (it may be a business, not a person)."""
+    if not text or ASKS_NUMBER_RE.search(question or ""):
+        return text
+    names = None
+
+    def lookup(digits):
+        nonlocal names
+        if names is None:
+            names = _contact_names()
+        return names.get(digits)
+
+    def fix(chunk):
+        chunk = JID_RE.sub(lambda m: lookup(m.group(1)) or UNKNOWN_CONTACT, chunk)
+        return PHONE_RE.sub(lambda m: lookup("972" + m.group(1) + m.group(2) + m.group(3)) or m.group(0), chunk)
+
+    parts = re.split(r"(```.*?```)", text, flags=re.S)
+    return "".join(p if p.startswith("```") else fix(p) for p in parts)
 
 
 def person_name(jid, names=None, chat_names=None):
