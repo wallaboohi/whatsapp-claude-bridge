@@ -3500,3 +3500,16 @@ def test_the_model_list_holds_only_chat_models_that_exist(agent):
     assert "gone-404" in mod._merge_models(p, live, "px")[0]
     note = mod.models_update_he({"added": added, "removed": removed})
     assert "נוספו 1" in note and "ירדו 2" in note and mod.models_update_he({}) == ""
+
+
+def test_a_paid_model_402_leaves_the_list_like_404(agent):
+    """Owner 23.11 (the recording: the daily check met 402 on paid models of the free accounts; they stayed on the lists)."""
+    mod, _ = agent
+    p = {"models": ["chat-a", "paid-pro"]}
+    live = ["chat-a", "paid-pro"]
+    mod.kv_set("model_failed:px:paid-pro", "402:2026-11-23T01:30:00")
+    assert mod._merge_models(p, live, "px")[0] == ["chat-a"]
+    mod.kv_set("model_failed:px:paid-pro", "")  # it answered (a paid plan was added): back on the list
+    assert "paid-pro" in mod._merge_models(p, live, "px")[0]
+    mod.kv_set("model_failed:px:paid-pro", "2026-11-23T01:30:00")  # an ordinary failure: stays on the list
+    assert "paid-pro" in mod._merge_models(p, live, "px")[0]

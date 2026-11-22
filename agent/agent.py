@@ -2611,7 +2611,7 @@ def _merge_models(p, live, name=""):
     old = [str(m) for m in (p.get("models") or []) if m]
     # owner 22.11: a non-chat model already on the list leaves it too, and so does a model the provider still lists but answered
     # "not found" (404) for — NVIDIA's gemma-3-4b-it. It comes back when it answers again (model_failed is cleared then).
-    gone404 = lambda m: bool(name) and str(kv_get(f"model_failed:{name}:{m}") or "").startswith("404")
+    gone404 = lambda m: bool(name) and str(kv_get(f"model_failed:{name}:{m}") or "").startswith(("404", "402"))  # 402 = paid (23.11)
     chat = lambda m: not any(w in m.lower() for w in NOT_CHAT) and not gone404(m)
     keep = [m for m in old if m in live and chat(m)]
     live = [m for m in live if chat(m)]
@@ -6480,9 +6480,12 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             # owner 21.11 18:05: the model that failed is not the one that last answered: the same message goes at once, once, to that
             # one (same provider), instead of the owner sending it again (gemini-2.5-pro 404 four times, 18:00; a 503 / 429 that passed
             # half a minute later)
-            if not probe:  # owner 22.11: auto does not pick it again until it answers (never removed from the list)
-                # "404:" = the provider said the model does not exist: it also leaves the list and the commands (_merge_models)
-                kv_set(f"model_failed:{name}:{m}", ("404:" if e.code == 404 else "") + dt.datetime.now().isoformat(timespec="seconds"))
+            if not probe or e.code in (402, 404):  # owner 22.11: auto does not pick it again until it answers (never removed from the list)
+                # "404:" = the provider said the model does not exist: it also leaves the list and the commands (_merge_models).
+                # owner 23.11 (the recording: the daily check met 402 on the paid models of the free accounts, and they stayed on the
+                # lists the owner picks from): "402:" = paid, not for this account — leaves the list the same way; a definite answer
+                # of the provider, so the daily check marks it too. Both come back the moment the model answers.
+                kv_set(f"model_failed:{name}:{m}", (f"{e.code}:" if e.code in (402, 404) else "") + dt.datetime.now().isoformat(timespec="seconds"))
             fallback = live_valid_model(name, last_good_model(name, p))
             if not fallback or fallback == m or probe or bd.exhausted_until(name, fallback, len(keys)):
                 raise
