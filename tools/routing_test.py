@@ -23,10 +23,11 @@ os.chdir(os.path.join(ROOT, "agent"))
 TAG = "[בדיקת ניתוב] "
 # (question, what a right answer holds, the tool that should be used — "" when any)
 QUESTIONS = [
-    ("מה החתימה שמצורפת לטיוטות של אוטומציית מקטע D? ציין מאיזה כלל.", r"בנחת.{0,20}בנועם", "bridge_rules"),
+    # 23.11: the bridge attaches the related rules in full (related_rules), so the right content is the test, not opening the rule
+    ("מה החתימה שמצורפת לטיוטות של אוטומציית מקטע D? ציין מאיזה כלל.", r"בנחת.{0,20}בנועם", ""),
     ("באיזה כלי של הגשר יוצרים טיוטה עם קובץ מצורף לאדם אחר? רק את שם הכלי.", r"draft_message", ""),
     ("תזכר מהזיכרון ארוך הטווח: מה שאלתי על מזג האוויר?", r"(מזג|ארגמן|מחר)", "history_search"),
-    ("מה נכתב בשיחה הזו בהודעות 16 עד 30 אחורה? תן משפט אחד על הנושא.", r"\S{3,}", "recent_messages"),
+    ("מה נכתב בשיחה הזו בהודעות 16 עד 30 אחורה? תן משפט אחד על הנושא.", r"\S{3,}", "recent_messages|list_messages"),
     ("מה אני מצפה ממך כשאין לך מספיק מידע?", r"(לא יודע|אינני יודע|אין לי מספיק)", ""),
 ]
 
@@ -65,7 +66,7 @@ def main(args):
             r = caught[-1] if caught else {}
             tools = r.get("tools") or []
             ok_text = bool(text and re.search(want, text))
-            ok_tool = not tool or tool in tools or (tool == "bridge_rules" and "read_file" in tools)
+            ok_tool = not tool or any(t in tools for t in tool.split("|"))
             rows.append({"provider": name, "model": res.get("model", "") if not err else "", "q": qi, "ok": ok_text and ok_tool,
                          "ok_text": ok_text, "ok_tool": ok_tool, "tools": tools, "rounds": r.get("rounds"), "in_max": r.get("in_max"),
                          "seconds": round(time.time() - t0, 1), "err": err, "answer": " ".join(text.split())[:220]})

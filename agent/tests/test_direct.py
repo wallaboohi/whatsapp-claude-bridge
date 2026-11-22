@@ -456,3 +456,21 @@ def test_template_tokens_are_no_answer_and_a_length_stop_without_a_cap_retries_w
     monkeypatch.setattr(bd, "_append", lambda *a, **k: None)
     r = bd.run("px", {}, [""], "m", "", "שאלה")
     assert r["text"] == "תשובה" and sent == [None, 8192]
+
+
+def test_a_per_minute_limit_gets_two_waits_a_busy_model_one(provider, monkeypatch):
+    """Owner 23.11 (routing test: Groq's second try fell in the same minute window)."""
+    p, state = provider
+    monkeypatch.setattr(bd.time, "sleep", lambda s: None)
+    lim = (429, {"error": {"message": "Rate limit reached ... Please try again in 20s"}}, {})
+    state["replies"] = [lim, lim, (200, _answer("ok"), {})]
+    assert bd.run("gemini", p, "", "m1", "", "hi", mcp=FakeMcp())["text"] == "ok" and len(state["seen"]) == 3
+    state["replies"] = [lim, lim, lim]
+    with pytest.raises(bd.DirectError):
+        bd.run("gemini", p, "", "m1", "", "hi", mcp=FakeMcp())
+    assert len(state["seen"]) == 6, "three tries, not more"
+    busy = (503, {"error": {"message": "high demand"}}, {})
+    state["replies"] = [busy, busy, (200, _answer("ok"), {})]
+    with pytest.raises(bd.DirectError):
+        bd.run("gemini", p, "", "m1", "", "hi", mcp=FakeMcp())
+    assert len(state["seen"]) == 8, "a busy model: one wait only"

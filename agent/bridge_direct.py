@@ -779,7 +779,7 @@ def _post_one(name, p, key, body, timeout, key_index=0):
     hdr = {"Content-Type": "application/json", "User-Agent": UA}
     if key:
         hdr["Authorization"] = "Bearer " + key
-    for attempt in (1, 2):
+    for attempt in (1, 2, 3):
         t0 = time.time()
         try:
             r = urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode(), headers=hdr), timeout=timeout)
@@ -807,8 +807,10 @@ def _post_one(name, p, key, body, timeout, key_index=0):
                     raise DirectError(e.code, raw)
             if e.code == 503 and wait is None:
                 wait = BUSY_RETRY_SEC
-            if attempt == 1 and wait is not None and wait <= 60:
-                time.sleep(max(1, wait))
+            # owner 23.11 (routing test: Groq's second try fell in the same minute window — used 2728 + asked 5432 > 8000): a
+            # per-minute limit (429 with a time) gets up to 2 waits; a busy model (503) one, as before
+            if wait is not None and wait <= 60 and (attempt == 1 or (attempt == 2 and e.code == 429)):
+                time.sleep(max(1, wait) + (2 if attempt == 2 else 0))
                 continue
             raise DirectError(e.code, raw)
         except (urllib.error.URLError, TimeoutError, OSError) as e:
