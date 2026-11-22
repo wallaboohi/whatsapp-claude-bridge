@@ -166,7 +166,7 @@ def test_the_policy_is_copied_from_a_peer_and_then_the_grant_works(agent, monkey
     _lease_env(mod, monkeypatch, tmp_path)
     monkeypatch.setattr(mod, "_ssh", lambda *a, **k: _R('{"mode": "draft", "control_group": "x@g.us"}'))
     assert mod.lease_grant("test") is True
-    assert (tmp_path / "send_policy.json").read_text(encoding="utf-8").count("control_group") == 1
+    assert (tmp_path / "send_policy.json").read_text(encoding="utf-8").count('"control_group":') == 1  # 22.11: "control_groups" (guests) is added next to it
     # byte for byte: a LF file stays LF (the live test 21.11 00:11 found CR added on Windows)
     monkeypatch.setattr(mod, "_ssh", lambda *a, **k: _R('{"mode": "draft",\n "control_group": "x@g.us"}\n'))
     (tmp_path / "send_policy.json").unlink()
@@ -865,7 +865,7 @@ def test_every_14_answers_the_provider_summarizes_the_last_15_messages(agent, mo
     summary belongs to the conversation (another provider can go on from it)."""
     agent = agent[0]
     import bridge_direct as bd, inspect, threading as _th
-    assert inspect.signature(agent.conversation_pack).parameters["n"].default == 15
+    assert inspect.signature(agent.conversation_pack).parameters["n"].default is None  # 22.11: 4 full + 10 compressed (PACK_FULL / PACK_SHORT)
     p = {"kind": "anthropic", "upstream": {"base": "https://x/v1"}, "model": "lite", "short": "G"}
     hp = tmp_path / "handoff.md"
     monkeypatch.setattr(agent, "handoff_path", lambda chat: str(hp))
