@@ -80,3 +80,16 @@ def test_a_message_answered_in_another_run_is_not_answered_twice(agent):
     assert "נענות כרגע בריצה אחרת" in pack and "מזג האוויר מחר בארגמן" in pack
     mod._ctx.cmd_id = ids[0]
     assert "נענות כרגע בריצה אחרת" not in mod.conversation_pack(mod.PRIMARY), "a run never marks its own message"
+
+
+def test_the_short_state_and_the_token_report(agent, monkeypatch, tmp_path):
+    """Owner 22.11 (ACTION-PLAN 3.1 / 3.2): /מצב in a few lines; /טוקנים from the measurements."""
+    mod, _ = agent
+    monkeypatch.setattr(mod, "TOKEN_LOG", str(tmp_path / "t.jsonl"))
+    assert "אין עדיין מדידות" in mod.tokens_report()
+    mod._ctx.pack_parts = {"מלא": 3000}
+    rec = mod.note_tokens("kilo", "m1", mod.PRIMARY, {"in_max": 5000, "in": 9000, "out": 700, "rounds": 3})
+    assert rec["sent_max"] == 5000 and "נשלח 5,000" in mod.tokens_report() and "מלא 3,000" in mod.tokens_report()
+    out = mod.status_brief(mod.PRIMARY)
+    assert "מצב" in out and "כונן Y" in out and "נשלח 5,000" in out
+    assert mod.owner_command("/מצב", mod.PRIMARY).startswith(mod.RLM)

@@ -2312,6 +2312,33 @@ def note_tokens(name, model, chat, r):
     return rec
 
 
+def status_brief(chat):
+    """/מצב: the provider and model here, the last token measurement against the limit, drive Y, the memory and the translation tool."""
+    name, model = active_provider(chat)
+    out = [f"{RLM}📍 *מצב · {chat_title(chat) if chat != PRIMARY else 'קבוצת הבקרה'}*",
+           f"{RLM}🧠 *{provider_number(name)} · {prov_short(name)}*" + (f" · {short_model(model)}" if model else "")]
+    try:
+        last = [json.loads(l) for l in open(TOKEN_LOG, encoding="utf-8").read().splitlines() if l.strip()]
+        mine = [x for x in last if x.get("chat") == chat] or last
+        x = mine[-1]
+        lim = f"{x['limit']:,}" if x.get("limit") else "לא ידוע"
+        out.append(f"{RLM}📏 תשובה אחרונה ({x['at'][11:16]}): נשלח {x.get('sent_max') or 0:,} מתוך {lim}"
+                   + (f" · *{x['pct']}%*" if x.get("pct") is not None else ""))
+    except (OSError, ValueError, IndexError):
+        out.append(f"{RLM}📏 עוד אין מדידת טוקנים")
+    try:
+        y = shutil.disk_usage("Y:/")
+        out.append(f"{RLM}💾 כונן Y: זמין · פנוי {y.free / 1e12:.1f}TB")
+    except OSError:
+        out.append(f"{RLM}💾 כונן Y: *לא זמין* — ההקשר המתמשך בכונן לא נגיש")
+    mem = os.path.exists(memory_file(name, chat)) if name else False
+    import translate
+    tr_ok = os.path.exists(os.path.join(CFG.get("translate_model_dir") or translate.DEFAULT_DIR, "model.bin"))
+    out.append(f"{RLM}🗂️ זיכרון השיחה: {'קיים' if mem else 'עוד לא נכתב'} · 🌐 תרגום במחשב: {'מוכן' if tr_ok else '*חסר*'}")
+    out.append(f"{RLM}_פירוט: /טוקנים · /ספק · /מצב <בינה>_")
+    return "\n".join(out)
+
+
 def tokens_report(n=8):
     """/טוקנים: the latest measurements, one line each."""
     try:
@@ -8534,6 +8561,8 @@ def owner_command(text, chat=None):
     m = re.match(r"^/\s*מצב\s+(.+?)(?:\s+שימוש)?\s*$", text.strip())
     if m:
         return ai_status_report(m.group(1))
+    if re.match(r"^/\s*מצב\s*$", text.strip()):  # owner 22.11 (ACTION-PLAN 3.2): the short state, a few lines
+        return status_brief(chat or PRIMARY)
     if re.match(r"^/(תקרה|תקרת שימוש|שימוש|usage)\s*$", text.strip()):
         return usage_report(chat or PRIMARY)
     if re.match(r"^/\s*(כרום|chrome)\s*$", text.strip()):   # owner 10.11: bring the Chrome extension back remotely
