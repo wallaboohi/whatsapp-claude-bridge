@@ -2346,6 +2346,25 @@ CITE_RE = re.compile(r"(לפי (ה)?כלל|כלל (מס'?|מספר)?\s*\d+|כל�
 SOURCE_RE = re.compile(r"(agent/|\.md|כלל\s*\d+|bridge_rules\s*\d+|\[\d{4}-\d\d-\d\d)")
 
 
+def rule_source_for(answer, chat):
+    """Owner 22.11 (ACTION-PLAN 7.4): an answer that speaks of a rule but names no source — the bridge finds the rule itself, by the
+    words the answer shares with each rule of this conversation. '' when none fits well enough (never a guess)."""
+    import bridge_direct as bd
+    if not CITE_RE.search(answer or "") or SOURCE_RE.search(answer or ""):
+        return ""
+    always, items = bd.split_rules(group_prompt(chat) or "")
+    rules = bd.split_rules_all(always) + list(items)
+    words = {w for w in re.findall(r"[֐-׿A-Za-z]{4,}", answer) if w not in ("לפי", "הכלל", "כללי", "הגשר")}
+    best, best_n = None, 0
+    for i, (title, body) in enumerate(rules, 1):
+        n = len(words & set(re.findall(r"[֐-׿A-Za-z]{4,}", body)))
+        if n > best_n:
+            best, best_n = (i, title), n
+    if not best or best_n < 4:
+        return ""
+    return f"\n\n📎 _מקור: {best[1][:90]} (כללי השיחה, bridge_rules)_"
+
+
 def note_continuity(name, chat, question, answer, tools):
     """Owner 22.11 (ACTION-PLAN 4.3 — the supervision of the continuing context): every answer — the AI's kind of memory, what it opened,
     whether the owner said it forgot, whether it cited a rule without opening one. Recurring forgetting (3 times a day, same AI, same
@@ -6438,6 +6457,13 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
         kv_set(f"model_failed:{name}:{m}", "")  # it answers again (a probe too)
     if r["text"] and not probe:
         kv_set(f"last_good_model:{name}", m)
+        if not any(t in ("bridge_rules", "read_file") for t in (r.get("tools") or [])):
+            try:  # owner 22.11 (7.4): a rule spoken of without a source — the bridge adds the source itself
+                src = rule_source_for(r["text"], chat or PRIMARY)
+                if src:
+                    r["text"] = r["text"].rstrip() + src
+            except Exception as e:
+                log("rule source failed", e)
         if r.get("tool_notes"):  # owner 22.11: what the tools found, in short, into the AI's memory folder (and from there the summary)
             try:
                 with open(memory_file(name, chat or PRIMARY), "a", encoding="utf-8") as f:

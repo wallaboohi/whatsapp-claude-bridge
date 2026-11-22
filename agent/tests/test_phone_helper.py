@@ -140,3 +140,15 @@ def test_the_owner_prompt_is_in_every_map_and_can_be_updated(agent, monkeypatch,
     assert "אני יקיר. אל תמציא." in mod.bridge_map_text("gemini", mod.PRIMARY)
     assert "עודכן" in mod.owner_command("/פרומט אני יקיר, מדויק בלבד", mod.PRIMARY)
     assert mod.owner_prompt() == "אני יקיר, מדויק בלבד"
+
+
+def test_a_rule_spoken_of_without_a_source_gets_its_source_from_the_bridge(agent, monkeypatch):
+    """Owner 22.11 (7.4): the bridge finds the rule by its words and adds the source; never a guess, never twice."""
+    mod, _ = agent
+    rules = ("- *חתימת טיוטות מקטע D (יקיר 15.11):* החתימה מצורפת רק להודעות ולטיוטות שיוצאות דרך אוטומציית מקטע D בנחת בנועם\n\n"
+             "- *שמות, לא מספרים (יקיר 09.11):* לא כותבים מספר טלפון במקום שם של אדם\n")
+    monkeypatch.setattr(mod, "group_prompt", lambda chat: rules)
+    src = mod.rule_source_for("לפי הכלל, החתימה מצורפת רק להודעות ולטיוטות שיוצאות דרך אוטומציית מקטע D", "x@g.us")
+    assert "חתימת טיוטות מקטע D" in src
+    assert mod.rule_source_for("לפי כלל 4 ב-agent/home/bridge_rules.md", "x@g.us") == "", "already has a source"
+    assert mod.rule_source_for("לפי הכלל משהו אחר לגמרי", "x@g.us") == "", "too few shared words: no guess"
