@@ -1,14 +1,14 @@
-"""Owner 22.11.2026 14:20: daily forecast message for Moshav Argaman (Jordan Valley), bars per parameter.
-    uv run --no-project python -X utf8 tools/weather_forecast.py   (prints the message; wttr.in gives 3 days)"""
+"""Owner 22.11.2026 14:25: daily forecast for Argaman (Jordan Valley), 3 days (today + 2), 3-cell bars, Open-Meteo.
+    uv run --no-project python -X utf8 tools/weather_forecast.py   (prints the message)"""
 import json, math, os, sys, urllib.request
 from datetime import datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "agent"))
 import progress_bars as pb  # noqa: E402
 
-LAT, LON = 32.09, 35.43   # Moshav Argaman
-ELEVATION_M = -200        # approx.; sea-level pressure -> local absolute pressure
-W = 10
+LAT, LON = 32.09, 35.43   # Argaman
+ELEVATION_M = -200        # approx.; Open-Meteo then returns the local absolute pressure
+W = 3
 DAYS_HE = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון"]
 
 
@@ -18,11 +18,11 @@ def cells(frac, colors, empty="⬜", width=W):
 
 
 def bar_temp(c):  # cold -> hot gradient, scale 0..45C
-    return "[" + cells(c / 45, ["🟦", "🟦", "🟩", "🟩", "🟨", "🟨", "🟧", "🟧", "🟥", "🟥"]) + "]"
+    return "[" + cells(c / 45, ["🟦", "🟨", "🟥"]) + "]"
 
 
 def bar_uv(u):    # WHO scale, 0..11+
-    return "[" + cells(u / 11, ["🟩", "🟩", "🟨", "🟨", "🟧", "🟧", "🟥", "🟥", "🟪", "🟪"]) + "]"
+    return "[" + cells(u / 11, ["🟩", "🟧", "🟪"]) + "]"
 
 
 def bar_pressure(kpa):  # dot on a track, 95..110 kPa
@@ -30,81 +30,83 @@ def bar_pressure(kpa):  # dot on a track, 95..110 kPa
     return "".join("🔘" if i == n else "▫️" for i in range(W))
 
 
-def hhmm(s):
-    return datetime.strptime(s.strip(), "%I:%M %p")
 
 
 def sun_arc(rise, sett, now=None):
-    r, s = hhmm(rise), hhmm(sett)
-    span = (s - r).total_seconds()
+    r, s = datetime.fromisoformat(rise), datetime.fromisoformat(sett)
     if now is None:
         return "🌅 " + "▰" * W + " 🌇"
-    t = (datetime.strptime(now, "%H:%M") - r).total_seconds()
-    n = max(0, min(W - 1, int(t / span * W))) if 0 <= t <= span else None
-    if n is None:
-        return "🌅 " + "▱" * W + " 🌇" if t < 0 else "🌅 " + "▰" * W + " 🌇"
+    t = (now - r).total_seconds()
+    if t < 0:
+        return "🌅 " + "▱" * W + " 🌇"
+    if t > (s - r).total_seconds():
+        return "🌅 " + "▰" * W + " 🌇"
+    n = min(W - 1, int(t / (s - r).total_seconds() * W))
     return "🌅 " + "▰" * n + "☀️" + "▱" * (W - n - 1) + " 🌇"
 
 
+CODES = {0: "בהיר", 1: "בהיר ברובו", 2: "מעונן חלקית", 3: "מעונן", 45: "ערפל", 48: "ערפל", 51: "טפטוף", 53: "טפטוף",
+         55: "טפטוף", 61: "גשם קל", 63: "גשם", 65: "גשם חזק", 80: "ממטרים", 81: "ממטרים", 82: "ממטרים חזקים",
+         95: "סופת רעמים", 96: "סופת רעמים וברד", 99: "סופת רעמים וברד"}
+
+
 def fetch():
-    url = f"https://wttr.in/{LAT},{LON}?format=j1&lang=he"
-    return json.loads(urllib.request.urlopen(url, timeout=40).read().decode())
+    q = ("current=temperature_2m,apparent_temperature,cloud_cover,surface_pressure,wind_speed_10m,relative_humidity_2m"
+         "&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,"
+         "precipitation_probability_max,precipitation_sum,uv_index_max,sunshine_duration,sunrise,sunset,cloud_cover_mean"
+         "&hourly=visibility,surface_pressure,cloud_cover&forecast_days=3&timezone=Asia%2FJerusalem"
+         f"&latitude={LAT}&longitude={LON}&elevation={ELEVATION_M}")
+    return json.loads(urllib.request.urlopen("https://api.open-meteo.com/v1/forecast?" + q, timeout=40).read().decode())
 
 
-def avg(day, key):
-    v = [float(h[key]) for h in day["hourly"]]
+def day_avg(h, key, date):
+    v = [x for t, x in zip(h["time"], h[key]) if t.startswith(date) and x is not None]
     return sum(v) / len(v)
 
 
-def local_kpa(hpa):
-    return hpa / 10 * math.exp(-ELEVATION_M / 8434)
-
-
-def day_block(d, cur=None):
-    dt = datetime.strptime(d["date"], "%Y-%m-%d")
+def day_block(data, i):
+    d, h, cur = data["daily"], data["hourly"], data["current"] if i == 0 else None
+    date = d["time"][i]
+    dt = datetime.strptime(date, "%Y-%m-%d")
     name = ("היום, " if cur else "") + f"יום {DAYS_HE[dt.weekday()]} {dt.day}.{dt.month}"
-    desc = (cur or d["hourly"][4]).get("lang_he", [{"value": ""}])[0]["value"]
-    avg_t, feel = float(d["avgtempC"]), avg(d, "FeelsLikeC")
-    out = [f"📅 *{name}* · {desc}"]
-    t_line = f"🌡️ *טמפרטורה*"
-    out.append(t_line)
+    tmax, tmin = d["temperature_2m_max"][i], d["temperature_2m_min"][i]
+    out = [f"📅 *{name}* · {CODES.get(d['weather_code'][i], '')}", "🌡️ *טמפרטורה*"]
+    mid = (tmax + tmin) / 2
     if cur:
-        out.append(f"{bar_temp(float(cur['temp_C']))} {cur['temp_C']}° עכשיו · ממוצע יומי {avg_t:.0f}°")
+        out.append(f"{bar_temp(cur['temperature_2m'])} {cur['temperature_2m']:.0f}° עכשיו · {tmin:.0f}°–{tmax:.0f}°")
     else:
-        out.append(f"{bar_temp(avg_t)} ממוצע יומי {avg_t:.0f}° ({d['mintempC']}°–{d['maxtempC']}°)")
-    out += ["🥵 *טמפרטורה מורגשת*"]
+        out.append(f"{bar_temp(mid)} {tmin:.0f}°–{tmax:.0f}°")
+    out.append("🥵 *טמפרטורה מורגשת*")
+    fmax, fmin = d["apparent_temperature_max"][i], d["apparent_temperature_min"][i]
     if cur:
-        out.append(f"{bar_temp(float(cur['FeelsLikeC']))} {cur['FeelsLikeC']}° עכשיו · ממוצע יומי {feel:.0f}°")
+        out.append(f"{bar_temp(cur['apparent_temperature'])} {cur['apparent_temperature']:.0f}° עכשיו · {fmin:.0f}°–{fmax:.0f}°")
     else:
-        out.append(f"{bar_temp(feel)} ממוצע יומי {feel:.0f}°")
-    cloud = float(cur["cloudcover"]) if cur else avg(d, "cloudcover")
+        out.append(f"{bar_temp((fmax + fmin) / 2)} {fmin:.0f}°–{fmax:.0f}°")
+    cloud = cur["cloud_cover"] if cur else d["cloud_cover_mean"][i]
     out += ["☁️ *כיסוי עננים*", f"{pb.render('br_shade', cloud, W)} {cloud:.0f}%"]
-    rain = max(float(h["chanceofrain"]) for h in d["hourly"])
+    rain = d["precipitation_probability_max"][i] or 0
     out += ["🌧️ *סיכוי לגשם*", f"{pb.render('sq_blue', rain, W)} {rain:.0f}%"]
-    mm = sum(float(h["precipMM"]) for h in d["hourly"])
+    mm = d["precipitation_sum"][i] or 0
     if mm > 0:
         out += ["💦 *כמות משקעים*", f"{pb.render('sq_blue', min(100, mm / 20 * 100), W)} {mm:.1f} מ\"מ"]
-    uv, sun = float(d["uvIndex"]), float(d["sunHour"])
+    uv, sun = d["uv_index_max"][i], d["sunshine_duration"][i] / 3600
     out += ["☀️ *מדד UV ושעות שמש*", f"{bar_uv(uv)} UV {uv:.0f}",
             f"{pb.render('sq_yellow', sun / 12 * 100, W)} {sun:.1f} שעות שמש"]
-    a = d["astronomy"][0]
-    now = datetime.now().strftime("%H:%M") if cur else None
-    rise, sett = a["sunrise"], a["sunset"]
-    out += ["🌅 *זריחה ושקיעה*", f"{sun_arc(rise, sett, now)}",
-            f"{hhmm(rise).strftime('%H:%M')} זריחה · {hhmm(sett).strftime('%H:%M')} שקיעה"]
-    kpa = local_kpa(float(cur["pressure"]) if cur else avg(d, "pressure"))
+    rise, sett = d["sunrise"][i], d["sunset"][i]
+    out += ["🌅 *זריחה ושקיעה*", sun_arc(rise, sett, datetime.now() if cur else None),
+            f"{rise[11:16]} זריחה · {sett[11:16]} שקיעה"]
+    kpa = (cur["surface_pressure"] if cur else day_avg(h, "surface_pressure", date)) / 10
     out += ["🧭 *לחץ אוויר (מוחלט, מקומי)*", f"{bar_pressure(kpa)} {kpa:.1f} kPa"]
-    vis = float(cur["visibility"]) if cur else avg(d, "visibility")
+    vis = day_avg(h, "visibility", date) / 1000
     out += ["👁️ *ראות*", f"{pb.render('br_thin', min(100, vis / 10 * 100), W)} {vis:.0f} ק\"מ"]
     return "\n".join(out)
 
 
 def build(data=None):
     data = data or fetch()
-    cur = data["current_condition"][0]
-    head = "🌤️ *תחזית מושב ארגמן · בקעת הירדן*\n✦━━━━━━━━━━━━━━✦"
-    blocks = [day_block(d, cur if i == 0 else None) for i, d in enumerate(data["weather"])]
-    return head + "\n" + "\n\n".join(blocks) + "\n\n_מקור: wttr.in (WorldWeatherOnline); לחץ מותאם לגובה האזור._"
+    head = "🌤️ *תחזית ארגמן · בקעת הירדן*\n✦━━━━━━━━━━━━━━✦"
+    blocks = [day_block(data, i) for i in range(3)]
+    return head + "\n" + "\n\n".join(blocks) + "\n\n_מקור: Open-Meteo (נתוני תחזית ישירים, לחץ מותאם לגובה ארגמן)._"
 
 
 if __name__ == "__main__":
