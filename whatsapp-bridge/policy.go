@@ -263,11 +263,16 @@ func makeDraftKind(client *whatsmeow.Client, p SendPolicy, jid types.JID, messag
 	if ok && mediaPath != "" {
 		sendWhatsAppMessage(client, card, "🤖 📎 קובץ לטיוטה → "+name, mediaPath)
 	}
-	// owner 22.11 10:03: apart from the draft cards of the relevant group, every draft created in the bridge goes to the log group too
-	// (a record only: its id is not stored as a card, so a reaction on it approves nothing).
+	// owner 22.11 10:03 + 10:11: apart from the draft card of the relevant group, every draft also goes to the log group, and a
+	// ✅/❌ on either card decides the same draft (one approval = one message: decideDraft claims it atomically).
 	if ok && p.LogGroup != "" && p.LogGroup != card {
-		logText := "📋 _עותק לתיעוד — האישור (✅/❌) על הכרטיס בקבוצה המקורית_" + "\n" + draftCardText(draftID, name, jid, message, mediaPath)
-		sendWhatsAppMessage(client, p.LogGroup, logText, "")
+		logText := "📋 _עותק לתיעוד — אפשר לאשר (✅/❌) גם כאן וגם בקבוצה המקורית; האישור הראשון קובע_" + "\n" + draftCardText(draftID, name, jid, message, mediaPath)
+		logOK, logRes := sendWhatsAppMessage(client, p.LogGroup, logText, "")
+		if logOK && draftID > 0 && globalStore != nil {
+			if lid := sentID(logRes); lid != "" {
+				globalStore.db.Exec("UPDATE drafts SET log_card_id = ? WHERE id = ?", lid, draftID)
+			}
+		}
 		if mediaPath != "" {
 			sendWhatsAppMessage(client, p.LogGroup, "🤖 📎 קובץ לטיוטה → "+name, mediaPath)
 		}

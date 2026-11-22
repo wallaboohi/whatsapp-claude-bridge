@@ -73,6 +73,7 @@ func initEnhancedSchema(store *MessageStore) error {
 	// ✅-approval support (ignore "duplicate column" errors on an already migrated db)
 	store.db.Exec("ALTER TABLE drafts ADD COLUMN card_id TEXT")
 	store.db.Exec("ALTER TABLE drafts ADD COLUMN quoted_id TEXT")
+	store.db.Exec("ALTER TABLE drafts ADD COLUMN log_card_id TEXT") // owner 22.11: the copy in the log group is also an approval card
 	// special drafts (poll / contact / forward): ✅ rebuilds and sends the real message, not its text description
 	store.db.Exec("ALTER TABLE drafts ADD COLUMN kind TEXT")
 	store.db.Exec("ALTER TABLE drafts ADD COLUMN payload TEXT")
