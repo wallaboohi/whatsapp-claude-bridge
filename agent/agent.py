@@ -5194,20 +5194,51 @@ def pack_speaker(text, mine):
     return "הבעלים" if mine else "אחר"
 
 
-def conversation_pack(chat, n=15):
+PACK_FULL, PACK_SHORT = 4, 10  # owner 22.11: the last 4 exchanges in full, the 10 before them compressed
+
+
+def memory_dir(name):
+    """Owner 22.11: each AI's memory folder, next to its tools folder (agent/providers/<name>/memory)."""
+    import bridge_direct as bd
+    d = os.path.join(bd.provider_dir(name), "memory")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def memory_file(name, chat):
+    return os.path.join(memory_dir(name), re.sub(r"[^0-9A-Za-z_-]", "_", str(chat or "pc")) + ".md")
+
+
+def compress_entry(e, width=170):
+    """One line for an older exchange: who said what, the start of each part."""
+    out = []
+    for line in (e or "").splitlines():
+        m = re.match(r"\[(\d\d:\d\d)\] ([^:]+): (.*)", line)
+        if m:
+            t = " ".join(m.group(3).split())
+            out.append(f"{m.group(2)}: {t[:width // 2] + '…' if len(t) > width // 2 else t}")
+    ts = re.match(r"\[(\d\d:\d\d)\]", e or "")
+    return (f"[{ts.group(1)}] " if ts else "") + " | ".join(out)
+
+
+def conversation_pack(chat, n=None, name=None):
     """Owner 14.11: what another engine's fresh session needs to continue this conversation: the hand-off note and the last messages of the chat
-    (the owner's and the bridge's own answers), plus the way to read more on demand."""
+    (the owner's and the bridge's own answers), plus the way to read more on demand.
+    Owner 22.11: the session summary, then the 10 exchanges before the last 4 compressed to a line each — kept in the answering AI's
+    memory folder (providers/<name>/memory/<chat>.md, oldest first, rewritten every turn so the oldest drops out) — then the last 4 in
+    full, and the way to the whole history. n = how many exchanges in all (old callers: 15)."""
+    full, short = (PACK_FULL, PACK_SHORT) if not n else (min(PACK_FULL, n), max(0, n - PACK_FULL))
     parts = []
     try:
-        h = open(handoff_path(chat), encoding="utf-8").read().strip()[:1500]
+        h = open(handoff_path(chat), encoding="utf-8").read().strip()[:3000]
         if h:
-            parts.append("סיכום קודם של השיחה:\n" + h)
+            parts.append("סיכום הסשן עד עכשיו:\n" + h)
     except OSError:
         pass
     try:
         with mdb() as db:
             rows = db.execute("SELECT timestamp, is_from_me, content FROM messages WHERE chat_jid = ? AND coalesce(content, '') != '' ORDER BY timestamp DESC LIMIT ?",
-                              (chat, n * 8)).fetchall()
+                              (chat, (full + short) * 8)).fetchall()
     except Exception:
         rows = []
     entries, last_q = [], ""
@@ -5223,7 +5254,7 @@ def conversation_pack(chat, n=15):
             if q in ("?", ".", "") or q == last_q:
                 q = ""
             last_q = q or last_q
-            entries.append("\n".join(x for x in ((f"[{hhmm}] הבעלים: {q[:300]}" if q else ""), (f"[{hhmm}] הבינה: {a[:700]}" if a else "")) if x))
+            entries.append("\n".join(x for x in ((f"[{hhmm}] הבעלים: {q[:2000]}" if q else ""), (f"[{hhmm}] הבינה: {a[:2500]}" if a else "")) if x))
             continue
         who = pack_speaker(text, mine)
         if who:
@@ -5232,10 +5263,28 @@ def conversation_pack(chat, n=15):
                 continue  # a nudge or the same question sent again after a failure
             if who == "הבעלים":
                 last_q = t
-            entries.append(f"[{hhmm}] {who}: {t[:300]}")
-    lines = [e for e in entries[-n:] if e]
-    if lines:
-        parts.append("ההודעות האחרונות בשיחה (מהישנה לחדשה):\n" + "\n".join(lines))
+            entries.append(f"[{hhmm}] {who}: {t[:2000]}")
+    entries = [e for e in entries if e]
+    recent = entries[-full:] if full else []
+    older = [compress_entry(e) for e in (entries[-(full + short):-full] if full else entries[-short:])] if short else []
+    if name and older:  # the answering AI's memory folder: the compressed ten, oldest first (rewritten each turn: the oldest drops out)
+        try:
+            prev = ""
+            try:
+                prev = open(memory_file(name, chat), encoding="utf-8").read()
+            except OSError:
+                pass
+            tools_note = "\n".join(l for l in prev.splitlines() if l.startswith("🔧"))[-1500:]  # what the tools found (task 7)
+            with open(memory_file(name, chat), "w", encoding="utf-8") as f:
+                f.write(f"# זיכרון השיחה ({chat_title(chat) if chat else 'מחשב'}) — עודכן {dt.datetime.now():%d.%m %H:%M}\n"
+                        "## 10 ההודעות שלפני 4 האחרונות (מכווצות, מהישנה לחדשה)\n" + "\n".join(older)
+                        + ("\n## כלים שהופעלו (מקוצר)\n" + tools_note if tools_note else "") + "\n")
+        except OSError as e:
+            log("memory file write failed", name, chat, e)
+    if older:
+        parts.append(f"{len(older)} ההודעות הקודמות (מכווצות, מהישנה לחדשה):\n" + "\n".join(older))
+    if recent:
+        parts.append(f"{len(recent)} ההודעות האחרונות במלואן (מהישנה לחדשה):\n" + "\n\n".join(recent))
     parts.append("אם צריך עוד הקשר, קרא הודעות לפי דרישה בכלי הווצאפ (list_messages, search_all, get_message_context). תשובתך לשיחה הזו נשלחת אוטומטית, אז אל תשלח אותה בעצמך. הודעה לאדם או לקבוצה אחרת: רק דרך send_message, שיוצר טיוטה עם כרטיס אישור, ורק כשיקיר ביקש (agent/home/AI-KNOWLEDGE.md).")
     return "\n\n".join(parts)
 
@@ -5531,7 +5580,7 @@ def _run_cli_core(name, p, prompt, model, append, chat, on_stage, timeout, sess=
         import bridge_direct as bd
         append = bd.cli_rules_text(name, chat or PRIMARY, append or "")
     append = (HEBREW_RULE if resuming else ((append or "") + "\n\n" + HEBREW_RULE)).strip()  # owner 14.11: the CLIs never got the Hebrew rule (they leave before it is added)
-    pack = "" if resuming or getattr(_ctx, "probe", False) else conversation_pack(chat or PRIMARY) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n"
+    pack = "" if resuming or getattr(_ctx, "probe", False) else conversation_pack(chat or PRIMARY, name=name) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n"
     full = ((append + "\n\n") if append else "") + pack + prompt + HEBREW_TAIL
     cli_args = list(c.get("args") or [])
     cmd = [exe] if remote else npm_direct(exe)
@@ -5904,6 +5953,12 @@ def note_answer_for_summary(chat, name, p, model, summarizer=None):
         try:
             _ctx.probe = True  # this thread's run is not a conversation turn: no rules / pack added around it
             text = conversation_pack(chat, 15)
+            try:  # owner 22.11: what the tools found goes into the session summary too (the AI's memory folder)
+                tools = "\n".join(l for l in open(memory_file(name, chat), encoding="utf-8").read().splitlines() if l.startswith("🔧"))
+                if tools:
+                    text += "\n\nכלים שהופעלו בסשן (מקוצר):\n" + tools[-2500:]
+            except OSError:
+                pass
             summary = (summarizer(text) if summarizer else bd.summarize(name, p, provider_key(p) or p.get("token") or "", model, text))
             if summary:
                 with open(handoff_path(chat), "w", encoding="utf-8") as f:
@@ -5936,7 +5991,7 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             log("direct run:", name, m, "daily quota used up until", time.strftime("%H:%M", time.localtime(bd.exhausted_until(name, m))), "->", alt)
             m = alt
     system = "" if probe else ((group_prompt(chat) or "") + "\n\n" + HEBREW_RULE).strip()
-    user = (prompt if probe else conversation_pack(chat or PRIMARY) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt + HEBREW_TAIL)
+    user = (prompt if probe else conversation_pack(chat or PRIMARY, name=name) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt + HEBREW_TAIL)
     if on_stage:
         on_stage(f"🧠 {AI_HE.get(name) or p.get('short') or name} חושב", "")
 
@@ -5973,6 +6028,12 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
         kv_set(f"model_failed:{name}:{m}", "")  # it answers again (a probe too)
     if r["text"] and not probe:
         kv_set(f"last_good_model:{name}", m)
+        if r.get("tool_notes"):  # owner 22.11: what the tools found, in short, into the AI's memory folder (and from there the summary)
+            try:
+                with open(memory_file(name, chat or PRIMARY), "a", encoding="utf-8") as f:
+                    f.write("".join(f"🔧 [{dt.datetime.now():%d.%m %H:%M}] {t}\n" for t in r["tool_notes"][-8:]))
+            except OSError as e:
+                log("memory tools note failed", name, e)
         note_answer_for_summary(chat or PRIMARY, name, p, m)
     if not r["text"]:
         raise ProviderDown(name, "error", 15, raw="empty answer")
@@ -6074,13 +6135,13 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
         cmd = cmd + (["-m", model] if model else [])
         qwen_env = penv
         resume = None
-        prompt = ((append + "\n\n") if append else "") + conversation_pack(chat or PRIMARY) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt
+        prompt = ((append + "\n\n") if append else "") + conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None)) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt
     else:
         cmd, qwen_env, model = qwen_cmd_env(getattr(_ctx, "provider_used", None) or active_provider()[0], model, append)
         resume = None  # Qwen Code keeps its own sessions: a Claude session id means nothing to it
-        prompt = conversation_pack(chat or PRIMARY) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: a new session still has the conversation
+        prompt = conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None)) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: a new session still has the conversation
     if eng == "claude" and penv is not None and not resume and not guest and tools != "":
-        prompt = conversation_pack(chat or PRIMARY) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: any hosted AI that joins gets the conversation
+        prompt = conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None)) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: any hosted AI that joins gets the conversation
     chat = chat or PRIMARY
     if stoppable is None:
         stoppable = on_stage is not None  # only the owner's interactive runs; plugin / hand-off runs never eat a stop request

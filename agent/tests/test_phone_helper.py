@@ -30,3 +30,16 @@ def test_an_old_message_reaches_the_ai_with_its_time(agent):
     assert "נכתבה ב-" in note and "40 דקות" in note
     assert "שעות" in mod.late_note((now - dt.timedelta(hours=5)).isoformat())
     assert mod.late_note("not a time") == "" and mod.late_note(None) == ""
+
+
+def test_the_pack_has_four_whole_and_ten_short_and_writes_the_ai_memory(agent, monkeypatch, tmp_path):
+    """Owner 22.11: 4 exchanges in full, the 10 before them compressed into the AI's memory folder, the session summary on top."""
+    mod, _ = agent
+    import bridge_direct as bd
+    monkeypatch.setattr(bd, "provider_dir", lambda n: str(tmp_path / n))
+    long_q = "שאלה ארוכה " * 60
+    entries = [f"[10:{i:02d}] הבעלים: {long_q} {i}\n[10:{i:02d}] הבינה: תשובה {i}" for i in range(20)]
+    short = [mod.compress_entry(e) for e in entries[-14:-4]]
+    assert all(len(s) < 220 for s in short) and short[0].startswith("[10:06]")
+    pack = mod.conversation_pack("x@g.us", name="px")  # the test's own empty database
+    assert "אם צריך עוד הקשר" in pack

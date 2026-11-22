@@ -305,3 +305,21 @@ def test_every_error_shows_the_servers_exact_text_with_hebrew():
     assert "8000" in a.error_he(a.server_error_text(big)) and "14965" in a.error_he(a.server_error_text(big))
     text = a.ai_down_text("groq", "x", raw=big)
     assert "השגיאה מהשרת" in text and "Request too large" in text and "בעברית" in text
+
+
+def test_earlier_tool_results_go_again_in_short_and_are_noted(monkeypatch):
+    """Owner 22.11: a search plus a page read grew one answer to 58-74 thousand tokens — only the last round's results go whole."""
+    import bridge_direct as bd
+    sent = []
+    rounds = [{"choices": [{"message": {"tool_calls": [{"id": "1", "function": {"name": "bridge_call", "arguments": '{"name": "web_search", "args": {"q": "a"}}'}}]}}]},
+              {"choices": [{"message": {"tool_calls": [{"id": "2", "function": {"name": "bridge_call", "arguments": '{"name": "fetch_url", "args": {"url": "b"}}'}}]}}]},
+              {"choices": [{"finish_reason": "stop", "message": {"content": "סיימתי"}}]}]
+    monkeypatch.setattr(bd, "_post", lambda name, p, key, body, timeout: sent.append([dict(x) for x in body["messages"]]) or rounds.pop(0))
+    monkeypatch.setattr(bd, "_append", lambda *a, **k: None)
+    monkeypatch.setattr(bd, "call_tool", lambda name, tool, args, mcp: tool + ":" + "x" * 5000)
+    r = bd.run("px", {}, [""], "m", "", "שאלה")
+    third = sent[2]
+    tool_msgs = [x for x in third if x.get("role") == "tool"]
+    assert len(tool_msgs[0]["content"]) < 800 and "מקוצר" in tool_msgs[0]["content"], "the earlier result goes in short"
+    assert len(tool_msgs[1]["content"]) > 4000, "the last round's result goes whole"
+    assert len(r["tool_notes"]) == 2 and r["tool_notes"][0].startswith("web_search(")

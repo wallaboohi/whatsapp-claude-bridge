@@ -34,6 +34,7 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) yb-bridge/1.0"  # Groq answers 4
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 MAX_ROUNDS = 12
 OUT_CAP = 20000
+OLD_TOOL_CAP = 600  # owner 22.11: a tool result of an earlier round, sent again in short
 SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__", ".claude"}
 
 
@@ -696,7 +697,13 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         "conversation_and_message": len(user_text or ""),
         "tools": len(json.dumps(META_TOOLS, ensure_ascii=False))}})
     room_retry = False
+    notes, fresh_from = [], len(msgs)  # owner 22.11: what each tool found, in short (to the AI's memory and the session summary)
     for _ in range(MAX_ROUNDS):
+        # owner 22.11: tool results of earlier rounds go again in short — only the last round's are whole (a search plus a page read
+        # grew one answer to 58-74 thousand tokens on NVIDIA / Gemini)
+        for mm in msgs[:fresh_from]:
+            if mm.get("role") == "tool" and len(mm.get("content") or "") > OLD_TOOL_CAP:
+                mm["content"] = mm["content"][:OLD_TOOL_CAP] + f"\n[…מקוצר: {len(mm['content'])} תווים במקור; הפעל שוב את הכלי אם צריך את כולו]"
         # owner 22.11: no cap on the answer's room by default — a 2048 cap (meant for Groq's 8000 tokens a minute) let thinking models
         # spend it all on thinking and return nothing ("לא החזיר תשובה" 13 times on Kilo, 22.11). A provider that needs one sets
         # providers.json "max_tokens" (Groq).
@@ -722,7 +729,8 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
             if not text:
                 raise DirectError(0, f"empty answer: finish_reason={finish or '?'}, completion_tokens={u.get('completion_tokens')}, "
                                      f"thinking_chars={len(thinking)}" + (f", cap={body.get(field)}" if body.get(field) else ""))
-            return {"text": text, "in": tin, "out": tout, "tools": used}
+            return {"text": text, "in": tin, "out": tout, "tools": used, "tool_notes": notes}
+        fresh_from = len(msgs)
         msgs.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": calls})
         for c in calls:
             fn = (c.get("function") or {}).get("name", "")
@@ -758,6 +766,8 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
                 seen[sig] = res
             if fn == "bridge_call":
                 used.append(a.get("name", ""))
+                args_short = " ".join(json.dumps(a.get("args") or {}, ensure_ascii=False).split())[:120]
+                notes.append(f"{a.get('name', '')}({args_short}) → {' '.join(str(res).split())[:200]}")
                 _append(os.path.join(provider_dir(name), "tools.log"), {"at": _now(), "tool": a.get("name", ""), "ok": ok, "seconds": round(time.time() - t0, 1)})
             msgs.append({"role": "tool", "tool_call_id": c.get("id") or fn, "content": str(res)[:OUT_CAP]})
         if time.time() > end:
