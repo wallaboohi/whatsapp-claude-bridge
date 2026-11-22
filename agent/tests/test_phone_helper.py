@@ -43,3 +43,25 @@ def test_the_pack_has_four_whole_and_ten_short_and_writes_the_ai_memory(agent, m
     assert all(len(s) < 220 for s in short) and short[0].startswith("[10:06]")
     pack = mod.conversation_pack("x@g.us", name="px")  # the test's own empty database
     assert "אם צריך עוד הקשר" in pack
+
+
+def test_faults_reach_the_log_group_in_an_hourly_digest(agent, monkeypatch):
+    """Owner 22.11 (ACTION-PLAN 1.2): every fault written to the log reaches the bridge-log group; recurring ones are marked."""
+    mod, _ = agent
+    sent = []
+    monkeypatch.setattr(mod, "broadcast_system_notice", lambda t: sent.append(t))
+    mod._faults.clear()
+    mod._faults_prev.clear()
+    mod.log("live_steps save failed database is locked")
+    mod.log("live_steps save failed database is locked")
+    mod.log("scheduler error Traceback (most recent call last):")
+    mod.log("everything fine here")
+    mod.fault_digest()
+    assert "2×" in sent[-1] and "database is locked" in sent[-1] and "scheduler error" in sent[-1]
+    assert "everything fine" not in sent[-1]
+    mod.log("live_steps save failed database is locked")
+    mod.fault_digest()
+    assert "חוזרת" in sent[-1], "a fault that was in the previous digest is marked recurring"
+    n = len(sent)
+    mod.fault_digest()
+    assert len(sent) == n, "no faults, no message"

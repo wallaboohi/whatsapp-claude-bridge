@@ -112,6 +112,58 @@ def log(*a):
         pass
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(line + "\n")
+    if FAULT_RE.search(line):
+        _fault_note(line)
+
+
+# owner 22.11 (ACTION-PLAN 1.2): every fault written to agent.log reaches the bridge-log group — counted by kind, and once an hour
+# a short digest (kind, how many times, the last example, "חוזרת" when it was in the previous digest too)
+FAULT_RE = re.compile(r"(?i)\b(error|failed|traceback|exception|database is locked|timed out|could not be sent)\b")
+FAULT_SKIP_RE = re.compile(r"(?i)(no error|error translation failed|fault digest|usage unavailable)")
+_faults, _faults_lock, _faults_prev = {}, threading.Lock(), set()
+
+
+def _fault_kind(line):
+    """The kind of a fault line: its words without times, numbers, ids and paths (so the same fault counts as one)."""
+    t = re.sub(r"^\[[^\]]+\]\s*", "", line)
+    t = re.sub(r"[0-9a-f]{8,}|\d+|[A-Z]:\\\S+|\S+@\S+", "#", t)
+    return " ".join(t.split()[:7])[:90]
+
+
+def _fault_note(line):
+    if FAULT_SKIP_RE.search(line):
+        return
+    k = _fault_kind(line)
+    with _faults_lock:
+        f = _faults.setdefault(k, {"n": 0, "first": line[1:20]})
+        f["n"] += 1
+        f["last"] = line[:300]
+
+
+def fault_digest():
+    """The faults since the last digest, to the bridge-log group (nothing when there were none)."""
+    global _faults_prev
+    with _faults_lock:
+        items = sorted(_faults.items(), key=lambda kv: -kv[1]["n"])
+        _faults.clear()
+    if not items:
+        return ""
+    lines = [f"• {'🔁 חוזרת · ' if k in _faults_prev else ''}*{f['n']}×* {k}\n   _אחרונה: {f['last'][1:20]} {f['last'][22:180]}_"
+             for k, f in items[:12]]
+    _faults_prev = {k for k, _ in items}
+    text = f"🧯 *תקלות בשעה האחרונה ({sum(f['n'] for _, f in items)}):*\n" + "\n".join(lines) + \
+           (f"\n_ועוד {len(items) - 12} סוגים — agent/agent.log_" if len(items) > 12 else "")
+    try:
+        broadcast_system_notice(text)
+    except Exception as e:
+        print("fault digest send failed", e, flush=True)
+    return text
+
+
+def fault_digest_loop():
+    while True:
+        time.sleep(int(CFG.get("fault_digest_minutes", 60)) * 60)
+        fault_digest()
 
 
 _schema_lock = threading.Lock()
@@ -9349,12 +9401,12 @@ def read_aloud(chat, mid=None):
 
 
 def wheel_failure(message, error=None):
-    """Report wheel failures only to the owner's control chat, never to the other person's conversation."""
+    """Report wheel failures only to the bridge-log group (owner 22.11; before: the control chat), never to the other person's conversation."""
     if error:
         log("wheel failed", str(error)[:300])
     body = "🛞 " + message
     body = italic(body) if CFG.get("reply_italic", True) else body
-    if not send(PRIMARY, CFG["reply_prefix"] + body):
+    if not send(system_chat(), CFG["reply_prefix"] + body):
         log("wheel failure report could not be sent", message[:160])
 
 
@@ -14895,6 +14947,7 @@ if __name__ == "__main__":
     threading.Thread(target=report_restart, daemon=True).start()
     threading.Thread(target=report_auto_update, daemon=True).start()
     threading.Thread(target=lambda: (wait_bridge(300), report_watchdog_notice()), daemon=True).start()  # owner 18.11 23:58
+    threading.Thread(target=fault_digest_loop, daemon=True, name="fault-digest").start()  # owner 22.11: faults to the log group hourly
     try:
         cut = mark_interrupted()  # synchronous, before the dispatcher can mark anything 'running'
         if cut:
