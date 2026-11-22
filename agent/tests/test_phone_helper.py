@@ -176,3 +176,20 @@ def test_a_daily_budget_provider_near_its_quota_gets_the_90_percent_note(agent, 
     assert mod.meter_high("groq") == ("יומי", 92)
     monkeypatch.setattr(mod, "quota_used", lambda name: 50)
     assert mod.meter_high("groq") is None
+
+
+def test_the_supervision_records_the_owner_words_not_the_context(agent, monkeypatch, tmp_path):
+    """Bug found live 23.11 00:54: a run that joined another session got the pack under another heading; the log showed the context
+    and flagged 'forgot' from words of the context. Now: the owner's own message of the run."""
+    mod, _ = agent
+    monkeypatch.setattr(mod, "CONTINUITY_LOG", str(tmp_path / "c.jsonl"))
+    monkeypatch.setattr(mod, "SUPERVISION_LOG", str(tmp_path / "s.log"))
+    pack = "חלק מהשיחה הזו התנהל בלי הסשן הזה. זיכרון ארוך: ...\n\n---\nמה מזג האוויר?"
+    mod._ctx.owner_text = None
+    assert mod.owner_words(pack) == "מה מזג האוויר?"
+    mod._ctx.owner_text = "מה מזג האוויר?"
+    try:
+        assert not mod.note_continuity("gemini", "x@g.us", pack, "שמשי", [])["forgot"]
+        assert '"מה מזג האוויר?"' in mod.supervision_note("gemini", "m", "x@g.us", pack, {"tools": []})
+    finally:
+        mod._ctx.owner_text = None

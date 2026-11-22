@@ -2346,6 +2346,20 @@ CITE_RE = re.compile(r"(לפי (ה)?כלל|כלל (מס'?|מספר)?\s*\d+|כל�
 SOURCE_RE = re.compile(r"(agent/|\.md|כלל\s*\d+|bridge_rules\s*\d+|\[\d{4}-\d\d-\d\d)")
 
 
+def owner_words(prompt):
+    """The owner's own message of this run: from the command itself (_ctx.owner_text); else the part of the prompt after the last
+    context separator. Bug found live 23.11 00:54: a run that joined another session gets the pack with a different heading, so the
+    log showed the context ("חלק מהשיחה הזו התנהל...") and flagged 'forgot' from words of the context, not of the owner."""
+    own = getattr(_ctx, "owner_text", None)
+    if own:
+        return str(own)
+    p = str(prompt or "")
+    for sep in ("ההודעה הנוכחית (ענה עליה):", "\n\n---\n"):
+        if sep in p:
+            return p.split(sep)[-1]
+    return p
+
+
 def rule_source_for(answer, chat):
     """Owner 22.11 (ACTION-PLAN 7.4): an answer that speaks of a rule but names no source — the bridge finds the rule itself, by the
     words the answer shares with each rule of this conversation. '' when none fits well enough (never a guess)."""
@@ -2370,7 +2384,7 @@ def note_continuity(name, chat, question, answer, tools):
     whether the owner said it forgot, whether it cited a rule without opening one. Recurring forgetting (3 times a day, same AI, same
     reason) goes to the log group. /זיכרון shows it."""
     tools = list(tools or [])
-    q = str(question or "").split("ההודעה הנוכחית (ענה עליה):")[-1]
+    q = owner_words(question)
     opened = {"rules": any(t in ("bridge_rules", "read_file") for t in tools), "history": "history_search" in tools,
               "recent": "recent_messages" in tools}
     rec = {"at": dt.datetime.now().isoformat(timespec="seconds"), "provider": name, "chat": chat, "memory": provider_has_memory(name),
@@ -2403,7 +2417,7 @@ def supervision_note(name, model, chat, question, r=None, error=""):
     """Owner 22.11 (the memory supervision log, in the short log format, duplicates merged): who, when, for which of the owner's
     messages, what it opened / edited / ran, a failed process, a loop, a context too fat, stuck in the routing. One line a run."""
     r = r or {}
-    q = " ".join(str(question or "").split("ההודעה הנוכחית (ענה עליה):")[-1].split())[:70]
+    q = " ".join(owner_words(question).split())[:70]
     notes = list(r.get("tool_notes") or [])
     tools = list(r.get("tools") or [])
     opened = sorted({t for t in tools if t in ("bridge_rules", "bridge_tools", "read_file", "history_search", "recent_messages",
@@ -9443,6 +9457,7 @@ def run_command(row):
     _ctx.late_note = late_note(when)
     _ctx.failed_model = ""
     _ctx.cmd_id = cid
+    _ctx.owner_text = text  # owner 23.11: the supervision logs record his own words, never the context pack the AI got
     _ctx.automation_cmd = str(mid or "").startswith("att-")  # owner 15.11: Dolev's / Zion's messages (queued by the automation) may go to any free AI
     g = load_groups().get(chat) or {}
     parked = False

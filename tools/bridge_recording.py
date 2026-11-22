@@ -37,11 +37,17 @@ def gather(since):
     rep = {"since": since.isoformat(timespec="minutes"), "until": dt.datetime.now().isoformat(timespec="minutes")}
     # 1. the agent's log: fault kinds, AIs that did not answer, restarts
     faults, down, restarts = collections.Counter(), collections.Counter(), 0
+    now_iso = dt.datetime.now().isoformat(sep=" ", timespec="seconds")
     for lf in [os.path.join(AGENT, "agent.log.1"), os.path.join(AGENT, "agent.log")]:
         if not os.path.exists(lf):
             continue
+        at = ""
         for line in open(lf, encoding="utf-8", errors="replace"):
-            if line[1:20] < s_iso:
+            # a line without its own time (a traceback's lines) belongs to the line before it; a time in the future is a test's
+            # frozen clock that wrote into the real log (seen 13.11: "2026-12-31 23:59") — both bugs found 23.11
+            if re.match(r"^\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\]", line):
+                at = line[1:20]
+            if not at or at < s_iso or at > now_iso:
                 continue
             if "did not answer, no switch:" in line:
                 down[line.split("no switch:", 1)[1].strip()[:80]] += 1
