@@ -2256,19 +2256,24 @@ def live_valid_model(name, model, force=False):
     return model
 
 
-def _merge_models(p, live):
+def _merge_models(p, live, name=""):
     """(list, added, removed) in the owner's order: the models that still exist stay where they were, new ones go last.
     A provider whose own catalog is the whole truth (OpenCode, Ollama, OpenRouter free) gets the new models too; for the
     others (Groq, Gemini, NVIDIA...) that catalog also lists speech, TTS and embedding models, so only gone ones are dropped."""
     old = [str(m) for m in (p.get("models") or []) if m]
-    keep = [m for m in old if m in live]
+    # owner 22.11: a non-chat model already on the list leaves it too, and so does a model the provider still lists but answered
+    # "not found" (404) for — NVIDIA's gemma-3-4b-it. It comes back when it answers again (model_failed is cleared then).
+    gone404 = lambda m: bool(name) and str(kv_get(f"model_failed:{name}:{m}") or "").startswith("404")
+    chat = lambda m: not any(w in m.lower() for w in NOT_CHAT) and not gone404(m)
+    keep = [m for m in old if m in live and chat(m)]
+    live = [m for m in live if chat(m)]
     # owner 21.11 15:10: the bridge numbers the models from the provider's own list at connection and adds them all; it keeps no
     # registry of its own that goes stale. The configured models (providers.json) only say which come first.
     added = [m for m in live if m not in old and not any(w in m.lower() for w in NOT_CHAT)]
     if old and live and not keep:  # never empty a provider's list because its names are written differently
         log("model catalog mismatch: none of the configured models is in the provider's list, kept first", p.get("short") or "",
             old[:3], live[:3])
-        return (old + added)[:int(CFG.get("model_catalog_max", 60))], added, []
+        return ([m for m in old if not any(w in m.lower() for w in NOT_CHAT)] + added)[:int(CFG.get("model_catalog_max", 60))], added, []
     return (keep + added)[:int(CFG.get("model_catalog_max", 60))], added, [m for m in old if m not in live]
 
 
@@ -2278,7 +2283,7 @@ def live_ordered(name):
     live = live_models(name)
     if not live:
         return list(p.get("models") or [])
-    return _merge_models(p, live)[0]
+    return _merge_models(p, live, name)[0]
 
 
 def sync_models(name, force=False):
@@ -2291,7 +2296,7 @@ def sync_models(name, force=False):
     if not live:
         return {"added": [], "removed": [], "models": list(p.get("models") or [])}
     old = [str(m) for m in (p.get("models") or []) if m]
-    new, added, removed = _merge_models(p, live)
+    new, added, removed = _merge_models(p, live, name)
     default = p.get("model")
     new_default = default if default in new else (new[0] if new else default)
     if new == old and new_default == default:
@@ -3339,9 +3344,10 @@ def switch_provider(name, model=None, chat=None):
 def _switch_provider(name, model=None, chat=None):
     """Set the computer provider, or one conversation's provider, if it answers now."""
     ps = providers()
+    synced = {}
     if name in ps:  # owner 20.11 11:57: entering a provider refreshes its model list from the provider itself
         try:
-            sync_models(name)
+            synced = sync_models(name) or {}
         except Exception as e:
             log("model catalog sync failed", name, str(e)[:120])
     c = provider_check(name, model)
@@ -3383,7 +3389,18 @@ def _switch_provider(name, model=None, chat=None):
     details = (f"\n\n{RLM}*המודלים כאן* (הפקודה בתחילת כל שורה):\n" + "\n".join(mlines) if mlines else "\nהספק מביא מודל משלו.") + routing_note(name) + f"\nפקודות: {' '.join(provider_switch_words(name))}"
     return ((f"✅ ספק {scope}: *{ps[name]['label']}*" + (f" · מודל {cm or ps[name].get('model')}" if name != "claude" and (cm or ps[name].get('model')) else "")
             + (". חזרה לספק המחשב: /ספק כאן איפוס" if chat else ". כל השיחות עוברות דרכו מההודעה הבאה (חוץ מקבוצות עם ספק משלהן). חזרה: /ספק מחשב claude"))
-            + answered + details) + tried_he(c.get("tried"), c.get("working") if c.get("tried") else None)
+            + answered + models_update_he(synced) + details) + tried_he(c.get("tried"), c.get("working") if c.get("tried") else None)
+
+
+def models_update_he(synced):
+    """Owner 22.11: the model list was refreshed from the provider on entering it — say what changed (the numbers follow the new list)."""
+    added, removed = list(synced.get("added") or []), list(synced.get("removed") or [])
+    if not added and not removed:
+        return ""
+    short = lambda ms: ", ".join(_model_name_he(m) for m in ms[:6]) + (f" ועוד {len(ms) - 6}" if len(ms) > 6 else "")
+    return (f"\n{RLM}🔄 *רשימת המודלים עודכנה מהספק:*" + (f" נוספו {len(added)} ({short(added)})" if added else "")
+            + (";" if added and removed else "") + (f" ירדו {len(removed)} ({short(removed)})" if removed else "")
+            + ". המספרים למטה לפי הרשימה החדשה.")
 
 
 def effective_model(model):
@@ -3707,7 +3724,9 @@ def model_desc(m):
 TIER_HE = {1: "קלה", 2: "רגילה", 3: "מורכבת"}
 CODE_WORDS = ("קוד", "סקריפט", "פונקציה", "באג", "python", "agent.py", "קומפיל", "גיט", "regex", "sql", "תקן את", "refactor")
 NOT_CHAT = ("detector", "embed", "guard", "rerank", "whisper", "tts", "video", "image", "moderation", "audio", "orpheus", "speech",
-            "transcri", "aqa", "robotics", "computer-use", "lyria", "veo", "gliner")  # owner 21.11: the live lists also hold these
+            "transcri", "aqa", "robotics", "computer-use", "lyria", "veo", "gliner",  # owner 21.11: the live lists also hold these
+            "bge-", "/bge", "e5-", "gte-", "nomic-", "parakeet", "-asr", "ocr", "flux", "stable-diffusion", "sdxl", "seedance",
+            "kling", "-pii", "music", "voxtral", "-live")  # owner 22.11: Gonka's BAAI/bge-m3 (embeddings) reached the chat list
 _MODEL_LIST_CACHE = {}
 
 
@@ -5935,7 +5954,8 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             # one (same provider), instead of the owner sending it again (gemini-2.5-pro 404 four times, 18:00; a 503 / 429 that passed
             # half a minute later)
             if not probe:  # owner 22.11: auto does not pick it again until it answers (never removed from the list)
-                kv_set(f"model_failed:{name}:{m}", dt.datetime.now().isoformat(timespec="seconds"))
+                # "404:" = the provider said the model does not exist: it also leaves the list and the commands (_merge_models)
+                kv_set(f"model_failed:{name}:{m}", ("404:" if e.code == 404 else "") + dt.datetime.now().isoformat(timespec="seconds"))
             fallback = live_valid_model(name, last_good_model(name, p))
             if not fallback or fallback == m or probe or bd.exhausted_until(name, fallback, len(keys)):
                 raise

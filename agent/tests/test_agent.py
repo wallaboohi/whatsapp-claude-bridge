@@ -3485,3 +3485,17 @@ def test_auto_model_picks_only_models_that_answer(agent, monkeypatch):
     assert mod.auto_model("px", "מה השעה") == "big-m3", "a model that failed waits until it answers"
     mod.kv_set("model_failed:px:small-4b", "")
     assert mod.auto_model("px", "מה השעה") == "small-4b"
+
+
+def test_the_model_list_holds_only_chat_models_that_exist(agent):
+    """Owner 22.11: no inactive model anywhere — Gonka's bge-m3 (embeddings) reached the list, NVIDIA's gemma-3-4b-it answered 404."""
+    mod, _ = agent
+    p = {"models": ["chat-a", "BAAI/bge-m3", "gone-404"]}
+    live = ["chat-a", "BAAI/bge-m3", "gone-404", "chat-new"]
+    mod.kv_set("model_failed:px:gone-404", "404:2026-11-22T00:44:06")
+    new, added, removed = mod._merge_models(p, live, "px")
+    assert new == ["chat-a", "chat-new"] and added == ["chat-new"] and set(removed) == {"BAAI/bge-m3", "gone-404"}
+    mod.kv_set("model_failed:px:gone-404", "")  # it answered again: back on the list
+    assert "gone-404" in mod._merge_models(p, live, "px")[0]
+    note = mod.models_update_he({"added": added, "removed": removed})
+    assert "נוספו 1" in note and "ירדו 2" in note and mod.models_update_he({}) == ""
