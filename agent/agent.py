@@ -9316,19 +9316,12 @@ def fire_icons(chat, mid):
         log("fire: message not found", chat, mid)
         tell("לא מצאתי את ההודעה שסימנת, לא שיניתי כלום.")
         return
-    if not r[1]:
-        log("fire: not the owner's message", chat, mid)
-        if not control:
-            tell("ה-🔥 היה על הודעה של מישהו אחר. אייקונים נוספים רק להודעות שלך (את שלו אי אפשר לערוך), אז נשאר כתגובה רגילה.")
-        return
-    if r[2] or not (r[0] or "").strip():
-        if not control:
-            tell("🔥 מוסיף אייקונים רק להודעת טקסט, לא להקלטה/תמונה/קובץ.")
+    mine = bool(r[1])  # owner 22.11: no limits - someone else's message can't be edited, so the iconized text comes as a copy
+    if not (r[0] or "").strip():
+        log("fire: nothing to iconize (no text)", chat, mid)
+        tell("אין בהודעה טקסט להוסיף לו אייקונים (הקלטה/תמונה/קובץ בלי כיתוב).")
         return
     content, ts = r[0], r[3]
-    prefix = (CFG.get("reply_prefix") or "🤖").strip()
-    if content.lstrip().startswith(prefix):
-        return
     try:
         new = emoji_icons.iconize(content, ai=fire_ai)
     except Exception as e:
@@ -9340,7 +9333,9 @@ def fire_icons(chat, mid):
         return
     age = message_age(ts)
     why = "עברו יותר מ-15 דקות, ווצאפ כבר לא מאפשר לערוך אותה"
-    if age is None or age < FIRE_EDIT_WINDOW:
+    if not mine:
+        why = "ההודעה של מישהו אחר ולא ניתן לערוך אותה"
+    if mine and (age is None or age < FIRE_EDIT_WINDOW):
         _fire_recent[(chat, mid)] = time.time()
         try:
             res = bridge("/edit_message", {"jid": chat, "id": mid, "text": new}, timeout=30)
