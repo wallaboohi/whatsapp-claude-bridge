@@ -444,3 +444,15 @@ def test_the_session_summary_survives_a_thinking_model(monkeypatch):
                {"choices": [{"finish_reason": "stop", "message": {"content": "תקציר"}}]}]
     monkeypatch.setattr(bd, "_post", lambda name, p, key, body, timeout: sent.append(body["max_tokens"]) or answers.pop(0))
     assert bd.summarize("px", {}, "", "m", "שיחה") == "תקציר" and sent == [1600, 6400]
+
+
+def test_template_tokens_are_no_answer_and_a_length_stop_without_a_cap_retries_with_room(monkeypatch):
+    """Owner 23.11 (routing test, Cloudflare): '<|start|>assistant' as the whole answer; completion_tokens=256 (its own default)."""
+    import bridge_direct as bd
+    sent = []
+    answers = [{"choices": [{"finish_reason": "length", "message": {"content": "<|start|>assistant"}}]},
+               {"choices": [{"finish_reason": "stop", "message": {"content": "<|channel|>final תשובה"}}]}]
+    monkeypatch.setattr(bd, "_post", lambda name, p, key, body, timeout: sent.append(body.get("max_tokens")) or answers.pop(0))
+    monkeypatch.setattr(bd, "_append", lambda *a, **k: None)
+    r = bd.run("px", {}, [""], "m", "", "שאלה")
+    assert r["text"] == "תשובה" and sent == [None, 8192]

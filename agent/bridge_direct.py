@@ -922,6 +922,8 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         cap = int(p.get("max_tokens") or 0)
         if cap:
             body[field] = cap * (4 if room_retry else 1)
+        elif room_retry:  # owner 23.11 (routing test: Cloudflare's own default is 256 tokens; the retry without a cap sent the same)
+            body[field] = 8192
         out = _post(name, p, key, body, timeout=max(30, min(300, end - time.time())))
         u = out.get("usage") or {}
         tin, tout = tin + (u.get("prompt_tokens") or 0), tout + (u.get("completion_tokens") or 0)
@@ -930,7 +932,9 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         m = ch.get("message") or {}
         calls = m.get("tool_calls") or []
         if not calls:
-            text = (m.get("content") or "").strip()
+            # owner 23.11 (routing test: Cloudflare gpt-oss answered "<|start|>assistant" — the model's own template tokens): they
+            # are removed; nothing left = an empty answer (and the retry below)
+            text = re.sub(r"<\|[a-z_]+\|>(assistant|user|system|analysis|final|commentary)?", "", m.get("content") or "").strip()
             thinking = (m.get("reasoning_content") or m.get("reasoning") or "").strip()
             finish = ch.get("finish_reason") or ""
             if not text and finish == "length" and not room_retry:
