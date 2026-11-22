@@ -19,6 +19,7 @@ import importlib.util
 import wa_format  # WhatsApp formatting tools (owner 17.11)
 import emoji_icons  # 🔥 = emoji icons in the owner's own message (owner 18.11)
 import asks  # owner 19.11 21:14: what the owner raised and is not yet in the code
+import glob
 import hashlib
 import json
 import re
@@ -6072,6 +6073,7 @@ def _run_cli(name, p, prompt, model, append, chat, on_stage, timeout):
         log("cli resume switched off for", name)
         sess = None
     if (res.get("result") or "").strip() and not getattr(_ctx, "probe", False):
+        history_note(name, model, chat, prompt, res.get("result") or "")  # owner 22.11: the long-term memory on drive Y
         # owner 21.11 19:00: a CLI's own session also ends (daily, or after session_max_runs); its summary is written every 14 answers
         note_answer_for_summary(chat, name, p, model, summarizer=lambda text: (_run_cli_core(
             name, p, _cli_summary_prompt() + "\n\n" + text, model, None, chat, None, 300, None) or {}).get("result", "").strip())
@@ -6207,7 +6209,8 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             m = alt
     system = "" if probe else ((group_prompt(chat) or "") + "\n\n" + HEBREW_RULE).strip()
     # owner 22.11: the bridge's own tools follow this conversation's automations (draft_message adds 🤖 and the signature by itself)
-    bd.CTX.update(chat=chat or PRIMARY, automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []))
+    bd.CTX.update(chat=chat or PRIMARY, automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []),
+                  provider=name, history_dir=CFG.get("history_dir") or "")
     user = (prompt if probe else conversation_pack(chat or PRIMARY, name=name) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt + HEBREW_TAIL)
     if on_stage:
         on_stage(f"🧠 {AI_HE.get(name) or p.get('short') or name} חושב", "")
@@ -6252,6 +6255,7 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
                     f.write("".join(f"🔧 [{dt.datetime.now():%d.%m %H:%M}] {t}\n" for t in r["tool_notes"][-8:]))
             except OSError as e:
                 log("memory tools note failed", name, e)
+        history_note(name, m, chat or PRIMARY, prompt, r["text"], r.get("tool_notes"))  # owner 22.11: long-term memory on Y
         try:  # owner 22.11 (ACTION-PLAN 3.1): the token measurement of this answer
             _ctx.pack_parts = dict(getattr(_ctx, "pack_parts", {}) or {}, **(r.get("sizes") or {}))
             note_tokens(name, m, chat or PRIMARY, r)
@@ -14636,6 +14640,48 @@ def morning_summary():
         _ctx.chat = None
 
 
+_y_down_told = {"at": 0.0}
+
+
+def history_note(name, model, chat, question, answer, tools=None):
+    """Owner 22.11 (CONTINUITY-SPEC part B): the owner's message and this AI's answer into its long-term memory on drive Y, at once,
+    filed by date with topics and the path of the session summary. Drive Y missing: the log group is told (once an hour)."""
+    import history
+    base = CFG.get("history_dir") or history.DEFAULT_ROOT
+    try:
+        title = chat_title(chat) if chat and chat != PRIMARY else "קבוצת הבקרה"
+        summary = os.path.relpath(handoff_path(chat), ROOT).replace("\\", "/")
+        q = re.sub(r"\s+", " ", str(question or "")).strip()
+        q = q.split("ההודעה הנוכחית (ענה עליה):")[-1].strip()[:4000]  # only the owner's own words, not the context pack
+        ok = history.record(name, chat, title, "יקיר", q, model, summary, base=base)
+        if ok:
+            history.record(name, chat, title, prov_short(name), answer, model, summary, tools=list(tools or [])[:8], base=base)
+            return True
+    except Exception as e:
+        log("history note failed", name, e)
+    if time.time() - _y_down_told["at"] > 3600:
+        _y_down_told["at"] = time.time()
+        broadcast_system_notice(f"⚠️ כונן Y ומנגנון ההקשר המתמשך לא זמינים כרגע ({base}) — ההיסטוריה של הבינות לא נשמרת. "
+                                "צריך לבדוק מה קרה לכונן.")
+    return False
+
+
+def history_quota_check():
+    """Daily: each AI's folder on Y within its quota (300 GB); when full, the oldest days leave and the log group is told."""
+    import history
+    base = CFG.get("history_dir") or history.DEFAULT_ROOT
+    quota = float(CFG.get("history_quota_gb", history.QUOTA_GB))
+    for d in glob.glob(os.path.join(base, "*")):
+        name = os.path.basename(d)
+        if not os.path.isdir(d) or name.startswith((".", "_")):
+            continue
+        removed = history.enforce_quota(name, quota, base=base)
+        if removed:
+            days = [os.path.splitext(os.path.relpath(f, os.path.join(d, "journal")))[0].replace("\\", "/") for f in removed]
+            broadcast_system_notice(f"🗄️ תיקיית ההיסטוריה של *{prov_short(name)}* בכונן Y התמלאה ({quota:.0f}GB): "
+                                    f"הוסרו הימים הישנים ביותר {days[0]}–{days[-1]} ({len(days)} ימים).")
+
+
 def direct_once(prompt, timeout=120):
     """Owner 22.11: one plain request (no tools, no session) to a provider of the bridge's own direct path that answered lately —
     for the bridge's own small AI jobs (the morning summary). Never Claude Code. None when none answered."""
@@ -15019,6 +15065,7 @@ def scheduler():
                          (CFG.get("day_sync_time", "23:15"), "day_sync", day_sync),
                          (CFG.get("auto_release_time", "23:30"), "auto_release", auto_release),
                          (CFG.get("nas_backup_check_time", "08:05"), "nas_backup_check", nas_backup_check),
+                         (CFG.get("history_quota_time", "03:40"), "history_quota", history_quota_check),
                          (CFG.get("auto_update_time", "23:50"), "auto_update", auto_update),
                          (CFG.get("monthly_jobs_time", "02:00"), "monthly_jobs", monthly_jobs),
                          (CFG.get("health_report_time", "08:00"), "weekly_health", weekly_health),

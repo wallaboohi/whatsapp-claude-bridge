@@ -343,7 +343,26 @@ def tool_draft_message(to, text, quoted_message_id=""):
             f"לאישור בכרטיס בקבוצה:\n{msg}")
 
 
+def tool_history_search(query="", topic="", chat="", since="", until="", limit=15, provider=""):
+    """Owner 22.11 (long-term memory on drive Y): this AI's own history — words, topic, conversation, dates (YYYY-MM-DD)."""
+    import history
+    who = provider or CTX.get("provider") or ""
+    base = CTX.get("history_dir") or history.DEFAULT_ROOT
+    if not history.available(base):
+        return "כונן Y ומנגנון ההקשר המתמשך לא זמינים לספק הזה כרגע — צריך לבדוק מה קרה לכונן. כתוב זאת ליקיר."
+    rows = history.search(who, query, topic, chat, since, until, int(limit or 15), base=base)
+    if not rows:
+        return "לא נמצא בהיסטוריה. נסה מילים אחרות, נושא, או טווח תאריכים רחב יותר."
+    return "\n".join(f"[{r['at'][:16].replace('T', ' ')}] {r['chat']} · {r['who']}: {r['text'][:400]}"
+                     + (f"\n   נושאים: {r['topics']}" if r["topics"] else "") + (f" · תקציר הסשן: {r['summary']}" if r["summary"] else "")
+                     for r in rows)
+
+
 BRIDGE_TOOLS = {
+    "history_search": (tool_history_search, "Your long-term memory (drive Y): every message of the owner and every answer of yours, "
+                       "searched by words, topic, conversation and dates (YYYY-MM-DD). Use it when the owner says 'תזכר', 'שכחת', "
+                       "'אמרתי לך', 'פנה לזיכרון ארוך הטווח' or refers to something earlier.",
+                       _schema({"query": S, "topic": S, "chat": S, "since": S, "until": S, "limit": {"type": "integer"}})),
     "draft_message": (tool_draft_message, "Message to a person or another group = a draft for the owner's approval. Give only `to` (phone with "
                       "country code, or a group JID / name) and `text`; the bridge itself adds this conversation's automation rules "
                       "(🤖 opening, signature) and creates the draft card. Never write the signature yourself.",
@@ -522,6 +541,9 @@ def connection_text(provider):
             # owner 22.11 (מנגנון ההקשר המתמשך): the AI must always know where its continuing context lives
             f"הודעה לאדם או לקבוצה אחרת = טיוטה לאישור יקיר: רק bridge_call draft_message עם to ו-text — הגשר מוסיף בעצמו את "
             f"עיצוב האוטומציה של השיחה (🤖, חתימה) ויוצר את כרטיס הטיוטה; אל תכתוב חתימה בעצמך ואל תמציא נוסח. "
+            f"יש לך זיכרון טווח קצר (תקציר הסשן והזיכרון שלך, למטה) וזיכרון טווח ארוך (כל ההיסטוריה שלך בכונן Y): "
+            f"כשיקיר כותב 'תזכר', 'שכחת', 'אמרתי לך', 'פנה לזיכרון ארוך הטווח' או מפנה למשהו קודם — חפש עם bridge_call "
+            f"history_search לפי מילים, נושא, קבוצה וזמן, לפני שאתה עונה. "
             f"ההקשר המתמשך שלך בקבצים (קרא עם bridge_call read_file כשצריך): תקציר הסשן של כל שיחה ב-agent/home/handoff*.md "
             f"(פתוח לכל ספק); הזיכרון שלך — ההודעות המכווצות ומה שהכלים מצאו — ב-{rel}/memory/; ארגז הכלים שלך ב-{rel}/tools/. "
             f"הנתיבים המדויקים של השיחה הנוכחית כתובים בסוף ההקשר. אם קובץ לא נמצא או לא נפתח — כתוב זאת בתשובה, אל תנחש.")
