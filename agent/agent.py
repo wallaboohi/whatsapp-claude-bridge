@@ -2398,8 +2398,11 @@ def owner_words(prompt):
 def rule_source_for(answer, chat):
     """Owner 22.11 (ACTION-PLAN 7.4): an answer that speaks of a rule but names no source — the bridge finds the rule itself, by the
     words the answer shares with each rule of this conversation. '' when none fits well enough (never a guess)."""
+    # Owner 23.11 (routing test 01:10: Gemini named the right rule from the table of contents, did not open it, and invented the
+    # signature — and this function then added "📎 מקור" to the invention): the quotes of an answer that did not open the rule are
+    # checked against the rule itself. A quote that is not in the rule: a warning and the rule's real wording, never a source line.
     import bridge_direct as bd
-    if not CITE_RE.search(answer or "") or SOURCE_RE.search(answer or ""):
+    if not CITE_RE.search(answer or ""):
         return ""
     always, items = bd.split_rules(group_prompt(chat) or "")
     rules = bd.split_rules_all(always) + list(items)
@@ -2408,8 +2411,17 @@ def rule_source_for(answer, chat):
     for i, (title, body) in enumerate(rules, 1):
         n = len(words & set(re.findall(r"[֐-׿A-Za-z]{4,}", body)))
         if n > best_n:
-            best, best_n = (i, title), n
+            best, best_n = (i, title, body), n
     if not best or best_n < 4:
+        return ""
+    norm = lambda s: re.sub(r"[^֐-׿A-Za-z0-9]", "", s or "")
+    quotes = [q for q in re.findall(r"[\"“”״]([^\"“”״\n]{8,300})[\"“”״]", answer) if norm(q)]
+    wrong = [q for q in quotes if norm(q) not in norm(best[2])]
+    if wrong:
+        text = re.sub(r"^\s*-\s*\*[^*]*\*\s*", "", best[2]).strip()
+        return (f"\n\n⚠️ _הגשר: הציטוט \"{wrong[0][:80]}\" לא מופיע בכלל — הבינה לא פתחה אותו._\n"
+                f"📎 _נוסח הכלל \"{best[1][:70]}\" (מהגשר):_ {text[:500]}")
+    if SOURCE_RE.search(answer or ""):
         return ""
     return f"\n\n📎 _מקור: {best[1][:90]} (כללי השיחה, bridge_rules)_"
 

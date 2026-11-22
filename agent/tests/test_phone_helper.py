@@ -248,3 +248,16 @@ def test_the_claude_meter_backs_off_on_429_and_keeps_the_last_good_value(agent, 
     assert mod.claude_usage(max_age=0)["five_hour"]["utilization"] == 40
     assert calls == ["ok", "429"], "no second request within the back-off"
     assert sum("unavailable" in l for l in logged) == 1
+
+
+def test_an_invented_quote_of_a_rule_gets_a_warning_and_the_real_rule_not_a_source(agent, monkeypatch):
+    """Owner 23.11 (routing test 01:10, Gemini): it named the right rule, did not open it, invented the signature — and got '📎 מקור'."""
+    mod, _ = agent
+    rules = ("- *חתימת טיוטות מקטע D (יקיר 15.11):* החתימה מצורפת רק להודעות ולטיוטות שיוצאות דרך אוטומציית מקטע D:\n"
+             "  בנחת, בנועם, בשלווה ובאהבת הבריאות 🙏\n")
+    monkeypatch.setattr(mod, "group_prompt", lambda chat: rules)
+    bad = 'לפי הכלל, החתימה לטיוטות שיוצאות דרך אוטומציית מקטע D היא: "תודה על שיתוף הפעולה, מערכת האוטומציה" (כלל מס\' 4).'
+    out = mod.rule_source_for(bad, "x@g.us")
+    assert "⚠️" in out and "לא מופיע בכלל" in out and "בנחת, בנועם" in out and "📎 _מקור" not in out
+    good = 'לפי הכלל, החתימה לטיוטות שיוצאות דרך אוטומציית מקטע D היא "בנחת, בנועם, בשלווה ובאהבת הבריאות".'
+    assert "📎 _מקור" in mod.rule_source_for(good, "x@g.us")
