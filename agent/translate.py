@@ -114,27 +114,56 @@ def mymemory(text, email=""):
     return " ".join(out)
 
 
+def problems(src, out):
+    """Owner 22.11: a translation the bridge itself finds wrong (software, no AI) — [] when it looks fine."""
+    found = []
+    words = re.findall(r"\w+", out)
+    if any(words[i] == words[i + 1] == words[i + 2] for i in range(len(words) - 2)):
+        found.append("מילה חוזרת")
+    bare = _KEEP.sub("", out)
+    letters = [c for c in bare if c.isalpha()]
+    latin = sum(1 for c in letters if c.isascii())
+    if letters and latin / len(letters) > 0.3:
+        found.append("נשארה אנגלית")
+    ratio = len(out) / max(1, len(src))
+    if ratio < 0.35 or ratio > 2.5:
+        found.append("אורך לא סביר")
+    return found
+
+
 def to_hebrew(text, model_dir=None, provider=None, email="", log=None):
-    """(Hebrew, engine) — the first engine of the chain that answers; ("", "") when none did. provider(text) -> str is optional."""
+    """(Hebrew, engine). Owner 22.11: the remote translation server first (fastest and smartest), then a provider of the bridge's
+    direct path, then the model on this computer. Every translation is checked by the bridge itself (problems()); when one looks
+    wrong, the next engine translates too and the better of the two is kept. ("", "") when none answered."""
     text = (text or "").strip()
     if not text:
         return "", ""
     if text in _cache:
         return _cache[text]
-    for name, fn in (("מודל במחשב", lambda: local(text, model_dir)), ("MyMemory", lambda: mymemory(text, email)),
-                     ("ספק", lambda: provider(text) if provider else "")):
+    best = None  # (number of problems, text, engine)
+    for name, fn in (("MyMemory", lambda: mymemory(text, email)), ("ספק", lambda: provider(text) if provider else ""),
+                     ("מודל במחשב", lambda: local(text, model_dir))):
         try:
             out = (fn() or "").strip()
         except Exception as e:  # the next engine
             if log:
                 log("translate", name, "failed:", str(e)[:160])
             continue
-        if out and _hebrew_share(out) >= 0.35:
-            if len(_cache) > 500:
-                _cache.clear()
-            _cache[text] = (out, name)
-            return out, name
-    return "", ""
+        if not out or _hebrew_share(out) < 0.35:
+            continue
+        bad = problems(text, out)
+        if best is None or len(bad) < best[0]:
+            best = (len(bad), out, name)
+        if not bad:
+            break
+        if log:
+            log("translate", name, "looks wrong:", ", ".join(bad), "— trying the next engine too")
+    if not best:
+        return "", ""
+    if len(_cache) > 500:
+        _cache.clear()
+    _cache[text] = (best[1], best[2])
+    return best[1], best[2]
 
 
 def _hebrew_share(t):

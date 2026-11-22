@@ -331,9 +331,13 @@ def test_the_translation_tool_chain_never_needs_claude_code(monkeypatch):
     tr._cache.clear()
     monkeypatch.setattr(tr, "local", lambda text, model_dir=None: (_ for _ in ()).throw(RuntimeError("no model")))
     monkeypatch.setattr(tr, "mymemory", lambda text, email="": "שלום עולם")
-    assert tr.to_hebrew("hello world") == ("שלום עולם", "MyMemory")
+    assert tr.to_hebrew("hello world") == ("שלום עולם", "MyMemory"), "owner 22.11: the remote server first"
     tr._cache.clear()
     monkeypatch.setattr(tr, "mymemory", lambda text, email="": (_ for _ in ()).throw(RuntimeError("quota")))
     assert tr.to_hebrew("hello world", provider=lambda t: "שלום לעולם") == ("שלום לעולם", "ספק")
     tr._cache.clear()
+    monkeypatch.setattr(tr, "mymemory", lambda text, email="": "שלום שלום שלום עולם")  # looks wrong: the next engine translates too
+    assert tr.to_hebrew("hello world", provider=lambda t: "שלום עולם") == ("שלום עולם", "ספק"), "the better of the two"
+    tr._cache.clear()
+    monkeypatch.setattr(tr, "mymemory", lambda text, email="": (_ for _ in ()).throw(RuntimeError("quota")))
     assert tr.to_hebrew("hello world") == ("", ""), "nothing answered: empty, never English passed off as Hebrew"
