@@ -5395,6 +5395,45 @@ def pack_speaker(text, mine):
 PACK_FULL, PACK_SHORT = 4, 10  # owner 22.11: the last 4 exchanges in full, the 10 before them compressed
 
 
+def provider_has_memory(name):
+    """Owner 22.11: does this AI remember between messages by itself? Only a session that goes on (Claude Code, Claude work,
+    a CLI that resumes, an app that keeps its window); the direct path and the CLIs that start fresh remember nothing — the bridge
+    is their only memory. Decided from the provider's own settings, never from what the AI says about itself."""
+    p = providers().get(name) or {}
+    kind = p.get("kind")
+    if kind in ("claude", "claude-remote", "desktop-app"):
+        return True
+    if kind == "cli":
+        return bool((p.get("cli") or {}).get("resume")) and not kv_get("cli_resume_off:" + name)
+    return False
+
+
+def bridge_map_text(name, chat):
+    """Owner 22.11 (מנגנון ההקשר המתמשך): the routing at the end of every context — the bridge's fixed base, this AI's kind of memory,
+    the 30-message pool (15 here, 15 by recent_messages, older in the Y history), and the path of every file it may need."""
+    rel = lambda pth: os.path.relpath(pth, ROOT).replace("\\", "/")
+    mem = provider_has_memory(name) if name else False
+    lines = ["מפת הגשר (מנגנון ההקשר המתמשך) — כל מה שתצטרך, עם נתיבים; אל תחפש בעצמך ואל תנחש:",
+             "• הבסיס הקבוע: הגשר הוא תוכנה עצמאית של יקיר ולא תלוי באף ספק; הכל עובד ברמת התוכנה, ומה שאתה בונה — כלים, "
+             "אוטומציות, תיקונים — אתה בונה ישירות לתוך הגשר (save_tool / write_file), כדי שיעבוד גם בלעדיך.",
+             ("• הזיכרון שלך: יש לך זיכרון סשן משלך. הסשן מתאפס אחרי 15 ריצות ומתחיל מהתקציר שהגשר בנה לך."
+              if mem else
+              "• הזיכרון שלך: אין לך זיכרון בין הודעות — הגשר הוא הזיכרון שלך. **חובה לפני כל דבר:** כללי הבסיס של הגשר "
+              "(למעלה, ומלאים ב-agent/home/bridge_rules.md), ותוכן העניינים של כל ההוראות והכללים (למעלה)."),
+             "• 30 ההודעות האחרונות: 15 כאן (תקציר הסשן, 10 מכווצות, 4 במלואן); 15 שלפניהן — bridge_call recent_messages; "
+             "ישנות יותר — bridge_call history_search (זיכרון טווח ארוך בכונן Y, לפי ספק וקבוצה; כל הודעה נשמרת שם מיד).",
+             f"• תקציר הסשן: {rel(handoff_path(chat))}"]
+    if name:
+        lines.append(f"• הזיכרון שלך לשיחה הזו (10 מכווצות + מה שהכלים מצאו): {rel(memory_file(name, chat))}")
+        import bridge_direct as bd
+        lines.append(f"• ארגז הכלים שלך (לשמור כלים ולהשתמש בהם): {rel(bd.toolbox_dir(name))}")
+    lines += ["• כללי הבסיס של כל הגשר: agent/home/bridge_rules.md · כללי השיחה הזו: bridge_rules <מספר> מתוכן העניינים",
+              "• הידע המשותף לכל בינה: agent/home/AI-KNOWLEDGE.md · מפת המערכת: agent/home/SYSTEM-MAP.md · מחשבים: agent/home/MACHINES.md",
+              "• הודעה לאדם או לקבוצה אחרת: bridge_call draft_message (הגשר מעצב וחותם לבד)",
+              "• ציטוט: כל טענה על הגשר או על הקבצים — עם מקור (מספר כלל או נתיב). לא מצאת — כתוב 'לא נמצא', אל תמציא."]
+    return "\n".join(lines)
+
+
 def memory_dir(name):
     """Owner 22.11: each AI's memory folder, next to its tools folder (agent/providers/<name>/memory)."""
     import bridge_direct as bd
@@ -5495,12 +5534,10 @@ def conversation_pack(chat, n=None, name=None):
                          + "\n".join(f"• {tidy(t)[:200]}" for t in others[:5]))
     except Exception as e:
         log("running-elsewhere note failed", e)
-    rel = lambda pth: os.path.relpath(pth, ROOT).replace("\\", "/")
-    try:  # owner 22.11: the exact files of this conversation's continuing context
-        files = [f"תקציר הסשן: {rel(handoff_path(chat))}"] + ([f"הזיכרון שלך לשיחה הזו: {rel(memory_file(name, chat))}"] if name else [])
-        parts.append("קבצי ההקשר המתמשך של השיחה הזו (read_file): " + " · ".join(files))
+    try:  # owner 22.11: the bridge map — every file and memory this AI may need, so it never has to search
+        parts.append(bridge_map_text(name, chat))
     except Exception as e:
-        log("pack file paths failed", e)
+        log("bridge map failed", e)
     parts.append("אם צריך עוד הקשר, קרא הודעות לפי דרישה בכלי הווצאפ (list_messages, search_all, get_message_context). תשובתך לשיחה הזו נשלחת אוטומטית, אז אל תשלח אותה בעצמך. הודעה לאדם או לקבוצה אחרת: רק דרך send_message, שיוצר טיוטה עם כרטיס אישור, ורק כשיקיר ביקש (agent/home/AI-KNOWLEDGE.md).")
     return "\n\n".join(parts)
 

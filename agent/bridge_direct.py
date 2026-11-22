@@ -17,6 +17,7 @@ import json
 import os
 import queue
 import re
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -358,7 +359,26 @@ def tool_history_search(query="", topic="", chat="", since="", until="", limit=1
                      for r in rows)
 
 
+def tool_recent_messages(skip=15, count=15):
+    """Owner 22.11 (the 30-message pool): this conversation's messages 16-30 back (the 15 before the ones in the context), oldest first."""
+    db = sqlite3.connect(f"file:{os.path.join(ROOT, 'whatsapp-bridge', 'store', 'messages.db')}?mode=ro", uri=True, timeout=20)
+    try:
+        rows = db.execute("SELECT timestamp, is_from_me, content FROM messages WHERE chat_jid = ? AND coalesce(content, '') != '' "
+                          "ORDER BY timestamp DESC LIMIT ? OFFSET ?", (CTX.get("chat") or "", int(count) * 2, int(skip) * 2)).fetchall()
+    finally:
+        db.close()
+    if not rows:
+        return "אין הודעות נוספות בשיחה הזו מעבר למה שבהקשר. ישנות יותר: history_search."
+    out = []
+    for ts, mine, text in reversed(rows):
+        who = "הבינה" if mine and str(text).lstrip().startswith("🤖") else ("יקיר" if mine else "אחר")
+        out.append(f"[{str(ts)[:16]}] {who}: {' '.join(str(text).split())[:600]}")
+    return "\n".join(out)
+
+
 BRIDGE_TOOLS = {
+    "recent_messages": (tool_recent_messages, "This conversation's earlier messages: the 15 before the ones in your context (the 30-message "
+                        "pool); older ones are in history_search.", _schema({"skip": {"type": "integer"}, "count": {"type": "integer"}})),
     "history_search": (tool_history_search, "Your long-term memory (drive Y): every message of the owner and every answer of yours, "
                        "searched by words, topic, conversation and dates (YYYY-MM-DD). Use it when the owner says 'תזכר', 'שכחת', "
                        "'אמרתי לך', 'פנה לזיכרון ארוך הטווח' or refers to something earlier.",
