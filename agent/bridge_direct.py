@@ -851,6 +851,28 @@ def summarize(name, p, key, model, text, timeout=120):
     return (((out.get("choices") or [{}])[0].get("message")) or {}).get("content", "").strip()
 
 
+RULE_STOP = {"הגשר", "כלל", "כללי", "יקיר", "לכל", "בינה", "שיחה", "הודעה", "הודעות", "אותו", "אותה", "שלא", "כשהוא", "רק", "כמו",
+             "בסיס", "מעכשיו", "תמיד", "לפני", "אחרי", "בלי", "גם", "את", "של", "על", "עם", "כל", "מה", "איך", "למה"}
+
+
+def related_rules(user_text, rule_items, n=2, min_words=3):
+    """Owner 23.11: the rules of the table of contents that share the most words with the owner's current message, in full — the bridge
+    finds them; the AI does not have to remember to open them. Words of 3+ letters, the Hebrew one-letter prefixes (ה ו ב ל מ ש כ)
+    ignored; fewer than min_words shared — nothing (never a guess)."""
+    msg = str(user_text or "").split("ההודעה הנוכחית (ענה עליה):")[-1]
+
+    def words(s):
+        out = set()
+        for w in re.findall(r"[֐-׿A-Za-z]{3,}", s):
+            out.add(w)
+            if len(w) > 3 and w[0] in "הובלמשכ":
+                out.add(w[1:])
+        return out - RULE_STOP
+    mine = words(msg)
+    scored = sorted(((len(mine & words(body)), i) for i, (_, body) in enumerate(rule_items or [])), reverse=True)
+    return [rule_items[i][1][:1500] for score, i in scored[:n] if score >= min_words]
+
+
 def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, mcp=None):
     """The whole exchange with one provider: the request, every tool round, the final answer. {"text", "in", "out", "tools"}."""
     always, rule_items = split_rules(system_text)
@@ -859,6 +881,9 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         always = ("כללי הבסיס (חובה — קרא את המלאים ב-agent/home/bridge_rules.md או bridge_rules <מספר>):\n"
                   + "\n".join(f"• {t}" for t, _ in base_items)) if base_items else always[:1500]
     sent_rules = always + (("\n\nתוכן עניינים של כללי הגשר (bridge_rules ומספר לסעיף המלא):\n" + rules_contents(rule_items)) if rule_items else "")
+    near = related_rules(user_text, rule_items, 1 if p.get("lean") else 2)
+    if near:  # owner 23.11 (routing test: Gemini named the right rule, did not open it, invented its content)
+        sent_rules += "\n\nכללים שקשורים להודעה הנוכחית — הגשר צירף אותם במלואם; ענה לפיהם וצטט מהם בלבד:\n" + "\n\n".join(near)
     msgs = [{"role": "system", "content": connection_text(name) + "\n\n" + sent_rules}, {"role": "user", "content": user_text}]
     field = (p.get("upstream") or {}).get("max_tokens_field") or "max_tokens"
     tin = tout = 0

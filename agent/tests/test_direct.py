@@ -413,3 +413,20 @@ def test_a_lean_provider_gets_tool_results_cut_to_its_minute_budget(monkeypatch)
     bd.run("px", {"lean": True}, [""], "m", "", "שאלה")
     tool_msg = [x for x in sent[1] if x.get("role") == "tool"][0]["content"]
     assert len(tool_msg) < 1700 and "מגבלת הספק לדקה" in tool_msg
+
+
+def test_the_rules_related_to_the_message_go_in_full(monkeypatch):
+    """Owner 23.11 (Gemini named the right rule and invented its content): the bridge attaches the matching rules itself."""
+    import bridge_direct as bd
+    items = [("חתימה", "- *חתימת טיוטות אוטומציית מקטע D:* החתימה מצורפת לטיוטות של אוטומציית מקטע D: בנחת, בנועם 🙏"),
+             ("שמות", "- *שמות, לא מספרים:* לא כותבים מספר טלפון במקום אדם")]
+    got = bd.related_rules("ההודעה הנוכחית (ענה עליה):\nמה החתימה בטיוטות של אוטומציית מקטע D?", items)
+    assert len(got) == 1 and "בנחת" in got[0]
+    assert bd.related_rules("ההודעה הנוכחית (ענה עליה):\nמה מזג האוויר מחר?", items) == []
+    sent = []
+    monkeypatch.setattr(bd, "_post", lambda name, p, key, body, timeout: sent.append(body) or
+                        {"choices": [{"finish_reason": "stop", "message": {"content": "בנחת"}}]})
+    monkeypatch.setattr(bd, "_append", lambda *a, **k: None)
+    monkeypatch.setattr(bd, "split_rules", lambda text: ("", items))
+    bd.run("px", {}, [""], "m", "x", "ההודעה הנוכחית (ענה עליה):\nמה החתימה בטיוטות של אוטומציית מקטע D?")
+    assert "הגשר צירף אותם במלואם" in sent[0]["messages"][0]["content"] and "בנחת, בנועם" in sent[0]["messages"][0]["content"]
