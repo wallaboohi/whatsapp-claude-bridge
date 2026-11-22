@@ -616,8 +616,14 @@ def _post_one(name, p, key, body, timeout, key_index=0):
             r = urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode(), headers=hdr), timeout=timeout)
             out = json.loads(r.read().decode("utf-8", "replace"))
             u = out.get("usage") or {}
+            ch = (out.get("choices") or [{}])[0] or {}
+            m = ch.get("message") or {}
+            # owner 22.11: why it stopped and how long the answer was — "no answer" was really a 2048-token cap spent on thinking
             _append(os.path.join(provider_dir(name), "requests.log"), {"at": _now(), "model": body.get("model"), "status": 200,
                     "seconds": round(time.time() - t0, 1), "prompt_tokens": u.get("prompt_tokens"), "completion_tokens": u.get("completion_tokens"),
+                    "finish": ch.get("finish_reason"), "answer_chars": len(m.get("content") or ""),
+                    "thinking_chars": len(m.get("reasoning_content") or m.get("reasoning") or ""), "tool_calls": len(m.get("tool_calls") or []),
+                    "cap": body.get("max_tokens") or body.get("max_completion_tokens"),
                     "limits": {k: v for k, v in r.headers.items() if "ratelimit" in k.lower()}})
             return out
         except urllib.error.HTTPError as e:
@@ -689,16 +695,34 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         "connection": len(connection_text(name)), "rules_sent": len(sent_rules), "rules_full": len(system_text or ""),
         "conversation_and_message": len(user_text or ""),
         "tools": len(json.dumps(META_TOOLS, ensure_ascii=False))}})
+    room_retry = False
     for _ in range(MAX_ROUNDS):
-        # the answer's room: Groq counts it against its 8000 tokens a minute, so it is kept modest (providers.json "max_tokens" overrides)
-        body = {"model": model, "messages": msgs, "tools": META_TOOLS, field: int(p.get("max_tokens") or 2048)}
+        # owner 22.11: no cap on the answer's room by default — a 2048 cap (meant for Groq's 8000 tokens a minute) let thinking models
+        # spend it all on thinking and return nothing ("לא החזיר תשובה" 13 times on Kilo, 22.11). A provider that needs one sets
+        # providers.json "max_tokens" (Groq).
+        body = {"model": model, "messages": msgs, "tools": META_TOOLS}
+        cap = int(p.get("max_tokens") or 0)
+        if cap:
+            body[field] = cap * (4 if room_retry else 1)
         out = _post(name, p, key, body, timeout=max(30, min(300, end - time.time())))
         u = out.get("usage") or {}
         tin, tout = tin + (u.get("prompt_tokens") or 0), tout + (u.get("completion_tokens") or 0)
-        m = ((out.get("choices") or [{}])[0].get("message")) or {}
+        ch = (out.get("choices") or [{}])[0] or {}
+        m = ch.get("message") or {}
         calls = m.get("tool_calls") or []
         if not calls:
-            return {"text": (m.get("content") or "").strip(), "in": tin, "out": tout, "tools": used}
+            text = (m.get("content") or "").strip()
+            thinking = (m.get("reasoning_content") or m.get("reasoning") or "").strip()
+            finish = ch.get("finish_reason") or ""
+            if not text and finish == "length" and not room_retry:
+                room_retry = True  # the room ran out on thinking: once more with more room (or the provider's own maximum)
+                continue
+            if not text and thinking and finish != "length":
+                text = thinking  # some providers return the whole answer in the thinking field
+            if not text:
+                raise DirectError(0, f"empty answer: finish_reason={finish or '?'}, completion_tokens={u.get('completion_tokens')}, "
+                                     f"thinking_chars={len(thinking)}" + (f", cap={body.get(field)}" if body.get(field) else ""))
+            return {"text": text, "in": tin, "out": tout, "tools": used}
         msgs.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": calls})
         for c in calls:
             fn = (c.get("function") or {}).get("name", "")

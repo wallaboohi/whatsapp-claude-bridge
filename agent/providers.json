@@ -113,7 +113,9 @@
   ],
   "how": "שכבה חינמית בלי כרטיס אשראי: מפתח מ-console.groq.com, נשמר ב-secrets/groq.key. המכסות לכל מודל (console.groq.com/settings/limits).",
   "cost": "חינם",
-  "where": "remote"
+  "where": "remote",
+  "max_tokens": 2048,
+  "max_tokens_note": "יקיר 22.11: תקרה רק ל-Groq — הוא סופר את התשובה במגבלה של 8000 טוקנים לדקה"
  },
  "openrouter_free": {
   "label": "OpenRouter · מודלים חינמיים",

@@ -262,3 +262,33 @@ def test_the_translator_placeholder_is_never_a_key(tmp_path, monkeypatch):
     assert bd.keys_for({"key_file": "g.key"}, "local-proxy") == ["K1", "K2"]
     assert bd.keys_for({"key_file": "none.key"}, "real-token") == ["real-token"], "a written key only without key files"
     assert bd.keys_for({}, "local-proxy") == [""]
+
+
+def test_no_answer_cap_and_an_empty_answer_is_tried_again_with_room(monkeypatch):
+    """Owner 22.11: a 2048 cap let thinking models spend it all on thinking — "לא החזיר תשובה" 13 times on Kilo."""
+    import bridge_direct as bd
+    sent = []
+    answers = [{"choices": [{"finish_reason": "length", "message": {"content": "", "reasoning": "x" * 50}}], "usage": {"completion_tokens": 2048}},
+               {"choices": [{"finish_reason": "stop", "message": {"content": "התשובה"}}], "usage": {"completion_tokens": 900}}]
+    monkeypatch.setattr(bd, "_post", lambda name, p, key, body, timeout: sent.append(dict(body)) or answers.pop(0))
+    monkeypatch.setattr(bd, "_append", lambda *a, **k: None)
+    r = bd.run("px", {}, [""], "m", "", "שאלה")
+    assert r["text"] == "התשובה" and "max_tokens" not in sent[0], "no cap unless the provider sets one"
+    sent.clear()
+    answers[:] = [{"choices": [{"finish_reason": "length", "message": {"content": ""}}], "usage": {}},
+                  {"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}], "usage": {}}]
+    bd.run("px", {"max_tokens": 2048}, [""], "m", "", "שאלה")
+    assert sent[0]["max_tokens"] == 2048 and sent[1]["max_tokens"] == 8192, "Groq keeps its cap; the retry gets more room"
+
+
+def test_an_answer_only_in_the_thinking_field_is_used_and_a_real_empty_answer_says_why(monkeypatch):
+    import bridge_direct as bd
+    monkeypatch.setattr(bd, "_append", lambda *a, **k: None)
+    monkeypatch.setattr(bd, "_post", lambda *a, **k: {"choices": [{"finish_reason": "stop", "message": {"content": "", "reasoning": "התשובה בחשיבה"}}]})
+    assert bd.run("px", {}, [""], "m", "", "q")["text"] == "התשובה בחשיבה"
+    monkeypatch.setattr(bd, "_post", lambda *a, **k: {"choices": [{"finish_reason": "length", "message": {"content": ""}}], "usage": {"completion_tokens": 9}})
+    try:
+        bd.run("px", {}, [""], "m", "", "q")
+        raise AssertionError("must fail")
+    except bd.DirectError as e:
+        assert "finish_reason=length" in e.raw
