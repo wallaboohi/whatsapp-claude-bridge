@@ -40,6 +40,7 @@ for source in (os.path.join(os.environ.get("TEMP", "."), "cldr", "he.json"),
         for word in words:
             add(emo, word, "cldr")
 out = {e: (d["hand"] + [x for x in d["cldr"] if x not in d["hand"]]) for e, d in leg.items()}
+ei.merge_extra(out, ei._load_extra_contexts())  # owner 22.11: contexts from emoji_contexts_extra.json
 with open(os.path.join(ROOT, "agent", "emoji_legend.json"), "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=0)
 with open(os.path.join(ROOT, "agent", "emoji_legend.md"), "w", encoding="utf-8") as f:

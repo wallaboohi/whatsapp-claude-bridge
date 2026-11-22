@@ -820,7 +820,23 @@ def _load_legend():
         return {}
 
 
-LEGEND = _load_legend()  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
+def _load_extra_contexts():
+    """Owner 22.11: extra situations/contexts per icon (agent/emoji_contexts_extra.json), merged after the legend words."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_contexts_extra.json"), encoding="utf-8") as f:
+            return {k: v for k, v in json.load(f).items() if isinstance(v, list)}
+    except (OSError, ValueError):
+        return {}
+
+
+def merge_extra(legend, extra):
+    for emo, ws in extra.items():
+        cur = legend.setdefault(emo, [])
+        cur.extend(w for w in ws if w not in cur)
+    return legend
+
+
+LEGEND = merge_extra(_load_legend(), _load_extra_contexts())  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
 
 
 def by_description(desc, used=(), n=1):
