@@ -65,3 +65,18 @@ def test_faults_reach_the_log_group_in_an_hourly_digest(agent, monkeypatch):
     n = len(sent)
     mod.fault_digest()
     assert len(sent) == n, "no faults, no message"
+
+
+def test_a_message_answered_in_another_run_is_not_answered_twice(agent):
+    """Owner 22.11 (ACTION-PLAN 1.4): parallel runs are wanted; the second run is told which message the first one is answering."""
+    mod, _ = agent
+    mod.enqueue_command("P1", "מה מזג האוויר מחר בארגמן", "2026-11-22 20:00")
+    mod.enqueue_command("P2", "?", "2026-11-22 20:01")
+    with mod.adb() as db:
+        ids = [r[0] for r in db.execute("SELECT id FROM commands ORDER BY id")]
+        db.execute("UPDATE commands SET status = 'running' WHERE id = ?", (ids[0],))
+    mod._ctx.cmd_id = ids[1]
+    pack = mod.conversation_pack(mod.PRIMARY)
+    assert "נענות כרגע בריצה אחרת" in pack and "מזג האוויר מחר בארגמן" in pack
+    mod._ctx.cmd_id = ids[0]
+    assert "נענות כרגע בריצה אחרת" not in mod.conversation_pack(mod.PRIMARY), "a run never marks its own message"

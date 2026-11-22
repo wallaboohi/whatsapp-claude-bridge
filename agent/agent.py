@@ -5371,6 +5371,15 @@ def conversation_pack(chat, n=None, name=None):
         parts.append(f"{len(older)} ההודעות הקודמות (מכווצות, מהישנה לחדשה):\n" + "\n".join(older))
     if recent:
         parts.append(f"{len(recent)} ההודעות האחרונות במלואן (מהישנה לחדשה):\n" + "\n\n".join(recent))
+    try:  # owner 22.11 (ACTION-PLAN 1.4): parallel runs are wanted — a message answered right now in another run is not answered twice
+        with adb() as db:
+            others = [r[0] for r in db.execute("SELECT text FROM commands WHERE coalesce(chat_jid, ?) = ? AND status = 'running' AND id != ?",
+                                                 (PRIMARY, chat or PRIMARY, getattr(_ctx, "cmd_id", -1) or -1)).fetchall() if r[0]]
+        if others:
+            parts.append("נענות כרגע בריצה אחרת במקביל — אל תענה עליהן שוב, ענה רק על ההודעה הנוכחית:\n"
+                         + "\n".join(f"• {tidy(t)[:200]}" for t in others[:5]))
+    except Exception as e:
+        log("running-elsewhere note failed", e)
     rel = lambda pth: os.path.relpath(pth, ROOT).replace("\\", "/")
     try:  # owner 22.11: the exact files of this conversation's continuing context
         files = [f"תקציר הסשן: {rel(handoff_path(chat))}"] + ([f"הזיכרון שלך לשיחה הזו: {rel(memory_file(name, chat))}"] if name else [])
@@ -9065,6 +9074,7 @@ def run_command(row):
     _ctx.chat, _ctx.src, _ctx.sync, _ctx.auto_pick, _ctx.ctx_blocks = chat, src, sync, False, None
     _ctx.late_note = late_note(when)
     _ctx.failed_model = ""
+    _ctx.cmd_id = cid
     _ctx.automation_cmd = str(mid or "").startswith("att-")  # owner 15.11: Dolev's / Zion's messages (queued by the automation) may go to any free AI
     g = load_groups().get(chat) or {}
     parked = False
