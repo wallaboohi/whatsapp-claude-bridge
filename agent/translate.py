@@ -79,6 +79,15 @@ def local(text, model_dir=None):
     return re.sub(r"[ \t]{2,}", " ", out).strip()
 
 
+def mymemory_key():
+    """The owner's MyMemory key (secrets/mymemory.key, owner 22.11): a larger daily quota than the anonymous one."""
+    try:
+        return open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "secrets", "mymemory.key"),
+                    encoding="utf-8").read().strip()
+    except OSError:
+        return ""
+
+
 def mymemory(text, email=""):
     """MyMemory: 500 characters a request, so longer text goes in sentence chunks."""
     chunks, cur = [], ""
@@ -94,6 +103,9 @@ def mymemory(text, email=""):
         q = {"q": c, "langpair": "en|he"}
         if email:
             q["de"] = email
+        key = mymemory_key()
+        if key:
+            q["key"] = key
         d = json.loads(urllib.request.urlopen("https://api.mymemory.translated.net/get?" + urllib.parse.urlencode(q), timeout=15).read())
         t = ((d.get("responseData") or {}).get("translatedText") or "").strip()
         if not t or d.get("responseStatus") not in (200, "200") or "MYMEMORY WARNING" in t.upper():
