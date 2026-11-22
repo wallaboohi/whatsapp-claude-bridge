@@ -5285,6 +5285,12 @@ def conversation_pack(chat, n=None, name=None):
         parts.append(f"{len(older)} ההודעות הקודמות (מכווצות, מהישנה לחדשה):\n" + "\n".join(older))
     if recent:
         parts.append(f"{len(recent)} ההודעות האחרונות במלואן (מהישנה לחדשה):\n" + "\n\n".join(recent))
+    rel = lambda pth: os.path.relpath(pth, ROOT).replace("\\", "/")
+    try:  # owner 22.11: the exact files of this conversation's continuing context
+        files = [f"תקציר הסשן: {rel(handoff_path(chat))}"] + ([f"הזיכרון שלך לשיחה הזו: {rel(memory_file(name, chat))}"] if name else [])
+        parts.append("קבצי ההקשר המתמשך של השיחה הזו (read_file): " + " · ".join(files))
+    except Exception as e:
+        log("pack file paths failed", e)
     parts.append("אם צריך עוד הקשר, קרא הודעות לפי דרישה בכלי הווצאפ (list_messages, search_all, get_message_context). תשובתך לשיחה הזו נשלחת אוטומטית, אז אל תשלח אותה בעצמך. הודעה לאדם או לקבוצה אחרת: רק דרך send_message, שיוצר טיוטה עם כרטיס אישור, ורק כשיקיר ביקש (agent/home/AI-KNOWLEDGE.md).")
     return "\n\n".join(parts)
 
