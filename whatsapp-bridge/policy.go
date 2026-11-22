@@ -34,6 +34,7 @@ type SendPolicy struct {
 	ControlGroup  string   `json:"control_group"`  // where draft cards and alerts go
 	ControlGroups []string `json:"control_groups"` // extra groups the owner talks to Claude in (connected from the dashboard): replies go out directly
 	Allow         []string `json:"allow"`          // extra recipients that may always be sent to directly
+	LogGroup      string   `json:"log_group"`      // owner 22.11: every draft also gets a copy (no approval) in the bridge-log group
 	PausedUntil   string   `json:"paused_until"`   // set by the health guard
 	PauseReason   string   `json:"pause_reason"`
 }
@@ -261,6 +262,15 @@ func makeDraftKind(client *whatsmeow.Client, p SendPolicy, jid types.JID, messag
 	}
 	if ok && mediaPath != "" {
 		sendWhatsAppMessage(client, card, "🤖 📎 קובץ לטיוטה → "+name, mediaPath)
+	}
+	// owner 22.11 10:03: apart from the draft cards of the relevant group, every draft created in the bridge goes to the log group too
+	// (a record only: its id is not stored as a card, so a reaction on it approves nothing).
+	if ok && p.LogGroup != "" && p.LogGroup != card {
+		logText := "📋 _עותק לתיעוד — האישור (✅/❌) על הכרטיס בקבוצה המקורית_" + "\n" + draftCardText(draftID, name, jid, message, mediaPath)
+		sendWhatsAppMessage(client, p.LogGroup, logText, "")
+		if mediaPath != "" {
+			sendWhatsAppMessage(client, p.LogGroup, "🤖 📎 קובץ לטיוטה → "+name, mediaPath)
+		}
 	}
 	if !ok {
 		return false, "Draft could not be posted: " + res
