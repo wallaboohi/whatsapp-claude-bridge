@@ -115,3 +115,4 @@ agent/model_limits.json
 agent/token_usage.jsonl
 agent/continuity_log.jsonl
 agent/supervision.log
+agent/recordings/
