@@ -193,3 +193,31 @@ def test_the_supervision_records_the_owner_words_not_the_context(agent, monkeypa
         assert '"מה מזג האוויר?"' in mod.supervision_note("gemini", "m", "x@g.us", pack, {"tools": []})
     finally:
         mod._ctx.owner_text = None
+
+
+def test_a_long_db_lock_writes_every_threads_stack_once(agent, monkeypatch, tmp_path):
+    """Owner 23.11: agent.db held ~3.5 minutes by one of the agent's threads — the watch names which function holds it."""
+    import sqlite3, threading
+    mod, _ = agent
+    path = str(tmp_path / "a.db")
+    monkeypatch.setattr(mod, "AGENT_DB", path)
+    holder = sqlite3.connect(path, check_same_thread=False)
+    holder.execute("CREATE TABLE t (x)")
+    holder.execute("BEGIN IMMEDIATE")
+    logged = []
+    monkeypatch.setattr(mod, "log", lambda *a: logged.append(" ".join(map(str, a))))
+    slept = []
+
+    def fake_sleep(s):
+        slept.append(s)
+        if len(slept) == 3:
+            holder.rollback()
+        if len(slept) > 4:
+            raise KeyboardInterrupt
+    monkeypatch.setattr(mod.time, "sleep", fake_sleep)
+    try:
+        mod.db_lock_watch(every=0, after=0)
+    except KeyboardInterrupt:
+        pass
+    assert sum("db lock: agent.db locked" in l for l in logged) == 1, "once per event"
+    assert any("db lock released" in l for l in logged)

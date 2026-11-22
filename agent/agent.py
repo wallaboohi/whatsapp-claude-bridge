@@ -167,6 +167,41 @@ def fault_digest_loop():
         fault_digest()
 
 
+def db_lock_watch(every=20, after=60):
+    """Owner 23.11 (the 24-hour recording: learn from getting stuck): agent.db was held for writing ~3.5 minutes (01:05-01:09) by a thread
+    of the agent itself — every other thread failed ("database is locked"), the heartbeat stopped. Every `every` s: can a write start
+    within 1 s? Locked longer than `after` s: every thread's stack goes to agent.log once per event, so the recording shows which
+    function holds it. Read-only for the database (BEGIN IMMEDIATE + rollback)."""
+    import traceback
+    since, dumped = None, False
+    while True:
+        time.sleep(every)
+        try:
+            db = sqlite3.connect(AGENT_DB, timeout=1)
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                db.rollback()
+                if since and dumped:
+                    log(f"db lock released after {int(time.time() - since)} s")
+                since, dumped = None, False
+            finally:
+                db.close()
+        except sqlite3.OperationalError:
+            since = since or time.time()
+            if not dumped and time.time() - since >= after:
+                dumped = True
+                names = {t.ident: t.name for t in threading.enumerate()}
+                stacks = []
+                for ident, frame in sys._current_frames().items():
+                    st = [f"{os.path.basename(f.filename)}:{f.lineno} {f.name}" for f in traceback.extract_stack(frame)
+                          if "agent" in f.filename or "plugin" in f.filename or "segment" in f.filename][-6:]
+                    if st:
+                        stacks.append(f"  [{names.get(ident, ident)}] " + " > ".join(st))
+                log(f"db lock: agent.db locked for writing {int(time.time() - since)} s — the agent's threads now:\n" + "\n".join(stacks))
+        except Exception as e:
+            log("db lock watch failed", e)
+
+
 _schema_lock = threading.Lock()
 _schema_done = set()  # databases whose schema was created in this process (adb() is called very often, from several threads)
 
@@ -15480,6 +15515,7 @@ if __name__ == "__main__":
     threading.Thread(target=report_auto_update, daemon=True).start()
     threading.Thread(target=lambda: (wait_bridge(300), report_watchdog_notice()), daemon=True).start()  # owner 18.11 23:58
     threading.Thread(target=fault_digest_loop, daemon=True, name="fault-digest").start()  # owner 22.11: faults to the log group hourly
+    threading.Thread(target=db_lock_watch, daemon=True, name="db-lock-watch").start()  # owner 23.11: who holds agent.db
     try:
         cut = mark_interrupted()  # synchronous, before the dispatcher can mark anything 'running'
         if cut:
