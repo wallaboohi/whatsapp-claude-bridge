@@ -7338,14 +7338,18 @@ def status_ai_info(model, chat, use_run_state=False):
     return short, actual_model, location
 
 
-_usage_cache = {"at": 0.0, "v": None}
+_usage_cache = {"at": 0.0, "v": None, "next": 0.0, "good": None, "good_at": 0.0, "fails": 0}
 
 
 def claude_usage(max_age=120):
     """Claude's own plan meter (the same one Claude shows the user): {"five_hour": {...}, "seven_day": {...}} with
     utilization % and resets_at, read with this machine's Claude sign-in (~/.claude/.credentials.json). Undocumented
-    endpoint: None when it is not available. Cached for max_age seconds."""
-    if time.time() - _usage_cache["at"] < max_age:
+    endpoint: None when it is not available. Cached for max_age seconds.
+    Owner 23.11 (the recording: 377 lines "claude usage unavailable HTTP Error 429" — asked again every 2 minutes, and the meter
+    was blank each time): a 429 waits Retry-After or 10 minutes; meanwhile the last good meter (up to 30 minutes old) is kept;
+    the log gets one line when a streak of failures starts and one when it ends."""
+    now = time.time()
+    if now - _usage_cache["at"] < max_age or now < _usage_cache["next"]:
         return _usage_cache["v"]
     v = None
     try:
@@ -7354,9 +7358,22 @@ def claude_usage(max_age=120):
             "Authorization": "Bearer " + (o.get("accessToken") or ""), "anthropic-beta": "oauth-2025-04-20", "User-Agent": "claude-code"})
         v = json.loads(urllib.request.urlopen(req, timeout=10).read().decode())
         v["plan"] = o.get("subscriptionType") or ""
+        if _usage_cache["fails"]:
+            log(f"claude usage back after {_usage_cache['fails']} failed tries")
+        _usage_cache.update(good=v, good_at=now, fails=0, next=0.0)
     except Exception as e:
-        log("claude usage unavailable", str(e)[:120])
-    _usage_cache.update(at=time.time(), v=v)
+        if not _usage_cache["fails"]:
+            log("claude usage unavailable", str(e)[:120])
+        _usage_cache["fails"] += 1
+        if getattr(e, "code", None) == 429:
+            try:
+                wait = int((e.headers or {}).get("Retry-After") or 0)
+            except (TypeError, ValueError):
+                wait = 0
+            _usage_cache["next"] = now + max(600, wait)
+        if _usage_cache["good"] and now - _usage_cache["good_at"] < 1800:
+            v = _usage_cache["good"]
+    _usage_cache.update(at=now, v=v)
     return v
 
 

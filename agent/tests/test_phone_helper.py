@@ -221,3 +221,30 @@ def test_a_long_db_lock_writes_every_threads_stack_once(agent, monkeypatch, tmp_
         pass
     assert sum("db lock: agent.db locked" in l for l in logged) == 1, "once per event"
     assert any("db lock released" in l for l in logged)
+
+
+def test_the_claude_meter_backs_off_on_429_and_keeps_the_last_good_value(agent, monkeypatch, tmp_path):
+    """Owner 23.11 (recording: 377 lines of 429 — asked every 2 minutes, the meter blank each time)."""
+    import urllib.error, io
+    mod, _ = agent
+    cred = tmp_path / ".credentials.json"
+    cred.write_text('{"claudeAiOauth": {"accessToken": "x"}}', encoding="utf-8")
+    monkeypatch.setattr(mod.os.path, "expanduser", lambda p: str(cred) if "credentials" in p else p)
+    mod._usage_cache.update(at=0.0, v=None, next=0.0, good=None, good_at=0.0, fails=0)
+    calls, logged = [], []
+    monkeypatch.setattr(mod, "log", lambda *a: logged.append(" ".join(map(str, a))))
+
+    def ok(req, timeout=0):
+        calls.append("ok")
+        return io.BytesIO(b'{"five_hour": {"utilization": 40}}')
+
+    def busy(req, timeout=0):
+        calls.append("429")
+        raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {"Retry-After": "0"}, None)
+    monkeypatch.setattr(mod.urllib.request, "urlopen", ok)
+    assert mod.claude_usage(max_age=0)["five_hour"]["utilization"] == 40
+    monkeypatch.setattr(mod.urllib.request, "urlopen", busy)
+    assert mod.claude_usage(max_age=0)["five_hour"]["utilization"] == 40, "the last good meter is kept"
+    assert mod.claude_usage(max_age=0)["five_hour"]["utilization"] == 40
+    assert calls == ["ok", "429"], "no second request within the back-off"
+    assert sum("unavailable" in l for l in logged) == 1
