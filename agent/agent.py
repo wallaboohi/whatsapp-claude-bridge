@@ -2862,16 +2862,50 @@ def ai_down_text(name, why, raw="", reason=""):
         return (f"🔧 *תקלה בצד הגשר, לא ב-{prov_short(name)}:* החיבור הפנימי של הגשר לבינה נקטע. ניסיתי שוב {BRIDGE_RETRIES} פעמים "
                 "עם אותה בינה ולא עברתי לאחרת. הבינה עצמה תקינה ולא סומנה כתקולה.\nשלח שוב את ההודעה."
                 + (f"\n_פרטים טכניים: `{detail}`_" if detail else ""))
-    # owner 19.11 08:49: "ספק זה לא זמין מהסיבה: … / למעבר, בינות פעילות הם: …" — the reason the provider (or ssh) itself gave
-    head = f"⚠️ *{prov_short(name)}* לא זמין מהסיבה: {why_he}" + (f" (קוד {code}: {CODE_HE[code]})" if code in CODE_HE else f" (קוד {code})" if code else "")
-    hint = retry_hint_he(raw)
-    # owner 22.11: every error carries exactly what the server returned, with a Hebrew translation
+    # owner 22.11 (ACTION-PLAN 1.3): short, right-aligned, the command number bold next to the name; the server's exact error with
+    # Hebrew; models of this provider that answer (when only the model failed); the providers that answered lately — no long list
+    num = provider_number(name)
+    model = getattr(_ctx, "failed_model", "") or ""
     exact = server_error_text(raw)
     he = error_he(exact, reason) if exact else ""
-    detail = (f"📄 השגיאה מהשרת: `{exact}`\n" if exact else "") + (f"🇮🇱 בעברית: {he}\n" if he else "")
-    return (head + (f", {hint}" if hint else "") + "\n" + detail
-            + "לא עברתי לבינה אחרת.\n\nלמעבר בין ספקים שלח /ספק *מספר* או שם; למעבר בין מודלים שלח /מודל *מספר*.\n"
-            + "\n".join(ai_status_lines(skip=(name,))) + "\n\nכל הרשימה: /ספק · בדיקת מענה לכולן: /בדוק מענה")
+    out = [f"{RLM}⚠️ *{num} · {prov_short(name)}*" + (f" · {short_model(model)}" if model else "") + f" לא ענה — {why_he}"
+           + (f" (קוד {code})" if code else "")]
+    if exact:
+        out.append(f"{RLM}📄 השגיאה מהשרת: `{exact[:300]}`")
+    if he:
+        out.append(f"{RLM}🇮🇱 בעברית: {he}")
+    if reason not in ("key", "billing", "login", "unreachable"):  # the provider itself is fine: other models of it may answer
+        alt = [(i, m) for i, m in enumerate(live_ordered(name), 1) if m != model and model_answers_now(name, m)][:3]
+        if alt:
+            out.append(f"\n{RLM}✅ *מודלים של {prov_short(name)} שעונים:*")
+            out += [f"{RLM}*/{num} {i}* · *{short_model(m)}*" for i, m in alt]
+    ok = [n for n in provider_order() if n not in (name, "auto") and answered_lately(n) and provider_ready(n)][:6]
+    if ok:
+        out.append(f"\n{RLM}✅ *ספקים שענו לאחרונה:*")
+        out.append(f"{RLM}" + "  ·  ".join(f"*/{provider_number(n)}* *{prov_short(n)}*" for n in ok))
+    out.append(f"\n{RLM}_לא עברתי לבינה אחרת · כל הרשימה: /ספק_")
+    return "\n".join(out)
+
+
+def short_model(m):
+    """A model name to its essence: no vendor prefix, no ':free' / '-instruct' / dates (owner 22.11: names too long)."""
+    s = str(m or "").split("/")[-1]
+    s = re.sub(r"(?i)(:free|-instruct(-\d+)?|-it$|-preview|-latest|-\d{4,}$|-fp8|-nvfp4)", "", s)
+    return s[:28]
+
+
+def model_answers_now(name, m):
+    """The bridge saw this model answer (its record, the last good one, the daily check) and it has not failed since."""
+    if kv_get(f"model_failed:{name}:{m}"):
+        return False
+    if kv_get(f"last_good_model:{name}") == m:
+        return True
+    try:
+        if ((json.loads(kv_get("model_answers") or "{}").get(name) or {}).get(m) or {}).get("ok"):
+            return True
+    except ValueError:
+        pass
+    return (model_record(name, m) or (0, 0))[1] > 0
 
 
 def _try_next_model(e):
@@ -6079,6 +6113,7 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             r = bd.run(name, p, key, m, system, user, on_tool=on_tool, timeout=timeout or 600)
     except bd.DirectError as e:
         reason, minutes = classify_down(e.raw) or (("unreachable", 5) if e.code == 0 else ("error", 15))
+        _ctx.failed_model = m  # owner 22.11: the "did not answer" message names the model and offers the ones that answer
         raise ProviderDown(name, reason, minutes, raw=e.raw[-600:]) from None
     finally:
         _ctx.run_seconds = time.time() - t0
@@ -9029,6 +9064,7 @@ def run_command(row):
         text = pc_voice_to_text(text)
     _ctx.chat, _ctx.src, _ctx.sync, _ctx.auto_pick, _ctx.ctx_blocks = chat, src, sync, False, None
     _ctx.late_note = late_note(when)
+    _ctx.failed_model = ""
     _ctx.automation_cmd = str(mid or "").startswith("att-")  # owner 15.11: Dolev's / Zion's messages (queued by the automation) may go to any free AI
     g = load_groups().get(chat) or {}
     parked = False

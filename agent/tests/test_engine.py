@@ -153,5 +153,5 @@ def test_qwen_command_uses_the_provider_endpoint_without_a_translator(agent, mon
 def test_the_free_tier_and_retired_model_errors_move_the_failover_on(agent):
     mod, _ = agent
     c = mod.classify_down
-    assert c("[API Error: 413 Request too large for model `openai/gpt-oss-120b` on tokens per minute (TPM): Limit 8000, Requested 14123]")[0] == "rate"
+    assert c("[API Error: 413 Request too large for model `openai/gpt-oss-120b` on tokens per minute (TPM): Limit 8000, Requested 14123]")[0] == "too_large"  # owner 22.11: too big, not a quota
     assert c("[API Error: 410 status code (no body)]")[0] == "rate"  # a retired model: skipped for a while, the next provider takes over
