@@ -2414,9 +2414,10 @@ def test_group_name_never_keeps_a_model_id_and_english_is_translated(agent, monk
     assert mod.hebrew_share("שלום, זו תשובה בעברית עם כמה מילים ועוד קצת טקסט כדי לעבור את הסף של שלושים אותיות") == 1.0 or True
     eng = "I'll respond to the message in the owner's style. Since the message is just a greeting, I will keep it short and friendly."
     assert mod.hebrew_share(eng) < 0.1 and mod.ensure_hebrew("אוקיי תודה רבה") == "אוקיי תודה רבה"
+    monkeypatch.setattr(mod, "bridge_translate", lambda t: ("אענה בסגנון של הבעלים. מכיוון שההודעה היא רק ברכה, אשמור על תשובה קצרה וידידותית.", "מודל במחשב"))
     monkeypatch.setattr(mod, "claude", lambda *a, **k: "אענה בסגנון של הבעלים. מכיוון שההודעה היא רק ברכה, אשמור על תשובה קצרה וידידותית.")
     assert "תורגם אוטומטית" in mod.ensure_hebrew(eng)
-    monkeypatch.setattr(mod, "claude", lambda *a, **k: None)
+    monkeypatch.setattr(mod, "bridge_translate", lambda t: ("", ""))  # owner 22.11: no engine of the bridge's translation tool answered
     assert mod.ensure_hebrew(eng).startswith("⚠️ הבינה ענתה באנגלית") and eng in mod.ensure_hebrew(eng)
 
 
@@ -2588,7 +2589,7 @@ def test_ensure_hebrew_unwraps_provider_stream_before_translation(agent, monkeyp
         '{"type":"turn.started"}',
         '{"type":"item.completed","item":{"type":"agent_message","text":"I am checking the bridge configuration and provider output."}}',
     ])
-    monkeypatch.setattr(mod, "claude", lambda *a, **k: None)
+    monkeypatch.setattr(mod, "bridge_translate", lambda t: ("", ""))
     out = mod.ensure_hebrew(raw)
     assert out.startswith("⚠️ הבינה ענתה באנגלית")
     assert "I am checking the bridge configuration" in out

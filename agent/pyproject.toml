@@ -3,7 +3,9 @@ name = "whatsapp-claude-agent"
 version = "1.2.4"
 description = "Always-on companion of the WhatsApp bridge: talk to Claude from WhatsApp, voice transcription, backups, dashboard"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "sentencepiece>=0.2.3",
+]
 
 [project.optional-dependencies]
 # local voice-note transcription (faster-whisper, ~1.6 GB Hebrew model downloaded on first use)

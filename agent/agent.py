@@ -2834,18 +2834,12 @@ def error_he(msg, reason=""):
     cached = kv_get(key)
     if cached:
         return cached
-    try:
-        import bridge_direct as bd
-        for n in ("groq", "gemini", "nvidia"):
-            p = providers().get(n) or {}
-            if not p.get("upstream") or p.get("disabled"):
-                continue
-            out = bd._post(n, p, bd.keys_for(p, ""), {"model": p.get("model"), "max_tokens": 200, "messages": [{"role": "user", "content":
-                  "תרגם לעברית בקצרה ובפשטות את הודעת השגיאה הזו של שרת בינה מלאכותית (רק התרגום, בלי הסברים):\n" + msg[:500]}]}, 10)
-            t = " ".join((((out.get("choices") or [{}])[0].get("message") or {}).get("content") or "").split())[:300]
-            if t and hebrew_share(t) >= 0.35:
-                kv_set(key, t)
-                return t
+    try:  # owner 22.11: the bridge's translation tool (the model on this computer first)
+        t, _ = bridge_translate(msg[:500])
+        t = " ".join((t or "").split())[:300]
+        if t:
+            kv_set(key, t)
+            return t
     except Exception as e:
         log("error translation failed", str(e)[:120])
     return (ERROR_HE.get(reason) or ("",))[0]
@@ -3525,21 +3519,35 @@ def ensure_hebrew(text, chat=None):
         return explain_error(text)
     if hebrew_share(text) >= 0.35:
         return text
-    active = active_provider()[0]
-    tr_provider = active if (active != "claude" and provider_ready(active)) else (auto_pick(skip=("claude",)) or ("claude" if not limit_until() else None))
-    if not tr_provider:
-        return "⚠️ הבינה ענתה באנגלית ולא הצלחתי לתרגם. התשובה המקורית:\n" + text
-    _ctx.force_provider = tr_provider
-    try:
-        tr = claude("תרגם לעברית טבעית וברורה את הטקסט הבא. בלי תוספות ובלי הסברים; קוד, כתובות ושמות נשארים כמות שהם:\n\n" + text,
-                    model=CFG.get("light_model") or "haiku", session=False, timeout=120, chat=chat or PRIMARY, tools="")
-    except Exception:
-        tr = None
-    finally:
-        _ctx.force_provider = None
-    if tr and hebrew_share(tr) >= 0.35:
-        return tr.strip() + "\n\n(תורגם אוטומטית מאנגלית)"
+    # owner 22.11 (ACTION-PLAN 2.3): the bridge's own translation tool — never Claude Code (the 14:51 failure: Claude Code with
+    # Gemini's gemma-4-26b, "There's an issue with the selected model")
+    tr, engine = bridge_translate(text)
+    if tr:
+        return tr.strip() + f"\n\n(תורגם אוטומטית מאנגלית · {engine})"
     return "⚠️ הבינה ענתה באנגלית ולא הצלחתי לתרגם. התשובה המקורית:\n" + text
+
+
+def bridge_translate(text):
+    """(Hebrew, engine) by the bridge's translation tool (translate.py): the model on this computer, then MyMemory, then a ready
+    provider through the bridge's own direct path. ("", "") when none answered."""
+    import translate
+    return translate.to_hebrew(text, model_dir=CFG.get("translate_model_dir"), provider=_translate_by_provider,
+                               email=CFG.get("translate_email", ""), log=log)
+
+
+def _translate_by_provider(text):
+    """The last engine of the chain: a ready provider of the bridge's direct path (Groq / Gemini / NVIDIA), 30 s at most."""
+    import bridge_direct as bd
+    for n in ("groq", "gemini", "nvidia", "openrouter_free"):
+        p = providers().get(n) or {}
+        if not p.get("upstream") or p.get("disabled") or not provider_ready(n):
+            continue
+        out = bd._post(n, p, bd.keys_for(p, ""), {"model": last_good_model(n, p) or p.get("model"), "messages": [{"role": "user", "content":
+              "תרגם לעברית טבעית וברורה את הטקסט הבא. רק התרגום, בלי תוספות; קוד, כתובות ושמות נשארים כמות שהם:\n\n" + text[:6000]}]}, 30)
+        t = (((out.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        if t:
+            return t
+    return ""
 
 
 def where_of(name, model=None):

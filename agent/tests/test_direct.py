@@ -323,3 +323,17 @@ def test_earlier_tool_results_go_again_in_short_and_are_noted(monkeypatch):
     assert len(tool_msgs[0]["content"]) < 800 and "מקוצר" in tool_msgs[0]["content"], "the earlier result goes in short"
     assert len(tool_msgs[1]["content"]) > 4000, "the last round's result goes whole"
     assert len(r["tool_notes"]) == 2 and r["tool_notes"][0].startswith("web_search(")
+
+
+def test_the_translation_tool_chain_never_needs_claude_code(monkeypatch):
+    """Owner 22.11 (ACTION-PLAN 2.3): translation is a bridge tool — the local model, then MyMemory, then a provider's direct path."""
+    import translate as tr
+    tr._cache.clear()
+    monkeypatch.setattr(tr, "local", lambda text, model_dir=None: (_ for _ in ()).throw(RuntimeError("no model")))
+    monkeypatch.setattr(tr, "mymemory", lambda text, email="": "שלום עולם")
+    assert tr.to_hebrew("hello world") == ("שלום עולם", "MyMemory")
+    tr._cache.clear()
+    monkeypatch.setattr(tr, "mymemory", lambda text, email="": (_ for _ in ()).throw(RuntimeError("quota")))
+    assert tr.to_hebrew("hello world", provider=lambda t: "שלום לעולם") == ("שלום לעולם", "ספק")
+    tr._cache.clear()
+    assert tr.to_hebrew("hello world") == ("", ""), "nothing answered: empty, never English passed off as Hebrew"
