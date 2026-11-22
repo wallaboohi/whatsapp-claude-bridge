@@ -2340,6 +2340,74 @@ def status_brief(chat):
     return "\n".join(out)
 
 
+CONTINUITY_LOG = os.path.join(HERE, "continuity_log.jsonl")
+FORGOT_RE = re.compile(r"(שכחת|אמרתי לך|כבר דיברנו|תחזור על|תזכר|תיזכר|פנה לזיכרון|זיכרון ארוך|זיכרון מתמשך|לא זוכר|אל תשכח)")
+CITE_RE = re.compile(r"(לפי (ה)?כלל|כלל (מס'?|מספר)?\s*\d+|כללי הגשר|על פי הכלל|bridge_rules)")
+SOURCE_RE = re.compile(r"(agent/|\.md|כלל\s*\d+|bridge_rules\s*\d+|\[\d{4}-\d\d-\d\d)")
+
+
+def note_continuity(name, chat, question, answer, tools):
+    """Owner 22.11 (ACTION-PLAN 4.3 — the supervision of the continuing context): every answer — the AI's kind of memory, what it opened,
+    whether the owner said it forgot, whether it cited a rule without opening one. Recurring forgetting (3 times a day, same AI, same
+    reason) goes to the log group. /זיכרון shows it."""
+    tools = list(tools or [])
+    q = str(question or "").split("ההודעה הנוכחית (ענה עליה):")[-1]
+    opened = {"rules": any(t in ("bridge_rules", "read_file") for t in tools), "history": "history_search" in tools,
+              "recent": "recent_messages" in tools}
+    rec = {"at": dt.datetime.now().isoformat(timespec="seconds"), "provider": name, "chat": chat, "memory": provider_has_memory(name),
+           "opened": opened, "tools": tools[:12], "forgot": bool(FORGOT_RE.search(q)), "reason": ""}
+    if rec["forgot"] and not (opened["history"] or opened["recent"]):
+        rec["reason"] = "נשלח למקרא ולא נפתח"  # the owner asked it to remember, and it opened no memory
+    elif rec["forgot"]:
+        rec["reason"] = "נפתח — לבדוק אם נוצל"
+    if CITE_RE.search(answer or "") and not opened["rules"] and not SOURCE_RE.search(answer or ""):
+        rec["uncited"] = True  # it speaks of a rule, opened none, and named no source
+    try:
+        with open(CONTINUITY_LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except OSError:
+        return rec
+    if rec["reason"] == "נשלח למקרא ולא נפתח" or rec.get("uncited"):
+        day = dt.date.today().isoformat()
+        kind = rec["reason"] or "ציטוט בלי מקור"
+        same = [x for x in _continuity_rows() if x["at"].startswith(day) and x["provider"] == name
+                and ((x.get("reason") or "") == rec["reason"] if rec["reason"] else x.get("uncited"))]
+        if len(same) == 3:
+            broadcast_system_notice(f"🧠 מנגנון ההקשר המתמשך: *{prov_short(name)}* — '{kind}' 3 פעמים היום. פירוט: /זיכרון")
+    return rec
+
+
+def _continuity_rows(n=500):
+    try:
+        return [json.loads(l) for l in open(CONTINUITY_LOG, encoding="utf-8").read().splitlines()[-n:] if l.strip()]
+    except (OSError, ValueError):
+        return []
+
+
+def memory_report():
+    """/זיכרון: what the continuing-context mechanism saw — per AI: answers, what it opened, forgetting and its reason, uncited rules."""
+    rows = [x for x in _continuity_rows() if x["at"] >= (dt.datetime.now() - dt.timedelta(days=1)).isoformat()]
+    if not rows:
+        return "אין עדיין נתוני פיקוח על מנגנון ההקשר המתמשך (נרשמים אחרי כל תשובה מעכשיו)."
+    by = {}
+    for x in rows:
+        b = by.setdefault(x["provider"], {"n": 0, "rules": 0, "hist": 0, "forgot": 0, "unopened": 0, "uncited": 0, "mem": x["memory"]})
+        b["n"] += 1
+        b["rules"] += x["opened"]["rules"]
+        b["hist"] += x["opened"]["history"] or x["opened"]["recent"]
+        b["forgot"] += x["forgot"]
+        b["unopened"] += x.get("reason") == "נשלח למקרא ולא נפתח"
+        b["uncited"] += bool(x.get("uncited"))
+    out = [f"{RLM}🧠 *מנגנון ההקשר המתמשך — 24 השעות האחרונות:*"]
+    for name, b in sorted(by.items(), key=lambda kv: -kv[1]["n"]):
+        out.append(f"{RLM}*{provider_number(name)} · {prov_short(name)}* ({'עם זיכרון' if b['mem'] else 'בלי זיכרון'}) · {b['n']} תשובות · "
+                   f"פתח כללים {b['rules']} · פתח זיכרון {b['hist']}"
+                   + (f" · ביקשת להיזכר {b['forgot']}" if b["forgot"] else "")
+                   + (f" · ⚠️ לא פתח זיכרון כשביקשת {b['unopened']}" if b["unopened"] else "")
+                   + (f" · ⚠️ ציטוט בלי מקור {b['uncited']}" if b["uncited"] else ""))
+    return "\n".join(out)
+
+
 def tokens_report(n=8):
     """/טוקנים: the latest measurements, one line each."""
     try:
@@ -5422,7 +5490,8 @@ def bridge_map_text(name, chat):
               "(למעלה, ומלאים ב-agent/home/bridge_rules.md), ותוכן העניינים של כל ההוראות והכללים (למעלה)."),
              "• 30 ההודעות האחרונות: 15 כאן (תקציר הסשן, 10 מכווצות, 4 במלואן); 15 שלפניהן — bridge_call recent_messages; "
              "ישנות יותר — bridge_call history_search (זיכרון טווח ארוך בכונן Y, לפי ספק וקבוצה; כל הודעה נשמרת שם מיד).",
-             f"• תקציר הסשן: {rel(handoff_path(chat))}"]
+             f"• תקציר הסשן: {rel(handoff_path(chat))}",
+             "• תוכן עניינים נושאי של כל הגשר, מכל הבינות (להמשיך עבודה של בינה אחרת): Y:/YB-bridge-memory/_bridge/topics-index.md"]
     if name:
         lines.append(f"• הזיכרון שלך לשיחה הזו (10 מכווצות + מה שהכלים מצאו): {rel(memory_file(name, chat))}")
         import bridge_direct as bd
@@ -6295,6 +6364,10 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             except OSError as e:
                 log("memory tools note failed", name, e)
         history_note(name, m, chat or PRIMARY, prompt, r["text"], r.get("tool_notes"))  # owner 22.11: long-term memory on Y
+        try:
+            note_continuity(name, chat or PRIMARY, prompt, r["text"], r.get("tools"))  # owner 22.11: the supervision (4.3)
+        except Exception as e:
+            log("continuity note failed", e)
         try:  # owner 22.11 (ACTION-PLAN 3.1): the token measurement of this answer
             _ctx.pack_parts = dict(getattr(_ctx, "pack_parts", {}) or {}, **(r.get("sizes") or {}))
             note_tokens(name, m, chat or PRIMARY, r)
@@ -8619,6 +8692,8 @@ def owner_command(text, chat=None):
         return phone_up_text()
     if re.match(r"^/\s*(טוקנים|tokens)\s*$", text.strip()):  # owner 22.11 (ACTION-PLAN 3.1): the token measurement
         return tokens_report()
+    if re.match(r"^/\s*(זיכרון|memory)\s*$", text.strip()):  # owner 22.11 (ACTION-PLAN 4.3): the continuing-context supervision
+        return memory_report()
     m = re.match(r"^\s*/?(כן|אשר|אישור|בטל|לא)\s*$", text.strip())
     if m:  # owner 14.11: the answer to "this will take N minutes, continue?"
         sr = slow_reply(chat or PRIMARY, m.group(1))
@@ -14721,6 +14796,17 @@ def history_quota_check():
                                     f"הוסרו הימים הישנים ביותר {days[0]}–{days[-1]} ({len(days)} ימים).")
 
 
+def history_summaries_job():
+    """Daily (5.3): yesterday's summaries of summaries per AI on Y, and the bridge-wide table of contents by topic."""
+    import history
+    base = CFG.get("history_dir") or history.DEFAULT_ROOT
+    try:
+        files = history.daily_summaries(base=base)
+        log("history summaries written:", len(files))
+    except Exception as e:
+        log("history summaries failed", e)
+
+
 def direct_once(prompt, timeout=120):
     """Owner 22.11: one plain request (no tools, no session) to a provider of the bridge's own direct path that answered lately —
     for the bridge's own small AI jobs (the morning summary). Never Claude Code. None when none answered."""
@@ -15105,6 +15191,7 @@ def scheduler():
                          (CFG.get("auto_release_time", "23:30"), "auto_release", auto_release),
                          (CFG.get("nas_backup_check_time", "08:05"), "nas_backup_check", nas_backup_check),
                          (CFG.get("history_quota_time", "03:40"), "history_quota", history_quota_check),
+                         (CFG.get("history_summaries_time", "03:50"), "history_summaries", history_summaries_job),
                          (CFG.get("auto_update_time", "23:50"), "auto_update", auto_update),
                          (CFG.get("monthly_jobs_time", "02:00"), "monthly_jobs", monthly_jobs),
                          (CFG.get("health_report_time", "08:00"), "weekly_health", weekly_health),

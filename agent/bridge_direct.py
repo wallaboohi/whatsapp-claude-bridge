@@ -855,6 +855,8 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
                 a = {}
             sig = fn + json.dumps(a, sort_keys=True, ensure_ascii=False)
             t0 = time.time()
+            if fn in ("bridge_rules", "bridge_tools"):  # owner 22.11: the supervision sees every file / rule the AI opened
+                used.append(fn)
             if sig in seen:  # the same call twice: the first result again, no second run
                 res, ok = seen[sig], True
             else:

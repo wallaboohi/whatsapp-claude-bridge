@@ -93,3 +93,23 @@ def test_the_short_state_and_the_token_report(agent, monkeypatch, tmp_path):
     out = mod.status_brief(mod.PRIMARY)
     assert "מצב" in out and "כונן Y" in out and "נשלח 5,000" in out
     assert mod.owner_command("/מצב", mod.PRIMARY).startswith(mod.RLM)
+
+
+def test_the_supervision_sees_forgetting_and_uncited_rules(agent, monkeypatch, tmp_path):
+    """Owner 22.11 (4.3): what the AI opened, whether it was asked to remember and did not look, a rule cited without a source."""
+    mod, _ = agent
+    monkeypatch.setattr(mod, "CONTINUITY_LOG", str(tmp_path / "c.jsonl"))
+    said = []
+    monkeypatch.setattr(mod, "broadcast_system_notice", lambda t: said.append(t))
+    r = mod.note_continuity("gemini", "x@g.us", "תזכר מה אמרתי על הציוד", "אמרת שמחר", [])
+    assert r["forgot"] and r["reason"] == "נשלח למקרא ולא נפתח"
+    r = mod.note_continuity("gemini", "x@g.us", "תזכר", "מצאתי", ["history_search"])
+    assert r["reason"] == "נפתח — לבדוק אם נוצל"
+    r = mod.note_continuity("gemini", "x@g.us", "מה הכלל?", "לפי הכלל צריך לחתום", [])
+    assert r.get("uncited")
+    r = mod.note_continuity("gemini", "x@g.us", "מה הכלל?", "לפי כלל 19 ב-agent/home/bridge_rules.md", [])
+    assert not r.get("uncited"), "a named source is a citation"
+    for _ in range(2):
+        mod.note_continuity("gemini", "x@g.us", "שכחת?", "לא", [])
+    assert said and "3 פעמים" in said[-1]
+    assert "Gemini" in mod.memory_report() or "gemini" in mod.memory_report().lower()

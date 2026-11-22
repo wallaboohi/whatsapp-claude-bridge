@@ -16,3 +16,16 @@ def test_topics_search_rebuild_and_quota(tmp_path):
     assert len(h.search("gemini", "מחסן", base=base)) == 1, "a missing index is rebuilt from the journal"
     assert h.enforce_quota("gemini", quota_gb=1000, base=base) == []
     assert len(h.enforce_quota("gemini", quota_gb=0, base=base)) == 1, "over the quota: the oldest day leaves"
+
+
+def test_daily_summaries_build_a_bridge_wide_topic_index(tmp_path):
+    """Owner 22.11 (5.3): each AI's day by topic, and one table of contents by topic for the whole bridge."""
+    import datetime as dt
+    base = str(tmp_path)
+    day = dt.datetime(2026, 11, 22, 10, 0)
+    h.record("gemini", "g1@g.us", "4M-D", "יקיר", "תכין טיוטה לכאמל על החתמת ציוד", base=base, when=day)
+    h.record("kilo", "g2@g.us", "פיתוח", "יקיר", "מה מזג האוויר מחר בארגמן?", base=base, when=day)
+    files = h.daily_summaries(day.date(), base=base)
+    assert len(files) == 2
+    idx = open(os.path.join(base, "_bridge", "topics-index.md"), encoding="utf-8").read()
+    assert "## טיוטות" in idx and "gemini" in idx and "## מזג אוויר" in idx and "kilo" in idx

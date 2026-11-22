@@ -145,7 +145,7 @@ def test_a_whole_exchange_contents_then_a_tool_then_the_answer(provider, box):
                         (200, _answer("42"), {})]
     seen_tools = []
     r = bd.run("gemini", p, "KEY", "m1", "RULES", "MESSAGE", on_tool=lambda t, a: seen_tools.append(t), mcp=FakeMcp())
-    assert r["text"] == "42" and r["in"] == 420 and r["tools"] == ["read_file", "read_file"]
+    assert r["text"] == "42" and r["in"] == 420 and [t for t in r["tools"] if t not in ("bridge_tools", "bridge_rules")] == ["read_file", "read_file"]  # owner 22.11: the table-of-contents calls are recorded for the supervision too
     first = state["seen"][0]
     assert first["messages"][0]["role"] == "system" and "RULES" in first["messages"][0]["content"] and "bridge_tools" in first["messages"][0]["content"]
     assert [t["function"]["name"] for t in first["tools"]] == ["bridge_tools", "bridge_call", "bridge_rules", "save_tool"], "only the small tools are sent"

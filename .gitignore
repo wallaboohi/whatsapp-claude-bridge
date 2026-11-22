@@ -113,3 +113,4 @@ agent/providers/INDEX.md
 agent/providers/*/memory/
 agent/model_limits.json
 agent/token_usage.jsonl
+agent/continuity_log.jsonl

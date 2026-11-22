@@ -204,6 +204,67 @@ def search(provider, query="", topic="", chat="", since="", until="", limit=20, 
     return [{"at": r[0], "chat": r[1], "who": r[2], "model": r[3], "topics": r[4], "text": r[5], "summary": r[6]} for r in rows]
 
 
+SUMMARY_QUOTA_GB = 50
+
+
+def daily_summaries(day=None, base=None):
+    """Owner 22.11 (5.3, the 50 GB of summaries of summaries): each AI's day by topic, and the table of contents of the whole bridge —
+    topic -> which AIs, which days, where the summary is — so one AI continues another's work. Software, no AI. Returns the files."""
+    day = day or (dt.date.today() - dt.timedelta(days=1))
+    out_root = os.path.join(root(base), "_bridge")
+    written = []
+    for d in sorted(glob.glob(os.path.join(root(base), "*"))):
+        prov = os.path.basename(d)
+        jf = os.path.join(d, "journal", f"{day:%Y}", f"{day:%m}", f"{day:%d}.jsonl")
+        if prov.startswith((".", "_")) or not os.path.exists(jf):
+            continue
+        rows = []
+        for line in open(jf, encoding="utf-8"):
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                pass
+        topics = {}
+        for r in rows:
+            for t in (r.get("topics") or [])[:6]:
+                if not t.startswith("#"):
+                    topics.setdefault(t, []).append(r)
+        lines = [f"# {prov} — {day:%d.%m.%Y} ({len(rows)} הודעות)", f"יומן מלא: {jf.replace(os.sep, '/')}", ""]
+        for t, rs in sorted(topics.items(), key=lambda kv: -len(kv[1])):
+            lines.append(f"## {t} ({len(rs)})")
+            for r in [x for x in rs if x.get("who") == "יקיר"][:5]:
+                lines.append(f"- [{r['at'][11:16]}] {r.get('chat_name') or ''}: {' '.join(r['text'].split())[:160]}")
+            sums = sorted({r.get("summary") for r in rs if r.get("summary")})
+            if sums:
+                lines.append("  תקצירי סשן: " + " · ".join(sums))
+        sd = os.path.join(out_root, prov, "summaries")
+        os.makedirs(sd, exist_ok=True)
+        sf = os.path.join(sd, f"{day:%Y-%m-%d}.md")
+        with open(sf, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        written.append(sf)
+        # the bridge-wide topic index
+        idx_p = os.path.join(out_root, "topics-index.json")
+        try:
+            idx = json.load(open(idx_p, encoding="utf-8"))
+        except (OSError, ValueError):
+            idx = {}
+        for t, rs in topics.items():
+            e = idx.setdefault(t, {})
+            e.setdefault(prov, {})[f"{day:%Y-%m-%d}"] = {"count": len(rs), "summary": sf.replace(os.sep, "/")}
+        with open(idx_p, "w", encoding="utf-8") as f:
+            json.dump(idx, f, ensure_ascii=False, indent=0)
+        md = ["# תוכן עניינים נושאי — כל הגשר, כל הבינות", "(נבנה כל יום ע\"י הגשר, בלי בינה)", ""]
+        for t in sorted(idx):
+            md.append(f"## {t}")
+            for p_, days in sorted(idx[t].items()):
+                last = sorted(days)[-1]
+                md.append(f"- {p_}: {len(days)} ימים, אחרון {last} → {days[last]['summary']}")
+        with open(os.path.join(out_root, "topics-index.md"), "w", encoding="utf-8") as f:
+            f.write("\n".join(md) + "\n")
+    return written
+
+
 def size_gb(provider, base=None):
     total = 0
     for dp, _, files in os.walk(_prov_dir(provider, base)):
