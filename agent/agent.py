@@ -10567,7 +10567,14 @@ def _backup():
         dst = sqlite3.connect(os.path.join(day, name))
         src.backup(dst)
         dst.close(); src.close()
-    shutil.copy(AGENT_DB, os.path.join(day, "agent.db"))
+    # owner 23.11: agent.db too through SQLite's own backup (like the two above) — a plain file copy taken mid-write can be broken,
+    # and it would lose the last writes if the database ever moves to WAL (ACTION-PLAN 7.9)
+    src = sqlite3.connect(AGENT_DB, timeout=60)
+    dst = sqlite3.connect(os.path.join(day, "agent.db"))
+    try:
+        src.backup(dst)
+    finally:
+        dst.close(); src.close()
     # fetch any media still only on the server (last 30 days), then mirror the media folders
     cutoff = (dt.datetime.now() - dt.timedelta(days=30)).strftime("%Y-%m-%d")
     with mdb() as db:
