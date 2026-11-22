@@ -351,7 +351,15 @@ def tool_history_search(query="", topic="", chat="", since="", until="", limit=1
     base = CTX.get("history_dir") or history.DEFAULT_ROOT
     if not history.available(base):
         return "כונן Y ומנגנון ההקשר המתמשך לא זמינים לספק הזה כרגע — צריך לבדוק מה קרה לכונן. כתוב זאת ליקיר."
-    rows = history.search(who, query, topic, chat, since, until, int(limit or 15), base=base)
+    # owner 22.11: one AI continues another's work — every AI's history is searched (this AI's first), each answer says whose it was
+    names = [who] + [os.path.basename(d) for d in glob.glob(os.path.join(base, "*")) if os.path.isdir(d)
+                     and not os.path.basename(d).startswith((".", "_")) and os.path.basename(d) != who]
+    rows = []
+    for n in names:
+        for r in history.search(n, query, topic, chat, since, until, int(limit or 15), base=base):
+            r["who"] = f"{r['who']} (אצל {n})" if n != who else r["who"]
+            rows.append(r)
+    rows = sorted(rows, key=lambda r: r["at"], reverse=True)[:int(limit or 15)]
     if not rows:
         return "לא נמצא בהיסטוריה. נסה מילים אחרות, נושא, או טווח תאריכים רחב יותר."
     return "\n".join(f"[{r['at'][:16].replace('T', ' ')}] {r['chat']} · {r['who']}: {r['text'][:400]}"
@@ -507,6 +515,19 @@ def split_rules(text):
         else:
             out.append((title, "\n".join(body)))
     return "\n".join(always).strip(), out
+
+
+def split_rules_all(text):
+    """Every rule of a text as (title, full text) — for the lean mode's table of the base rules."""
+    out, cur = [], None
+    for line in (text or "").splitlines():
+        m = RULE_HEAD.match(line)
+        if m:
+            cur = [m.group(1).strip().rstrip(":"), [line]]
+            out.append(cur)
+        elif cur is not None and line.strip():
+            cur[1].append(line)
+    return [(t, "\n".join(b)) for t, b in out]
 
 
 def rules_file(chat, items):
@@ -771,6 +792,10 @@ def summarize(name, p, key, model, text, timeout=120):
 def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, mcp=None):
     """The whole exchange with one provider: the request, every tool round, the final answer. {"text", "in", "out", "tools"}."""
     always, rule_items = split_rules(system_text)
+    if p.get("lean"):  # owner 22.11: a provider with a small per-minute budget (Groq 8000 tokens) gets the base rules as a table too
+        base_items = [(t, full) for t, full in (split_rules_all(always) or [])]
+        always = ("כללי הבסיס (חובה — קרא את המלאים ב-agent/home/bridge_rules.md או bridge_rules <מספר>):\n"
+                  + "\n".join(f"• {t}" for t, _ in base_items)) if base_items else always[:1500]
     sent_rules = always + (("\n\nתוכן עניינים של כללי הגשר (bridge_rules ומספר לסעיף המלא):\n" + rules_contents(rule_items)) if rule_items else "")
     msgs = [{"role": "system", "content": connection_text(name) + "\n\n" + sent_rules}, {"role": "user", "content": user_text}]
     field = (p.get("upstream") or {}).get("max_tokens_field") or "max_tokens"
@@ -862,6 +887,21 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
             msgs.append({"role": "tool", "tool_call_id": c.get("id") or fn, "content": str(res)[:OUT_CAP]})
         if time.time() > end:
             break
+    # owner 22.11: NVIDIA went round the tools 12 times without answering — one last round without tools, to answer with what it found
+    msgs.append({"role": "user", "content": "הגעת למספר המרבי של שימושים בכלים. ענה עכשיו ליקיר עם מה שמצאת, בלי כלים נוספים; "
+                                            "מה שלא מצאת — כתוב 'לא נמצא'."})
+    body = {"model": model, "messages": msgs}
+    if int(p.get("max_tokens") or 0):
+        body[field] = int(p["max_tokens"])
+    try:
+        out = _post(name, p, key, body, timeout=max(30, min(120, end - time.time() + 60)))
+        text = (((out.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        if text:
+            u = out.get("usage") or {}
+            return {"text": text, "in": tin + (u.get("prompt_tokens") or 0), "out": tout + (u.get("completion_tokens") or 0),
+                    "tools": used, "tool_notes": notes, "in_max": in_max, "rounds": rounds + 1, "sizes": sizes}
+    except DirectError:
+        pass
     raise DirectError(0, f"no final answer after {MAX_ROUNDS} tool rounds")
 
 

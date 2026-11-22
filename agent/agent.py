@@ -5465,6 +5465,8 @@ def conversation_pack(chat, n=None, name=None):
     memory folder (providers/<name>/memory/<chat>.md, oldest first, rewritten every turn so the oldest drops out) — then the last 4 in
     full, and the way to the whole history. n = how many exchanges in all (old callers: 15)."""
     full, short = (PACK_FULL, PACK_SHORT) if not n else (min(PACK_FULL, n), max(0, n - PACK_FULL))
+    if name and (providers().get(name) or {}).get("lean"):  # owner 22.11: Groq's 8000 tokens a minute — 2 in full, 6 compressed
+        full, short = min(full, 2), min(short, 6)
     parts = []
     try:
         h = open(handoff_path(chat), encoding="utf-8").read().strip()[:3000]
