@@ -430,3 +430,17 @@ def test_the_rules_related_to_the_message_go_in_full(monkeypatch):
     monkeypatch.setattr(bd, "split_rules", lambda text: ("", items))
     bd.run("px", {}, [""], "m", "x", "ההודעה הנוכחית (ענה עליה):\nמה החתימה בטיוטות של אוטומציית מקטע D?")
     assert "הגשר צירף אותם במלואם" in sent[0]["messages"][0]["content"] and "בנחת, בנועם" in sent[0]["messages"][0]["content"]
+
+
+def test_the_session_summary_survives_a_thinking_model(monkeypatch):
+    """Owner 23.11 (routing test, NVIDIA: 'NoneType' object has no attribute 'strip'): content null -> the thinking field;
+    stopped on length with nothing -> once more with more room."""
+    import bridge_direct as bd
+    answers = [{"choices": [{"finish_reason": "stop", "message": {"content": None, "reasoning": "תקציר מהחשיבה"}}]}]
+    monkeypatch.setattr(bd, "_post", lambda *a, **k: answers.pop(0))
+    assert bd.summarize("px", {}, "", "m", "שיחה") == "תקציר מהחשיבה"
+    sent = []
+    answers = [{"choices": [{"finish_reason": "length", "message": {"content": None}}]},
+               {"choices": [{"finish_reason": "stop", "message": {"content": "תקציר"}}]}]
+    monkeypatch.setattr(bd, "_post", lambda name, p, key, body, timeout: sent.append(body["max_tokens"]) or answers.pop(0))
+    assert bd.summarize("px", {}, "", "m", "שיחה") == "תקציר" and sent == [1600, 6400]

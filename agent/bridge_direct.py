@@ -844,11 +844,22 @@ SUMMARY_TEMPLATE = (
 def summarize(name, p, key, model, text, timeout=120):
     """A short summary of the conversation by the provider itself (no tools): the memory a provider without its own session keeps."""
     field = (p.get("upstream") or {}).get("max_tokens_field") or "max_tokens"
-    body = {"model": model, field: 1600, "messages": [
-        {"role": "system", "content": SUMMARY_TEMPLATE},
-        {"role": "user", "content": text}]}
-    out = _post(name, p, key, body, timeout)
-    return (((out.get("choices") or [{}])[0].get("message")) or {}).get("content", "").strip()
+    # owner 23.11 (routing test: "conversation summary failed ... 'NoneType' object has no attribute 'strip'" on NVIDIA): a thinking
+    # model returns content null and its text in the thinking field, and 1600 tokens can all go on thinking — the same as the
+    # answers (run): the thinking field when there is no content, and once more with 4x the room when it stopped on length
+    for cap in (1600, 6400):
+        body = {"model": model, field: cap, "messages": [
+            {"role": "system", "content": SUMMARY_TEMPLATE},
+            {"role": "user", "content": text}]}
+        out = _post(name, p, key, body, timeout)
+        ch = (out.get("choices") or [{}])[0] or {}
+        m = ch.get("message") or {}
+        got = (m.get("content") or "").strip()
+        if got:
+            return got
+        if ch.get("finish_reason") != "length":
+            return (m.get("reasoning_content") or m.get("reasoning") or "").strip()
+    return ""
 
 
 RULE_STOP = {"הגשר", "כלל", "כללי", "יקיר", "לכל", "בינה", "שיחה", "הודעה", "הודעות", "אותו", "אותה", "שלא", "כשהוא", "רק", "כמו",
