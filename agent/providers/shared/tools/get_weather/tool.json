@@ -1,0 +1,10 @@
+{
+ "name": "get_weather",
+ "description": "Get weather forecast for a location",
+ "parameters": {
+  "location": "Haifa"
+ },
+ "run": "python main.py",
+ "by": "kilo",
+ "saved": "2026-11-22 09:20:10"
+}

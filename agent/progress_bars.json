@@ -846,6 +846,124 @@
     "שלב נוכחי מתוך עשרה",
     "שלבי נוהל"
    ]
+  },
+  {
+   "id": "cascade",
+   "name": "מפל הדרגתי",
+   "kind": "bar",
+   "fill": "▉",
+   "empty": "░",
+   "steps": null,
+   "explanation": "▉▉░░░░░░░░: פס עבה שמצטבר.",
+   "contexts": [
+    "מפל",
+    "זרימה",
+    "סדרה הדרגתית"
+   ]
+  },
+  {
+   "id": "stripes",
+   "name": "פסים אנכיים",
+   "kind": "bar",
+   "fill": "▌",
+   "empty": "░",
+   "steps": null,
+   "explanation": "▌▌▌░░░░░░░: קווים אנכיים שמתקדמים.",
+   "contexts": [
+    "דינמי",
+    "זרימה",
+    "מהירות",
+    "מעבד"
+   ]
+  },
+  {
+   "id": "gradient_dark",
+   "name": "הצללה כהה הדרגתית",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "░▒▒▓▓██",
+   "explanation": "שש דרגות מבהירות עד כהות שחורות.",
+   "contexts": [
+    "עומס",
+    "זמן",
+    "חום",
+    "עוצמה עילאית"
+   ]
+  },
+  {
+   "id": "circuit",
+   "name": "מעגל חשמלי",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "○─╌┄┃┡",
+   "explanation": "סימולציית זרם חשמלי.",
+   "contexts": [
+    "חשמל",
+    "מעגל",
+    "זרם",
+    "טכנולוגיה",
+    "מחשב"
+   ]
+  },
+  {
+   "id": "pulse_glow",
+   "name": "פולס זוהר",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "○◔◕●◕",
+   "explanation": "פולס של עוצמה עולה ויורדת.",
+   "contexts": [
+    "פעימה",
+    "חיים",
+    "עדכון חי",
+    "מעבד"
+   ]
+  },
+  {
+   "id": "vortex",
+   "name": "מערבולת",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "◐◓◑◒",
+   "explanation": "סיבוב מעגלי דינמי.",
+   "contexts": [
+    "תוספן",
+    "ספיקה",
+    "ניתוח",
+    "חשיבה עמוקה"
+   ]
+  },
+  {
+   "id": "matrix_rain",
+   "name": "גשם Matrix",
+   "kind": "bar",
+   "fill": "🟩",
+   "empty": "⬛",
+   "steps": null,
+   "explanation": "🟩🟩⬛⬛⬛⬛⬛⬛⬛⬛: ירוק על שחור כמו Matrix.",
+   "contexts": [
+    "מחשב",
+    "טכנולוגיה",
+    "ניתוח ביג דטה",
+    "מה טריקס"
+   ]
+  },
+  {
+   "id": "br_gradient",
+   "name": "הצללה בסוגריים",
+   "kind": "bracket",
+   "fill": "▓",
+   "empty": "░",
+   "steps": null,
+   "explanation": "[▓▓▓░░░░░░] בלוקים מוצללים בסוגריים עבים יותר.",
+   "contexts": [
+    "התקדמות חזותית בולטת",
+    "מכסה"
+   ]
   }
  ]
 }
