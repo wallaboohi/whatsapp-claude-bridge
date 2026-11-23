@@ -5660,12 +5660,25 @@ def owner_prompt_reminder():
                             + "\n\nלעדכון: /פרומט ואחריו הנוסח החדש · לצפייה: /פרומט")
 
 
+def typed_context(name):
+    """Owner 23.11 evening: the typed tables of contents (context_index) instead of the long map — a trial on Groq first (a 'lean'
+    provider), then for everyone. providers.json "context_map": "typed" turns it on for a provider, "full" off."""
+    p = providers().get(name) or {}
+    mode = p.get("context_map") or ("typed" if p.get("lean") else "full")
+    return mode == "typed"
+
+
 def bridge_map_text(name, chat):
     """Owner 22.11 (מנגנון ההקשר המתמשך): the routing at the end of every context — the bridge's fixed base, this AI's kind of memory,
     the 30-message pool (15 here, 15 by recent_messages, older in the Y history), and the path of every file it may need."""
     rel = lambda pth: os.path.relpath(pth, ROOT).replace("\\", "/")
     mem = provider_has_memory(name) if name else False
     owner = owner_prompt()
+    if name and typed_context(name):  # owner 23.11 evening (מנגנון ניסוח ההקשר): Groq first — tables of contents by kind, opened on demand
+        import bridge_direct as bd
+        import context_index
+        context_index.build(sys.modules[__name__], bd)
+        return context_index.map_text(owner, rel(handoff_path(chat)), rel(bd.toolbox_dir(name)), rel(memory_file(name, chat)))
     lines = ([f"מי אני (יקיר, הפרומט הקבוע שלו):\n{owner}", ""] if owner else []) + [
              "מפת הגשר (מנגנון ההקשר המתמשך) — כל מה שתצטרך, עם נתיבים; אל תחפש בעצמך ואל תנחש:",
              "• הבסיס הקבוע: הגשר הוא תוכנה עצמאית של יקיר ולא תלוי באף ספק; הכל עובד ברמת התוכנה, ומה שאתה בונה — כלים, "

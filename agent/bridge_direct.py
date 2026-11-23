@@ -444,7 +444,17 @@ def tool_recent_messages(skip=15, count=15):
     return "\n".join(out)
 
 
+def tool_index_search(kind, q=""):
+    """מנגנון ניסוח ההקשר (owner 23.11): one table of contents by kind (tools / code / groups / personal), searched by words."""
+    import context_index
+    return context_index.search(kind, q)
+
+
 BRIDGE_TOOLS = {
+    "index_search": (tool_index_search, "The tables of contents by kind — tools (how to do something), code (where something is "
+                     "implemented or kept), groups (each group's purpose, rules, automations, data folders), personal (the owner, "
+                     "people, preferences, memory). Give the kind and a few words; no words = its sections. Open one kind, then only "
+                     "the file it points to.", _schema({"kind": {"type": "string", "enum": ["tools", "code", "groups", "personal"]}, "q": S}, ["kind"])),
     "recent_messages": (tool_recent_messages, "This conversation's earlier messages: the 15 before the ones in your context (the 30-message "
                         "pool); older ones are in history_search.", _schema({"skip": {"type": "integer"}, "count": {"type": "integer"}})),
     "history_search": (tool_history_search, "Your long-term memory (drive Y): every message of the owner and every answer of yours, "
@@ -906,7 +916,7 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         "connection": len(connection_text(name)), "rules_sent": len(sent_rules), "rules_full": len(system_text or ""),
         "conversation_and_message": len(user_text or ""),
         "tools": len(json.dumps(META_TOOLS, ensure_ascii=False))}})
-    room_retry = False
+    room_retry = empty_retry = False
     in_max = rounds = 0
     sizes = {"התחברות": len(connection_text(name)), "כללים": len(sent_rules), "הקשר והודעה": len(user_text or ""),
              "הגדרות כלים": len(json.dumps(META_TOOLS, ensure_ascii=False))}
@@ -944,6 +954,11 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
                 continue
             if not text and thinking and finish != "length":
                 text = thinking  # some providers return the whole answer in the thinking field
+            if not text and finish != "length" and not empty_retry:
+                # owner 23.11 (7.12, supervision 16:59: NVIDIA "finish_reason=stop, completion_tokens=1"): a model that stops at
+                # once with nothing gets the same request one more time before it is a failure
+                empty_retry = True
+                continue
             if not text:
                 raise DirectError(0, f"empty answer: finish_reason={finish or '?'}, completion_tokens={u.get('completion_tokens')}, "
                                      f"thinking_chars={len(thinking)}" + (f", cap={body.get(field)}" if body.get(field) else ""))

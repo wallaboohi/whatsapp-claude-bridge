@@ -1,0 +1,298 @@
+"""מנגנון ניסוח ההקשר (owner 23.11 evening) — the tables of contents by KIND, so a hosted AI picks the one it needs instead of
+receiving everything: tools / code / groups / personal. Pure software, no AI.
+
+The owner: "providers that cannot find files, or do not know where they are — a sign of an inaccurate table of contents. Tools,
+code, groups and personal information are different tables and must be split as such, for the right reading and pulling by the
+hosted AI." Started with Groq only (a 'lean' provider, or providers.json "context_map": "typed"); opened to all later.
+
+Files: agent/home/index/{tools,code,groups,personal}.md (rebuilt when older than an hour or when a source changed).
+Search: the bridge tool index_search (bridge_direct) — a kind and words, the matching lines with their section; no words = the
+section headings. Every path outside the bridge folder is written in full (Gemini 23.11 14:09 ran `dir ppe-tracker/` from the
+bridge folder: the map said `ppe-tracker\\...` and the folder is C:/Users/walla/ppe-tracker)."""
+import json
+import os
+import re
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+HOME = os.path.join(HERE, "home")
+DIR = os.path.join(HOME, "index")
+FILES_INDEX = os.path.join(HOME, "FILES-INDEX.md")
+KINDS = {
+    "tools": ("כלים", "כלי הווצאפ, כלי הגשר, ארגזי הכלים והסקריפטים — איך עושים משהו"),
+    "code": ("מידע הקוד", "קבצי הגשר והתוספים: נתיב מלא, שם ותיאור — איפה משהו ממומש או נשמר"),
+    "groups": ("מידע קבוצות", "כל קבוצה: מטרה, כללים, תקציר, אוטומציות ותיקיות התוסף — מה קורה בקבוצה ומאיפה הנתונים שלה"),
+    "personal": ("מידע אישי", "יקיר, אנשים וכינויים, העדפות, מילון, זיכרון ארוך — מי זה ומה יקיר ביקש"),
+}
+MAX_AGE = 3600
+
+
+def path(kind):
+    return os.path.join(DIR, f"{kind}.md")
+
+
+def _fwd(p):
+    return os.path.normpath(p).replace("\\", "/")
+
+
+def _rel(p):
+    """Inside the bridge folder: relative (read_file / run_command start there). Outside: the full path."""
+    full = os.path.abspath(p)
+    return _fwd(os.path.relpath(full, ROOT)) if full.lower().startswith(ROOT.lower() + os.sep) else _fwd(full)
+
+
+def _sections(md):
+    """FILES-INDEX.md as {heading: [lines]}."""
+    out, cur = {}, None
+    for line in md.splitlines():
+        if line.startswith("## "):
+            cur = line[3:].strip()
+            out[cur] = []
+        elif cur and line.startswith("- "):
+            out[cur].append(line)
+    return out
+
+
+def _head(kind):
+    he, what = KINDS[kind]
+    return [f"# תוכן עניינים — {he}", "",
+            f"{what}. נבנה אוטומטית ב-agent/context_index.py (אל תערוך ידנית).",
+            f"נתיב יחסי = יחסי לתיקיית הגשר {_fwd(ROOT)} (שם רצים read_file ו-run_command). נתיב מלא = מחוץ לתיקיית הגשר — כתוב אותו כמו שהוא.",
+            "חיפוש: bridge_call index_search {\"kind\": \"" + kind + "\", \"q\": \"מילים\"}", ""]
+
+
+def _plugin_dirs(a):
+    seen = []
+    for p in (a.CFG.get("plugins") or []):
+        d = os.path.dirname(os.path.abspath(os.path.expanduser(p)))
+        if d not in seen:
+            seen.append(d)
+    return seen
+
+
+# Hebrew words for the tools whose own description is English, so a Hebrew request finds them (search is by words)
+HE_TOOLS = {
+    "search_contacts": "חיפוש איש קשר לפי שם או טלפון", "list_messages": "הודעות של שיחה או קבוצה, לפי תאריך ושולח",
+    "list_chats": "רשימת שיחות וקבוצות", "get_chat": "פרטי שיחה לפי מזהה", "get_direct_chat_by_contact": "שיחה פרטית לפי טלפון",
+    "get_contact_chats": "כל השיחות של איש קשר", "get_last_interaction": "ההודעה האחרונה עם איש קשר",
+    "get_message_context": "ההודעות סביב הודעה מסוימת", "send_message": "שליחת הודעה (לאחרים — טיוטה לאישור יקיר)",
+    "send_file": "שליחת קובץ, תמונה, מסמך או PDF", "send_audio_message": "שליחת הודעה קולית", "download_media": "הורדת מדיה וקובץ מצורף מהודעה",
+    "get_status": "מצב החיבור לווצאפ", "search_all": "חיפוש טקסט בכל ההודעות והתמלולים", "sms_index": "SMS תוכן עניינים לפי שולח",
+    "sms_search": "חיפוש SMS", "sms_show": "SMS מלא", "phone_who": "מי זה — כל מה שידוע על אדם", "phone_calls": "יומן שיחות טלפון",
+    "phone_events": "יומן ופגישות מהטלפון", "phone_search": "חיפוש בקטלוג הטלפון: אנשים, אימייל, יומן", "phone_index": "אנשים לפי קשר אחרון",
+    "list_transcripts": "תמלולי הודעות קוליות", "list_polls": "סקרים והצבעות", "list_drafts": "טיוטות שממתינות לאישור",
+    "react_to_message": "תגובת אייקון להודעה", "recent_messages": "15 ההודעות הקודמות בשיחה הזו",
+    "history_search": "זיכרון ארוך: חיפוש בכל ההודעות והתשובות הקודמות (תזכר, שכחת, אמרתי לך)",
+    "draft_message": "הודעה או קובץ לאדם או לקבוצה אחרת — טיוטה לאישור, דוח כ-PDF אחד",
+    "run_command": "הרצת פקודת PowerShell במחשב הגשר", "read_file": "קריאת קובץ", "write_file": "כתיבת קובץ", "edit_file": "עריכת קובץ",
+    "list_files": "רשימת קבצים לפי תבנית בתיקייה", "search_text": "חיפוש טקסט בתוך קבצים", "fetch_url": "קריאת דף אינטרנט",
+    "index_search": "תוכני העניינים לפי סוג",
+}
+
+
+def _tool_line(name, desc):
+    he = HE_TOOLS.get(name)
+    return f"- {name} — " + (f"{he} · " if he else "") + desc
+
+
+def build_tools(a, bd):
+    L = _head("tools")
+    try:
+        mcp_tools = [t for t in bd.MCP.tools() if t["name"] not in bd.BRIDGE_TOOLS]
+    except Exception:
+        mcp_tools = []
+    if mcp_tools:
+        L += ["## כלי הווצאפ (bridge_call <שם>)"] + [_tool_line(t["name"], bd._first_line(t.get("description"))) for t in mcp_tools] + [""]
+    L += ["## כלי הגשר הכלליים (bridge_call <שם>)"] + [_tool_line(n, v[1]) for n, v in bd.BRIDGE_TOOLS.items()] + [""]
+    shared = bd._box_tools(bd.toolbox_dir(bd.SHARED))
+    L += [f"## ארגז הכלים המשותף ({_rel(bd.toolbox_dir(bd.SHARED))}; bridge_call <שם>)"]
+    L += [f"- {t['name']} — {t.get('description', '')}" for t in shared] or ["- (ריק)"]
+    L += ["", "## ארגז הכלים שלך: agent/providers/<הספק שלך>/tools (save_tool שומר שם; bridge_tools בלי שם מציג אותו)", ""]
+    try:
+        sec = _sections(open(FILES_INDEX, encoding="utf-8").read())
+    except OSError:
+        sec = {}
+    tools = next((v for k, v in sec.items() if k.startswith("כלים")), [])
+    if tools:
+        L += ["## סקריפטים של הגשר (run_command: uv run -q --no-project python -I -X utf8 <נתיב> ...)"] + tools
+    return L
+
+
+def build_code(a, bd):
+    L = _head("code")
+    try:
+        sec = _sections(open(FILES_INDEX, encoding="utf-8").read())
+    except OSError:
+        sec = {}
+    for head, rows in sec.items():
+        if not head.startswith("כלים"):
+            L += [f"## {head}"] + rows + [""]
+    for d in _plugin_dirs(a):  # the plugins live outside the bridge folder: full paths
+        try:
+            files = sorted(f for f in os.listdir(d) if f.endswith((".py", ".md")) and not f.startswith(("tmp", "_")))
+        except OSError:
+            continue
+        L += [f"## תוסף מחוץ לגשר — {_fwd(d)} (נתיב מלא!)"] + [f"- `{_fwd(os.path.join(d, f))}`" for f in files] + [""]
+    L += ["## לפי סוג קובץ", "- תוכן עניינים מלא עם תיאורים: agent/home/FILES-INDEX.md", "- מפת המערכת: agent/home/SYSTEM-MAP.md · ארכיטקטורה: ARCHITECTURE.md"]
+    return L
+
+
+def build_groups(a, bd):
+    L = _head("groups")
+    groups = {}
+    try:
+        groups = a.load_groups()
+    except Exception:
+        pass
+    plug = _plugin_dirs(a)
+    for jid, g in groups.items():
+        if not isinstance(g, dict) or not g.get("name") or not re.search(r"@(g\.us|s\.whatsapp\.net|lid)$|^local", str(jid)):
+            continue  # owner 23.11: groups.json holds two broken keys ("...@g" -> {"us": ...}) — not a group
+        L.append(f"## {g['name']}")
+        L.append(f"- מזהה: {jid}" + (f" · מטרה: {g.get('purpose')}" if g.get("purpose") else "") + (f" · מחשב: {g.get('host')}" if g.get("host") else ""))
+        if g.get("instructions"):
+            L.append(f"- כללי הקבוצה: {_rel(os.path.join(HOME, g['instructions']))} (וגם bridge_rules בשיחה הזו)")
+        try:
+            L.append(f"- תקציר הסשן של הקבוצה: {_rel(a.handoff_path(jid))}")
+        except Exception:
+            pass
+        for au in g.get("automations") or []:
+            L.append(f"- אוטומציה: {au}" + (" — מפה מלאה: 4M-MAP.md; קוד ונתונים: " + ", ".join(_fwd(d) for d in plug) + " (נתיב מלא)"
+                                             if au == "segment_d" and plug else ""))
+        if g.get("guest"):
+            L.append(f"- קבוצת אורח · תיקיית האורח: {_fwd(g.get('home') or '')}")
+        L.append(f"- ההודעות שלה: bridge_call list_messages {{\"chat_jid\": \"{jid}\"}} · ישנות: bridge_call history_search")
+        L.append("")
+    L += ["## כל שאר הקבוצות בווצאפ", "- רשימה: bridge_call list_chats · חברים ותיאור: bridge_call group_info", ""]
+    for d in plug:
+        if os.path.exists(os.path.join(d, "segment_d_state")):
+            L += ["## מקטע D — איפה הנתונים (נתיב מלא)",
+                  f"- דוח יומי ו-PDF זמני: {_fwd(os.path.join(d, 'segment_d_state'))}",
+                  f"- נקודת הכניסה לדוח: {_fwd(os.path.join(d, 'daily_report_plus.py'))} · הפקה: {_fwd(os.path.join(d, 'segment_d_auto.py'))}",
+                  f"- מצב סנכרון (קריאה בלבד): python -X utf8 {_fwd(os.path.join(d, 'last_sync.py'))}",
+                  f"- דוח שנשמר ליקיר: {_rel(os.path.join(HOME, 'outbox'))}", ""]
+    return L
+
+
+def build_personal(a, bd):
+    L = _head("personal")
+    items = [
+        ("OWNER-PROMPT.md", "הפרומט הקבוע של יקיר: מי הוא, מה הוא בונה, מה הוא מצפה"),
+        ("dictionary.md", "המילון של יקיר: מילים וקיצורים שלו ומה הם אומרים"),
+        ("learned.md", "העדפות ותיקונים שיקיר נתן (מה למדנו)"),
+        ("LUNCH-RULES.md", "כללי הזמנת ארוחת הצהריים"),
+        ("handoff.md", "תקציר הסשן הראשי (קבוצת השליטה)"),
+        ("SESSION-TASKS.md", "משימות פתוחות לפי נושא"),
+    ]
+    L.append("## קבצים")
+    for f, what in items:
+        if os.path.exists(os.path.join(HOME, f)):
+            L.append(f"- agent/home/{f} — {what}")
+    if os.path.exists(os.path.join(ROOT, "OWNER-SPEC.md")):
+        L.append("- OWNER-SPEC.md — האפיון והדרישות של יקיר לגשר")
+    L += ["", "## אנשים",
+          "- מי זה אדם, שם, טלפון, כינוי, קשר אחרון: bridge_call phone_who {\"query\": \"<שם או טלפון>\"}",
+          "- מי זה (שם, טלפון, LID; 4 מקורות: איש קשר, שם בווצאפ, עסק, כינוי): run_command uv run -q --no-project python -I -X utf8 tools/people.py who <שם|טלפון>",
+          "- אנשי קשר ונתוני הטלפון: tools/phone_db.py · כינויים: טבלת people ב-agent/agent.db",
+          "- כלל: בתשובה — שם, לא מספר (אלא אם ביקשו את המספר)", "",
+          "## זיכרון",
+          "- זיכרון ארוך (כל הודעה ותשובה, בכונן Y): bridge_call history_search",
+          "- תוכן עניינים נושאי של כל הבינות: Y:/YB-bridge-memory/_bridge/topics-index.md (נתיב מלא)",
+          "- ג'ימייל של יקיר (קריאה וטיוטות בלבד): tools/gmail.py"]
+    return L
+
+
+BUILDERS = {"tools": build_tools, "code": build_code, "groups": build_groups, "personal": build_personal}
+
+
+def _sources(a):
+    out = [FILES_INDEX, os.path.join(HERE, "groups.json")]
+    try:
+        out.append(a.GROUPS_FILE)
+    except Exception:
+        pass
+    return [p for p in out if os.path.exists(p)]
+
+
+def build(a, bd, force=False):
+    """Writes the four files when missing, older than an hour, or older than a source. Returns {kind: path}."""
+    os.makedirs(DIR, exist_ok=True)
+    newest = max([os.path.getmtime(p) for p in _sources(a)] or [0])
+    for kind, fn in BUILDERS.items():
+        p = path(kind)
+        if not force and os.path.exists(p) and time.time() - os.path.getmtime(p) < MAX_AGE and os.path.getmtime(p) >= newest:
+            continue
+        try:
+            text = "\n".join(fn(a, bd)).rstrip() + "\n"
+        except Exception as e:
+            a.log("context index build failed", kind, e)
+            continue
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(text)
+    return {k: path(k) for k in KINDS}
+
+
+STOP = {"של", "את", "על", "עם", "מה", "מי", "איך", "איפה", "למה", "כל", "גם", "או", "זה", "זו", "the", "and"}
+
+
+def _words(s):
+    out = set()
+    for w in re.findall(r"[֐-׿A-Za-z0-9_.-]{2,}", str(s or "").lower()):
+        out.add(w)
+        if len(w) > 3 and w[0] in "הובלמשכ":
+            out.add(w[1:])
+    return out - STOP
+
+
+def search(kind, q="", limit=14):
+    """The matching lines of one kind's table with their section heading; no words = the headings (what is in it)."""
+    if kind not in KINDS:
+        return "סוג לא מוכר. הסוגים: " + ", ".join(f"{k} ({v[0]})" for k, v in KINDS.items())
+    try:
+        lines = open(path(kind), encoding="utf-8").read().splitlines()
+    except OSError:
+        return f"תוכן העניינים {kind} עוד לא נבנה ({_rel(path(kind))})"
+    if not str(q or "").strip():
+        heads = [l for l in lines if l.startswith("## ")]
+        return (f"{KINDS[kind][0]} — {len(heads)} פרקים ({_rel(path(kind))}). חפש במילה כדי לקבל שורות:\n" + "\n".join(heads))
+    want, head, scored = _words(q), "", []
+    for i, l in enumerate(lines):
+        if l.startswith("## "):
+            head = l[3:]
+            continue
+        if not l.startswith("- "):
+            continue
+        hits = want & _words(l + " " + head)
+        partial = sum(1 for w in want for x in _words(l) if len(w) > 2 and w not in hits and (w in x or x in w))
+        if hits or partial:
+            scored.append((len(hits) * 2 + partial, i, head, l))
+    if not scored:
+        heads = [l[3:] for l in lines if l.startswith("## ")]
+        return (f"לא נמצאה שורה ב-{KINDS[kind][0]} עבור '{q}'. הפרקים שיש בו: " + " · ".join(heads)
+                + ". נסה מילה מפרק מתאים, או סוג אחר.")
+    top = sorted(scored, key=lambda x: (-x[0], x[1]))[:limit]
+    out, last = [], None
+    for _, i, head, l in sorted(top, key=lambda x: x[1]):
+        if head != last:
+            out.append(f"[{head}]")
+            last = head
+        out.append(l)
+    return "\n".join(out)
+
+
+def map_text(owner, handoff_rel, toolbox_rel, memory_rel):
+    """The short map a provider with the typed contents gets instead of the long one (bridge_map_text)."""
+    L = ([f"מי אני (יקיר, הפרומט הקבוע שלו):\n{owner}", ""] if owner else []) + [
+        "מנגנון ניסוח ההקשר — איך לעבוד:",
+        "• למעלה כבר יש תקציר הסשן וההודעות האחרונות. הודעה שלא צריכה יותר מזה — ענה מיד, בלי כלים.",
+        "• צריך מידע? בחר את הסוג שמתאים להודעה, חפש בו במילה, ופתח רק את מה שנמצא. אל תפתח כמה תוכני עניינים יחד ואל תקרא קבצים שלמים בלי צורך.",
+        "תוכני עניינים לפי סוג — bridge_call index_search {\"kind\": \"<סוג>\", \"q\": \"<מילים>\"} (בלי q: רשימת הפרקים):"]
+    L += [f"• {k} — {he}: {what}" for k, (he, what) in KINDS.items()]
+    L += ["• כללים: bridge_rules (בלי מספר = תוכן העניינים; עם מספר = הכלל המלא)",
+          "• הודעות קודמות בשיחה: bridge_call recent_messages · ישנות יותר: bridge_call history_search",
+          f"• תקציר הסשן: {handoff_rel}" + (f" · הזיכרון שלך לשיחה: {memory_rel}" if memory_rel else "")
+          + (f" · ארגז הכלים שלך: {toolbox_rel}" if toolbox_rel else ""),
+          f"• נתיבים: יחסי = לתיקיית הגשר {_fwd(ROOT)}; run_command הוא PowerShell שרץ בה. נתיב שמחוץ לגשר כתוב בתוכן העניינים במלואו — השתמש בו כמו שהוא.",
+          "• הודעה לאדם או לקבוצה אחרת: bridge_call draft_message. ציטוט: כל טענה עם מקור (מספר כלל או נתיב); לא מצאת — כתוב 'לא נמצא'."]
+    return "\n".join(L)

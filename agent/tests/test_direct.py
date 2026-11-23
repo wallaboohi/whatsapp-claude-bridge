@@ -294,6 +294,23 @@ def test_an_answer_only_in_the_thinking_field_is_used_and_a_real_empty_answer_sa
         assert "finish_reason=length" in e.raw
 
 
+def test_a_model_that_stops_at_once_with_nothing_is_asked_once_more(monkeypatch):
+    """Owner 23.11 (7.12, supervision 16:59: NVIDIA finish_reason=stop, completion_tokens=1)."""
+    import bridge_direct as bd
+    monkeypatch.setattr(bd, "_append", lambda *a, **k: None)
+    answers = [{"choices": [{"finish_reason": "stop", "message": {"content": ""}}], "usage": {"completion_tokens": 1}},
+               {"choices": [{"finish_reason": "stop", "message": {"content": "עכשיו יש תשובה"}}], "usage": {}}]
+    monkeypatch.setattr(bd, "_post", lambda *a, **k: answers.pop(0))
+    assert bd.run("px", {}, [""], "m", "", "q")["text"] == "עכשיו יש תשובה"
+    calls = []
+    monkeypatch.setattr(bd, "_post", lambda *a, **k: calls.append(1) or {"choices": [{"finish_reason": "stop", "message": {"content": ""}}], "usage": {"completion_tokens": 1}})
+    try:
+        bd.run("px", {}, [""], "m", "", "q")
+        raise AssertionError("must fail")
+    except bd.DirectError as e:
+        assert "completion_tokens=1" in e.raw and len(calls) == 2, "once more only, then the exact failure"
+
+
 def test_every_error_shows_the_servers_exact_text_with_hebrew():
     """Owner 22.11: "כל שגיאה תכיל בדיוק את השגיאה שחזרה מהשרת עם תרגום לעברית" — Gonka's errors were shown as "לא החזיר תשובה"."""
     import agent as a
