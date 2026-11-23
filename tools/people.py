@@ -1,6 +1,7 @@
 """Names DB (agent.db `people`, owner 18.11): who is behind a phone / LID.
 
   uv run -q --no-project python -I -X utf8 tools/people.py find <name|phone|lid>
+  uv run -q --no-project python -I -X utf8 tools/people.py who <name|phone|lid>   (primary = phone contact; 4 sources compared)
   uv run -q --no-project python -I -X utf8 tools/people.py nick <phone|lid> <utf8-file with the nickname>
   uv run -q --no-project python -I -X utf8 tools/people.py refresh
 
@@ -33,6 +34,26 @@ def main(a):
                                 "phone LIKE ? OR lid LIKE ? OR contact_name LIKE ? OR push_name LIKE ? OR nickname LIKE ? "
                                 "LIMIT 30", (q,) * 6):
                 print(" | ".join(str(x or "") for x in r))
+            return 0
+        if a[0] == "who" and len(a) > 1:
+            # owner 23.11: primary name = the owner's phone contact; the other sources are only for comparison / fallback
+            q = f"%{a[1]}%"
+            wdb = os.path.join(ROOT, "whatsapp-bridge", "store", "whatsapp.db")
+            for r in db.execute("SELECT id, phone, lid, contact_name, push_name, nickname FROM people WHERE id LIKE ? OR phone LIKE ? "
+                                "OR lid LIKE ? OR contact_name LIKE ? OR push_name LIKE ? OR nickname LIKE ? LIMIT 10", (q,) * 6):
+                _id, phone, lid, contact, push, nick = r
+                biz = ""
+                try:
+                    with sqlite3.connect(f"file:{wdb}?mode=ro", uri=True) as w:
+                        row = w.execute("SELECT business_name FROM whatsmeow_contacts WHERE their_jid LIKE ? OR their_jid LIKE ? LIMIT 1",
+                                        (f"{phone}@%" if phone else "x", f"{lid}@%" if lid else "x")).fetchone()
+                        biz = (row[0] if row else "") or ""
+                except sqlite3.Error:
+                    pass
+                srcs = [("איש קשר בטלפון", contact), ("שם בווצאפ", push), ("שם עסק", biz), ("כינוי של יקיר", nick)]
+                main = next(((n, l) for l, n in srcs if n), None)
+                print(f"שם עיקרי: {main[0]} (מקור: {main[1]})" if main else "איש קשר לא מזוהה")
+                print("  השוואה: " + " | ".join(f"{l}: {n or '-'}" for l, n in srcs))
             return 0
         if a[0] == "nick" and len(a) > 2:
             nick = open(a[2], encoding="utf-8").read().strip()

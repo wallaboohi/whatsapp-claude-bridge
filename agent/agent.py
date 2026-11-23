@@ -5665,6 +5665,8 @@ def bridge_map_text(name, chat):
              "• תוכן עניינים נושאי של כל הגשר, מכל הבינות (להמשיך עבודה של בינה אחרת): Y:/YB-bridge-memory/_bridge/topics-index.md"]
     lines.append("• לוג תקלות מרכזי של כל הספקים והגשר (לקרוא רק כשעובדים על תקלות/תיקון; לרשום תקלה שזיהית): whatsapp-bridge/store/faults.jsonl · היסטוריה: faults_history.jsonl · כלי: uv run -q --no-project python -I -X utf8 tools/fault_log.py add|list|fix|verify")
     lines.append("• כינויי אנשי קשר (שם איש קשר, שם בווצאפ, כינוי של יקיר): טבלת people ב-agent/agent.db · tools/people.py find <שם|טלפון|LID>; מאגר אייקונים והקשרים: agent/emoji_legend.md · מפת נתונים מלאה: agent/home/SYSTEM-MAP.md (סעיף \"מפת נתונים וקבצי עזר\")")
+    lines.append("• זיהוי אדם (יקיר 23.11): השם העיקרי הוא איש הקשר בטלפון של יקיר; שם בווצאפ, שם עסק וכינוי של יקיר משמשים להשוואה, ואם אין איש קשר — הם מספיקים כדי להבין מי זה. לא ממזגים ולא דורסים: tools/people.py who <שם|טלפון|LID> מציג את 4 המקורות.")
+    lines.append("• מחשבים (יקיר 23.11): יש ssh הדדי בין הלפטופ, הנייח והטלפון (Host ybhw מהלפטופ לנייח, ו-4-MINE מהנייח ללפטופ); דרכו מגיעים גם לכונן Y בנייח. מיזוג כל שעה עגולה: tools/sync_job.py (קוד דרך hub, קבצים דרך peer_sync בלי דריסה); כל סנכרון וכל שינוי קוד מתועדים עם הצלחה/כשלון וסיבה ב-agent/home/SYNC-LOG.md. פיצ'רים שהושבתו ולמה: agent/home/DEAD-FEATURES.md. משימות פתוחות לפי נושא: agent/home/SESSION-TASKS.md.")
     if name:
         lines.append(f"• הזיכרון שלך לשיחה הזו (10 מכווצות + מה שהכלים מצאו): {rel(memory_file(name, chat))}")
         import bridge_direct as bd

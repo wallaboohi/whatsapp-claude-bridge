@@ -28,7 +28,7 @@ JSON_MERGE = ["agent/config.json", "agent/groups.json"]  # only keys the other s
 SECRET_WORDS = ("key", "token", "secret", "password", "pass")
 # owner 16.11: settings of ONE computer (its role, name, plugins, peers) — copying them made the desktop a backup of itself
 MACHINE_KEYS = {"failover", "plugins", "host_label", "name_prefix", "auto_release", "auto_release_time", "peers", "claude_group"}
-COMPARE = ["agent/home/AI-KNOWLEDGE.md"]
+COMPARE = ["agent/home/AI-KNOWLEDGE.md", "agent/home/SESSION-TASKS.md"]
 SSH_NOISE = ("WARNING", "vulnerable", "upgraded", "post-quantum", "store now")
 
 
