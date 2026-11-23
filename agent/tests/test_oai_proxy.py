@@ -90,8 +90,14 @@ def proxy(tmp_path, monkeypatch):
             seen["auth"] = self.headers.get("Authorization")
             req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             seen["req"] = req
-            if seen.get("quota") and seen["auth"] in seen["quota"]:
-                raw = json.dumps({"error": {"message": "rate limit"}}).encode()
+            seen["calls"] = seen.get("calls", 0) + 1
+            if seen.get("daily"):
+                raw = json.dumps([{"error": {"code": 429, "message": "Resource has been exhausted", "status": "RESOURCE_EXHAUSTED", "details": [
+                    {"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaMetric": "m", "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "quotaDimensions": {"model": "gemini-3-flash"}, "quotaValue": "20"}]},
+                    {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "79188s"}]}}]).encode()
+                self.send_response(429)
+            elif seen.get("quota") and seen["auth"] in seen["quota"]:
+                raw = json.dumps({"error": {"message": seen.get("quota_text") or "You exceeded your current quota (requests per day)"}}).encode()
                 self.send_response(429)
             elif seen.get("fail"):
                 raw = json.dumps({"error": {"message": "bad key"}}).encode()
@@ -202,3 +208,75 @@ def test_cloudflare_assistant_tool_call_turn_has_string_content():
     cf = px.to_openai(body, {"model": "m", "upstream": {"string_content": True}})
     assert cf["messages"][1]["content"] == "" and cf["messages"][1]["tool_calls"]  # Cloudflare 400s on null content
     assert px.to_openai(body, {"model": "m"})["messages"][1]["content"] is None  # other providers keep the standard null
+
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _no_real_proxy_log(tmp_path, monkeypatch):
+    """The tests start a real proxy against a fake upstream: its request log must not land in the real agent/oai_proxy.log."""
+    monkeypatch.setattr(px, "PROXY_LOG", str(tmp_path / "oai_proxy.test.log"))
+    monkeypatch.setattr(px, "EXHAUSTED", {})  # a used-up daily quota of one test never answers another test's request
+
+
+def test_the_proxy_logs_request_size_and_the_upstream_error_but_never_the_prompt_or_a_key(tmp_path, monkeypatch):
+    """Owner 21.11: Gemini answered once and then "rate"; only the size of the request tells a quota of 250000 input tokens per minute apart
+    from a request rate. One line per call: estimated tokens, messages, tools, status, the upstream error text; never the prompt text."""
+    log = tmp_path / "oai_proxy.log"
+    monkeypatch.setattr(px, "PROXY_LOG", str(log))
+    req = {"model": "gemini-flash-lite-latest", "stream": True, "tools": [{"type": "function"}] * 3,
+           "messages": [{"role": "user", "content": "SECRET PROMPT TEXT " * 100}, {"role": "assistant", "content": "x"}]}
+    px.proxy_log("ERR", "gemini", req, 429, '[{"error": {"code": 429, "message": "quota", "details": [{"quotaValue": "250000"}]}}]')
+    px.proxy_log("ok ", "gemini", req, 200)
+    text = log.read_text(encoding="utf-8")
+    assert "ERR gemini" in text and "status=429" in text and "quotaValue" in text and "messages=2" in text and "tools=3" in text
+    assert "est_input_tokens=" in text and "ok  gemini" in text.replace("ok ", "ok  ", 1) or "ok  gemini" in text
+    assert "SECRET PROMPT TEXT" not in text, "the prompt is never written"
+
+
+def test_gemini_daily_quota_is_told_as_a_daily_quota_and_not_asked_again(proxy):
+    """Owner 21.11: Gemini 3-flash free tier = 20 requests PER DAY per model; the agent only saw "Resource has been exhausted" and called it
+    "rate" (15 minutes). The message now says what ran out and when it returns, and a used-up model is answered here, not asked again."""
+    base, seen = proxy
+    seen["daily"] = True
+    body = {"model": "claude-x", "max_tokens": 5, "messages": [{"role": "user", "content": "ping"}]}
+    st, raw = _post(base + "/p/t/v1/messages", body)
+    msg = json.loads(raw)["error"]["message"]
+    assert st == 429 and "daily quota" in msg and "20 requests per day" in msg and "gemini-3-flash" in msg and "retry in 21h59m" in msg, msg
+    calls = seen["calls"]
+    st, raw = _post(base + "/p/t/v1/messages", body)
+    assert st == 429 and seen["calls"] == calls, "the second request does not reach the provider"
+    assert "retry in 21h" in json.loads(raw)["error"]["message"]
+
+
+def test_claude_code_quota_ping_is_answered_here(proxy):
+    base, seen = proxy
+    ping = {"model": "claude-haiku", "max_tokens": 1, "messages": [{"role": "user", "content": "quota"}]}
+    st, raw = _post(base + "/p/t/v1/messages", ping)
+    assert st == 200 and json.loads(raw)["content"][0]["text"] == "ok" and seen.get("calls", 0) == 0
+    assert px.is_quota_ping(ping) and not px.is_quota_ping(dict(ping, max_tokens=100)) and not px.is_quota_ping(dict(ping, tools=[{"name": "x"}]))
+    assert not px.is_quota_ping({"max_tokens": 1, "messages": [{"role": "user", "content": "quota please"}]})
+
+
+def test_per_minute_token_quota_is_told_as_a_rate_limit():
+    raw = '[{"error": {"code": 429, "details": [{"violations": [{"quotaId": "GenerateContentInputTokensPerModelPerMinute-FreeTier", "quotaValue": "250000"}]}]}}]'
+    text, secs, daily = px.quota_detail(raw)
+    assert "Rate limit" in text and "250000 input tokens per minute" in text and not daily and secs == 0
+    assert px.quota_detail("plain text") == ("", 0, False)
+
+
+def test_a_per_minute_limit_or_a_busy_model_does_not_try_the_second_key(proxy, tmp_path):
+    """Owner 21.11: one failure became 6 identical requests (Claude Code's retries x the second key). The second account is
+    tried only when the first one's DAILY quota or balance is out; a per-minute limit goes back once."""
+    base, seen = proxy
+    (tmp_path / "secrets" / "t.key2").write_text("SECOND-KEY", encoding="utf-8")
+    body = {"model": "claude-x", "max_tokens": 5, "messages": [{"role": "user", "content": "ping"}]}
+    seen["quota"] = ["Bearer SECRET-KEY"]
+    seen["quota_text"] = "Resource has been exhausted (e.g. check quota)."
+    seen["calls"] = 0
+    assert _post(base + "/p/t/v1/messages", body)[0] == 429 and seen["calls"] == 1, "no second request with the other key"
+    seen["quota_text"] = "Rate limit reached on tokens per day (TPD)"
+    st, raw = _post(base + "/p/t/v1/messages", body)
+    assert st == 200 and seen["auth"] == "Bearer SECOND-KEY"
+    assert px.second_key_helps(402, "") and not px.second_key_helps(429, "Rate limit: tokens per minute")

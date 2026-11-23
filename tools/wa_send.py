@@ -6,13 +6,20 @@ args = [a for a in sys.argv[1:] if not a.startswith("--quote=")]
 quote = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--quote=")), "")
 to, text_file = args[0], args[1]
 body = {"recipient": to, "message": open(text_file, encoding="utf-8").read().strip()}
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if len(args) > 2:
-    body["media_path"] = args[2]
+    # owner 16.11 + 11.11 (in code 23.11): the file path is always absolute, and a report goes as one file of its real type
+    sys.path.insert(0, os.path.join(ROOT, "agent"))
+    import attach
+    body["media_path"] = attach.resolve(args[2])
+    why = attach.problem(body["media_path"], body["message"])
+    if why:
+        print(json.dumps({"success": False, "message": why}, ensure_ascii=False))
+        sys.exit(1)
 if quote:
     body["quoted_id"] = quote  # reply quoting that message (same chat)
 if os.environ.get("WA_CARD_CHAT"):
     body["card_chat"] = os.environ["WA_CARD_CHAT"]  # the group that owns the automation: its draft card is posted there
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _is_owner_side(rcpt):

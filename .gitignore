@@ -86,3 +86,33 @@ agent/pending.log
 agent/chain_relay.log
 agent/emoji_legend_contexts.xlsx
 /tmp/
+
+agent/oai_proxy.log
+
+agent/providers/*/requests.log
+agent/providers/*/tools.log
+
+agent/browser_profile/
+whatsapp-mcp-server/*.bak-*
+
+# owner 21.11: local backups never go to git (personal data gate)
+agent/*.pre-*
+tools/*.local-*
+agent/nas_backup.log
+agent/nas_backup_status.json
+
+# provider definitions with API keys (owner 21.11: never in git; backed up to the NAS)
+whatsapp-mcp-server/providers/
+
+# the bridge's live state, not code (owner 21.11: the daily sync had committed them; group rules hold personal data)
+agent/providers/_rules/
+agent/providers/*/exhausted.json
+outbox/
+agent/providers/INDEX.md
+# each AI's conversation memory (owner 22.11): conversation content, never in git (backed up to the NAS)
+agent/providers/*/memory/
+agent/model_limits.json
+agent/token_usage.jsonl
+agent/continuity_log.jsonl
+agent/supervision.log
+agent/recordings/

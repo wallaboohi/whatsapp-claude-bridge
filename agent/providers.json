@@ -113,7 +113,11 @@
   ],
   "how": "שכבה חינמית בלי כרטיס אשראי: מפתח מ-console.groq.com, נשמר ב-secrets/groq.key. המכסות לכל מודל (console.groq.com/settings/limits).",
   "cost": "חינם",
-  "where": "remote"
+  "where": "remote",
+  "max_tokens": 2048,
+  "max_tokens_note": "יקיר 22.11: תקרה רק ל-Groq — הוא סופר את התשובה במגבלה של 8000 טוקנים לדקה",
+  "lean": true,
+  "lean_note": "יקיר 22.11: מגבלה של 8000 טוקנים בדקה — כללי הבסיס כתוכן עניינים עם נתיב, הקשר מצומצם"
  },
  "openrouter_free": {
   "label": "OpenRouter · מודלים חינמיים",
@@ -146,7 +150,10 @@
   "how": "אותו מפתח של OpenRouter (secrets/openrouter.key). רק מודלים עם סיומת :free, עם תמיכה בכלים; הרשימה נמשכת חיה מהקטלוג של OpenRouter ומתעדכנת לבד. מכסה: 20 בקשות לדקה, ו-50 ליום (1,000 ליום אחרי רכישת קרדיט של 10 דולר).",
   "cost": "חינם",
   "free_list": "openrouter",
-  "where": "remote"
+  "where": "remote",
+  "upstream": {
+   "base": "https://openrouter.ai/api/v1"
+  }
  },
  "auto": {
   "label": "אוטומטי · לפי עלות",
@@ -230,8 +237,13 @@
    "opencode/glm-5.3-flash-free",
    "opencode/big-pickle",
    "opencode/nemotron-3.5-super-vl-free",
-   "opencode/longcat-2.5-free"
+   "opencode/longcat-2.5-free",
+   "opencode/iceman-free"
   ],
+  "model_aliases": {
+   "iceman": "opencode/iceman-free",
+   "אייסמן": "opencode/iceman-free"
+  },
   "aliases": [
    "opencode",
    "אופנקוד"
@@ -362,7 +374,7 @@
    "YB-PC-HW"
   ],
   "pc": "נייח",
-  "python": "C:/Users/walla/AppData/Local/Programs/Python/Python312/python.exe",
+  "python": "%USERPROFILE%/AppData/Local/Programs/Python/Python312/python.exe",
   "timeout": 240,
   "aliases": [
    "claude app",
@@ -456,7 +468,7 @@
    "YB-PC-HW"
   ],
   "pc": "נייח",
-  "python": "C:/Users/walla/AppData/Local/Programs/Python/Python312/python.exe",
+  "python": "%USERPROFILE%/AppData/Local/Programs/Python/Python312/python.exe",
   "timeout": 180,
   "aliases": [
    "jan app",
@@ -497,26 +509,6 @@
   "where": "local",
   "how": "Google Antigravity CLI (agy) — סוכן הפיתוח של גוגל המורץ ישירות במחשב דרך פקודת agy -p."
  },
- "antigravity_app": {
-  "label": "Antigravity app · לפטופ",
-  "short": "Antigravity app",
-  "kind": "desktop-app",
-  "app": "antigravity",
-  "host": "lap-yakir",
-  "pc": "לפטופ",
-  "timeout": 240,
-  "aliases": [
-   "antigravity app",
-   "גרביטי אפליקציה",
-   "אנטיגרביטי אפליקציה",
-   "אפליקציית אנטיגרביטי",
-   "אפליקציית גרביטי",
-   "גרביטי אפ"
-  ],
-  "cost": "Google",
-  "where": "local",
-  "how": "אפליקציית Antigravity למחשב בלפטופ: הגשר מקליד בחלון האפליקציה (tools/desktop_ai.py דרך משימה בסשן המשתמש) וקורא את התשובה. בלי כלי הגשר."
- },
  "lmstudio": {
   "label": "LM Studio · מקומי במחשב (API)",
   "short": "LM Studio",
@@ -538,78 +530,115 @@
   ],
   "cost": "מקומי",
   "where": "local",
-  "how": "מודלים מקומיים ב-LM Studio (רץ בפורט 1234 או דרך lms server start)."
+  "how": "מודלים מקומיים ב-LM Studio (רץ בפורט 1234 או דרך lms server start).",
+  "disabled": true,
+  "disabled_why": "טוען מודל של 6GB ותוקע את המחשב (22.11)"
  },
- "lmstudio_app": {
-  "label": "LM Studio app · חלון מקומי",
-  "short": "LM Studio app",
-  "kind": "desktop-app",
-  "app": "lmstudio",
-  "host": "lap-yakir",
-  "pc": "לפטופ",
-  "timeout": 180,
-  "aliases": [
-   "lmstudio app",
-   "אל אם סטודיו אפליקציה"
+ "ovhcloud": {
+  "label": "OVHcloud AI Endpoints · חינמי (בלי מפתח)",
+  "short": "OVHcloud",
+  "kind": "anthropic",
+  "base_url": "http://127.0.0.1:8799/p/ovhcloud",
+  "model": "DeepSeek-V4.1-Flash-1017",
+  "models": [
+   "gpt-oss-120b",
+   "DeepSeek-V4.1-Flash-1017",
+   "Qwen3.5-397B-A17B",
+   "Meta-Llama-3_3-70B-Instruct",
+   "Mistral-Small-3.2-24B-Instruct-2506",
+   "Qwen3.6-27B",
+   "gemma-4-26b-a4b",
+   "gpt-oss-20b"
   ],
-  "cost": "מקומי",
-  "where": "local",
-  "how": "אפליקציית LM Studio במחשב בלפטופ, מתקשרת דרך חלון האפליקציה ב-tools/desktop_ai.py."
+  "upstream": {
+   "base": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1"
+  },
+  "aliases": [
+   "ovh",
+   "ovhcloud"
+  ],
+  "how": "OVHcloud AI Endpoints: בלי מפתח 2 בקשות לדקה לכל מודל (docs.ovhcloud.com, AI Endpoints capabilities). המפתח ב-secrets/ovhcloud.key נדחה 22.11 (not allowed on any tenant) — צריך פרויקט Public Cloud עם AI Endpoints.",
+  "cost": "חינם",
+  "where": "remote",
+  "keyless": true
  },
- "vscode_app": {
-  "label": "Visual Studio Code · Copilot Chat",
-  "short": "VS Code",
-  "kind": "desktop-app",
-  "app": "vscode",
-  "host": "lap-yakir",
-  "pc": "לפטופ",
-  "timeout": 240,
-  "aliases": [
-   "vscode",
-   "vs code",
-   "קוד",
-   "ויזואל סטודיו",
-   "ויז'ואל סטודיו",
-   "vscode app"
+ "gonka": {
+  "label": "Gonka Broker · חינמי (6 בקשות לדקה)",
+  "short": "Gonka",
+  "kind": "anthropic",
+  "base_url": "http://127.0.0.1:8799/p/gonka",
+  "key_file": "gonka.key",
+  "model": "zai-org/GLM-5.3-Flash",
+  "models": [
+   "zai-org/GLM-5.3-Flash",
+   "deepseek-ai/DeepSeek-V4-Flash-0731",
+   "MiniMaxAI/MiniMax-M2.7"
   ],
-  "cost": "מנוי GitHub",
-  "where": "local",
-  "how": "Visual Studio Code עם Copilot Chat במחשב דרך tools/desktop_ai.py."
+  "upstream": {
+   "base": "https://proxy.gonkabroker.com/v1"
+  },
+  "aliases": [
+   "gonka",
+   "גונקה"
+  ],
+  "how": "Gonka Broker (docs.gonkabroker.com): מפתח gnk-prx- מ-app.gonkabroker.com/api-keys, נשמר ב-secrets/gonka.key. המסלול החינמי: 6 בקשות לדקה (לפי הודעת השגיאה שלהם, 22.11).",
+  "cost": "חינם",
+  "where": "remote"
  },
- "github_copilot_app": {
-  "label": "GitHub Copilot app · אפליקציה",
-  "short": "Copilot App",
-  "kind": "desktop-app",
-  "app": "github_copilot",
-  "host": "lap-yakir",
-  "pc": "לפטופ",
-  "timeout": 240,
-  "aliases": [
-   "github copilot app",
-   "גיטהאב קופילוט אפליקציה",
-   "גיטהאב קוד",
-   "קופילוט אפ"
+ "kilo": {
+  "label": "Kilo Gateway · מודלים חינמיים",
+  "short": "Kilo",
+  "kind": "anthropic",
+  "base_url": "http://127.0.0.1:8799/p/kilo",
+  "key_file": "kilo.key",
+  "model": "kilo-auto/free",
+  "models": [
+   "kilo-auto/free",
+   "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "nvidia/nemotron-3.5-super-vl:free",
+   "nvidia/nemotron-3.5-lightning:free",
+   "baidu/ernie-5.5-flash-preview:free",
+   "recursive/flint-v1.0:free",
+   "inclusionai/ling-3.2-flash:free",
+   "reflection/beam-free",
+   "openrouter/free"
   ],
-  "cost": "מנוי GitHub",
-  "where": "local",
-  "how": "אפליקציית GitHub Copilot למחשב (com.github.githubapp) דרך tools/desktop_ai.py."
+  "upstream": {
+   "base": "https://api.kilo.ai/api/gateway"
+  },
+  "aliases": [
+   "kilo",
+   "kilocode",
+   "קילו"
+  ],
+  "how": "Kilo Gateway (docs.openclaw.ai/providers/kilocode): מפתח מ-kilo.ai, נשמר ב-secrets/kilo.key. 17 מודלים חינמיים מתוך 470 (22.11); kilo-auto/free בוחר מודל חינמי בעצמו.",
+  "cost": "חינם",
+  "where": "remote"
  },
- "cursor_app": {
-  "label": "Cursor · עורך קוד בינה מלאכותית",
-  "short": "Cursor",
-  "kind": "desktop-app",
-  "app": "cursor",
-  "host": "lap-yakir",
-  "pc": "לפטופ",
-  "timeout": 240,
-  "aliases": [
-   "cursor",
-   "סמן",
-   "קורסור",
-   "cursor app"
+ "aionlabs": {
+  "label": "AionLabs · מודלי Aion",
+  "short": "AionLabs",
+  "kind": "anthropic",
+  "base_url": "http://127.0.0.1:8799/p/aionlabs",
+  "key_file": "aionlabs.key",
+  "model": "aion-labs/aion-3.5-mini",
+  "models": [
+   "aion-labs/aion-3.5-mini",
+   "aion-labs/aion-3.5",
+   "aion-labs/aion-3.0",
+   "aion-labs/aion-3.0-mini",
+   "aion-labs/aion-2.0"
   ],
-  "cost": "מנוי Cursor",
-  "where": "local",
-  "how": "אפליקציית Cursor AI Code Editor במחשב דרך tools/desktop_ai.py."
+  "upstream": {
+   "base": "https://api.aionlabs.ai/v1"
+  },
+  "aliases": [
+   "aion",
+   "aionlabs",
+   "איון"
+  ],
+  "how": "AionLabs (aionlabs.ai/docs/quickstart): מפתח alv2_ מ-aionlabs.ai/app/api-keys, נשמר ב-secrets/aionlabs.key. 22.11: כל 5 המודלים ענו; לא נבדק אם זה חינמי קבוע או קרדיט הרשמה.",
+  "cost": "חינם (לא אומת)",
+  "where": "remote"
  }
 }

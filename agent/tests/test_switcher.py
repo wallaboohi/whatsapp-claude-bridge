@@ -166,7 +166,7 @@ def test_the_policy_is_copied_from_a_peer_and_then_the_grant_works(agent, monkey
     _lease_env(mod, monkeypatch, tmp_path)
     monkeypatch.setattr(mod, "_ssh", lambda *a, **k: _R('{"mode": "draft", "control_group": "x@g.us"}'))
     assert mod.lease_grant("test") is True
-    assert (tmp_path / "send_policy.json").read_text(encoding="utf-8").count("control_group") == 1
+    assert (tmp_path / "send_policy.json").read_text(encoding="utf-8").count('"control_group":') == 1  # 22.11: "control_groups" (guests) is added next to it
     # byte for byte: a LF file stays LF (the live test 21.11 00:11 found CR added on Windows)
     monkeypatch.setattr(mod, "_ssh", lambda *a, **k: _R('{"mode": "draft",\n "control_group": "x@g.us"}\n'))
     (tmp_path / "send_policy.json").unlink()
@@ -206,9 +206,18 @@ def test_the_hand_over_carries_the_policy_and_never_overwrites_the_receivers(age
     assert "holder" in mod._session_handback_payload("")["send_policy"]
     store = tmp_path / "target"
     store.mkdir()
+    # owner 21.11 (v1.2.3's GitHub build): the script asks tasklist whether a bridge runs on this PC — here one always does, on
+    # GitHub never. "waiting" makes it the same path on both, and the session is a real (empty) database it can copy aside.
+    (store / "lease_status").write_text("waiting", encoding="utf-8")
+    import sqlite3
+    empty = tmp_path / "empty.db"
+    con = sqlite3.connect(empty)
+    con.execute("CREATE TABLE t (x)")
+    con.commit()
+    con.close()
     C = {"store": str(store).replace("\\", "/"), "session": "", "mode": "host", "send_policy": '{"control_group": "holder"}', "agent_db": ""}
     import base64
-    C["session"] = base64.b64encode(b"x").decode()
+    C["session"] = base64.b64encode(empty.read_bytes()).decode()
     run = lambda: exec(compile(mod.SESSION_HANDBACK, "hb", "exec"), {"C": dict(C)})
     run()
     assert "holder" in (store / "send_policy.json").read_text(encoding="utf-8")
@@ -609,7 +618,7 @@ def test_the_backup_creates_the_folders_in_small_groups_that_fit_a_command_line(
     mod, _ = agent
     sent = []
     monkeypatch.setattr(mod, "_ps_remote", lambda alias, script, timeout=180: sent.append(script) or (0, "", ""))
-    dirs = [f"C:/Users/walla/WhatsApp-Backup/peer-YB-PC-HW/media/97250{i:07d}@s.whatsapp.net" for i in range(400)]  # the laptop's situation
+    dirs = [f"C:/Users/owner/WhatsApp-Backup/peer-YB-PC-HW/media/97250{i:07d}@s.whatsapp.net" for i in range(400)]  # the laptop's situation
     mod.mkdirs_on_peer("4-MINE", dirs)
     assert len(sent) == 20, "400 folders in groups of 20"
     for s in sent:
@@ -673,3 +682,360 @@ def test_the_tunnel_keeper_cannot_block_on_a_dead_tunnels_stderr_and_a_watchdog_
     assert "proc.stderr.read()" not in body, "an unbounded read blocked the bedroom's keeper for hours"
     assert "communicate(timeout=3)" in body and "_tunnel_beat[0] = time.time()" in body
     assert "def tunnel_watchdog" in text and "tunnel_watchdog," in text, "the watchdog is started with the other threads"
+
+
+def test_provider_list_is_shown_from_kept_checks_with_the_time_on_top(agent, monkeypatch):
+    agent = agent[0]
+    """Owner 21.11: /ספק took 8-15 s (a live check of every provider, one after the other). Now: the checks run side by side and are kept;
+    the list is built from them at once and opens with the time of the last check."""
+    import time as _t
+    calls = []
+    monkeypatch.setattr(agent, "provider_check", lambda name, prefer=None: calls.append(name) or {"ok": True, "detail": "x", "models": []})
+    monkeypatch.setattr(agent, "peer_fetch", lambda *a, **k: None)
+    agent.CHECK_CACHE.clear()
+    first = agent.providers_text()
+    n = len(calls)
+    assert n >= 1 and first.splitlines()[0].startswith("🕐 *הזמינות עודכנה לאחרונה:*")
+    agent.providers_text()
+    assert len(calls) == n, "the second list does not check again"
+    agent.CHECK_CACHE.update({k: (_t.time() - 500, v[1]) for k, v in agent.CHECK_CACHE.items()})
+    stale = agent.providers_text()
+    assert "לפני" in stale.splitlines()[0], "an old result is shown at once, with its age"
+    for _ in range(100):
+        if not agent.CHECK_REFRESHING.is_set():
+            break
+        _t.sleep(0.05)
+    assert len(calls) > n, "and a new check ran in the background"
+    agent.CHECK_CACHE.clear()
+
+
+def test_context_for_the_hosted_ai_has_no_bridge_notices_or_commands(agent):
+    """Owner 21.11: the bridge's own messages (reply mark: working, back up, provider list, quota notices) and the owner's slash commands are
+    not conversation and are not sent to a paid or rate-limited AI; the owner's words and the AI's answers are."""
+    agent = agent[0]
+    ai = "*שאלה?* *━━━━━━━ ✦ ━━━━━━━* _ספק_ גמיני תשובה"
+    assert agent.pack_speaker("🤖 _⏳ מבצע את הפקודה /ספק…_", 1) == ""
+    assert agent.pack_speaker("🤖 ✅ *עליתי מחדש* שעה 11:26", 1) == ""
+    assert agent.pack_speaker("/ספק 3", 1) == "" and agent.pack_speaker("/בדוק מענה", 1) == ""
+    assert agent.pack_speaker("🗑️ (ההודעה נמחקה)", 1) == ""
+    assert agent.pack_speaker("🤖 כן. המקרא קיים בקובץ agent/emoji_legend.md", 1) == "הבינה"  # an AI answer with the reply mark stays
+    assert agent.pack_speaker("🤖 קיבלתי את ההודעה שלך 🙏 היא בטיפול.", 1) == ""
+    assert agent.pack_speaker("מי מולי? איזה מודל?", 1) == "הבעלים"
+    assert agent.pack_speaker(ai, 1) == "הבינה"
+    assert agent.pack_speaker("שלום מריטה", 0) == "אחר"
+
+
+def test_the_provider_list_and_availability_never_send_a_model_request(agent, monkeypatch):
+    """Owner 21.11: the list's check of a keyed provider behind the translator was a real request (Gemini 3-flash free = 20 a day).
+    The kept check of such a provider is built without any call; every other kind still goes through provider_check."""
+    agent = agent[0]
+    monkeypatch.setattr(agent, "providers", lambda: {
+        "g": {"kind": "anthropic", "base_url": "http://127.0.0.1:8799/p/g", "models": ["m1", "m2"], "key_file": "g.key", "token": "x"},
+        "o": {"kind": "anthropic", "base_url": "http://127.0.0.1:11434", "probe": "ollama", "models": ["a"], "token": "x"}})
+    monkeypatch.setattr(agent, "provider_ready", lambda n: True)
+    monkeypatch.setattr(agent, "anthropic_probe", lambda *a, **k: (_ for _ in ()).throw(AssertionError("a model request was sent")))
+    monkeypatch.setattr(agent, "provider_check", lambda n, prefer=None: {"ok": True, "detail": "plain", "models": []})
+    r = agent.quota_free_check("g")
+    assert r["ok"] and r["models"] == ["m1", "m2"] and "/בדוק מענה" in r["detail"]
+    assert agent.quota_free_check("o")["detail"] == "plain"
+
+
+def test_gemini_model_names_with_the_models_prefix_are_not_dropped(agent, monkeypatch):
+    """Owner 21.11: Google lists "models/gemini-flash-lite-latest"; compared to "gemini-flash-lite-latest" every Gemini model looked
+    gone and the live list was emptied. The prefix is removed, and a list that matches none of the configured names never empties it."""
+    agent = agent[0]
+    assert agent.model_id("models/gemini-flash-lite-latest") == "gemini-flash-lite-latest" and agent.model_id("openai/gpt-oss-120b") == "openai/gpt-oss-120b"
+    p = {"models": ["gemini-flash-lite-latest", "gemini-3-flash-preview"], "short": "Gemini"}
+    # owner 21.11 15:10: the provider's own list numbers the models: configured ones first, then every live chat model
+    assert agent._merge_models(p, ["gemini-flash-lite-latest", "gemini-2.5-pro", "gemini-2.5-flash-preview-tts"])[0] == [
+        "gemini-flash-lite-latest", "gemini-2.5-pro"], "a TTS model is not a chat model"
+    kept, added, removed = agent._merge_models(p, ["something-else", "other"])
+    assert kept[:2] == p["models"] and removed == [] and added == ["something-else", "other"], "a full mismatch keeps the configured models first"
+
+
+def test_a_provider_with_an_upstream_is_run_by_the_bridge_itself(agent, monkeypatch):
+    """Owner 21.11: Gemini, Groq, Cloudflare, NVIDIA... go to bridge_direct: no Claude Code process, no translator check."""
+    agent = agent[0]
+    import bridge_direct as bd
+    p = {"kind": "anthropic", "upstream": {"base": "https://x/v1"}, "model": "m1", "short": "G"}
+    monkeypatch.setattr(agent, "providers", lambda: {"g": p, "claude": {"kind": "claude"}})
+    monkeypatch.setattr(agent, "active_provider", lambda *a, **k: ("g", None))
+    monkeypatch.setattr(agent, "translator_up", lambda *a, **k: (_ for _ in ()).throw(AssertionError("the translator is not asked")))
+    monkeypatch.setattr(agent, "live_valid_model", lambda n, m, force=False: m)
+    monkeypatch.setattr(agent, "group_prompt", lambda chat: "RULES")
+    monkeypatch.setattr(agent.subprocess, "Popen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no Claude Code process")))
+    got = {}
+    monkeypatch.setattr(bd, "run", lambda name, prov, key, model, system, user, on_tool=None, timeout=600, mcp=None:
+                        got.update(name=name, system=system, user=user) or {"text": "תשובה", "in": 10, "out": 2, "tools": []})
+    res = agent._run_claude("שאלה", None, None, 60, chat=agent.PRIMARY)
+    assert res["result"] == "תשובה" and got["name"] == "g" and "RULES" in got["system"] and "שאלה" in got["user"]
+    monkeypatch.setattr(bd, "run", lambda *a, **k: (_ for _ in ()).throw(bd.DirectError(429, "Rate limit: 8000 tokens per minute")))
+    import pytest as _pt
+    with _pt.raises(agent.ProviderDown) as e:
+        agent._run_claude("שאלה", None, None, 60, chat=agent.PRIMARY)
+    assert e.value.why == "rate"
+
+
+def test_a_restart_file_is_held_until_the_owner_says_restart(agent, monkeypatch):
+    """Owner 21.11: "a restart file only by my direct command" — an AI wrote restart.request by itself at 16:57 and was obeyed."""
+    agent = agent[0]
+    import os as _os
+    sent = []
+    monkeypatch.setattr(agent, "send", lambda chat, text, **k: sent.append(text) or True)
+    agent.RESTART_REQ.clear()
+    open(agent.RESTART_FILE, "w", encoding="utf-8").write("AI wants a restart")
+    try:
+        assert agent.restart_wanted() is None and not _os.path.exists(agent.RESTART_FILE)
+        assert _os.path.exists(agent.RESTART_FILE + ".held") and "AI wants a restart" in sent[-1] and "/הפעל מחדש" in sent[-1]
+        assert agent.restart_wanted() is None and len(sent) == 1, "asked once"
+        agent.RESTART_REQ.set()  # the owner's own /הפעל מחדש
+        assert agent.restart_wanted() == "/הפעל מחדש"
+    finally:
+        agent.RESTART_REQ.clear()
+        for f in (agent.RESTART_FILE, agent.RESTART_FILE + ".held"):
+            if _os.path.exists(f):
+                _os.remove(f)
+
+
+def test_the_switch_checks_go_straight_to_the_provider_not_through_the_translator(agent, monkeypatch):
+    """Owner 21.11: after the conversations moved to the bridge itself, the two checks on a provider switch still went through the
+    translator in Anthropic's format (17:39). For a provider with an upstream both go straight to it (bridge_direct.probe)."""
+    agent = agent[0]
+    import bridge_direct as bd
+    p = {"kind": "anthropic", "upstream": {"base": "https://x/v1"}, "base_url": "http://127.0.0.1:8799/p/g", "model": "m1", "models": ["m1", "m2"], "token": "k"}
+    monkeypatch.setattr(agent, "providers", lambda: {"g": p})
+    monkeypatch.setattr(agent.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no request to the translator")))
+    calls = []
+    monkeypatch.setattr(bd, "probe", lambda name, prov, key, model, text, max_tokens=200, timeout=90: calls.append((name, model, max_tokens)) or (True, ""))
+    assert agent._probe_http(p, big=True) == (True, "") and calls[-1][0] == "g"
+    assert agent.anthropic_probe(p, "k")["ok"] and calls[-1][1] == "m1"
+    monkeypatch.setattr(bd, "probe", lambda *a, **k: (False, "HTTP 429 slow"))
+    r = agent.anthropic_probe(p, "k")
+    assert not r["ok"] and [m for m, _ in r["tried"]] == ["m1", "m2"], "a rate-limited model: the next one is tried"
+
+
+def test_a_failed_model_goes_once_to_the_last_model_that_answered(agent, monkeypatch):
+    """Owner 21.11 18:05: no model is removed for a failure; the same message goes at once, once, to the model that last answered with
+    this provider, and that model is where a provider starts next time."""
+    agent = agent[0]
+    import bridge_direct as bd
+    p = {"kind": "anthropic", "upstream": {"base": "https://x/v1"}, "model": "lite", "short": "G"}
+    monkeypatch.setattr(agent, "providers", lambda: {"g": p})
+    monkeypatch.setattr(agent, "live_valid_model", lambda n, m, force=False: m)
+    monkeypatch.setattr(agent, "group_prompt", lambda chat: "")
+    agent.kv_set("last_good_model:g", "flash")
+    tried = []
+
+    def fake(name, prov, key, model, system, user, on_tool=None, timeout=600, mcp=None):
+        tried.append(model)
+        if model == "pro":
+            raise bd.DirectError(404, "models/pro is no longer available")
+        return {"text": "ok", "in": 1, "out": 1, "tools": []}
+    monkeypatch.setattr(bd, "run", fake)
+    r = agent._run_direct("g", p, "q", "pro", agent.PRIMARY, None, 60)
+    assert r["result"] == "ok" and tried == ["pro", "flash"] and r["model"] == "flash"
+    assert agent.kv_get("last_good_model:g") == "flash" and agent.last_good_model("g", p) == "flash"
+    tried.clear()
+    agent._run_direct("g", p, "q", None, agent.PRIMARY, None, 60)
+    assert tried == ["flash"], "a provider starts from the model that last answered"
+    monkeypatch.setattr(bd, "run", lambda *a, **k: tried.append(a[3]) or (_ for _ in ()).throw(bd.DirectError(503, "high demand")))
+    tried.clear()
+    import pytest as _pt
+    with _pt.raises(agent.ProviderDown):
+        agent._run_direct("g", p, "q", "pro", agent.PRIMARY, None, 60)
+    assert tried == ["pro", "flash"], "once, not more"
+
+
+def test_a_model_whose_daily_quota_is_out_is_skipped_until_its_reset(agent, monkeypatch):
+    agent = agent[0]
+    import bridge_direct as bd
+    p = {"kind": "anthropic", "upstream": {"base": "https://x/v1"}, "model": "lite", "short": "G"}
+    monkeypatch.setattr(agent, "providers", lambda: {"g": p})
+    monkeypatch.setattr(agent, "live_valid_model", lambda n, m, force=False: m)
+    monkeypatch.setattr(agent, "group_prompt", lambda chat: "")
+    monkeypatch.setattr(bd, "exhausted_until", lambda name, model, accounts=None: 9e9 if model == "pro3" else 0)
+    agent.kv_set("last_good_model:g", "lite")
+    tried = []
+    monkeypatch.setattr(bd, "run", lambda name, prov, key, model, *a, **k: tried.append(model) or {"text": "ok", "in": 1, "out": 1, "tools": []})
+    assert agent._run_direct("g", p, "q", "pro3", agent.PRIMARY, None, 60)["model"] == "lite" and tried == ["lite"], "no request to the used-up model"
+
+
+def test_every_14_answers_the_provider_summarizes_the_last_15_messages(agent, monkeypatch, tmp_path):
+    """Owner 21.11 18:55: 15 messages of context, and every 14 answers a summary of the last 15 by the provider that answers; the
+    summary belongs to the conversation (another provider can go on from it)."""
+    agent = agent[0]
+    import bridge_direct as bd, inspect, threading as _th
+    assert inspect.signature(agent.conversation_pack).parameters["n"].default is None  # 22.11: 4 full + 10 compressed (PACK_FULL / PACK_SHORT)
+    p = {"kind": "anthropic", "upstream": {"base": "https://x/v1"}, "model": "lite", "short": "G"}
+    hp = tmp_path / "handoff.md"
+    monkeypatch.setattr(agent, "handoff_path", lambda chat: str(hp))
+    monkeypatch.setattr(agent, "conversation_pack", lambda chat, n=15: f"PACK {n}")
+    got = []
+    monkeypatch.setattr(bd, "summarize", lambda name, prov, key, model, text, timeout=120: got.append((name, model, text)) or "סיכום קצר")
+    started = []
+    monkeypatch.setattr(agent.threading, "Thread", lambda target=None, **k: started.append(target) or type("T", (), {"start": lambda self: None})())
+    chat = "x@g.us"
+    for _ in range(13):
+        agent.note_answer_for_summary(chat, "g", p, "lite")
+    assert not started, "not before 14"
+    agent.note_answer_for_summary(chat, "g", p, "lite")
+    assert len(started) == 1
+    started[0]()
+    assert got == [("g", "lite", "PACK 15")] and "סיכום קצר" in hp.read_text(encoding="utf-8")
+    assert agent.kv_get(f"summary_count:{chat}") == "0"
+
+
+def test_a_cli_provider_also_writes_the_summary_every_14_answers(agent, monkeypatch):
+    """Owner 21.11 19:00: a CLI's own session also ends (daily / after 15 runs), so it is not left out: every 14 answers it summarizes."""
+    agent = agent[0]
+    p = {"kind": "cli", "cli": {"bin": "codex"}, "short": "C"}
+    monkeypatch.setattr(agent, "cli_resume_spec", lambda name, prov: None)
+    monkeypatch.setattr(agent, "_run_cli_core", lambda *a, **k: {"result": "תשובה"})
+    seen = []
+    monkeypatch.setattr(agent, "note_answer_for_summary", lambda chat, name, prov, model, summarizer=None: seen.append((name, summarizer is not None)))
+    agent._run_cli("codex", p, "q", None, None, "x@g.us", None, 60)
+    assert seen == [("codex", True)]
+
+
+def test_an_edited_exchange_reaches_the_provider_as_question_and_answer(agent):
+    """Owner 21.11 19:05: the owner's message edited into question + status rows + answer was cut to 300 characters: the provider got
+    the question and the status rows, never the answer."""
+    agent = agent[0]
+    msg = ("*לאיזה פרמטר היתה מוסיף בר התקדמות*\n_*━━━━━━━ ✦ ━━━━━━━*_\n‏_🖥️ נתיב: *יקיר נייח*_\n‏_🧠 ספק: *גמיני*_\n"
+           "‏_*━━━━━━━ ✦ ━━━━━━━*_\n‏_📝 *תשובה:*_\n‏_🤖 בר התקדמות מתאים לפרמטר *המכסה*. 🤖_")
+    q, a = agent.split_exchange(msg)
+    assert q == "לאיזה פרמטר היתה מוסיף בר התקדמות" and a.startswith("בר התקדמות מתאים לפרמטר המכסה") and "נתיב" not in a
+    assert agent.split_exchange("שאלה רגילה") is None
+
+
+def test_a_cli_provider_gets_the_bridge_way_rules_as_contents_with_a_file(agent, tmp_path, monkeypatch):
+    agent = agent[0]
+    import bridge_direct as bd
+    monkeypatch.setattr(bd, "PROVIDERS_DIR", str(tmp_path / "providers"))
+    rules = "- *עברית תמיד (כלל בסיס):* תמיד עברית.\n- *שמות, לא מספרים:* בלי מספרי טלפון.\n\nהקבוצה הנוכחית \"ויוי\"."
+    text = bd.cli_rules_text("codex", "x@g.us", rules)
+    assert "תמיד עברית" in text and "1. שמות, לא מספרים" in text and "בלי מספרי טלפון" not in text and "הקבוצה הנוכחית" in text
+    path = text.split("בקובץ ")[1].split(":")[0] + ":" + text.split("בקובץ ")[1].split(":")[1]
+    assert "בלי מספרי טלפון" in open(path.strip(), encoding="utf-8").read() and "MCP 'whatsapp'" in text
+
+
+def test_the_answer_and_the_memory_hold_no_speaker_line_no_quote_and_no_decoration(agent):
+    """Owner 21.11 19:15: the process message already holds his message, the process and the answer: no "🗣️ מדבר" line and no quote of
+    his message in the answer (every provider), and the memory has no icons, markers, nudges ("?", ".") or repeated questions."""
+    agent = agent[0]
+    ans = "🗣️ מדבר: ויוי · 🏠 מקומי · במודל gemini\n\n\"מה מצב הגשר?\"\n\nהגשר מחובר ✅"
+    assert agent.clean_answer(ans, "מה מצב הגשר?") == "הגשר מחובר ✅"
+    assert agent.clean_answer("מה מצב הגשר ומה עוד צריך לבדוק בו היום", "מה מצב הגשר?").startswith("מה מצב הגשר ומה"), "a real answer stays"
+    assert agent.tidy("*שלום* _עולם_ ✅ 🧠") == "שלום עולם"
+    import bridge_direct as bd
+    for part in ("מזג", "מה יקיר רוצה", "מה יקיר צריך", "נקודות שיקיר דיבר עליהן", "החלטות של יקיר", "שאלות שהבינה שאלה", "התחייבויות", "תקלות", "ממתין לאישור", "(נבדק)", "בלי אייקונים"):
+        assert part in bd.SUMMARY_TEMPLATE
+
+
+def test_the_provider_list_shows_only_providers_that_really_answered(agent, monkeypatch):
+    """Owner 21.11 19:35: the bridge said "available" and nobody answered; only a provider that answered in the last check is listed."""
+    agent = agent[0]
+    monkeypatch.setattr(agent, "cached_check", lambda k: {"ok": True, "detail": "x", "models": []})
+    monkeypatch.setattr(agent, "peer_fetch", lambda *a, **k: None)
+    agent.ai_state_set("groq", True, src="state")
+    agent.ai_state_set("gemini", False, "quota", src="state")
+    t = agent.providers_text()
+    head = t.split("לא ענו בבדיקה האחרונה")[0]
+    assert "Groq" in head and "/בדוק מענה" in t
+    silent = t.split("לא ענו בבדיקה האחרונה")[1]
+    assert "Gemini" in silent and "מכסת השימוש נגמרה" in silent
+
+
+def test_the_bridge_never_leaves_a_message_stuck_in_its_queue(agent, monkeypatch):
+    """Owner 21.11 19:45: a message whose wait is over goes back to the queue by itself; one stuck with no visible reason gets ONE
+    question in its conversation (send again / take out), and the owner's /תור שלח N · /תור הסר N do it."""
+    agent = agent[0]
+    sent = []
+    monkeypatch.setattr(agent, "send", lambda chat, text, **k: sent.append((chat, text)) or True)
+    monkeypatch.setattr(agent, "reply", lambda text, **k: sent.append(("reply", text)) or True)
+    now = agent.dt.datetime(2026, 11, 21, 20, 0)
+    with agent.adb() as db:
+        db.execute("INSERT INTO commands (msg_id, text, at, chat_jid, source, sync, status, retry_at) VALUES "
+                   "('a1', 'ממתין שעבר זמנו', '2026-11-21 18:00:00', 'g@g.us', 'wa', 0, 'waiting_limit', '2026-11-21 19:00:00')")
+        db.execute("INSERT INTO commands (msg_id, text, at, chat_jid, source, sync, status) VALUES "
+                   "('a2', 'תקוע בלי סיבה', '2026-11-21 19:30:00', 'g@g.us', 'wa', 0, 'pending')")
+        ids = {m: i for i, m in db.execute("SELECT id, msg_id FROM commands WHERE msg_id IN ('a1','a2')")}
+    released, asked = agent.queue_keeper(now)
+    assert (released, asked) == (1, 1)
+    with agent.adb() as db:
+        assert db.execute("SELECT status FROM commands WHERE id = ?", (ids["a1"],)).fetchone()[0] == "pending"
+    assert f"/תור שלח {ids['a2']}" in sent[-1][1] and f"/תור הסר {ids['a2']}" in sent[-1][1]
+    assert agent.queue_keeper(now)[1] == 0, "asked once"
+    assert agent.live_control("g@g.us", "m9", f"/תור הסר {ids['a2']}")
+    with agent.adb() as db:
+        assert db.execute("SELECT status FROM commands WHERE id = ?", (ids["a2"],)).fetchone()[0] == "cancelled"
+
+
+def test_the_restart_command_has_its_common_spelling_too(agent, monkeypatch):
+    """Owner 21.11 20:39: "/הפעלה מחדש" was sent to OpenCode as a message; it answered as if it restarted, and nothing happened."""
+    agent = agent[0]
+    agent.RESTART_REQ.clear()
+    try:
+        assert "מפעיל את הסוכן מחדש" in agent.owner_command("/הפעלה מחדש", agent.PRIMARY) and agent.RESTART_REQ.is_set()
+    finally:
+        agent.RESTART_REQ.clear()
+
+
+def test_the_agent_never_restarts_into_code_that_does_not_load(agent, monkeypatch):
+    mod = agent[0]
+    sent = []
+    monkeypatch.setattr(mod, "smoke_check", lambda: "SyntaxError: bad line")
+    monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or True)
+    monkeypatch.setattr(mod.os, "_exit", lambda code: (_ for _ in ()).throw(AssertionError("must not exit")))
+    mod.RESTART_REQ.set()
+    mod.restart_now("test")
+    assert not mod.RESTART_REQ.is_set() and "השומר עצר" in sent[-1] and "SyntaxError" in sent[-1]
+
+
+def test_system_messages_go_to_the_bridge_log_group_only(agent, monkeypatch):
+    """Owner 21.11 20:45: every system message goes to the bridge-log group; the other groups get the conversation."""
+    agent = agent[0]
+    sent = []
+    monkeypatch.setattr(agent, "send", lambda chat, text, **k: sent.append(chat) or True)
+    monkeypatch.setitem(agent.CFG, "log_group", "log@g.us")
+    monkeypatch.setattr(agent, "load_groups", lambda: {"a@g.us": {}, "b@g.us": {}})
+    agent.broadcast_system_notice("🔧 הגשר הופעל מחדש לבד")
+    assert sent == ["log@g.us"] and agent.system_chat() == "log@g.us"
+    monkeypatch.setitem(agent.CFG, "log_group", "")
+    sent.clear()
+    agent.broadcast_system_notice("x")
+    assert sorted(sent) == ["a@g.us", "b@g.us"], "without a log group, as before"
+
+
+def test_a_missing_or_failed_nas_backup_is_told(agent, monkeypatch, tmp_path):
+    agent = agent[0]
+    said = []
+    monkeypatch.setattr(agent, "broadcast_system_notice", lambda t: said.append(t))
+    monkeypatch.setattr(agent, "HERE", str(tmp_path))
+    agent.nas_backup_check()
+    assert "לא רץ" in said[-1]
+    import json as _j
+    (tmp_path / "nas_backup_status.json").write_text(_j.dumps({"at": agent.dt.datetime.now().isoformat(), "ok": True}), encoding="utf-8")
+    said.clear()
+    agent.nas_backup_check()
+    assert said == []
+
+
+def test_the_daily_sync_never_commits_a_file_holding_a_key(agent, tmp_path):
+    """Owner 21.11: providers/*.toml with API keys went into git by the daily sync; GitHub refused the release."""
+    agent = agent[0]
+    k = tmp_path / "groq.toml"
+    k.write_text('name = "groq"\napi_key = "' + "gsk_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7" + '"\n', encoding="utf-8")
+    plain = tmp_path / "notes.md"
+    plain.write_text("api_key = read it from secrets/groq.key\n", encoding="utf-8")
+    assert agent.holds_key(str(k)) and not agent.holds_key(str(plain))
+
+
+def test_the_daily_sync_never_commits_personal_data(agent, tmp_path):
+    """Owner 21.11 23:20: a group's rules file with the home path went into git by the daily sync."""
+    agent = agent[0]
+    f = tmp_path / "rules.md"
+    f.write_text("read " + agent.os.path.expanduser("~").replace("\\", "/") + "/ppe-tracker/MAP.md first\n", encoding="utf-8")
+    assert agent.holds_key(str(f))
+    f.write_text("just rules\n", encoding="utf-8")
+    assert not agent.holds_key(str(f))

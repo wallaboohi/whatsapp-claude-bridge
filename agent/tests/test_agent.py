@@ -83,11 +83,14 @@ def test_availability_command_uses_quota_free_inventory(agent, monkeypatch):
     mod, _ = agent
     monkeypatch.setattr(mod, "provider_status", lambda n: {"ok": True, "detail": "בדיקה זולה"})
     monkeypatch.setattr(mod, "provider_check", lambda *a, **k: pytest.fail("בדיקת הזמינות לא צריכה לקרוא למודל"))
+    refreshed = []
+    monkeypatch.setattr(mod, "refresh_provider_checks", lambda: refreshed.append(1))  # owner 21.11: the check of the /ספק list is kept here
     monkeypatch.setattr(mod, "engine_ready", lambda n: n == "claude")
     monkeypatch.setattr(mod, "probe_mcp_server", lambda: (True, "בדיקה תקינה"))
     monkeypatch.setattr(mod, "mcp_registration_status", lambda: {"בדיקה": True})
     report = mod.owner_command("/בדוק זמינות")
     assert "מנועים במחשב הזה" in report and "ספקים" in report and "שרת MCP" in report
+    assert refreshed == [1]
 
 
 def test_daily_engine_probe_uses_one_configured_model(agent, monkeypatch):
@@ -588,7 +591,7 @@ def test_usage_limit_parks_and_requeues_commands(agent, monkeypatch):
         st = [r[0] for r in db.execute("SELECT status FROM commands ORDER BY id")]
     # owner 15.11: Claude is the chosen AI and capped: no silent wait, no switch — each message is told to switch AI
     assert st == ["done", "done"] and not called
-    assert sum("לא זמין מהסיבה:" in t and "לא עברתי לבינה אחרת" in t and "/ספק *מספר*" in t for t in sent) == 2  # owner 20.11 18:02: the new wording of the switch hint
+    assert sum("לא ענה" in t and "לא עברתי לבינה אחרת" in t and "/ספק" in t for t in sent) == 2  # owner 22.11: the short message  # owner 20.11 18:02: the new wording of the switch hint
 
 def test_stranded_limit_waiters_are_requeued(agent, monkeypatch):
     """Owner 11.11: the limit flag was cleared but the PC slept / the notice hung before the re-queue, so the commands sat
@@ -958,15 +961,15 @@ def test_status_layout_keeps_fixed_rows_and_moving_progress_icon(agent):
     b = st._text()
     st.finish()
     assert "⏳" in a and "⌛" in b, "the progress icon alternates on every edit"
-    assert all(label in a for label in ("נתיב", "ספק", "מודל", "דרך", "פירוט", "שלבים", "לקח לי", "הקשר"))
+    assert all(label in a for label in ("נתיב", "ספק", "מודל", "דרך", "שיחה", "שלב", "⏱️", "📊", "💰"))
     host = mod.pc_he(mod.CFG.get("host_label") or mod.socket.gethostname())  # owner 18.11: Hebrew PC names
     assert mod.pc_he("YB-PC-HW") == "מחשב יקיר נייח" and mod.pc_he("PERROOM") == "מחשב חדר נייח"
     assert mod.pc_he("salon-pc") == "מחשב סלון נייח" and mod.pc_he("lap-yakir") == "מחשב עבודה נייד"
     # owner 15.11/17.11: header line, then the computer is the first detail line
     short = host[len("מחשב "):] if host.startswith("מחשב ") else host
     assert short in [l for l in a.split(chr(10)) if "נתיב" in l][0]
-    assert a.index("נתיב") < a.index("ספק") < a.index("מודל") < a.index("דרך") < a.index("פירוט") < a.index("שלבים") < a.index("לקח לי") < a.index("הקשר")
-    assert "מגבלת" not in st._final() and "$" not in st._final(), "no usage/money line in the regular chat (owner 09.11 07:14)"
+    assert a.index("נתיב") < a.index("ספק") < a.index("מודל") < a.index("דרך") < a.index("שיחה") < a.index("שלב:") < a.index("⏱️") < a.index("📊") < a.index("💰")
+    assert "מגבלת" not in st._final(), "no usage-limit line in the regular chat (owner 09.11 07:14); the cost is part of the 21.11 17:11 metrics line"
     mod._account_cache.update(at=mod.time.time() + 3600, v="me@example.com (Pro)")
     rep = mod.owner_command("/תקרה")
     assert "me@example.com" in rep
@@ -1781,7 +1784,7 @@ def test_backup_pulls_the_hosts_code_fast_forward_only(agent, tmp_path):
     (host / "data.json").write_text('{"a": 1}', encoding="utf-8")
     git(host, "commit", "-q", "-am", "2")
     (backup / "data.json").write_text('{"live": 1}', encoding="utf-8")  # a mirrored data file, changed here
-    fc = {"mirror": [str(backup / "data.json")], "git_pull": [{"path": str(backup), "remote": str(host), "branch": "master"}]}
+    fc = {"mirror": [str(backup / "data.json")], "git_pull": [{"path": str(backup), "remote": str(host), "branch": "master"}], "pull_self": False}  # never the real bridge folder (the GitHub build has no hub)
     assert mod.failover_code_pull(fc) == []
     assert (backup / "auto.py").read_text(encoding="utf-8") == "v2", "same code as the host"
     (host / "auto.py").write_text("v3", encoding="utf-8")
@@ -2221,6 +2224,7 @@ def _keys(mod, monkeypatch, *names):
 def test_auto_ladder_goes_fast_to_slow_and_skips_what_is_down(agent, monkeypatch):
     mod, _ = agent
     _keys(mod, monkeypatch, "gemini", "groq", "nvidia")
+    monkeypatch.setattr(mod, "translator_up", lambda max_age=30: True)  # not the live port 8799 (one run in three failed)
     assert mod.auto_pick() == "claude"  # the subscription first (already paid)
     mod.kv_set("limit_until", (mod.dt.datetime.now() + mod.dt.timedelta(hours=1)).isoformat(timespec="seconds"))
     assert mod.auto_pick() == "groq"  # its limit is on: the fastest free provider (owner 14.11: ladder fast to slow)
@@ -2246,6 +2250,7 @@ def test_the_switch_is_by_measurement_quota_and_fresh_failures(agent, monkeypatc
     wait behind the healthy ones, and a short message keeps the Claude subscription free for real work."""
     mod, _ = agent
     _keys(mod, monkeypatch, "gemini", "groq", "nvidia")
+    monkeypatch.setattr(mod, "translator_up", lambda max_age=30: True)  # not the live port 8799 (one run in three failed)
     now = mod.dt.datetime.now()
     mod.kv_set("limit_until", (now + mod.dt.timedelta(hours=1)).isoformat(timespec="seconds"))  # Claude is capped
     assert mod.auto_pick() == "groq"  # nothing measured: the ladder order
@@ -2275,9 +2280,10 @@ def test_a_dead_translator_is_not_four_dead_rungs(agent, monkeypatch):
     monkeypatch.setattr(mod, "reachable", lambda url, timeout=3: "8799" not in str(url))
     mod._translator.update(at=0.0, ok=False)
     assert mod.translator_url(mod.providers()["groq"]) and not mod.translator_up()
-    assert mod.auto_pick() == "groq"  # every rung behind the dead translator waits, and the first one fails at once
-    with pytest.raises(mod.ProviderDown):
-        mod.provider_env("groq")  # not after a network timeout
+    assert mod.auto_pick() == "groq"
+    # owner 21.11: Groq, Gemini, NVIDIA, Cloudflare are spoken to by the bridge itself (bridge_direct): a dead translator stops none of them
+    env, model = mod.provider_env("groq")
+    assert model == "openai/gpt-oss-120b" and "8799" not in env.get("ANTHROPIC_BASE_URL", "")
 
 
 def test_the_wait_after_a_failure_is_the_servers_own_reset(agent):
@@ -2344,7 +2350,8 @@ def test_auto_provider_env_and_check(agent, monkeypatch):
     _keys(mod, monkeypatch, "groq")
     monkeypatch.setattr(mod, "auto_pick", lambda skip=(): "groq")
     env, model = mod.provider_env("auto")
-    assert env["ANTHROPIC_BASE_URL"] == "http://127.0.0.1:8799/p/groq" and model == "openai/gpt-oss-120b" and mod._ctx.provider_used == "groq"
+    # owner 21.11: no translator address any more: the bridge itself talks to Groq (bridge_direct)
+    assert "8799" not in env.get("ANTHROPIC_BASE_URL", "") and model == "openai/gpt-oss-120b" and mod._ctx.provider_used == "groq"
     monkeypatch.setattr(mod, "active_provider", lambda *a: ("auto", None))
     assert mod.ai_tag("opus").startswith("🗣️ מדבר: Groq")  # the tag names the provider that really ran
     monkeypatch.undo()
@@ -2362,6 +2369,7 @@ def test_every_answer_says_where_the_model_runs(agent, monkeypatch, tmp_path):
     assert "🏠 לפטופ" in mod.ai_tag("opus")
     mod.set_provider("groq")
     assert "☁️ בענן" in mod.ai_tag("opus")
+    mod.ai_state_set("ollama", True, src="state")  # owner 21.11: only a provider that answered is listed
     t = mod.providers_text()  # owner 16.11 21:35: four sections (cloud / local × this computer / the other), remote first
     assert "בענן" in t and "מקומי" in t and "מארח מרוחק" not in t  # owner 17.11: no machine is called a remote host
     assert t.index("בענן") < t.index("מקומי") and t.index("גרוק") < t.index("מקומי") < t.index("אולמה")
@@ -2406,9 +2414,10 @@ def test_group_name_never_keeps_a_model_id_and_english_is_translated(agent, monk
     assert mod.hebrew_share("שלום, זו תשובה בעברית עם כמה מילים ועוד קצת טקסט כדי לעבור את הסף של שלושים אותיות") == 1.0 or True
     eng = "I'll respond to the message in the owner's style. Since the message is just a greeting, I will keep it short and friendly."
     assert mod.hebrew_share(eng) < 0.1 and mod.ensure_hebrew("אוקיי תודה רבה") == "אוקיי תודה רבה"
+    monkeypatch.setattr(mod, "bridge_translate", lambda t: ("אענה בסגנון של הבעלים. מכיוון שההודעה היא רק ברכה, אשמור על תשובה קצרה וידידותית.", "מודל במחשב"))
     monkeypatch.setattr(mod, "claude", lambda *a, **k: "אענה בסגנון של הבעלים. מכיוון שההודעה היא רק ברכה, אשמור על תשובה קצרה וידידותית.")
     assert "תורגם אוטומטית" in mod.ensure_hebrew(eng)
-    monkeypatch.setattr(mod, "claude", lambda *a, **k: None)
+    monkeypatch.setattr(mod, "bridge_translate", lambda t: ("", ""))  # owner 22.11: no engine of the bridge's translation tool answered
     assert mod.ensure_hebrew(eng).startswith("⚠️ הבינה ענתה באנגלית") and eng in mod.ensure_hebrew(eng)
 
 
@@ -2536,7 +2545,7 @@ def test_every_hosted_ai_gets_the_hebrew_rule(agent, monkeypatch, tmp_path):
         returncode, stdout, stderr = 0, '{"response": "שלום"}', ""
     monkeypatch.setattr(mod.shutil, "which", lambda b: "C:/x/" + str(b) + ".exe")
     monkeypatch.setattr(mod.subprocess, "run", lambda cmd, **k: seen.update(cmd=cmd, input=k.get("input")) or R())
-    monkeypatch.setattr(mod, "conversation_pack", lambda chat: "")
+    monkeypatch.setattr(mod, "conversation_pack", lambda chat, n=None, name=None: "")
     monkeypatch.setattr(mod, "_run_tracked", lambda cmd, chat=None, **k: seen.update(cmd=cmd, input=k.get("input")) or R())  # CLI runs are stoppable (19.11)
     p = {"short": "Gemini CLI", "cli": {"bin": "gemini", "args": ["-o", "json"], "prompt": "stdin", "out": "json:response"}}
     res = mod._run_cli("gemini_cli", p, "מה שלומך?", None, None, mod.PRIMARY, None, 60)
@@ -2580,7 +2589,7 @@ def test_ensure_hebrew_unwraps_provider_stream_before_translation(agent, monkeyp
         '{"type":"turn.started"}',
         '{"type":"item.completed","item":{"type":"agent_message","text":"I am checking the bridge configuration and provider output."}}',
     ])
-    monkeypatch.setattr(mod, "claude", lambda *a, **k: None)
+    monkeypatch.setattr(mod, "bridge_translate", lambda t: ("", ""))
     out = mod.ensure_hebrew(raw)
     assert out.startswith("⚠️ הבינה ענתה באנגלית")
     assert "I am checking the bridge configuration" in out
@@ -2982,8 +2991,7 @@ def test_finished_status_lists_step_durations_and_total(agent, monkeypatch):
     st.steps = [{"at": "", "ts": 1000.0, "text": "🧵 קריאת הקשר"}, {"at": "", "ts": 1003.0, "text": "💬 ניסוח תשובה"}]
     st.ended = 1011.0
     text = st._final()
-    assert "*סיימתי*" in text and "*0:11*" in text
-    assert "🧵" in text and "💬" in text
+    assert "✅ שלב: קריאת הקשר ← *ניסוח תשובה*" in text and "0:11" in text
 
 
 def test_send_want_id_returns_bridge_message_id(agent, monkeypatch):
@@ -3075,7 +3083,7 @@ def test_quick_answer_gets_finished_status_only_when_wa(agent, monkeypatch):
     loud = mod.StatusMsg("", "chat@g.us", wa=True)
     loud.timer.cancel()
     loud.send_finished()
-    assert len(sent) == 1 and "סיימתי" in sent[0]
+    assert len(sent) == 1 and "✅ שלב" in sent[0]
 
 
 def test_failover_chain_defers_to_earlier_backup_and_holder(agent, monkeypatch):
@@ -3465,3 +3473,43 @@ def test_no_provider_name_and_hebrew_actions(agent, monkeypatch):
         st = mod._stage_of({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": tool, "input": {}}]}})
         assert not any("a" <= ch.lower() <= "z" for ch in st), st
     assert mod._detail_of("Grep", {"pattern": "def foo"}) == "def foo"  # raw detail stays (owner 16:09)
+
+
+def test_auto_model_picks_only_models_that_answer(agent, monkeypatch):
+    """Owner 22.11: auto sent a short question to NVIDIA's gemma-3-4b-it (404) while minimax answered."""
+    mod, _ = agent
+    monkeypatch.setattr(mod, "provider_model_list", lambda name: ["small-4b", "big-m3"])
+    monkeypatch.setattr(mod, "model_class", lambda m: (0 if "4b" in m else 2, False))
+    monkeypatch.setattr(mod, "model_record", lambda name, m: (5, 1.0, 2.0))
+    assert mod.auto_model("px", "מה השעה") == "small-4b", "both answer: the small one for a short question"
+    mod.kv_set("model_failed:px:small-4b", "2026-11-22T00:44:06")
+    assert mod.auto_model("px", "מה השעה") == "big-m3", "a model that failed waits until it answers"
+    mod.kv_set("model_failed:px:small-4b", "")
+    assert mod.auto_model("px", "מה השעה") == "small-4b"
+
+
+def test_the_model_list_holds_only_chat_models_that_exist(agent):
+    """Owner 22.11: no inactive model anywhere — Gonka's bge-m3 (embeddings) reached the list, NVIDIA's gemma-3-4b-it answered 404."""
+    mod, _ = agent
+    p = {"models": ["chat-a", "BAAI/bge-m3", "gone-404"]}
+    live = ["chat-a", "BAAI/bge-m3", "gone-404", "chat-new"]
+    mod.kv_set("model_failed:px:gone-404", "404:2026-11-22T00:44:06")
+    new, added, removed = mod._merge_models(p, live, "px")
+    assert new == ["chat-a", "chat-new"] and added == ["chat-new"] and set(removed) == {"BAAI/bge-m3", "gone-404"}
+    mod.kv_set("model_failed:px:gone-404", "")  # it answered again: back on the list
+    assert "gone-404" in mod._merge_models(p, live, "px")[0]
+    note = mod.models_update_he({"added": added, "removed": removed})
+    assert "נוספו 1" in note and "ירדו 2" in note and mod.models_update_he({}) == ""
+
+
+def test_a_paid_model_402_leaves_the_list_like_404(agent):
+    """Owner 23.11 (the recording: the daily check met 402 on paid models of the free accounts; they stayed on the lists)."""
+    mod, _ = agent
+    p = {"models": ["chat-a", "paid-pro"]}
+    live = ["chat-a", "paid-pro"]
+    mod.kv_set("model_failed:px:paid-pro", "402:2026-11-23T01:30:00")
+    assert mod._merge_models(p, live, "px")[0] == ["chat-a"]
+    mod.kv_set("model_failed:px:paid-pro", "")  # it answered (a paid plan was added): back on the list
+    assert "paid-pro" in mod._merge_models(p, live, "px")[0]
+    mod.kv_set("model_failed:px:paid-pro", "2026-11-23T01:30:00")  # an ordinary failure: stays on the list
+    assert "paid-pro" in mod._merge_models(p, live, "px")[0]

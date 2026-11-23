@@ -1,0 +1,11 @@
+{
+ "name": "get_weather_haifa",
+ "description": "Get current weather for Haifa",
+ "parameters": {
+  "type": "object",
+  "properties": {}
+ },
+ "run": "python main.py",
+ "by": "kilo",
+ "saved": "2026-11-22 09:20:17"
+}

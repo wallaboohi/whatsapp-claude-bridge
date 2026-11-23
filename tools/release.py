@@ -63,6 +63,117 @@ def personal_data_scan(patterns):
     return hits
 
 
+# owner 21.11: GitHub's secret scanning refused v1.2.2 (provider .toml files with API keys); the same patterns as the daily sync
+# (agent.py KEY_RX), checked here before anything is bumped or tagged
+KEY_RX = re.compile(r"AIza[0-9A-Za-z_\-]{30,}|gsk_[0-9A-Za-z]{30,}|nvapi-[0-9A-Za-z_\-]{30,}|sk-[0-9A-Za-z_\-]{30,}|ghp_[0-9A-Za-z]{30,}"
+                    r"|(?:api_?key|token|secret|password)\s*[=:]\s*[\"'][0-9A-Za-z_\-\.]{24,}[\"']", re.I)
+
+
+def key_scan():
+    """The lines added by the commits that GitHub has not seen yet, checked for keys. [(commit, file)]"""
+    subprocess.run(["git", "fetch", "-q", "origin"], cwd=ROOT, capture_output=True)
+    out = subprocess.run(["git", "log", "-p", "--no-color", "--format=@@commit %h", "origin/main..HEAD"], cwd=ROOT, capture_output=True,
+                         text=True, encoding="utf-8", errors="replace").stdout
+    hits, commit, path = [], "", ""
+    for line in out.splitlines():
+        if line.startswith("@@commit "):
+            commit = line.split()[1]
+        elif line.startswith("+++ "):
+            path = line[6:] if line.startswith("+++ b/") else line[4:]
+        elif line.startswith("+") and not line.startswith("+++") and KEY_RX.search(line) and (commit, path) not in hits:
+            hits.append((commit, path))
+    return hits
+
+
+# owner 21.11: on GitHub's build server there is no hub and no NAS — two tests that pulled from hub passed here and failed there.
+# The first test run sees both remotes as unreachable addresses, like the build server.
+# (url.insteadOf rewrites every hub / NAS address; a second remote.<name>.url would only be added next to the real one)
+NO_REMOTES = {"GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "url.C:/no-such-remote/hub/.insteadOf", "GIT_CONFIG_VALUE_0": "4-MINE:",
+              "GIT_CONFIG_KEY_1": "url.C:/no-such-remote/nas/.insteadOf", "GIT_CONFIG_VALUE_1": "//10.0.0.154/"}
+
+
+def workflow_steps(path=None):
+    """The steps of .github/workflows/build.yml that run commands, as GitHub reads them: [{name, cwd, shell, env, run}]. A small
+    reader for this file's shape (no YAML library in the release tool); "uses:" steps are GitHub's own setup."""
+    lines = open(path or os.path.join(ROOT, ".github", "workflows", "build.yml"), encoding="utf-8").read().splitlines()
+    steps, cur, block, env_on = [], None, None, False
+    for ln in lines:
+        s = ln.strip()
+        ind = len(ln) - len(ln.lstrip())
+        if block is not None:
+            if s and ind <= block[0]:
+                cur["run"], block = "\n".join(block[1]), None
+            else:
+                block[1].append(ln[block[0] + 2:] if len(ln) > block[0] + 2 else "")
+                continue
+        if s.startswith("- "):
+            cur = {"name": "", "cwd": "", "shell": "bash", "env": {}, "run": "", "if": ""}
+            steps.append(cur)
+            s, ind = s[2:].strip(), ind + 2
+        if cur is None or ":" not in s:
+            continue
+        k, v = (x.strip() for x in s.split(":", 1))
+        v = re.sub(r"\s+#.*$", "", v).strip()
+        if k != "run" and len(v) > 1 and v[0] == v[-1] == '"':  # a quoted name / value; a command keeps its own quotes
+            v = v[1:-1]
+        if env_on and ind > env_on:
+            cur["env"][k] = v
+            continue
+        env_on = False
+        if k == "env":
+            env_on = ind
+        elif k == "run" and v == "|":
+            block = (ind, [])
+        elif k in ("run", "name", "shell", "if"):
+            cur[k] = v
+        elif k == "working-directory":
+            cur["cwd"] = v
+    if block is not None:
+        cur["run"] = "\n".join(block[1])
+    return [x for x in steps if x["run"] and not x["if"]]  # "Publish release" (if: a tag) is GitHub's job, not a check
+
+
+def github_rehearsal(ref=""):
+    """Owner 21.11: "checks identical to GitHub's, so an upload never fails there again". GitHub builds a clean checkout — only the
+    committed files, no secrets / config / store, no hub and no NAS — and runs build.yml's steps. Here: a clean clone of HEAD and
+    the same steps, read from build.yml itself (a change there is checked here too), everything but publishing. '' or the failure."""
+    import tempfile
+    import glob
+    import stat
+
+    def writable(fn, p, _exc):  # git's object files are read-only on Windows
+        os.chmod(p, stat.S_IWRITE)
+        fn(p)
+    for old in glob.glob(os.path.join(tempfile.gettempdir(), "yb-github-rehearsal*")):  # the tool's own earlier rehearsal copies
+        try:
+            shutil.rmtree(old, onerror=writable)
+        except OSError:
+            pass  # a file still held: left for the next run; every run has its own folder
+    work = os.path.join(tempfile.gettempdir(), f"yb-github-rehearsal-{dt.datetime.now():%Y%m%d-%H%M%S}")
+    r = subprocess.run(["git", "clone", "-q", "--no-local", ROOT, work], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        return "clone: " + (r.stderr or "")[-300:]
+    if ref:  # an older version (to check that the rehearsal fails where GitHub failed)
+        subprocess.run(["git", "-C", work, "checkout", "-q", ref], capture_output=True)
+    subprocess.run(["git", "-C", work, "remote", "set-url", "origin", "https://github.com/WallaBoohi/whatsapp-claude-bridge"],
+                   capture_output=True)
+    bash = shutil.which("bash") or r"C:\Program Files\Git\bin\bash.exe"
+    env = {**os.environ, "CI": "true", "GITHUB_ACTIONS": "true", "CGO_ENABLED": "1"}
+    env.pop("VIRTUAL_ENV", None)
+    for st in workflow_steps(os.path.join(work, ".github", "workflows", "build.yml")):
+        e = {**env, **st["env"]}
+        if st["shell"].startswith("msys2"):  # GitHub's msys2 UCRT64 with path-type inherit = this PC's UCRT64 gcc first on PATH
+            e["PATH"] = "C:/msys64/ucrt64/bin;" + e["PATH"]
+        print("  ▶ כמו ב-GitHub:", st["name"] or st["run"].splitlines()[0][:60], flush=True)
+        p = subprocess.run([bash, "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", st["run"]], cwd=os.path.join(work, st["cwd"]),
+                           env=e, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600)
+        if p.returncode:
+            out = (p.stdout or "") + (p.stderr or "")
+            failed = [l for l in out.splitlines() if l.startswith(("FAILED", "ERROR"))]
+            return f"{st['name']}:\n" + "\n".join(failed[:8] or out.strip().splitlines()[-15:])
+    return ""
+
+
 def main():
     if len(sys.argv) < 2 or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[1]):
         sys.exit("שימוש: release.cmd X.Y.Z \"מה השתנה\" [--dry-run]")
@@ -76,6 +187,16 @@ def main():
         sys.exit("✖ " + why)
     if run(["git", "status", "--porcelain", "--untracked-files=no"]).strip() and not dry:
         sys.exit("✖ יש שינויים שלא נשמרו (commit) — שמור אותם קודם.")
+    keys = key_scan()
+    if keys:
+        sys.exit("✖ נמצא מה שנראה כמפתח בקומיטים שעוד לא עלו ל-GitHub (GitHub יחסום את הדחיפה):\n"
+                 + "\n".join(f"{c} {f}" for c, f in keys[:10]) + "\nצריך להוציא אותם מהקומיטים לפני השחרור.")
+    if "--rehearsal" in sys.argv:  # owner 21.11 23:50: off by default — GitHub's own build (step 4) is the real check
+        print("▶ חזרה על הבנייה של GitHub בעותק נקי (רק קבצים שמורים, בלי hub ו-NAS)", flush=True)
+        fail = github_rehearsal()
+        if fail:
+            sys.exit("✖ הבנייה של GitHub הייתה נכשלת — לא נוצר תג ולא נדחף דבר:\n" + fail)
+        print("✔ הבנייה של GitHub עברה בעותק הנקי", flush=True)
 
     # 1. version everywhere (read before writing; keep each file's line endings)
     for rel in ("VERSION", "dash/VERSION"):
@@ -97,15 +218,18 @@ def main():
     run([go, "vet", "."], cwd=os.path.join(ROOT, "whatsapp-bridge"), env=env)
     run([go, "test", "./..."], cwd=os.path.join(ROOT, "whatsapp-bridge"), env=env)
     uv = shutil.which("uv") or os.path.expanduser("~/.local/bin/uv.exe")
-    # owner 10.11: a test that passed only at some hours broke the 23:30 release — run the suite now and at fake clock
-    # times too (night/quiet hours, morning edge, release time, weekend, year end; agent/tests/conftest.py FAKE_NOW)
+    # owner 21.11 23:50: one run (it was 8 — the same suite at 7 fake clocks, ~20 minutes, since 10.11); --clocks brings them back
     os.makedirs(os.path.join(ROOT, ".pytest_tmp"), exist_ok=True)  # owner 20.11: Temp\pytest-of-* was ACL-locked and failed the night release
-    for when in ("", "2026-11-10 02:00", "2026-11-10 07:00", "2026-11-10 12:00", "2026-11-10 23:30",
-                 "2026-11-13 15:00", "2026-11-14 23:59", "2026-12-31 23:59"):
+    clocks = ("2026-11-10 02:00", "2026-11-10 07:00", "2026-11-10 12:00", "2026-11-10 23:30",
+              "2026-11-13 15:00", "2026-11-14 23:59", "2026-12-31 23:59") if "--clocks" in sys.argv else ()
+    for when in ("",) + clocks:
         if when:
             print("  🕒 שעון מדומה:", when)
-        run([uv, "run", "-q", "--no-sync", "--group", "dev", "pytest", "-q", "-p", "no:cacheprovider", "--basetemp", os.path.join(ROOT, ".pytest_tmp", "release"), "tests"],
-            cwd=os.path.join(ROOT, "agent"), env={"FAKE_NOW": when} if when else None)
+        # owner 21.11: a fresh folder for every run — pytest empties --basetemp first, and a file still held by the previous run
+        # (20.11 03:09: PermissionError in .pytest_tmp) failed the night release
+        base = os.path.join(ROOT, ".pytest_tmp", f"release-{dt.datetime.now():%Y%m%d-%H%M%S}-{len(when or 'now')}-{os.getpid()}")
+        run([uv, "run", "-q", "--no-sync", "--group", "dev", "pytest", "-q", "-p", "no:cacheprovider", "--basetemp", base, "tests"],
+            cwd=os.path.join(ROOT, "agent"), env={"FAKE_NOW": when} if when else NO_REMOTES)
     run([uv, "run", "-q", "python", "-c", "import main, extras"], cwd=os.path.join(ROOT, "whatsapp-mcp-server"))
     claude = shutil.which("claude")
     if claude:
@@ -136,12 +260,20 @@ def main():
         print("(dry run — לא נשמר ולא פורסם)")
         return
 
-    # 4. commit, tag, push
+    # 4. commit, push main, wait for GitHub's build of it, and only then tag (owner 21.11 23:50: v1.2.2 and v1.2.3 were tagged
+    # before GitHub built them, both builds failed and both numbers were spent)
     run(["git", "add"] + bumped)
     run(["git", "commit", "-m", f"Release v{ver}\n\n{notes}"])
-    run(["git", "tag", "-a", f"v{ver}", "-m", f"v{ver}"])
     branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"]).strip()
+    sha = run(["git", "rev-parse", "HEAD"]).strip()
     run(["git", "push", "origin", f"{branch}:main"])
+    print("▶ ממתין לבנייה של GitHub על הקוד הזה (בלי תג)…", flush=True)
+    result = wait_github_build(sha)
+    if result != "success":
+        sys.exit(f"✖ הבנייה ב-GitHub: {result}. לא נוצר תג, ומספר הגרסה {ver} לא נשרף.\n"
+                 "https://github.com/WallaBoohi/whatsapp-claude-bridge/actions")
+    print("✔ הבנייה ב-GitHub עברה", flush=True)
+    run(["git", "tag", "-a", f"v{ver}", "-m", f"v{ver}"])
     run(["git", "push", "origin", f"v{ver}"])
     versioning.consume(ver)
     print(f"✔ v{ver} פורסמה. GitHub בונה את הקבצים: https://github.com/WallaBoohi/whatsapp-claude-bridge/actions")
@@ -149,10 +281,34 @@ def main():
 
 BUMPED = ["VERSION", "dash/VERSION", ".claude-plugin/plugin.json", "agent/pyproject.toml", "agent/uv.lock", "CHANGELOG.md"]
 
+
+def wait_github_build(sha, minutes=30):
+    """The result of GitHub's build of this commit on main: "success", "failure", ... or "no answer" after `minutes`."""
+    import time
+    gh = shutil.which("gh") or r"C:\Program Files\GitHub CLI\gh.exe"
+    end = time.time() + minutes * 60
+    while time.time() < end:
+        r = subprocess.run([gh, "run", "list", "-R", "WallaBoohi/whatsapp-claude-bridge", "--commit", sha, "--branch", "main",
+                            "--json", "status,conclusion", "-q", ".[0] | \"\\(.status) \\(.conclusion)\""],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        status, _, conclusion = (r.stdout or "").strip().partition(" ")
+        if status == "completed":
+            return conclusion or "unknown"
+        time.sleep(20)
+    return "no answer"
+
 if __name__ == "__main__":
+    # owner 21.11: a dry run that fails must leave the files as they were too (its bump to 1.2.2 stayed behind and would have
+    # stopped the night release on "uncommitted changes"); the exact contents are kept, so nothing else in them is lost
+    _before = {f: open(os.path.join(ROOT, f), encoding="utf-8", newline="").read() for f in BUMPED if os.path.exists(os.path.join(ROOT, f))}
     try:
         main()
     except SystemExit as e:
+        if e.code not in (0, None) and "--dry-run" in sys.argv:
+            for f, txt in _before.items():
+                with open(os.path.join(ROOT, f), "w", encoding="utf-8", newline="") as fh:
+                    fh.write(txt)
+            print("↩️ בדיקת השחרור נכשלה: הקבצים הוחזרו כמו שהיו")
         # a failed release must not leave the version bump behind: it blocked the next night ("uncommitted changes")
         if e.code not in (0, None) and "--dry-run" not in sys.argv and not str(e.code).startswith("✖ יש שינויים"):
             head = subprocess.run(["git", "log", "-1", "--format=%s"], cwd=ROOT, capture_output=True, text=True).stdout

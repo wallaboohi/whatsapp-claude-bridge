@@ -38,7 +38,8 @@ func handleReaction(client *whatsmeow.Client, msg *events.Message) bool {
 	pol := loadPolicy()
 	policyMu.Unlock()
 	control := msg.Info.Chat.String()
-	if pol.cardChatFor(control) != control {
+	isLog := pol.LogGroup != "" && control == pol.LogGroup // owner 22.11: the log group's copy card approves too
+	if !isLog && pol.cardChatFor(control) != control {
 		return true
 	}
 	emoji := r.GetText()
@@ -47,6 +48,13 @@ func handleReaction(client *whatsmeow.Client, msg *events.Message) bool {
 	}
 	cardID := r.GetKey().GetID()
 	var id int64
+	if isLog {
+		if err := globalStore.db.QueryRow(`SELECT id FROM drafts WHERE log_card_id = ? AND status = 'pending'`, cardID).Scan(&id); err != nil {
+			return true // not a pending draft copy card
+		}
+		decideDraft(client, id, emoji != "❌", control)
+		return true
+	}
 	if err := globalStore.db.QueryRow(`SELECT id FROM drafts WHERE card_id = ? AND status = 'pending'`, cardID).Scan(&id); err != nil {
 		return true // not a pending draft card
 	}

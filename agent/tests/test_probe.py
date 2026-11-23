@@ -9,7 +9,7 @@ FAULTS = {
     "copilot": ("You have exceeded your monthly quota (Request ID: 00000-2838b279-8181-4a1f-95d5-1)", "quota", None),
     "gemini_cli": ('{"error": {"message": "You have exhausted your daily quota on this model.", "code": 429}}', "quota", 429),
     "gemini": ("API Error: 429 You exceeded your current quota, please check your plan and billing details", "rate", 429),
-    "groq": ("[API Error: 413 Request too large for model on tokens per minute (TPM): Limit 8000, Requested 14123]", "rate", 413),
+    "groq": ("[API Error: 413 Request too large for model on tokens per minute (TPM): Limit 8000, Requested 14123]", "too_large", 413),  # owner 22.11: not a quota
     "openrouter_free": ("HTTP 401 Unauthorized", "key", 401),
     "nvidia": ("HTTP 503 service unavailable", "rate", 503),
     "ollama": ("connection failed: URLError: <urlopen error [WinError 10061] connection refused>", "unreachable", None),
@@ -108,22 +108,19 @@ def test_opencode_check_does_not_ask_for_a_key(agent, monkeypatch):
 
 
 def test_switch_message_gives_reason_code_and_groups_every_ai(agent, monkeypatch):
+    """Owner 22.11 (ACTION-PLAN 1.3): short, right-aligned, the number bold next to the name, the server's exact error with Hebrew,
+    the providers that answered lately — no long list of every provider."""
     mod, _ = agent
     monkeypatch.setattr(mod, "provider_ready", lambda n: n not in ("opencode", "nvidia"))
-    monkeypatch.setattr(mod, "provider_key", lambda p: "test-key")  # owner 21.11: a provider with a key file but no key is "needs setup"; the test must not depend on this PC having a Gemini key
+    monkeypatch.setattr(mod, "provider_key", lambda p: "test-key")
     mod.ai_state_set("gemini", True)
     mod.ai_state_set("codex", False, "quota", FAULTS["codex"][0])
-    mod.ai_state_set("cloudflare", False, "rate", "HTTP 429 rate limit")
-    mod.ai_state_set("nvidia", False, "key", "missing API key")
     out = mod.ai_down_text("copilot", "x", FAULTS["copilot"][0])
-    assert "*Copilot* לא זמין מהסיבה: מכסת השימוש נגמרה" in out and "לא עברתי לבינה אחרת" in out
-    assert "✅ *זמינים וענו לאחרונה:*" in out and "*/ספק 3*" in out and "Gemini" in out
-    assert "⏳ *ממתינים למכסה או לאיפוס:*" in out and "*/ספק 11*" in out and "Codex" in out and "14.12" in out
-    assert "*/ספק 7*" in out and "Cloudflare" in out and "קוד 429" in out
-    assert "⚙️ *דורשים הגדרה או התחברות:*" in out and "*/ספק 6*" in out and "NVIDIA" in out
-    assert "⚪ *לא זמינים במחשב הזה:*" in out and "*/ספק 8*" in out and "OpenCode" in out
-    assert "❔ *מוכנים, עוד לא נבדקו:*" in out
-    assert "למעבר בין ספקים שלח /ספק *מספר*" in out and "/copilot" not in out and "*/ספק 10*" not in out
+    num = mod.provider_number("copilot")
+    assert f"*{num} · Copilot*" in out and "מכסת השימוש נגמרה" in out and "לא עברתי לבינה אחרת" in out
+    assert "השגיאה מהשרת" in out and "✅ *ספקים שענו לאחרונה:*" in out and f"*/{mod.provider_number('gemini')}* *Gemini*" in out
+    assert "Codex" not in out.split("ספקים שענו לאחרונה")[1], "a provider out of quota is not offered"
+    assert all(line.startswith(mod.RLM) or not line for line in out.splitlines()), "every line right-aligned"
     assert "14.12" in mod.retry_hint_he(FAULTS["codex"][0]) and "16 דקות" in mod.retry_hint_he("Please retry in 16m7.9s.")
 
 

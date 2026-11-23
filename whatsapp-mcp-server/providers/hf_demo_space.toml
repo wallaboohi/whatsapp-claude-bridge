@@ -1,5 +1,0 @@
-[provider]
-name = "hf_demo_space"
-# Public HuggingFace Space (Gradio) – no authentication required
-base_url = "https://yuntian-deng-chatgpt.hf.space/api/predict/"
-api_key = ""

@@ -486,6 +486,8 @@ _TABLE = {
         דגל דגלים : 🚩 🇮🇱
         ישראל : 🇮🇱 ✡️
         עולם : 🌍 🌐
+        ברברי ברברים ברבריות ברבריים פראי פראית : 🧔‍♂️ 🪓
+        טרזן ג'ונגל ג'ונגלים יער יערות : 🌴 🦍
     """,
 }
 
@@ -612,6 +614,23 @@ def lookup(word):
     return None
 
 
+# owner 21.11 13:39: "עובד" as a verb ("does it work?", "not working") is not a worker 👷. Words that are both a noun and a verb get no
+# icon when the sentence reads as a question / complaint about something working (a negation or question word before them,
+# or the word ends the message with "?").
+VERB_AMBIG = {"עובד", "עובדת", "עובדים", "עובדות", "פועל", "פועלת", "פועלים", "פועלות"}
+VERB_CONTEXT = set("לא למה האם איך מדוע עדיין כבר שוב סוף סוף מתי זה הוא היא הכל הכול כרגע".split())
+
+
+def _is_verb_use(toks, k, text):
+    core = toks[k][2]
+    if not any(c in VERB_AMBIG for c in candidates(core)):
+        return False
+    for j in range(max(0, k - 3), k):
+        if toks[j][2] in VERB_CONTEXT:
+            return True
+    return text[toks[k][1] - 1:toks[k][1]] == "?" or text[toks[k][3]:toks[k][1]].strip("*_~").startswith("?")
+
+
 def _special(core):
     if _CLOCK.match(core) or (_TIME.match(core) and not core[:1].isdigit()):
         return (("⏰", "🕗", "⌚"), "time", 3)
@@ -695,6 +714,9 @@ def plan(text):
         if hit:
             hits[i] = hit
         i += 1
+    for k in list(hits):  # noun/verb words used as a verb (owner 21.11: "למה זה לא עובד" got 👷)
+        if _is_verb_use(toks, k, text):
+            del hits[k]
     # adjacent time words: one emoji, after the last of them ("מחר ב-8" → only after ב-8)
     for k in sorted(hits):
         if k + 1 in hits and hits[k][1] == hits[k + 1][1] == "time":
@@ -798,7 +820,26 @@ def _load_legend():
         return {}
 
 
-LEGEND = _load_legend()  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
+def _load_extra_contexts():
+    """Owner 22.11: extra situations/contexts per icon (agent/emoji_contexts_extra.json), merged after the legend words."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_contexts_extra.json"), encoding="utf-8") as f:
+            return {k: v for k, v in json.load(f).items() if isinstance(v, list)}
+    except (OSError, ValueError):
+        return {}
+
+
+def merge_extra(legend, extra):
+    for emo, ws in extra.items():
+        cur = legend.setdefault(emo, [])
+        cur.extend(w for w in ws if w not in cur)
+    return legend
+
+
+LEGEND = merge_extra(_load_legend(), _load_extra_contexts())  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
+
+
+_EN_GENERIC = {"sign", "symbol", "button", "mark", "face", "with", "of", "the", "and", "in", "on", "a"}  # owner 22.11: generic words of the Unicode layer
 
 
 def by_description(desc, used=(), n=1):
@@ -809,7 +850,7 @@ def by_description(desc, used=(), n=1):
     for emo, ws in LEGEND.items():
         if emo in used:
             continue
-        s = sum(1.0 / (1 + i * 0.05) for i, w in enumerate(ws) if w in words or any(p in words for p in w.split()))
+        s = sum(1.0 / (1 + i * 0.05) for i, w in enumerate(ws) if w in words or any(p in words for p in w.split() if p not in _EN_GENERIC))
         if s:
             scored.append((s, emo))
     scored.sort(key=lambda t: -t[0])

@@ -132,7 +132,10 @@ def test_meters_line_and_the_90_percent_rule(agent, monkeypatch):
     sent = []
     monkeypatch.setattr(mod, "reply", lambda text, quoted=None: sent.append(text))
     monkeypatch.setattr(mod, "active_provider", lambda chat=None: ("codex_work", None))
+    reads = []
+    monkeypatch.setattr(mod, "refresh_meter", lambda n: reads.append(n) or json.loads(mod.kv_get("meter:" + n)))
     note = mod.quota_note_for_prompt("1203630004@g.us")
+    assert reads == ["codex_work"], "a fresh read from the provider happens before restricting"
     assert "93%" in note and "אל תתחיל עבודה גדולה" in note
     assert sent and "93%" in sent[0] and "עבודה גדולה" in sent[0]
     mod.quota_note_for_prompt("1203630004@g.us")
@@ -151,11 +154,11 @@ def test_meter_of_a_free_api_is_the_bridge_daily_count(agent, monkeypatch):
     assert snap["windows"][0]["w"] == "יומי" and snap["windows"][0]["pct"] == 25
 
 
-def test_availability_check_runs_at_six_and_eighteen_with_meters(agent, monkeypatch):
+def test_availability_check_runs_once_a_day_at_six_with_meters(agent, monkeypatch):
     mod, _ = agent
     import inspect
     src = inspect.getsource(mod.scheduler)
-    assert '"engine_probe_time", "06:00"' in src and '"engine_probe_time_pm", "18:00"' in src
+    assert '"engine_probe_time", "06:00"' in src and '"engine_probe_time_pm"' not in src, "owner 22.11: once a day"
     assert "hourly_engine_status)" not in src, "no hourly check any more"
     done = []
     monkeypatch.setattr(mod, "engine_status_report", lambda live=False: done.append("inv"))
@@ -218,17 +221,20 @@ def test_a_stale_asked_hold_is_cleared_without_handing_anything_back(agent, monk
 
 
 
-def test_status_rows_have_one_icon_column_and_one_divider(agent):
-    """Owner 20.11 (layout ז): label on the right, every icon in the same column, one divider line; order = נתיב first."""
+def test_status_block_matches_owner_format(agent):
+    """Owner 21.11 17:11: italic rows "icon label: *value*", two dividers, the metrics line, then the answer header."""
     mod, _ = agent
-    st = mod.StatusMsg("sonnet", wa=False)
+    S = mod.StatusMsg
+    st = S("sonnet", wa=False)
     st.set_stage("📖 קורא קבצים", "agent.py")
-    rows = [r for r in st._status_rows() if r.startswith("_")]
+    rows = st._status_rows()
     st.finish()
-    labeled = [r for r in rows if r.split("_")[1]]
-    assert labeled[0].startswith("_נתיב_")
-    # label + non-breaking gap fills the same width, so the icon starts in the same column in every labeled row
-    cols = {len(r.split("_", 2)[1]) + 2 + len(r.split("_", 2)[2]) - len(r.split("_", 2)[2].lstrip(" ")) for r in labeled}
-    assert cols == {mod.StatusMsg.ICON_COL}
+    labels = ["נתיב", "ספק", "מודל", "דרך", "שיחה", "שלב"]
+    for row, label in zip(rows, labels):
+        assert row.startswith("_") and row.endswith("_") and f" {label}: " in row
+    assert rows[0].startswith("_🖥️ נתיב: *") and "← *" in rows[5]
+    assert any(r.startswith("🔎 פרט: _agent.py_") for r in rows)
+    assert rows[-1].startswith("_⏱️ *") and "📊 *" in rows[-1] and rows[-1].endswith("$*_")
     full = st._full("תשובה קצרה")
-    assert full.count(mod.StatusMsg.DIVIDER) == 2 and full.index("*תשובה:*") > full.rindex(mod.StatusMsg.DIVIDER)
+    assert full.count(S.DIVIDER) == 2 and "```" not in full
+    assert full.index("_📝 *תשובה:*_") > full.rindex(S.DIVIDER) and "תשובה קצרה" in full

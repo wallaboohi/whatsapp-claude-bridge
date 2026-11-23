@@ -1,5 +1,0 @@
-[provider]
-name = "ai21_demo"
-# AI21 public demo – no API key required (limited usage)
-base_url = "https://api.ai21.com/studio/v1/j1-large/complete"
-api_key = ""

@@ -19,6 +19,8 @@ import importlib.util
 import wa_format  # WhatsApp formatting tools (owner 17.11)
 import emoji_icons  # 🔥 = emoji icons in the owner's own message (owner 18.11)
 import asks  # owner 19.11 21:14: what the owner raised and is not yet in the code
+import glob
+import hashlib
 import json
 import re
 import os
@@ -111,6 +113,100 @@ def log(*a):
         pass
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(line + "\n")
+    if FAULT_RE.search(line):
+        _fault_note(line)
+
+
+# owner 22.11 (ACTION-PLAN 1.2): every fault written to agent.log reaches the bridge-log group — counted by kind, and once an hour
+# a short digest (kind, how many times, the last example, "חוזרת" when it was in the previous digest too)
+FAULT_RE = re.compile(r"(?i)\b(error|failed|traceback|exception|database is locked|timed out|could not be sent)\b")
+FAULT_SKIP_RE = re.compile(r"(?i)(no error|error translation failed|fault digest|usage unavailable)")
+_faults, _faults_lock, _faults_prev = {}, threading.Lock(), set()
+
+
+def _fault_kind(line):
+    """The kind of a fault line: its words without times, numbers, ids and paths (so the same fault counts as one)."""
+    t = re.sub(r"^\[[^\]]+\]\s*", "", line)
+    t = re.sub(r"[0-9a-f]{8,}|\d+|[A-Z]:\\\S+|\S+@\S+", "#", t)
+    return " ".join(t.split()[:7])[:90]
+
+
+def _fault_note(line):
+    if FAULT_SKIP_RE.search(line):
+        return
+    k = _fault_kind(line)
+    with _faults_lock:
+        f = _faults.setdefault(k, {"n": 0, "first": line[1:20]})
+        f["n"] += 1
+        f["last"] = line[:300]
+
+
+def fault_digest():
+    """The faults since the last digest, to the bridge-log group (nothing when there were none)."""
+    global _faults_prev
+    with _faults_lock:
+        items = sorted(_faults.items(), key=lambda kv: -kv[1]["n"])
+        _faults.clear()
+    if not items:
+        return ""
+    lines = [f"• {'🔁 חוזרת · ' if k in _faults_prev else ''}*{f['n']}×* {k}\n   _אחרונה: {f['last'][1:20]} {f['last'][22:180]}_"
+             for k, f in items[:12]]
+    _faults_prev = {k for k, _ in items}
+    text = f"🧯 *תקלות בשעה האחרונה ({sum(f['n'] for _, f in items)}):*\n" + "\n".join(lines) + \
+           (f"\n_ועוד {len(items) - 12} סוגים — agent/agent.log_" if len(items) > 12 else "")
+    try:
+        broadcast_system_notice(text)
+    except Exception as e:
+        print("fault digest send failed", e, flush=True)
+    return text
+
+
+def fault_digest_loop():
+    while True:
+        time.sleep(int(CFG.get("fault_digest_minutes", 60)) * 60)
+        fault_digest()
+
+
+def db_lock_watch(every=20, after=30):
+    """Owner 23.11 (the 24-hour recording: learn from getting stuck): agent.db was held for writing ~3.5 minutes (01:05-01:09) by a thread
+    of the agent itself — every other thread failed ("database is locked"), the heartbeat stopped. Every `every` s: can a write start
+    within 1 s? Locked longer than `after` s: every thread's stack goes to agent.log once per event, so the recording shows which
+    function holds it. Read-only for the database (BEGIN IMMEDIATE + rollback)."""
+    import traceback
+    since, dumped = None, False
+    tally, hour = [0, 0], time.time()  # owner 23.11: short locks too (seen every few minutes under load) — a count once an hour
+    while True:
+        time.sleep(every)
+        if time.time() - hour >= 3600:
+            if tally[0]:
+                log(f"db lock samples: {tally[0]} of {tally[1]} found agent.db locked for writing (1 s each) in the last hour")
+            tally, hour = [0, 0], time.time()
+        tally[1] += 1
+        try:
+            db = sqlite3.connect(AGENT_DB, timeout=1)
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                db.rollback()
+                if since and dumped:
+                    log(f"db lock released after {int(time.time() - since)} s")
+                since, dumped = None, False
+            finally:
+                db.close()
+        except sqlite3.OperationalError:
+            tally[0] += 1
+            since = since or time.time()
+            if not dumped and time.time() - since >= after:
+                dumped = True
+                names = {t.ident: t.name for t in threading.enumerate()}
+                stacks = []
+                for ident, frame in sys._current_frames().items():
+                    st = [f"{os.path.basename(f.filename)}:{f.lineno} {f.name}" for f in traceback.extract_stack(frame)
+                          if "agent" in f.filename or "plugin" in f.filename or "segment" in f.filename][-6:]
+                    if st:
+                        stacks.append(f"  [{names.get(ident, ident)}] " + " > ".join(st))
+                log(f"db lock: agent.db locked for writing {int(time.time() - since)} s — the agent's threads now:\n" + "\n".join(stacks))
+        except Exception as e:
+            log("db lock watch failed", e)
 
 
 _schema_lock = threading.Lock()
@@ -333,8 +429,32 @@ def restart_gate(what="restart"):
         time.sleep(15)
 
 
+def smoke_check():
+    """Owner 21.11 (the code guard): the code on disk must load before the agent leaves for it. A new Python process imports the
+    agent and the bridge's own module; "" when it loads, else the error."""
+    try:
+        r = subprocess.run([sys.executable, "-X", "utf8", "-c", "import agent, bridge_direct"], cwd=HERE, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=120, creationflags=NO_WINDOW,
+                           env=dict(os.environ, YB_SMOKE="1"))
+    except Exception as e:
+        return f"{type(e).__name__}: {e}"
+    if r.returncode == 0:
+        return ""
+    return ((r.stderr or r.stdout or "").strip().splitlines() or ["?"])[-1][:300]
+
+
 def restart_now(reason):
     """Exit cleanly; run-agent.cmd starts the agent again within ~15 s and the new process reports in the group."""
+    err = smoke_check()
+    if err:  # owner 21.11: never leave a working agent for code that does not load
+        RESTART_REQ.clear()
+        log("restart refused by the code guard: the code on disk does not load |", err)
+        try:
+            send(system_chat(), CFG["reply_prefix"] + "🛡️ *השומר עצר את ההפעלה מחדש:* הקוד בדיסק לא נטען, ולכן הגרסה שרצה נשארת.\n"
+                 f"_שגיאה:_ `{err[:200]}`")
+        except Exception:
+            pass
+        return
     try:
         restart_gate("agent restart")
     except Exception:
@@ -402,6 +522,37 @@ def missing_local_imports():
                     if cand not in tracked and os.path.isfile(os.path.join(ROOT, *cand.split("/"))):
                         missing.add(cand)
     return sorted(missing)
+
+
+KEY_RX = re.compile(r"AIza[0-9A-Za-z_\-]{30,}|gsk_[0-9A-Za-z]{30,}|nvapi-[0-9A-Za-z_\-]{30,}|sk-[0-9A-Za-z_\-]{30,}|ghp_[0-9A-Za-z]{30,}"
+                    r"|(?:api_?key|token|secret|password)\s*[=:]\s*[\"'][0-9A-Za-z_\-\.]{24,}[\"']", re.I)
+
+
+def holds_key(path):
+    """Owner 21.11: a new file whose text holds an API key / token or personal data is never committed by the daily sync (a name
+    check missed whatsapp-mcp-server/providers/*.toml on 20.11, and GitHub's secret scanning refused the 1.2.2 release)."""
+    try:
+        if not os.path.isfile(path) or os.path.getsize(path) > 2_000_000:
+            return False
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            text = f.read()
+    except OSError:
+        return False
+    # owner 21.11 23:20: the same personal marks the release refuses (tools/release.py) — the sync had committed a group's rules
+    # file with the home path in it; a release would have stopped on it
+    return bool(KEY_RX.search(text)) or any(m in text for m in personal_marks())
+
+
+def personal_marks():
+    """The home path (both slash forms), the owner's numbers and the control group: what never goes into git."""
+    home = os.path.expanduser("~")
+    marks = [home, home.replace("\\", "/"), CFG.get("claude_group") or ""]
+    try:
+        pol = json.load(open(os.path.join(ROOT, "whatsapp-bridge", "store", "send_policy.json"), encoding="utf-8"))
+        marks += [str(o).split("@")[0] for o in pol.get("owner") or []]
+    except (OSError, ValueError):
+        pass
+    return [m for m in marks if len(m) > 6]
 
 
 def day_sync_plan(changed):
@@ -661,6 +812,7 @@ def day_sync():
                                            ".pre-failover-", ".pre-handback-", ".own-", "provider.json", "model_override.json"))
         # owner 19.11 23:25: runtime backups of personal config and stray empty files are never saved
         secretish = secretish or os.path.basename(f).startswith(("'", '"')) or (os.path.isfile(full) and os.path.getsize(full) == 0)
+        secretish = secretish or holds_key(full)  # owner 21.11: cloudflare2.toml / groq.toml went in by their names; GitHub refused
         big = os.path.isfile(full) and os.path.getsize(full) > 5 * 1024 * 1024
         (held if secretish or big or low.endswith((".db", ".db-wal", ".db-shm")) else new_ok).append(f)
     if new_ok:
@@ -785,6 +937,9 @@ def auto_release():
     code is already included (_peers_included, config release_require_peers) — else postpone, never publish half."""
     if not CFG.get("auto_release"):
         return
+    wd = CFG.get("auto_release_weekday")  # owner 22.11: GitHub once a week, Sunday 04:00 (0 = Monday … 6 = Sunday)
+    if wd is not None and dt.date.today().weekday() != int(wd):
+        return
 
     def g(*a, timeout=120):
         return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -819,9 +974,15 @@ def auto_release():
     with open(notes, "w", encoding="utf-8") as f:
         f.write("\n".join("- " + s[:160] for s in subjects[:20]) + "\n")
     uvx = shutil.which("uv") or os.path.expanduser("~/.local/bin/uv.exe")
-    r = subprocess.run([uvx, "run", "--no-project", "python", "-X", "utf8", os.path.join(ROOT, "tools", "release.py"), ver,
-                        f"--notes-file={notes}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       timeout=1800, creationflags=NO_WINDOW)
+    def attempt():
+        return subprocess.run([uvx, "run", "--no-project", "python", "-X", "utf8", os.path.join(ROOT, "tools", "release.py"), ver,
+                               f"--notes-file={notes}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=1800, creationflags=NO_WINDOW)
+    r = attempt()
+    if r.returncode != 0:  # owner 21.11: a passing failure (a locked file, a busy disk) gets one more try before the night is lost
+        log("auto_release: failed, one more try in 2 minutes |", (r.stdout + r.stderr)[-300:])
+        time.sleep(120)
+        r = attempt()
     try:
         os.remove(notes)
     except OSError:
@@ -848,6 +1009,10 @@ def report_restart():
         return
     wait_bridge(300)
     reason = restart_reason_he(info["reason"]) if info.get("reason") else ""
+    if CFG.get("log_group"):  # owner 21.11: "עליתי מחדש" only in the bridge-log group
+        send_group_notice(CFG["log_group"], restart_notice_text(CFG["log_group"], reason))
+        resume_after_restart()
+        return
     for chat, g in load_groups().items():
         if not chat.endswith("@g.us") or (g or {}).get("guest"):
             continue
@@ -868,7 +1033,8 @@ RESUME_RX = re.compile(r"ממשיך|אמשיך|נמשיך|בהודעה הבאה|
 def note_resume(chat, answer, started):
     """After an answer: if this run asked for a restart and left work, remember to continue it after the restart."""
     try:
-        if not os.path.exists(RESTART_FILE) or os.path.getmtime(RESTART_FILE) < started - 5:
+        rf = RESTART_FILE if os.path.exists(RESTART_FILE) else RESTART_FILE + ".held"  # owner 21.11: the request is held for his command
+        if not os.path.exists(rf) or os.path.getmtime(rf) < started - 5:
             return
         todo = ""
         if os.path.exists(CONTINUE_FILE):
@@ -1155,7 +1321,33 @@ def load_groups():
     for jid, v in g.items():  # the name always comes from WhatsApp (one source for every place that shows it)
         if jid != LOCAL and live.get(jid):
             v["name"] = live[jid]
+    sync_control_groups(g)
     return g
+
+
+_ctl_sync_at = [0.0]
+
+
+def sync_control_groups(groups):
+    """Owner 22.11 19:40: every conversation Claude answers in (a guest group such as Rita's too) must be in send_policy.json
+    "control_groups", otherwise the bridge turns each reply into a draft card in the control group. The dashboard syncs this only
+    when it connects a group; a group added by groups.json alone was missed. Adds what is missing, never removes (checked every 60 s)."""
+    if time.time() - _ctl_sync_at[0] < 60:
+        return
+    _ctl_sync_at[0] = time.time()
+    try:
+        with open(SEND_POLICY, encoding="utf-8") as f:
+            pol = json.load(f)
+        have = set(pol.get("control_groups") or []) | {pol.get("control_group")}
+        miss = [j for j in groups if j != LOCAL and j.endswith("@g.us") and j not in have]
+        if miss:
+            pol["control_groups"] = list(pol.get("control_groups") or []) + miss
+            with open(SEND_POLICY + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(pol, f, ensure_ascii=False, indent=2)
+            os.replace(SEND_POLICY + ".tmp", SEND_POLICY)
+            log("control_groups completed from groups.json:", miss)
+    except Exception:
+        log("control_groups sync failed", traceback.format_exc()[-300:])
 
 
 def serves_here(chat):
@@ -1307,9 +1499,11 @@ def provider_host(p, model=None, max_age=20):
 
 AUTO_LADDER = ("claude", "gemini", "groq", "openrouter_free", "deepseek", "openai")
 BILLING_RE = re.compile(r"(?i)(insufficient (balance|funds|credit)|no credits|credit balance|billing|payment required|\b402\b)")
-RATE_RE = re.compile(r"(?i)(\b429\b|rate.?limit|quota|too many requests|overloaded|\b50[234]\b|resource.?exhausted|\b413\b|request too large|tokens per minute|\b410\b)")
+RATE_RE = re.compile(r"(?i)(\b429\b|rate.?limit|quota|too many requests|overloaded|\b50[234]\b|resource.?exhausted|tokens per minute|\b410\b)")
+# owner 22.11: Groq's 413 "request too large" was shown as "נגמרה המכסה או עומס" and the provider was skipped for 15 minutes
+TOO_LARGE_RE = re.compile(r"(?i)(\b413\b|request too large|payload too large|context.?length|maximum context|too many tokens|prompt is too long|input is too long)")
 QUOTA_RE = re.compile(r"(?i)(usage limit|hit your [^\n]{0,40}limit|(monthly|daily|weekly) quota|exhausted your|plan limit|try again at)")  # owner 16.11: Codex / Copilot / Gemini CLI say a periodic quota ran out in these words
-DENIED_RE = re.compile(r"(?i)(\b40[13]\b|unauthori[sz]ed|invalid api key|authentication)")
+DENIED_RE = re.compile(r"(?i)(\b40[13]\b|unauthori[sz]ed|invalid api key|authentication|key is (paused|disabled|revoked)|access disabled)")
 DOWN_RE = re.compile(r"(?i)(connection refused|econnrefused|enotfound|fetch failed|timed out|unreachable|socket hang up)")
 REJECT_RE = re.compile(r"(?i)((api error|http|status|code)\D{0,10}\b400\b|\b400 bad request|bad input|bad request|invalid request|oneof at)")  # the provider refused the request itself (owner 14.11: Cloudflare 400); a bare "400" in other text is not one
 LOGIN_RE = re.compile(r"(?i)(oauth (session|token) expired|failed to authenticate|please run /login|not logged in|run the '?/login'? command|"
@@ -1334,6 +1528,8 @@ class ProviderDown(Exception):
 
 def classify_down(text):
     """(reason, minutes to skip the provider) for an error text of a provider run; None when it is not a provider problem."""
+    if TOO_LARGE_RE.search(text) and not QUOTA_RE.search(text):
+        return "too_large", 0  # this message is too big for it: the provider itself is fine and is never skipped for it
     if QUOTA_RE.search(text) and "insufficient_quota" not in text and not re.search(r"(?i)insufficient (balance|funds|credit)|402", text):
         return "quota", 60
     if RATE_RE.search(text) and "insufficient_quota" not in text and not re.search(r"(?i)insufficient (balance|funds|credit)|402", text):
@@ -1583,7 +1779,7 @@ def remote_claude_account(p):
 def provider_ready(name):
     """Cheap readiness (no network): not cooling down, a key is saved where one is needed, the subscription's limit is not on."""
     p = providers().get(name) or {}
-    if not p or provider_cooled(name):
+    if not p or provider_cooled(name) or p.get("disabled"):  # owner 22.11: a provider switched off keeps its number, gets nothing
         return False
     if p.get("kind") == "claude":
         return limit_raw() is None and not meter_full()
@@ -1646,6 +1842,10 @@ def probe_prompt(big=False):
 def _probe_http(p, big=False):
     """One real request to an API provider, through the same address and key the bridge uses; (answered, raw error text)."""
     m = p.get("model") or ""
+    if p.get("kind") == "anthropic" and p.get("upstream"):  # owner 21.11: straight to the provider, not through the translator
+        import bridge_direct as bd
+        return bd.probe(next((n for n, v in providers().items() if v is p or v == p), "probe"), p, provider_key(p) or p.get("token") or "",
+                        m, probe_prompt(big))
     h = provider_host(p, m) if (p.get("hosts") or p.get("probe") == "ollama") else None
     base = ((h or {}).get("url") or p.get("base_url") or ((p.get("hosts") or [{}])[0]).get("url") or "").rstrip("/")
     tok = p.get("token") or provider_key(p) or ""
@@ -1863,11 +2063,54 @@ def daily_engine_probe():
     engine_status_report(live=False)  # the inventory snapshot, with no model calls at all
     daily_model_check()  # owner 16.11: a real answer from every model, and a message only when something changed
     refresh_all_meters()
+    phone_helper_check()
     log("engine response probe completed (with usage meters)")
+
+
+def phone_helper_check():
+    """Owner 22.11 (PHONE-HELPER-PLAN.md): once a day, is the phone helper (phone-ack in Termux) alive and linked? Asked over ntfy
+    (tools/phone_net.py ping: no Tailscale needed); only a fault is told, in the bridge-log group. Off until the helper is set up
+    (config phone_helper_check: true)."""
+    if not CFG.get("phone_helper_check"):
+        return ""
+    try:
+        r = subprocess.run([shutil.which("uv") or "uv", "run", "-q", "--no-project", "python", "-I", "-X", "utf8",
+                            os.path.join(ROOT, "tools", "phone_net.py"), "ping"], cwd=ROOT, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=120, creationflags=NO_WINDOW)
+        answer = (json.loads((r.stdout or "{}").strip().splitlines()[-1]).get("answer") or "")
+    except Exception as e:
+        answer, r = "", None
+        log("phone helper check failed", e)
+    why = phone_helper_fault(answer)
+    if why:
+        broadcast_system_notice("⚠️ עזר הטלפון: " + why + ". בלעדיו לא תקבל 👀 והתראה כשהגשר למטה (PHONE-HELPER-PLAN.md).")
+    else:
+        log("phone helper ok:", answer[:120])
+    return why
+
+
+def phone_helper_fault(answer):
+    """'' when the ping answer says the helper runs and is linked to WhatsApp, else why (Hebrew)."""
+    if not answer.startswith("pong"):
+        return "המאזין בטלפון לא ענה (Termux לא רץ, או שהטלפון כבוי / בלי אינטרנט)"
+    if "ack_run=1" not in answer:
+        return "התוכנה לא רצה בטלפון"
+    m = re.search(r"ack=(\{.*\})", answer)
+    try:
+        st = json.loads(m.group(1)) if m else {}
+    except ValueError:
+        st = {}
+    if not st.get("linked"):
+        return "התוכנה לא מקושרת לווצאפ"
+    if not st.get("connected"):
+        return "התוכנה רצה אבל מנותקת מווצאפ"
+    return ""
 
 
 def _probe_model(name, p, model, timeout=120):
     """Owner 16.11: a real one-word answer from one model of one provider, through the bridge's own path; (answered, seconds, raw)."""
+    if p.get("disabled"):  # owner 22.11: the daily check sends nothing to a provider switched off (LM Studio filled the memory)
+        return False, 0.0, "כבוי זמנית"
     p2 = dict(p, model=model)
     t0 = time.time()
     try:
@@ -1896,7 +2139,14 @@ def _probe_model(name, p, model, timeout=120):
         return False, round(time.time() - t0, 1), f"408 timed out: no answer within {timeout} seconds"
     except Exception as e:
         return False, round(time.time() - t0, 1), str(e)
-    return True, round(time.time() - t0, 1), ""
+    secs = round(time.time() - t0, 1)
+    # owner 22.11: a real answer in a check counts as "answered lately" — Gonka, Kilo and AionLabs answered every check and were still
+    # hidden from /ספק, which lists only providers with a recorded answer
+    try:
+        ai_state_set(name, True, "", seconds=secs, model=model, src="probe")
+    except Exception:
+        log("probe answer not recorded", name, traceback.format_exc()[-200:])
+    return True, secs, ""
 
 
 def model_answer_matrix(timeout=120):
@@ -2046,7 +2296,287 @@ def _models_from_http(p):
     except Exception:
         return []
     rows = d.get("data") if isinstance(d.get("data"), list) else (d.get("models") or [])
-    return [str(m.get("id")) for m in rows if isinstance(m, dict) and m.get("id")]
+    _note_model_limits(p, rows)
+    return [model_id(m.get("id")) for m in rows if isinstance(m, dict) and m.get("id")]
+
+
+MODEL_LIMITS_FILE = os.path.join(HERE, "model_limits.json")
+
+
+def _note_model_limits(p, rows):
+    """Owner 22.11 (ACTION-PLAN 3.1): each model's own limits from the provider's list (context, answer) — kept on this PC."""
+    found = {}
+    for m in rows:
+        if not isinstance(m, dict) or not m.get("id"):
+            continue
+        ctx = m.get("context_length") or m.get("context_window") or (m.get("top_provider") or {}).get("context_length")
+        out = m.get("max_completion_tokens") or m.get("max_output_length") or (m.get("top_provider") or {}).get("max_completion_tokens")
+        if ctx:
+            found[model_id(m["id"])] = {"context": int(ctx), "answer": int(out) if out else None}
+    if not found:
+        return
+    try:
+        cur = json.load(open(MODEL_LIMITS_FILE, encoding="utf-8"))
+    except (OSError, ValueError):
+        cur = {}
+    cur.update(found)
+    try:
+        json.dump(cur, open(MODEL_LIMITS_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+    except OSError:
+        pass
+
+
+def model_limit(model):
+    """The model's context limit in tokens, or None when its provider does not publish it (NVIDIA, Gemini, Cloudflare)."""
+    try:
+        return (json.load(open(MODEL_LIMITS_FILE, encoding="utf-8")).get(model) or {}).get("context")
+    except (OSError, ValueError):
+        return None
+
+
+TOKEN_LOG = os.path.join(HERE, "token_usage.jsonl")
+
+
+def note_tokens(name, model, chat, r):
+    """Owner 22.11 (ACTION-PLAN 3.1): after every answer — the model's limit, what was sent (the largest round), the parts of the
+    context, the answer, and the share of the limit used. agent/token_usage.jsonl; /טוקנים shows the latest."""
+    import bridge_direct as bd
+    parts = dict(getattr(_ctx, "pack_parts", {}) or {})
+    rec = {"at": dt.datetime.now().isoformat(timespec="seconds"), "provider": name, "model": model, "chat": chat,
+           "limit": model_limit(model), "sent_max": r.get("in_max"), "sent_total": r.get("in"), "answer": r.get("out"),
+           "rounds": r.get("rounds"), "parts_chars": parts}
+    if rec["limit"] and rec["sent_max"]:
+        rec["pct"] = round(100 * (rec["sent_max"] + (r.get("out") or 0)) / rec["limit"], 1)
+    try:
+        with open(TOKEN_LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+    return rec
+
+
+def status_brief(chat):
+    """/מצב: the provider and model here, the last token measurement against the limit, drive Y, the memory and the translation tool."""
+    name, model = active_provider(chat)
+    out = [f"{RLM}📍 *מצב · {chat_title(chat) if chat != PRIMARY else 'קבוצת הבקרה'}*",
+           f"{RLM}🧠 *{provider_number(name)} · {prov_short(name)}*" + (f" · {short_model(model)}" if model else "")]
+    try:
+        last = [json.loads(l) for l in open(TOKEN_LOG, encoding="utf-8").read().splitlines() if l.strip()]
+        mine = [x for x in last if x.get("chat") == chat] or last
+        x = mine[-1]
+        lim = f"{x['limit']:,}" if x.get("limit") else "לא ידוע"
+        out.append(f"{RLM}📏 תשובה אחרונה ({x['at'][11:16]}): נשלח {x.get('sent_max') or 0:,} מתוך {lim}"
+                   + (f" · *{x['pct']}%*" if x.get("pct") is not None else ""))
+    except (OSError, ValueError, IndexError):
+        out.append(f"{RLM}📏 עוד אין מדידת טוקנים")
+    try:
+        y = shutil.disk_usage("Y:/")
+        out.append(f"{RLM}💾 כונן Y: זמין · פנוי {y.free / 1e12:.1f}TB")
+    except OSError:
+        out.append(f"{RLM}💾 כונן Y: *לא זמין* — ההקשר המתמשך בכונן לא נגיש")
+    mem = os.path.exists(memory_file(name, chat)) if name else False
+    import translate
+    tr_ok = os.path.exists(os.path.join(CFG.get("translate_model_dir") or translate.DEFAULT_DIR, "model.bin"))
+    out.append(f"{RLM}🗂️ זיכרון השיחה: {'קיים' if mem else 'עוד לא נכתב'} · 🌐 תרגום במחשב: {'מוכן' if tr_ok else '*חסר*'}")
+    out.append(f"{RLM}_פירוט: /טוקנים · /ספק · /מצב <בינה>_")
+    return "\n".join(out)
+
+
+CONTINUITY_LOG = os.path.join(HERE, "continuity_log.jsonl")
+FORGOT_RE = re.compile(r"(שכחת|אמרתי לך|כבר דיברנו|תחזור על|תזכר|תיזכר|פנה לזיכרון|זיכרון ארוך|זיכרון מתמשך|לא זוכר|אל תשכח)")
+CITE_RE = re.compile(r"(לפי (ה)?כלל|כלל (מס'?|מספר)?\s*\d+|כללי הגשר|על פי הכלל|bridge_rules)")
+SOURCE_RE = re.compile(r"(agent/|\.md|כלל\s*\d+|bridge_rules\s*\d+|\[\d{4}-\d\d-\d\d)")
+
+
+def owner_words(prompt):
+    """The owner's own message of this run: from the command itself (_ctx.owner_text); else the part of the prompt after the last
+    context separator. Bug found live 23.11 00:54: a run that joined another session gets the pack with a different heading, so the
+    log showed the context ("חלק מהשיחה הזו התנהל...") and flagged 'forgot' from words of the context, not of the owner."""
+    own = getattr(_ctx, "owner_text", None)
+    if own:
+        return str(own)
+    p = str(prompt or "")
+    for sep in ("ההודעה הנוכחית (ענה עליה):", "\n\n---\n"):
+        if sep in p:
+            return p.split(sep)[-1]
+    return p
+
+
+def rule_source_for(answer, chat):
+    """Owner 22.11 (ACTION-PLAN 7.4): an answer that speaks of a rule but names no source — the bridge finds the rule itself, by the
+    words the answer shares with each rule of this conversation. '' when none fits well enough (never a guess)."""
+    # Owner 23.11 (routing test 01:10: Gemini named the right rule from the table of contents, did not open it, and invented the
+    # signature — and this function then added "📎 מקור" to the invention): the quotes of an answer that did not open the rule are
+    # checked against the rule itself. A quote that is not in the rule: a warning and the rule's real wording, never a source line.
+    import bridge_direct as bd
+    if not CITE_RE.search(answer or ""):
+        return ""
+    always, items = bd.split_rules(group_prompt(chat) or "")
+    rules = bd.split_rules_all(always) + list(items)
+    words = {w for w in re.findall(r"[֐-׿A-Za-z]{4,}", answer) if w not in ("לפי", "הכלל", "כללי", "הגשר")}
+    best, best_n = None, 0
+    for i, (title, body) in enumerate(rules, 1):
+        n = len(words & set(re.findall(r"[֐-׿A-Za-z]{4,}", body)))
+        if n > best_n:
+            best, best_n = (i, title, body), n
+    if not best or best_n < 4:
+        return ""
+    norm = lambda s: re.sub(r"[^֐-׿A-Za-z0-9]", "", s or "")
+    quotes = [q for q in re.findall(r"[\"“”״]([^\"“”״\n]{8,300})[\"“”״]", answer) if norm(q)]
+    wrong = [q for q in quotes if norm(q) not in norm(best[2])]
+    if wrong:
+        text = re.sub(r"^\s*-\s*\*[^*]*\*\s*", "", best[2]).strip()
+        return (f"\n\n⚠️ _הגשר: הציטוט \"{wrong[0][:80]}\" לא מופיע בכלל — הבינה לא פתחה אותו._\n"
+                f"📎 _נוסח הכלל \"{best[1][:70]}\" (מהגשר):_ {text[:500]}")
+    if SOURCE_RE.search(answer or ""):
+        return ""
+    return f"\n\n📎 _מקור: {best[1][:90]} (כללי השיחה, bridge_rules)_"
+
+
+def note_continuity(name, chat, question, answer, tools):
+    """Owner 22.11 (ACTION-PLAN 4.3 — the supervision of the continuing context): every answer — the AI's kind of memory, what it opened,
+    whether the owner said it forgot, whether it cited a rule without opening one. Recurring forgetting (3 times a day, same AI, same
+    reason) goes to the log group. /זיכרון shows it."""
+    tools = list(tools or [])
+    q = owner_words(question)
+    opened = {"rules": any(t in ("bridge_rules", "read_file") for t in tools), "history": "history_search" in tools,
+              "recent": "recent_messages" in tools}
+    rec = {"at": dt.datetime.now().isoformat(timespec="seconds"), "provider": name, "chat": chat, "memory": provider_has_memory(name),
+           "opened": opened, "tools": tools[:12], "forgot": bool(FORGOT_RE.search(q)), "reason": ""}
+    if rec["forgot"] and not (opened["history"] or opened["recent"]):
+        rec["reason"] = "נשלח למקרא ולא נפתח"  # the owner asked it to remember, and it opened no memory
+    elif rec["forgot"]:
+        rec["reason"] = "נפתח — לבדוק אם נוצל"
+    if CITE_RE.search(answer or "") and not opened["rules"] and not SOURCE_RE.search(answer or ""):
+        rec["uncited"] = True  # it speaks of a rule, opened none, and named no source
+    try:
+        with open(CONTINUITY_LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except OSError:
+        return rec
+    if rec["reason"] == "נשלח למקרא ולא נפתח" or rec.get("uncited"):
+        day = dt.date.today().isoformat()
+        kind = rec["reason"] or "ציטוט בלי מקור"
+        same = [x for x in _continuity_rows() if x["at"].startswith(day) and x["provider"] == name
+                and ((x.get("reason") or "") == rec["reason"] if rec["reason"] else x.get("uncited"))]
+        if len(same) == 3:
+            broadcast_system_notice(f"🧠 מנגנון ההקשר המתמשך: *{prov_short(name)}* — '{kind}' 3 פעמים היום. פירוט: /זיכרון")
+    return rec
+
+
+SUPERVISION_LOG = os.path.join(HERE, "supervision.log")
+
+
+def supervision_note(name, model, chat, question, r=None, error=""):
+    """Owner 22.11 (the memory supervision log, in the short log format, duplicates merged): who, when, for which of the owner's
+    messages, what it opened / edited / ran, a failed process, a loop, a context too fat, stuck in the routing. One line a run."""
+    r = r or {}
+    q = " ".join(owner_words(question).split())[:70]
+    notes = list(r.get("tool_notes") or [])
+    tools = list(r.get("tools") or [])
+    opened = sorted({t for t in tools if t in ("bridge_rules", "bridge_tools", "read_file", "history_search", "recent_messages",
+                                                  "list_messages", "search_text")})
+    edited = [n.split("(", 1)[1][:60].rstrip(")") for n in notes if n.startswith(("write_file(", "edit_file(", "save_tool("))]
+    ran = [n.split("(", 1)[1][:50] for n in notes if n.startswith("run_command(")]
+    flags = []
+    if error:
+        flags.append("❌ נכשל: " + " ".join(str(error).split())[:80])
+        if "tool rounds" in str(error):
+            flags.append("🔁 תקוע בניתוב (אין תשובה סופית)")
+    if tools and max(tools.count(t) for t in set(tools)) >= 5 or (r.get("rounds") or 0) >= 10:
+        flags.append(f"🔁 לולאה ({r.get('rounds') or len(tools)} סבבים)")
+    lim = model_limit(model)
+    sent = r.get("in_max") or 0
+    if sent > 30000 or (lim and sent > lim * 0.5):
+        flags.append(f"🐘 הקשר שמן ({sent:,}" + (f" מתוך {lim:,}" if lim else "") + ")")
+    line = " | ".join(x for x in [prov_short(name), short_model(model) if model else "", f"\"{q}\"" if q else "",
+                                  ("פתח: " + ", ".join(opened)) if opened else "", ("ערך: " + ", ".join(edited[:3])) if edited else "",
+                                  ("הריץ: " + "; ".join(ran[:2])) if ran else "", " · ".join(flags)] if x)
+    key = re.sub(r"\"[^\"]*\"", "", line)  # the same thing again for another message counts as a duplicate
+    try:
+        prev = open(SUPERVISION_LOG, encoding="utf-8").read().splitlines() if os.path.exists(SUPERVISION_LOG) else []
+        if prev:
+            m = re.match(r"^(\S+ \S+) (?:×(\d+) )?(.*)$", prev[-1])
+            if m and re.sub(r"\"[^\"]*\"", "", m.group(3)) == key:
+                prev[-1] = f"{dt.datetime.now():%d.%m %H:%M} ×{int(m.group(2) or 1) + 1} {m.group(3)}"
+                with open(SUPERVISION_LOG, "w", encoding="utf-8") as f:
+                    f.write("\n".join(prev[-3000:]) + "\n")
+                return prev[-1]
+        with open(SUPERVISION_LOG, "a", encoding="utf-8") as f:
+            f.write(f"{dt.datetime.now():%d.%m %H:%M} {line}\n")
+    except OSError:
+        pass
+    return line
+
+
+def supervision_report(n=15):
+    """/פיקוח: the last lines of the memory supervision log (duplicates already merged)."""
+    try:
+        rows = open(SUPERVISION_LOG, encoding="utf-8").read().splitlines()[-n:]
+    except OSError:
+        rows = []
+    if not rows:
+        return "יומן פיקוח הזיכרון ריק (נרשם אחרי כל תשובה מעכשיו)."
+    return f"{RLM}🔎 *יומן פיקוח הזיכרון — {len(rows)} אחרונים:*\n" + "\n".join(f"{RLM}{x}" for x in reversed(rows))
+
+
+def _continuity_rows(n=500):
+    try:
+        return [json.loads(l) for l in open(CONTINUITY_LOG, encoding="utf-8").read().splitlines()[-n:] if l.strip()]
+    except (OSError, ValueError):
+        return []
+
+
+def memory_report():
+    """/זיכרון: what the continuing-context mechanism saw — per AI: answers, what it opened, forgetting and its reason, uncited rules."""
+    rows = [x for x in _continuity_rows() if x["at"] >= (dt.datetime.now() - dt.timedelta(days=1)).isoformat()]
+    if not rows:
+        return "אין עדיין נתוני פיקוח על מנגנון ההקשר המתמשך (נרשמים אחרי כל תשובה מעכשיו)."
+    by = {}
+    for x in rows:
+        b = by.setdefault(x["provider"], {"n": 0, "rules": 0, "hist": 0, "forgot": 0, "unopened": 0, "uncited": 0, "mem": x["memory"]})
+        b["n"] += 1
+        b["rules"] += x["opened"]["rules"]
+        b["hist"] += x["opened"]["history"] or x["opened"]["recent"]
+        b["forgot"] += x["forgot"]
+        b["unopened"] += x.get("reason") == "נשלח למקרא ולא נפתח"
+        b["uncited"] += bool(x.get("uncited"))
+    out = [f"{RLM}🧠 *מנגנון ההקשר המתמשך — 24 השעות האחרונות:*"]
+    for name, b in sorted(by.items(), key=lambda kv: -kv[1]["n"]):
+        out.append(f"{RLM}*{provider_number(name)} · {prov_short(name)}* ({'עם זיכרון' if b['mem'] else 'בלי זיכרון'}) · {b['n']} תשובות · "
+                   f"פתח כללים {b['rules']} · פתח זיכרון {b['hist']}"
+                   + (f" · ביקשת להיזכר {b['forgot']}" if b["forgot"] else "")
+                   + (f" · ⚠️ לא פתח זיכרון כשביקשת {b['unopened']}" if b["unopened"] else "")
+                   + (f" · ⚠️ ציטוט בלי מקור {b['uncited']}" if b["uncited"] else ""))
+    return "\n".join(out)
+
+
+def tokens_report(n=8):
+    """/טוקנים: the latest measurements, one line each."""
+    try:
+        rows = [json.loads(l) for l in open(TOKEN_LOG, encoding="utf-8").read().splitlines()[-n:] if l.strip()]
+    except (OSError, ValueError):
+        rows = []
+    if not rows:
+        return "אין עדיין מדידות טוקנים (נרשמות אחרי כל תשובה מעכשיו)."
+    lines = [f"{RLM}📏 *מדידת טוקנים — {len(rows)} התשובות האחרונות:*"]
+    for x in reversed(rows):
+        lim = f"{x['limit']:,}" if x.get("limit") else "לא ידוע"
+        pc = x.get("parts_chars") or {}
+        parts = " · ".join(f"{k} {v:,}" for k, v in pc.items() if v)
+        lines.append(f"{RLM}*{x['at'][11:16]}* · {prov_short(x['provider'])} · {short_model(x['model'])}\n"
+                     f"{RLM}   נשלח {x.get('sent_max') or 0:,} · תשובה {x.get('answer') or 0:,} · מגבלה {lim}"
+                     + (f" · *{x['pct']}%*" if x.get("pct") is not None else "") + f" · {x.get('rounds') or 1} סבבים"
+                     + (f"\n{RLM}   _תווים: {parts}_" if parts else ""))
+    return "\n".join(lines)
+
+
+def model_id(m):
+    """A model id as the bridge stores and sends it. Owner 21.11: Gemini's list says "models/gemini-flash-lite-latest" while the
+    bridge (and the chat request) use "gemini-flash-lite-latest"; compared as they were, all three Gemini models looked gone and the
+    live list was emptied (models_live.json: 0 models, 11:37)."""
+    m = str(m or "").strip()
+    return m[len("models/"):] if m.startswith("models/") else m
 
 
 def live_models(name, force=False):
@@ -2055,7 +2585,7 @@ def live_models(name, force=False):
     ent = _cat["data"].get(name) or {}
     ttl = max(60, int(float(CFG.get("model_catalog_minutes", 10)) * 60))
     if not force and ent.get("models") and time.time() - (ent.get("at") or 0) < ttl:
-        return list(ent["models"])
+        return [model_id(m) for m in ent["models"]]
     kind = p.get("kind")
     if kind == "opencode":
         got = _models_from_opencode() if opencode_bin() else []
@@ -2067,12 +2597,12 @@ def live_models(name, force=False):
         got = []  # brings its own model, or Claude's own fixed list
     else:
         got = _models_from_http(p)
-    got = [str(m) for m in (got or []) if m]
+    got = [model_id(m) for m in (got or []) if m]
     if got:
         _cat["data"][name] = {"at": time.time(), "models": got}
         _catalog_save()
         return got
-    return list(ent.get("models") or [])
+    return [model_id(m) for m in ent.get("models") or []]
 
 
 def live_valid_model(name, model, force=False):
@@ -2093,14 +2623,24 @@ def live_valid_model(name, model, force=False):
     return model
 
 
-def _merge_models(p, live):
+def _merge_models(p, live, name=""):
     """(list, added, removed) in the owner's order: the models that still exist stay where they were, new ones go last.
     A provider whose own catalog is the whole truth (OpenCode, Ollama, OpenRouter free) gets the new models too; for the
     others (Groq, Gemini, NVIDIA...) that catalog also lists speech, TTS and embedding models, so only gone ones are dropped."""
     old = [str(m) for m in (p.get("models") or []) if m]
-    keep = [m for m in old if m in live]
-    whole = p.get("kind") == "opencode" or p.get("probe") == "ollama" or p.get("free_list") == "openrouter"
-    added = [m for m in live if m not in old] if whole else []
+    # owner 22.11: a non-chat model already on the list leaves it too, and so does a model the provider still lists but answered
+    # "not found" (404) for — NVIDIA's gemma-3-4b-it. It comes back when it answers again (model_failed is cleared then).
+    gone404 = lambda m: bool(name) and str(kv_get(f"model_failed:{name}:{m}") or "").startswith(("404", "402"))  # 402 = paid (23.11)
+    chat = lambda m: not any(w in m.lower() for w in NOT_CHAT) and not gone404(m)
+    keep = [m for m in old if m in live and chat(m)]
+    live = [m for m in live if chat(m)]
+    # owner 21.11 15:10: the bridge numbers the models from the provider's own list at connection and adds them all; it keeps no
+    # registry of its own that goes stale. The configured models (providers.json) only say which come first.
+    added = [m for m in live if m not in old and not any(w in m.lower() for w in NOT_CHAT)]
+    if old and live and not keep:  # never empty a provider's list because its names are written differently
+        log("model catalog mismatch: none of the configured models is in the provider's list, kept first", p.get("short") or "",
+            old[:3], live[:3])
+        return ([m for m in old if not any(w in m.lower() for w in NOT_CHAT)] + added)[:int(CFG.get("model_catalog_max", 60))], added, []
     return (keep + added)[:int(CFG.get("model_catalog_max", 60))], added, [m for m in old if m not in live]
 
 
@@ -2110,7 +2650,7 @@ def live_ordered(name):
     live = live_models(name)
     if not live:
         return list(p.get("models") or [])
-    return _merge_models(p, live)[0]
+    return _merge_models(p, live, name)[0]
 
 
 def sync_models(name, force=False):
@@ -2123,7 +2663,7 @@ def sync_models(name, force=False):
     if not live:
         return {"added": [], "removed": [], "models": list(p.get("models") or [])}
     old = [str(m) for m in (p.get("models") or []) if m]
-    new, added, removed = _merge_models(p, live)
+    new, added, removed = _merge_models(p, live, name)
     default = p.get("model")
     new_default = default if default in new else (new[0] if new else default)
     if new == old and new_default == default:
@@ -2316,7 +2856,7 @@ def _run_auto(*a, **k):
 
 
 MONTHS_EN = {m: i + 1 for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"))}
-REASON_SHORT_HE = {"quota": "מכסת השימוש נגמרה", "rate": "מגבלת קצב או עומס אצל הספק", "billing": "אין יתרה או בעיית חיוב",
+REASON_SHORT_HE = {"too_large": "ההודעה וההקשר גדולים מדי לספק הזה", "quota": "מכסת השימוש נגמרה", "rate": "מגבלת קצב או עומס אצל הספק", "billing": "אין יתרה או בעיית חיוב",
                    "key": "המפתח או ההתחברות נדחו", "unreachable": "אין חיבור לספק", "rejected": "הספק דחה את הבקשה (פורמט)",
                    "login": "ההתחברות פגה", "error": "לא החזיר תשובה", "bridge": "תקלה בצד הגשר (החיבור הפנימי), לא בבינה"}
 
@@ -2554,6 +3094,72 @@ def _provider_status_line(name):
     return f"{RLM}{command}\u00a0{text}{gap}{location}"
 
 
+def server_error_text(raw):
+    """Owner 22.11: the exact error the provider's server sent — the message inside its JSON (error.message / message / detail /
+    errors[0].message), else the last non-empty line — whole, not a 200-character tail."""
+    raw = (raw or "").strip()
+    for chunk in (raw, raw[raw.find("{"):] if "{" in raw else ""):
+        try:
+            d = json.loads(chunk)
+        except (ValueError, TypeError):
+            continue
+        if isinstance(d, list) and d:
+            d = d[0]
+        if isinstance(d, dict):
+            e = d.get("error") if isinstance(d.get("error"), dict) else d
+            msg = (e.get("message") if isinstance(e, dict) else "") or d.get("message") or d.get("detail") or \
+                  ((d.get("errors") or [{}])[0].get("message") if isinstance(d.get("errors"), list) and d.get("errors") else "")
+            if isinstance(msg, dict):
+                msg = msg.get("message") or json.dumps(msg, ensure_ascii=False)
+            if msg:
+                return " ".join(str(msg).split())[:600]
+    return next((l.strip() for l in reversed(raw.splitlines()) if l.strip()), "")[:600]
+
+
+# owner 22.11: the common provider errors in Hebrew (the exact English is always shown above it)
+ERROR_PHRASES_HE = [
+    (r"(?i)free tier rate limit \((\d+) RPM\)", lambda m: f"מגבלת הקצב של המסלול החינמי: {m.group(1)} בקשות בדקה. נסה שוב בעוד דקה."),
+    (r"(?i)key is (paused|disabled)|access disabled", lambda m: "הספק השהה את המפתח או חסם את הגישה. צריך לבדוק את מצב המפתח באתר של הספק."),
+    (r"(?i)request too large.*?limit (\d+).*?requested (\d+)", lambda m: f"הבקשה גדולה מדי: מותר {m.group(1)} טוקנים, נשלחו {m.group(2)}."),
+    (r"(?i)request too large|payload too large|context.?length|maximum context|prompt is too long", lambda m: "הבקשה (ההודעה וההקשר) גדולה מדי למודל הזה."),
+    (r"(?i)empty answer: finish_reason=length", lambda m: "למודל נגמר המקום לתשובה (הוא חשב עד התקרה ולא הספיק לכתוב תשובה)."),
+    (r"(?i)empty answer", lambda m: "המודל סיים בלי לכתוב תשובה."),
+    (r"(?i)exceeded your current quota|quota exceeded", lambda m: "מכסת השימוש בחשבון נגמרה."),
+    (r"(?i)daily free allocation", lambda m: "ההקצאה החינמית היומית נגמרה (מתאפסת ב-02:00 שעון ישראל)."),
+    (r"(?i)(insufficient|no) (balance|credit|funds)|balance is \$?0", lambda m: "אין יתרה בחשבון אצל הספק."),
+    (r"(?i)temporarily rate.?limited|rate.?limit", lambda m: "הספק מגביל את הקצב כרגע (יותר מדי בקשות). נסה שוב בעוד רגע."),
+    (r"(?i)overloaded|high demand|unavailable|\b503\b", lambda m: "השרת של הספק עמוס או לא זמין כרגע."),
+    (r"(?i)(model|function).{0,40}(not found|does not exist|is not (supported|available))|no endpoints found", lambda m: "המודל לא קיים או לא זמין אצל הספק."),
+    (r"(?i)invalid api key|unauthori[sz]ed|authentication (error|failed)", lambda m: "המפתח נדחה (לא תקין או לא מורשה)."),
+    (r"(?i)timed? ?out|read operation timed out", lambda m: "הספק לא ענה בזמן."),
+    (r"(?i)connection refused|unreachable|name or service not known", lambda m: "אין חיבור לשרת של הספק."),
+]
+
+
+def error_he(msg, reason=""):
+    """The provider's exact error in Hebrew: a known phrase, else a short translation by a ready provider (cached; 10 s at most), else
+    the category's meaning."""
+    for rx, fn in ERROR_PHRASES_HE:
+        m = re.search(rx, msg or "")
+        if m:
+            return fn(m)
+    if not msg or hebrew_share(msg) >= 0.35:
+        return ""
+    key = "errhe:" + hashlib.sha1(msg.encode("utf-8")).hexdigest()[:16]
+    cached = kv_get(key)
+    if cached:
+        return cached
+    try:  # owner 22.11: the bridge's translation tool (the model on this computer first)
+        t, _ = bridge_translate(msg[:500])
+        t = " ".join((t or "").split())[:300]
+        if t:
+            kv_set(key, t)
+            return t
+    except Exception as e:
+        log("error translation failed", str(e)[:120])
+    return (ERROR_HE.get(reason) or ("",))[0]
+
+
 def ai_down_text(name, why, raw="", reason=""):
     """Owner 15.11 / 16.11: the chosen AI did not answer: the reason (with the provider's code and when it returns), then every AI by number,
     grouped by what the bridge saw of it. Never a silent switch to another AI."""
@@ -2565,13 +3171,50 @@ def ai_down_text(name, why, raw="", reason=""):
         return (f"🔧 *תקלה בצד הגשר, לא ב-{prov_short(name)}:* החיבור הפנימי של הגשר לבינה נקטע. ניסיתי שוב {BRIDGE_RETRIES} פעמים "
                 "עם אותה בינה ולא עברתי לאחרת. הבינה עצמה תקינה ולא סומנה כתקולה.\nשלח שוב את ההודעה."
                 + (f"\n_פרטים טכניים: `{detail}`_" if detail else ""))
-    # owner 19.11 08:49: "ספק זה לא זמין מהסיבה: … / למעבר, בינות פעילות הם: …" — the reason the provider (or ssh) itself gave
-    head = f"⚠️ *{prov_short(name)}* לא זמין מהסיבה: {why_he}" + (f" (קוד {code}: {CODE_HE[code]})" if code in CODE_HE else f" (קוד {code})" if code else "")
-    hint = retry_hint_he(raw)
-    detail = next((l.strip() for l in reversed((raw or "").splitlines()) if l.strip()), "")[:200]
-    return (head + (f", {hint}" if hint else "") + "\n" + (f"פירוט מהספק: `{detail}`\n" if detail else "")
-            + "לא עברתי לבינה אחרת.\n\nלמעבר בין ספקים שלח /ספק *מספר* או שם; למעבר בין מודלים שלח /מודל *מספר*.\n"
-            + "\n".join(ai_status_lines(skip=(name,))) + "\n\nכל הרשימה: /ספק · בדיקת מענה לכולן: /בדוק מענה")
+    # owner 22.11 (ACTION-PLAN 1.3): short, right-aligned, the command number bold next to the name; the server's exact error with
+    # Hebrew; models of this provider that answer (when only the model failed); the providers that answered lately — no long list
+    num = provider_number(name)
+    model = getattr(_ctx, "failed_model", "") or ""
+    exact = server_error_text(raw)
+    he = error_he(exact, reason) if exact else ""
+    out = [f"{RLM}⚠️ *{num} · {prov_short(name)}*" + (f" · {short_model(model)}" if model else "") + f" לא ענה — {why_he}"
+           + (f" (קוד {code})" if code else "")]
+    if exact:
+        out.append(f"{RLM}📄 השגיאה מהשרת: `{exact[:300]}`")
+    if he:
+        out.append(f"{RLM}🇮🇱 בעברית: {he}")
+    if reason not in ("key", "billing", "login", "unreachable"):  # the provider itself is fine: other models of it may answer
+        alt = [(i, m) for i, m in enumerate(live_ordered(name), 1) if m != model and model_answers_now(name, m)][:3]
+        if alt:
+            out.append(f"\n{RLM}✅ *מודלים של {prov_short(name)} שעונים:*")
+            out += [f"{RLM}*/{num} {i}* · *{short_model(m)}*" for i, m in alt]
+    ok = [n for n in provider_order() if n not in (name, "auto") and answered_lately(n) and provider_ready(n)][:6]
+    if ok:
+        out.append(f"\n{RLM}✅ *ספקים שענו לאחרונה:*")
+        out.append(f"{RLM}" + "  ·  ".join(f"*/{provider_number(n)}* *{prov_short(n)}*" for n in ok))
+    out.append(f"\n{RLM}_לא עברתי לבינה אחרת · כל הרשימה: /ספק_")
+    return "\n".join(out)
+
+
+def short_model(m):
+    """A model name to its essence: no vendor prefix, no ':free' / '-instruct' / dates (owner 22.11: names too long)."""
+    s = str(m or "").split("/")[-1]
+    s = re.sub(r"(?i)(:free|-instruct(-\d+)?|-it$|-preview|-latest|-\d{4,}$|-fp8|-nvfp4)", "", s)
+    return s[:28]
+
+
+def model_answers_now(name, m):
+    """The bridge saw this model answer (its record, the last good one, the daily check) and it has not failed since."""
+    if kv_get(f"model_failed:{name}:{m}"):
+        return False
+    if kv_get(f"last_good_model:{name}") == m:
+        return True
+    try:
+        if ((json.loads(kv_get("model_answers") or "{}").get(name) or {}).get(m) or {}).get("ok"):
+            return True
+    except ValueError:
+        pass
+    return (model_record(name, m) or (0, 0))[1] > 0
 
 
 def _try_next_model(e):
@@ -2800,6 +3443,8 @@ def provider_env(name=None, model=None):
         if not opencode_bin():
             raise ProviderDown(name, "unreachable", 30)
         return dict(os.environ), model or p.get("model") or None
+    if p.get("kind") == "anthropic" and p.get("upstream"):  # owner 21.11: the bridge talks to it by itself (bridge_direct), no translator
+        return dict(os.environ), (model or last_good_model(name, p) or None)
     if p.get("kind") == "anthropic":
         m = model or p.get("model") or ""
         h = provider_host(p, m)
@@ -2865,7 +3510,20 @@ def anthropic_probe(p, tok, prefer=None):
     models = list(p["models"])
     first = prefer or p.get("model") or models[0]
     why, tried = "", []
+    direct = p.get("kind") == "anthropic" and p.get("upstream")  # owner 21.11: straight to the provider, not through the translator
+    pname = next((n for n, v in providers().items() if v == p), "probe") if direct else ""
     for m in [first] + [x for x in models if x != first]:
+        if direct:
+            import bridge_direct as bd
+            ok, raw = bd.probe(pname, p, provider_key(p) or tok, m, "hi", max_tokens=16)
+            if ok:
+                return {"ok": True, "detail": f"מחובר · המפתח תקין · {len(models)} מודלים", "models": models, "working": m, "tried": tried}
+            code = int(re.search(r"HTTP (\d+)", raw).group(1)) if re.search(r"HTTP (\d+)", raw) else 0
+            why = {401: "המפתח נדחה", 403: "המפתח נדחה", 402: "אין יתרה בחשבון", 429: "הספק מגביל קצב כרגע"}.get(code, f"שגיאה {code} מהספק" if code else "לא מגיב")
+            tried.append((m, why))
+            if code in (401, 402, 403) or not code or prefer:
+                break
+            continue
         body = {"model": m, "max_tokens": 1, "messages": [{"role": "user", "content": "hi"}]}
         req = urllib.request.Request(p["base_url"].rstrip("/") + "/v1/messages", data=json.dumps(body).encode(), method="POST",
                                      headers={"x-api-key": tok, "Authorization": "Bearer " + tok, "anthropic-version": "2023-06-01",
@@ -2900,6 +3558,8 @@ def provider_check(name, prefer=None):
     p = providers().get(name)
     if not p:
         return {"ok": False, "detail": "ספק לא מוכר", "models": []}
+    if p.get("disabled"):  # owner 22.11: LM Studio loaded a 6 GB model and the PC ran out of memory — off until the owner turns it on
+        return {"ok": False, "detail": "כבוי זמנית: " + str(p.get("disabled_why") or "לפי הוראת יקיר"), "models": []}
     if p["kind"] == "auto":  # no network: which rungs of the ladder are ready now
         cost = {"claude": "מנוי", "ollama": "מקומי"}
         rows = [f"{'✅' if provider_ready(n) else '⚪'} {providers()[n].get('short') or n} ({providers()[n].get('cost') or cost.get(n, '')})" for n in auto_ladder()]
@@ -2909,8 +3569,10 @@ def provider_check(name, prefer=None):
         return {"ok": ok, "detail": remote_claude_account(p) if ok else "הלפטופ לא עונה ב-ssh או ש-Claude לא מחובר בו",
                 "models": [k for k in MODELS if k != "auto"]}
     if p["kind"] == "claude":
-        u = claude_usage()
-        return {"ok": bool(u), "detail": claude_account() if u else "לא הצלחתי לקרוא את מד השימוש",
+        # owner 22.11: the meter is read once, on entering the provider, and its silence never blocks the switch (a 429 from the
+        # meter was shown as "המנוי לא מחובר" and /ספק 1 failed while Claude itself was fine)
+        u = claude_usage(max_age=0)
+        return {"ok": True, "detail": claude_account() if u else "מד השימוש לא ענה כרגע (לא חוסם)",
                 "models": [k for k in MODELS if k != "auto"]}
     if p["kind"] == "anthropic-key":
         k = provider_key(p)
@@ -2930,6 +3592,8 @@ def provider_check(name, prefer=None):
         ok = bool(opencode_bin())
         return {"ok": ok, "detail": "מותקן" if ok else "OpenCode לא מותקן במחשב", "models": live_ordered(name)}
     tok = p.get("token") or provider_key(p)
+    if not tok and p.get("keyless") and p.get("models"):  # owner 22.11: OVHcloud answers without a key (2 a minute per model)
+        return {"ok": True, "detail": "בלי מפתח (מכסה מוגבלת)", "models": list(p["models"])}
     if not tok:
         return {"ok": False, "detail": f"חסר מפתח: secrets/{p.get('key_file')}", "models": []}
     if p.get("free_list") == "openrouter":  # no call that spends quota: the live catalog is the list
@@ -3075,9 +3739,10 @@ def switch_provider(name, model=None, chat=None):
 def _switch_provider(name, model=None, chat=None):
     """Set the computer provider, or one conversation's provider, if it answers now."""
     ps = providers()
+    synced = {}
     if name in ps:  # owner 20.11 11:57: entering a provider refreshes its model list from the provider itself
         try:
-            sync_models(name)
+            synced = sync_models(name) or {}
         except Exception as e:
             log("model catalog sync failed", name, str(e)[:120])
     c = provider_check(name, model)
@@ -3119,7 +3784,18 @@ def _switch_provider(name, model=None, chat=None):
     details = (f"\n\n{RLM}*המודלים כאן* (הפקודה בתחילת כל שורה):\n" + "\n".join(mlines) if mlines else "\nהספק מביא מודל משלו.") + routing_note(name) + f"\nפקודות: {' '.join(provider_switch_words(name))}"
     return ((f"✅ ספק {scope}: *{ps[name]['label']}*" + (f" · מודל {cm or ps[name].get('model')}" if name != "claude" and (cm or ps[name].get('model')) else "")
             + (". חזרה לספק המחשב: /ספק כאן איפוס" if chat else ". כל השיחות עוברות דרכו מההודעה הבאה (חוץ מקבוצות עם ספק משלהן). חזרה: /ספק מחשב claude"))
-            + answered + details) + tried_he(c.get("tried"), c.get("working") if c.get("tried") else None)
+            + answered + models_update_he(synced) + details) + tried_he(c.get("tried"), c.get("working") if c.get("tried") else None)
+
+
+def models_update_he(synced):
+    """Owner 22.11: the model list was refreshed from the provider on entering it — say what changed (the numbers follow the new list)."""
+    added, removed = list(synced.get("added") or []), list(synced.get("removed") or [])
+    if not added and not removed:
+        return ""
+    short = lambda ms: ", ".join(_model_name_he(m) for m in ms[:6]) + (f" ועוד {len(ms) - 6}" if len(ms) > 6 else "")
+    return (f"\n{RLM}🔄 *רשימת המודלים עודכנה מהספק:*" + (f" נוספו {len(added)} ({short(added)})" if added else "")
+            + (";" if added and removed else "") + (f" ירדו {len(removed)} ({short(removed)})" if removed else "")
+            + ". המספרים למטה לפי הרשימה החדשה.")
 
 
 def effective_model(model):
@@ -3158,21 +3834,35 @@ def ensure_hebrew(text, chat=None):
         return explain_error(text)
     if hebrew_share(text) >= 0.35:
         return text
-    active = active_provider()[0]
-    tr_provider = active if (active != "claude" and provider_ready(active)) else (auto_pick(skip=("claude",)) or ("claude" if not limit_until() else None))
-    if not tr_provider:
-        return "⚠️ הבינה ענתה באנגלית ולא הצלחתי לתרגם. התשובה המקורית:\n" + text
-    _ctx.force_provider = tr_provider
-    try:
-        tr = claude("תרגם לעברית טבעית וברורה את הטקסט הבא. בלי תוספות ובלי הסברים; קוד, כתובות ושמות נשארים כמות שהם:\n\n" + text,
-                    model=CFG.get("light_model") or "haiku", session=False, timeout=120, chat=chat or PRIMARY, tools="")
-    except Exception:
-        tr = None
-    finally:
-        _ctx.force_provider = None
-    if tr and hebrew_share(tr) >= 0.35:
-        return tr.strip() + "\n\n(תורגם אוטומטית מאנגלית)"
+    # owner 22.11 (ACTION-PLAN 2.3): the bridge's own translation tool — never Claude Code (the 14:51 failure: Claude Code with
+    # Gemini's gemma-4-26b, "There's an issue with the selected model")
+    tr, engine = bridge_translate(text)
+    if tr:
+        return tr.strip() + f"\n\n(תורגם אוטומטית מאנגלית · {engine})"
     return "⚠️ הבינה ענתה באנגלית ולא הצלחתי לתרגם. התשובה המקורית:\n" + text
+
+
+def bridge_translate(text):
+    """(Hebrew, engine) by the bridge's translation tool (translate.py): the model on this computer, then MyMemory, then a ready
+    provider through the bridge's own direct path. ("", "") when none answered."""
+    import translate
+    return translate.to_hebrew(text, model_dir=CFG.get("translate_model_dir"), provider=_translate_by_provider,
+                               email=CFG.get("translate_email", ""), log=log)
+
+
+def _translate_by_provider(text):
+    """The last engine of the chain: a ready provider of the bridge's direct path (Groq / Gemini / NVIDIA), 30 s at most."""
+    import bridge_direct as bd
+    for n in ("groq", "gemini", "nvidia", "openrouter_free"):
+        p = providers().get(n) or {}
+        if not p.get("upstream") or p.get("disabled") or not provider_ready(n):
+            continue
+        out = bd._post(n, p, bd.keys_for(p, ""), {"model": last_good_model(n, p) or p.get("model"), "messages": [{"role": "user", "content":
+              "תרגם לעברית טבעית וברורה את הטקסט הבא. רק התרגום, בלי תוספות; קוד, כתובות ושמות נשארים כמות שהם:\n\n" + text[:6000]}]}, 30)
+        t = (((out.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        if t:
+            return t
+    return ""
 
 
 def where_of(name, model=None):
@@ -3315,16 +4005,13 @@ def estimate_run_seconds(prompt, model=None):
     return int(base * (1.6 if len(prompt or "") > 1500 else 1.0)), name, m, place
 
 
-def ask_slow_approval(cid, chat, mid, src, eta):
-    """Park the command and ask the owner before a run that is expected to cross the 5-minute line."""
+def tell_slow_run(mid, src, eta):
+    """Owner 21.11 15:10: a run expected to cross the 5-minute line is announced and starts at once. It used to be parked until the
+    owner answered "כן": when he was away, his messages piled up unanswered (5 parked commands on 21.11)."""
     secs, name, m, place = eta
-    with adb() as db:
-        db.execute("UPDATE commands SET status = 'waiting_approval' WHERE id = ?", (cid,))
-    kv_set(K("pending_slow", chat), str(cid))
     where = "🏠 " + place if where_of(name, m)[0] == "local" else "☁️ ענן"
-    reply(f"⏱ *הפעולה הזו צפויה לקחת כ-{max(1, round(secs / 60))} דקות* על {(providers().get(name) or {}).get('short') or name} · {model_he(m)} ({where}).\n"
-          f"להמשיך? ענה *כן* להתחלה, *בטל* לביטול, או /מודל חינמי לבחירת בינה מהירה יותר (ואז שלח שוב).\n_(הערכה לפי הבינה והמודל הפעילים)_",
-          quoted=mid if src == "wa" else None)
+    reply(f"⏱ *צפוי לקחת כ-{max(1, round(secs / 60))} דקות* על {(providers().get(name) or {}).get('short') or name} · {model_he(m)} ({where}). "
+          "מתחיל עכשיו.\n_(הערכה לפי הבינה והמודל הפעילים; לבינה מהירה יותר: /מודל חינמי)_", quoted=mid if src == "wa" else None)
 
 
 def slow_reply(chat, word):
@@ -3424,6 +4111,7 @@ MODEL_DESC_RULES = (  # (words that must all be in the lowercase model id, short
     (("ernie",), "מודל כללי של Baidu"),
     (("ling",), "מודל כללי מהיר"),
     (("longcat",), "מודל כללי מהיר"),
+    (("iceman",), "מודל חינמי של OpenCode"),
     (("big-pickle",), "מודל חינמי של OpenCode, כללי"),
 )
 
@@ -3444,7 +4132,10 @@ def model_desc(m):
 # that the journal of the last days shows answering best (answer rate and speed per provider+model+tier). Claude keeps its own router.
 TIER_HE = {1: "קלה", 2: "רגילה", 3: "מורכבת"}
 CODE_WORDS = ("קוד", "סקריפט", "פונקציה", "באג", "python", "agent.py", "קומפיל", "גיט", "regex", "sql", "תקן את", "refactor")
-NOT_CHAT = ("detector", "embed", "guard", "rerank", "whisper", "tts", "video", "image", "moderation")
+NOT_CHAT = ("detector", "embed", "guard", "rerank", "whisper", "tts", "video", "image", "moderation", "audio", "orpheus", "speech",
+            "transcri", "aqa", "robotics", "computer-use", "lyria", "veo", "gliner",  # owner 21.11: the live lists also hold these
+            "bge-", "/bge", "e5-", "gte-", "nomic-", "parakeet", "-asr", "ocr", "flux", "stable-diffusion", "sdxl", "seedance",
+            "kling", "-pii", "music", "voxtral", "-live")  # owner 22.11: Gonka's BAAI/bge-m3 (embeddings) reached the chat list
 _MODEL_LIST_CACHE = {}
 
 
@@ -3534,6 +4225,17 @@ def auto_model(name, text="", tier=None):
     ms = provider_model_list(name)
     if len(ms) < 2:
         return None
+    # owner 22.11: auto picked by size first and sent a short question to a model that does not answer (NVIDIA gemma-3-4b-it, 404)
+    # while another one answered. Now only models that answer: none that failed since its last answer, and when the bridge knows
+    # any that answered (the last one, the daily check, the journal), only those; the size class is chosen among them.
+    ms = [m for m in ms if not kv_get(f"model_failed:{name}:{m}")] or ms
+    try:
+        snap = json.loads(kv_get("model_answers") or "{}").get(name) or {}
+    except ValueError:
+        snap = {}
+    good = {m for m, r in snap.items() if (r or {}).get("ok")} | {kv_get(f"last_good_model:{name}") or ""}
+    good |= {m for m in ms if (model_record(name, m) or (0, 0))[1] > 0}
+    ms = [m for m in ms if m in good] or ms
     tier = tier or complexity_tier(text)
     code = is_code_task(text)
     default = (providers().get(name) or {}).get("model")
@@ -3599,6 +4301,91 @@ def _model_words_line(ms, cap=6):
     return " ".join(f"{i + 1}) {_model_name_he(m)}" for i, m in enumerate(ms))
 
 
+CHECK_CACHE = {}  # provider name -> (time, provider_check result); "__peer__" -> (time, the other computer's /brief or None)
+CHECK_LOCK = threading.Lock()
+CHECK_STALE_SEC = 90
+CHECK_REFRESHING = threading.Event()
+
+
+def quota_free_check(k):
+    """provider_check without a model call. provider_check of a keyed provider behind the translator sends a real one-message request (it
+    spends one of the day's requests: Gemini 3-flash free = 20 a day). The list and the availability command must never do that: those
+    providers are shown as "key saved, the real answer is tested only by /בדוק מענה", with their configured models."""
+    p = providers().get(k) or {}
+    if (p.get("kind") not in ("auto", "claude-remote", "claude", "anthropic-key", "opencode", "desktop-app", "cli") and p.get("probe") != "ollama"
+            and not p.get("free_list") and not (p.get("upstream") or {}).get("account_file") and p.get("models") and p.get("base_url")
+            and (p.get("token") or provider_key(p))):
+        return {"ok": provider_ready(k), "detail": "מפתח שמור · תגובה בפועל נבדקת רק ב-/בדוק מענה", "models": list(p.get("models") or [])}
+    return provider_check(k)
+
+
+def refresh_provider_checks():
+    """Owner 21.11: /ספק took 8-15 s because it ran a live check of every provider one after the other (ssh to the laptop, the desktop apps,
+    the CLIs). The checks now run side by side (4 at a time), their results are kept with the time, and the list is shown from them."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(k):
+        try:
+            r = quota_free_check(k)
+        except Exception as e:
+            r = {"ok": False, "detail": f"הבדיקה נכשלה: {str(e)[:40]}", "models": []}
+        with CHECK_LOCK:
+            CHECK_CACHE[k] = (time.time(), r)
+
+    def peer_one():
+        peer = (CFG.get("peers") or [None])[0]
+        if not peer:
+            return
+        try:
+            brief = peer_fetch(peer, timeout=8) or None
+        except Exception:
+            brief = None
+        with CHECK_LOCK:
+            CHECK_CACHE["__peer__"] = (time.time(), brief)
+
+    jobs = [lambda k=k: one(k) for k in provider_order() if k in providers()] + [peer_one]
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(lambda f: f(), jobs))
+
+
+def refresh_checks_in_background():
+    if CHECK_REFRESHING.is_set():
+        return False
+    CHECK_REFRESHING.set()
+
+    def run():
+        try:
+            refresh_provider_checks()
+        finally:
+            CHECK_REFRESHING.clear()
+    threading.Thread(target=run, daemon=True, name="provider-checks").start()
+    return True
+
+
+def cached_check(k):
+    """The kept provider_check of k; a provider that was never checked is checked now."""
+    with CHECK_LOCK:
+        hit = CHECK_CACHE.get(k)
+    if hit:
+        return hit[1]
+    r = quota_free_check(k)
+    with CHECK_LOCK:
+        CHECK_CACHE[k] = (time.time(), r)
+    return r
+
+
+def checks_age_line():
+    """The first line of the /ספק list: when the availability below was last checked, and whether a new check is running."""
+    with CHECK_LOCK:
+        times = [t for k, (t, _) in CHECK_CACHE.items() if k != "__peer__"]
+    if not times:
+        return ""
+    oldest = min(times)
+    ago = int(time.time() - oldest)
+    ago_he = f"לפני {ago} שנ׳" if ago < 90 else f"לפני {ago // 60} דק׳"
+    return f"🕐 *הזמינות עודכנה לאחרונה:* {time.strftime('%H:%M:%S', time.localtime(oldest))} ({ago_he})" + (" · בודק מחדש ברקע" if CHECK_REFRESHING.is_set() else " · לבדיקה עכשיו: /בדוק זמינות")
+
+
 def _provider_row(k, cur, cm, ok=None, detail="", models=None):
     """One provider in the /ספק list: one header line (commands included), then its models, each starting with its command."""
     p = providers()[k]
@@ -3609,7 +4396,7 @@ def _provider_row(k, cur, cm, ok=None, detail="", models=None):
     elif models is not None:
         lines = _model_lines(models, provider_number(k))
     else:
-        c = provider_check(k)
+        c = cached_check(k)
         ms = [x for x in MODELS if x != "auto"] if k == "claude" else c["models"]
         lines = _model_lines(ms, provider_number(k))
         ok, detail = c["ok"], c["detail"]
@@ -3642,6 +4429,25 @@ def _peer_rows(peer_brief, local):
     return out or ["💤 אין שם בינה מסוג זה"]
 
 
+def answered_lately(name, hours=24):
+    """Owner 21.11 19:35: a provider counts as working only after it really answered (the last check or a real run). Claude is
+    checked by its usage meter, not by a message."""
+    if (providers().get(name) or {}).get("kind") == "claude":
+        try:
+            return bool(provider_status(name).get("ok"))
+        except Exception:
+            return False
+    st = ai_state_get(name, hours=hours, fresh=False)
+    return bool(st and st.get("ok"))
+
+
+def silent_why(name):
+    st = ai_state_get(name, hours=24, fresh=False)
+    if not st:
+        return "לא נבדק"
+    return REASON_SHORT_HE.get(st.get("reason") or "", "לא ענה")
+
+
 def providers_text():
     """Owner 16.11 21:35: the provider list as four sections (cloud / local × this computer / the other one),
     every provider numbered and every model numbered after '=' — switch with /N and /N M.
@@ -3651,18 +4457,31 @@ def providers_text():
     peer = (CFG.get("peers") or [None])[0]
     peer_name = (peer or {}).get("name") or "הנייד"
     peer_brief = None
+    with CHECK_LOCK:
+        have = bool(CHECK_CACHE)
+        stale = time.time() - min([t for t, _ in CHECK_CACHE.values()] or [0]) > CHECK_STALE_SEC
+    if not have:
+        refresh_provider_checks()  # the first list after a start: all the checks side by side, once
+    elif stale:
+        refresh_checks_in_background()  # the list below is shown at once from the kept results
     if peer:
-        try:
-            peer_brief = peer_fetch(peer, timeout=8) or None
-        except Exception:
-            peer_brief = None
+        with CHECK_LOCK:
+            peer_brief = (CHECK_CACHE.get("__peer__") or (0, None))[1]
     rem = ["auto" if "auto" in allp and auto_switch_on() else ""] + [k for k in names if k != "auto" and not provider_is_local(k)]
     loc = [k for k in names if k != "auto" and provider_is_local(k)]
-    lines = ["*🔌 ספק הבינה של הגשר* (כל השיחות עוברות דרכו) · מודל של ספק: /N M"]
+    # owner 21.11 19:35: only providers that really answered in the last check are listed ("the bridge said available and nobody
+    # answered"); the rest go to one line with why, until /בדוק מענה (or the 06:00 / 18:00 check) sees them answer
+    silent = [k for k in rem + loc if k and k != "auto" and k != cur and not answered_lately(k)]
+    rem, loc = [k for k in rem if k not in silent], [k for k in loc if k not in silent]
+    lines = [checks_age_line(), "*🔌 ספק הבינה של הגשר* (כל השיחות עוברות דרכו) · מודל של ספק: /N M"]
     lines += ["", f"*{machine_tag()}* · ☁️ *בענן*"] + [_provider_row(k, cur, cm) for k in rem if k]
     lines += ["", f"*💻 {peer_name}* · ☁️ *בענן*"] + _peer_rows(peer_brief, local=False)
     lines += ["", f"*{machine_tag()}* · 🏠 *מקומי*"] + [_provider_row(k, cur, cm) for k in loc]
     lines += ["", f"*💻 {peer_name}* · 🏠 *מקומי*"] + _peer_rows(peer_brief, local=True)
+    if silent:
+        lines += ["", "⚪ *לא ענו בבדיקה האחרונה (לא מוצגים):* " + " · ".join(
+            f"/{provider_number(k)} {(allp.get(k) or {}).get('short') or k} ({silent_why(k)})" for k in silent),
+            "_לבדיקה מחדש של כולם: /בדוק מענה_"]
     words = " ".join(f"/{provider_number(k)}" for k in provider_order())
     lines += ["", f"החלפה: / ומספר ({words}) או השם · מודל: /N M (למשל /ספק 3 2) או /<שם מודל> · איפוס הקבוצה: /ספק כאן איפוס · כל המחשב: /ספק מחשב <שם> · בדיקת מענה: /בדוק מענה"]
     return "\n".join(lines)
@@ -3901,12 +4720,39 @@ def send_group_notice(chat, text):
         log("system notice send failed", chat)
 
 
+def nas_backup_check():
+    """Owner 21.11: the TrueNAS backup is the bridge's only backup — its result is checked every morning (tools/nas_backup.py,
+    02:30) and a failure or a missing run is told in the bridge-log group."""
+    try:
+        st = json.load(open(os.path.join(HERE, "nas_backup_status.json"), encoding="utf-8"))
+        age = (dt.datetime.now() - dt.datetime.fromisoformat(st["at"])).total_seconds() / 3600
+    except Exception:
+        st, age = {}, 999
+    if st.get("ok") and age < 26:
+        log("nas backup ok", st.get("at"))
+        return
+    why = "לא רץ ב-26 השעות האחרונות" if age >= 26 else "נכשל: " + "; ".join(f"{k}: {v}" for k, v in (st.get("steps") or {}).items())[:300]
+    broadcast_system_notice(f"⚠️ הגיבוי ל-TrueNAS {why}. בדיקה: tools/nas_backup.py, המשימה \"YB bridge NAS backup\".")
+
+
+def system_chat():
+    """Owner 21.11 20:45: every system message of the bridge goes to the bridge-log group (config log_group); the other groups get
+    only the conversation, the provider / model the owner picks, and failures in the middle of a run. Without it: the control group."""
+    return CFG.get("log_group") or PRIMARY
+
+
 def broadcast_system_notice(text):
-    """Send machine-wide maintenance notices to every enabled WhatsApp group handled by this agent."""
+    """Send machine-wide maintenance notices to the bridge-log group (owner 21.11); without one, to every enabled group."""
     if len(text) > 150 and hebrew_share(text) < 0.35:  # owner 17.11: machine notices are Hebrew too, English is translated first
         text = ensure_hebrew(text)
     body = italic(text.strip()) if CFG.get("reply_italic", True) else text.strip()
     message = CFG["reply_prefix"] + body
+    if CFG.get("log_group"):
+        kv_set("last_tool_msg", json.dumps({"ts": dt.datetime.now().isoformat(timespec="seconds"), "text": text.strip()[:300]},
+                                           ensure_ascii=False))
+        if not send(CFG["log_group"], message):
+            log("system notice send failed", CFG["log_group"])
+        return
     for chat, g in load_groups().items():
         if not chat.endswith("@g.us") or (g or {}).get("guest"):
             continue  # a guest group (Rita) never gets machine notices: the bridge would turn each into an approval draft
@@ -4378,7 +5224,9 @@ def meter_full(max_age=120):
     """(window key, utilization %, reset) of the first full window of this machine's Claude plan, from the cached meter; None when
     nothing is full or the meter is unavailable. Owner 19.11 10:59: the desktop's weekly limit stood at 100% while the bridge said
     "✅ זמין", because only a limit seen in a run (limit_until) counted."""
-    u = claude_usage(max_age=max_age) or {}
+    # owner 22.11: never a meter read of its own (the automatic pick and the /ספק list called this all the time and the meter
+    # answered 429) — only what entering the provider read once
+    u = (_usage_cache.get("v") if _usage_cache.get("at") else None) or {}
     for key in WINDOW_HE:
         x = u.get(key) or {}
         try:
@@ -4694,31 +5542,237 @@ def engine_endpoint(name, model=None):
     return None
 
 
-def conversation_pack(chat, n=14):
+BRIDGE_NOTICE_RE = re.compile(r"^(_|[✅📝🛣🔥⏳⏸▶⚠📎📋🤖🔀🔌🕐🔧🔁🖥💻📅📥📤🔄⛔🔎📊⚙🔖]|\{|קיבלתי את ההודעה שלך)")
+
+
+EXCHANGE_LINE = "━━━━━━━ ✦ ━━━━━━━"
+SPEAKER_RX = re.compile(r"^\W*🗣\S*\s*\*?מדבר")
+DECOR_RX = re.compile("[\u200e\u200f*_~`\ufe0f\u2600-\u27bf\u2190-\u21ff\u2b00-\u2bff\U0001f000-\U0001faff]")
+
+
+def clean_answer(answer, question=""):
+    """Owner 21.11 19:15: the process message already holds his message, the process and the answer: the answer does not open with a
+    "🗣️ מדבר" line or with a quote of his own message (every provider; also when a provider does not follow the rule)."""
+    lines = (answer or "").strip().splitlines()
+    while lines and (not lines[0].strip() or SPEAKER_RX.match(lines[0].strip())):
+        lines.pop(0)
+    qn = re.sub(r"[\W_]+", "", question or "")
+    if lines and len(qn) > 3:
+        first = re.sub(r"[\W_]+", "", lines[0])
+        if first and (first == qn or (len(first) >= 8 and first in qn and len(first) >= len(qn) * 0.8)):
+            lines.pop(0)
+            while lines and not lines[0].strip():
+                lines.pop(0)
+    return "\n".join(lines).strip()
+
+
+def tidy(text):
+    """Memory without decoration: no WhatsApp markers, direction marks or icons (owner 21.11 19:15)."""
+    return " ".join(DECOR_RX.sub(" ", text or "").split())
+
+
+def split_exchange(text):
+    """(question, answer) of the owner's message the bridge edited into question + status rows + answer, or None. Owner 21.11 19:05:
+    cut to 300 characters, such a message reached the provider as the question and the status rows, never the answer."""
+    t = text or ""
+    if EXCHANGE_LINE not in t:
+        return None
+    question = t.split(EXCHANGE_LINE, 1)[0]
+    answer = t.split("תשובה:", 1)[1] if "תשובה:" in t else (t.rsplit(EXCHANGE_LINE, 1)[1] if t.count(EXCHANGE_LINE) > 1 else "")
+
+    def clean(s):
+        return " ".join(re.sub(r"[\u200e\u200f_*]|🤖", " ", s).split())
+    # the answer keeps its lines, so a first line that only quotes the owner's message can still be told apart (clean_answer)
+    return clean(question), "\n".join(clean(l) for l in answer.splitlines()).strip()
+
+
+def pack_speaker(text, mine):
+    """Who said it, for the context that goes to the hosted AI; "" = the message is not sent to it. Owner 21.11: the bridge's own notices
+    (after the reply mark: an italic line, or one that opens with a status symbol: "⏳ working", "✅ back up", the provider list, quota and
+    status lines; in 3 days 1291 of the 1351 messages with the mark, 2.8M characters, the rest are AI answers) and the owner's slash
+    commands are not conversation: sending them to a paid or rate-limited AI is waste, and misleads it. What stays: the owner's own words,
+    others' messages, and the AI's answers (the reply mark followed by plain text, or the header block)."""
+    t = (text or "").strip()
+    pre = (CFG.get("reply_prefix") or "🤖").strip()
+    if not t or re.match(r"^/\s*\S", t) or t == "🗑️ (ההודעה נמחקה)" or re.match(r"^\W*⚠️\s*מכסת\s", t):
+        return ""
+    if t.startswith(pre):
+        return "" if BRIDGE_NOTICE_RE.match(t[len(pre):].lstrip()) else "הבינה"
+    if mine and ("━━━━━━━ ✦ ━━━━━━━" in t[:200] or "━━━━━━━━━━━━━━✦" in t[:200]):
+        return "הבינה"
+    return "הבעלים" if mine else "אחר"
+
+
+PACK_FULL, PACK_SHORT = 4, 10  # owner 22.11: the last 4 exchanges in full, the 10 before them compressed
+
+
+def provider_has_memory(name):
+    """Owner 22.11: does this AI remember between messages by itself? Only a session that goes on (Claude Code, Claude work,
+    a CLI that resumes, an app that keeps its window); the direct path and the CLIs that start fresh remember nothing — the bridge
+    is their only memory. Decided from the provider's own settings, never from what the AI says about itself."""
+    p = providers().get(name) or {}
+    kind = p.get("kind")
+    if kind in ("claude", "claude-remote", "desktop-app"):
+        return True
+    if kind == "cli":
+        return bool((p.get("cli") or {}).get("resume")) and not kv_get("cli_resume_off:" + name)
+    return False
+
+
+OWNER_PROMPT_FILE = os.path.join(HOME, "OWNER-PROMPT.md")
+
+
+def owner_prompt():
+    """Owner 22.11: his own fixed prompt to every AI (who he is, what he builds, what he expects) — agent/home/OWNER-PROMPT.md."""
+    try:
+        return open(OWNER_PROMPT_FILE, encoding="utf-8").read().strip()
+    except OSError:
+        return ""
+
+
+def owner_prompt_reminder():
+    """Daily: remind the owner (log group) to update his fixed prompt."""
+    p = owner_prompt()
+    broadcast_system_notice("📝 *תזכורת יומית — הפרומט הקבוע שלך לכל בינה:*\n" + (p or "(ריק)")
+                            + "\n\nלעדכון: /פרומט ואחריו הנוסח החדש · לצפייה: /פרומט")
+
+
+def bridge_map_text(name, chat):
+    """Owner 22.11 (מנגנון ההקשר המתמשך): the routing at the end of every context — the bridge's fixed base, this AI's kind of memory,
+    the 30-message pool (15 here, 15 by recent_messages, older in the Y history), and the path of every file it may need."""
+    rel = lambda pth: os.path.relpath(pth, ROOT).replace("\\", "/")
+    mem = provider_has_memory(name) if name else False
+    owner = owner_prompt()
+    lines = ([f"מי אני (יקיר, הפרומט הקבוע שלו):\n{owner}", ""] if owner else []) + [
+             "מפת הגשר (מנגנון ההקשר המתמשך) — כל מה שתצטרך, עם נתיבים; אל תחפש בעצמך ואל תנחש:",
+             "• הבסיס הקבוע: הגשר הוא תוכנה עצמאית של יקיר ולא תלוי באף ספק; הכל עובד ברמת התוכנה, ומה שאתה בונה — כלים, "
+             "אוטומציות, תיקונים — אתה בונה ישירות לתוך הגשר (save_tool / write_file), כדי שיעבוד גם בלעדיך.",
+             ("• הזיכרון שלך: יש לך זיכרון סשן משלך. הסשן מתאפס אחרי 15 ריצות ומתחיל מהתקציר שהגשר בנה לך."
+              if mem else
+              "• הזיכרון שלך: אין לך זיכרון בין הודעות — הגשר הוא הזיכרון שלך. **חובה לפני כל דבר:** כללי הבסיס של הגשר "
+              "(למעלה, ומלאים ב-agent/home/bridge_rules.md), ותוכן העניינים של כל ההוראות והכללים (למעלה)."),
+             "• 30 ההודעות האחרונות: 15 כאן (תקציר הסשן, 10 מכווצות, 4 במלואן); 15 שלפניהן — bridge_call recent_messages; "
+             "ישנות יותר — bridge_call history_search (זיכרון טווח ארוך בכונן Y, לפי ספק וקבוצה; כל הודעה נשמרת שם מיד).",
+             f"• תקציר הסשן: {rel(handoff_path(chat))}",
+             "• תוכן עניינים נושאי של כל הגשר, מכל הבינות (להמשיך עבודה של בינה אחרת): Y:/YB-bridge-memory/_bridge/topics-index.md"]
+    lines.append("• לוג תקלות מרכזי של כל הספקים והגשר (לקרוא רק כשעובדים על תקלות/תיקון; לרשום תקלה שזיהית): whatsapp-bridge/store/faults.jsonl · היסטוריה: faults_history.jsonl · כלי: uv run -q --no-project python -I -X utf8 tools/fault_log.py add|list|fix|verify")
+    if name:
+        lines.append(f"• הזיכרון שלך לשיחה הזו (10 מכווצות + מה שהכלים מצאו): {rel(memory_file(name, chat))}")
+        import bridge_direct as bd
+        lines.append(f"• ארגז הכלים שלך (לשמור כלים ולהשתמש בהם): {rel(bd.toolbox_dir(name))}")
+    lines += ["• כללי הבסיס של כל הגשר: agent/home/bridge_rules.md · כללי השיחה הזו: bridge_rules <מספר> מתוכן העניינים",
+              "• הידע המשותף לכל בינה: agent/home/AI-KNOWLEDGE.md · מפת המערכת: agent/home/SYSTEM-MAP.md · מחשבים: agent/home/MACHINES.md",
+              "• הודעה לאדם או לקבוצה אחרת: bridge_call draft_message (הגשר מעצב וחותם לבד)",
+              "• ציטוט: כל טענה על הגשר או על הקבצים — עם מקור (מספר כלל או נתיב). לא מצאת — כתוב 'לא נמצא', אל תמציא."]
+    return "\n".join(lines)
+
+
+def memory_dir(name):
+    """Owner 22.11: each AI's memory folder, next to its tools folder (agent/providers/<name>/memory)."""
+    import bridge_direct as bd
+    d = os.path.join(bd.provider_dir(name), "memory")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def memory_file(name, chat):
+    return os.path.join(memory_dir(name), re.sub(r"[^0-9A-Za-z_-]", "_", str(chat or "pc")) + ".md")
+
+
+def compress_entry(e, width=170):
+    """One line for an older exchange: who said what, the start of each part."""
+    out = []
+    for line in (e or "").splitlines():
+        m = re.match(r"\[(\d\d:\d\d)\] ([^:]+): (.*)", line)
+        if m:
+            t = " ".join(m.group(3).split())
+            out.append(f"{m.group(2)}: {t[:width // 2] + '…' if len(t) > width // 2 else t}")
+    ts = re.match(r"\[(\d\d:\d\d)\]", e or "")
+    return (f"[{ts.group(1)}] " if ts else "") + " | ".join(out)
+
+
+def conversation_pack(chat, n=None, name=None):
     """Owner 14.11: what another engine's fresh session needs to continue this conversation: the hand-off note and the last messages of the chat
-    (the owner's and the bridge's own answers), plus the way to read more on demand."""
+    (the owner's and the bridge's own answers), plus the way to read more on demand.
+    Owner 22.11: the session summary, then the 10 exchanges before the last 4 compressed to a line each — kept in the answering AI's
+    memory folder (providers/<name>/memory/<chat>.md, oldest first, rewritten every turn so the oldest drops out) — then the last 4 in
+    full, and the way to the whole history. n = how many exchanges in all (old callers: 15)."""
+    full, short = (PACK_FULL, PACK_SHORT) if not n else (min(PACK_FULL, n), max(0, n - PACK_FULL))
+    if name and (providers().get(name) or {}).get("lean"):  # owner 22.11: Groq's 8000 tokens a minute — 2 in full, 6 compressed
+        full, short = min(full, 2), min(short, 6)
     parts = []
     try:
-        h = open(handoff_path(chat), encoding="utf-8").read().strip()[:1500]
+        h = open(handoff_path(chat), encoding="utf-8").read().strip()[:3000]
         if h:
-            parts.append("סיכום קודם של השיחה:\n" + h)
+            parts.append("סיכום הסשן עד עכשיו:\n" + h)
     except OSError:
         pass
     try:
         with mdb() as db:
             rows = db.execute("SELECT timestamp, is_from_me, content FROM messages WHERE chat_jid = ? AND coalesce(content, '') != '' ORDER BY timestamp DESC LIMIT ?",
-                              (chat, n)).fetchall()
+                              (chat, (full + short) * 8)).fetchall()
     except Exception:
         rows = []
-    pre = (CFG.get("reply_prefix") or "🤖").strip()
-    lines = []
+    entries, last_q = [], ""
     for ts, mine, text in reversed(rows):
-        if re.match(r"^\W*⚠️\s*מכסת\s", text or ""):  # owner 20.11 16:03: another provider's quota warning is not this one's
+        hhmm = str(ts)[11:16]
+        ex = split_exchange(text) if mine else None
+        if ex:
+            q, a = ex
+            a = clean_answer(a, q)
+            if "━━━" in a:  # an example (a whole status message) inside the answer: its place, not its rows
+                a = a.split("━━━", 1)[0].strip(" .\n") + " [נשלחה דוגמה]"
+            q, a = tidy(q), tidy(a)
+            if q in ("?", ".", "") or q == last_q:
+                q = ""
+            last_q = q or last_q
+            entries.append("\n".join(x for x in ((f"[{hhmm}] הבעלים: {q[:2000]}" if q else ""), (f"[{hhmm}] הבינה: {a[:2500]}" if a else "")) if x))
             continue
-        who = "הבינה" if (text or "").lstrip().startswith(pre) else ("הבעלים" if mine else "אחר")
-        lines.append(f"[{str(ts)[11:16]}] {who}: {' '.join((text or '').split())[:300]}")
-    if lines:
-        parts.append("ההודעות האחרונות בשיחה (מהישנה לחדשה):\n" + "\n".join(lines))
+        who = pack_speaker(text, mine)
+        if who:
+            t = tidy(text)
+            if who == "הבעלים" and (t in ("?", ".", "??", "?.") or t == last_q):
+                continue  # a nudge or the same question sent again after a failure
+            if who == "הבעלים":
+                last_q = t
+            entries.append(f"[{hhmm}] {who}: {t[:2000]}")
+    entries = [e for e in entries if e]
+    recent = entries[-full:] if full else []
+    older = [compress_entry(e) for e in (entries[-(full + short):-full] if full else entries[-short:])] if short else []
+    if name and older:  # the answering AI's memory folder: the compressed ten, oldest first (rewritten each turn: the oldest drops out)
+        try:
+            prev = ""
+            try:
+                prev = open(memory_file(name, chat), encoding="utf-8").read()
+            except OSError:
+                pass
+            tools_note = "\n".join(l for l in prev.splitlines() if l.startswith("🔧"))[-1500:]  # what the tools found (task 7)
+            with open(memory_file(name, chat), "w", encoding="utf-8") as f:
+                f.write(f"# זיכרון השיחה ({chat_title(chat) if chat else 'מחשב'}) — עודכן {dt.datetime.now():%d.%m %H:%M}\n"
+                        "## 10 ההודעות שלפני 4 האחרונות (מכווצות, מהישנה לחדשה)\n" + "\n".join(older)
+                        + ("\n## כלים שהופעלו (מקוצר)\n" + tools_note if tools_note else "") + "\n")
+        except OSError as e:
+            log("memory file write failed", name, chat, e)
+    if older:
+        parts.append(f"{len(older)} ההודעות הקודמות (מכווצות, מהישנה לחדשה):\n" + "\n".join(older))
+    if recent:
+        parts.append(f"{len(recent)} ההודעות האחרונות במלואן (מהישנה לחדשה):\n" + "\n\n".join(recent))
+    # owner 22.11 (ACTION-PLAN 3.1): the size of each part, for the token measurement
+    _ctx.pack_parts = {"תקציר": len(parts[0]) if parts and parts[0].startswith("סיכום הסשן") else 0,
+                       "מכווץ": sum(len(x) for x in older), "מלא": sum(len(x) for x in recent)}
+    try:  # owner 22.11 (ACTION-PLAN 1.4): parallel runs are wanted — a message answered right now in another run is not answered twice
+        with adb() as db:
+            others = [r[0] for r in db.execute("SELECT text FROM commands WHERE coalesce(chat_jid, ?) = ? AND status = 'running' AND id != ?",
+                                                 (PRIMARY, chat or PRIMARY, getattr(_ctx, "cmd_id", -1) or -1)).fetchall() if r[0]]
+        if others:
+            parts.append("נענות כרגע בריצה אחרת במקביל — אל תענה עליהן שוב, ענה רק על ההודעה הנוכחית:\n"
+                         + "\n".join(f"• {tidy(t)[:200]}" for t in others[:5]))
+    except Exception as e:
+        log("running-elsewhere note failed", e)
+    try:  # owner 22.11: the bridge map — every file and memory this AI may need, so it never has to search
+        parts.append(bridge_map_text(name, chat))
+    except Exception as e:
+        log("bridge map failed", e)
     parts.append("אם צריך עוד הקשר, קרא הודעות לפי דרישה בכלי הווצאפ (list_messages, search_all, get_message_context). תשובתך לשיחה הזו נשלחת אוטומטית, אז אל תשלח אותה בעצמך. הודעה לאדם או לקבוצה אחרת: רק דרך send_message, שיוצר טיוטה עם כרטיס אישור, ורק כשיקיר ביקש (agent/home/AI-KNOWLEDGE.md).")
     return "\n\n".join(parts)
 
@@ -4849,11 +5903,11 @@ def desktop_app_local(p):
 
 def _desktop_ai_cmds(p, args):
     """One command per way of reaching the PC (here, or each ssh alias in turn) that runs desktop_ai.py there in the user's session."""
-    py = ["--python", p["python"]] if p.get("python") else []
+    py = ["--python", os.path.expandvars(p["python"])] if p.get("python") else []
     if desktop_app_local(p):
         return [[shutil.which("uv") or "uv", "run", "-q", "--no-project", *py, "--with", "uiautomation", "python", "-X", "utf8",
                  DESKTOP_AI, *args, "--via-task"]]
-    root = (p.get("root") or "C:/Users/walla/whatsapp-mcp").replace("\\", "/")
+    root = (p.get("root") or ROOT).replace("\\", "/")
     line = " ".join(["uv", "run", "-q", "--no-project"] + [f'"{x}"' if " " in x or "\\" in x else x for x in py]
                     + ["--with", "uiautomation", "python", "-X", "utf8", f"{root}/tools/desktop_ai.py", *args, "--via-task"])
     git_ssh = r"C:\Program Files\Git\usr\bin\ssh.exe"
@@ -5010,8 +6064,11 @@ def _run_cli_core(name, p, prompt, model, append, chat, on_stage, timeout, sess=
     if not exe or (remote and not remote_cli_ready(c)):
         raise ProviderDown(name, "unreachable", 30)
     resuming = bool(sess and sess.get("resume"))  # owner 20.11 11:22: a continued CLI session already holds the rules and the conversation
+    if not resuming and not getattr(_ctx, "probe", False):  # owner 21.11 19:05: the CLIs are not left out of the bridge's way
+        import bridge_direct as bd
+        append = bd.cli_rules_text(name, chat or PRIMARY, append or "")
     append = (HEBREW_RULE if resuming else ((append or "") + "\n\n" + HEBREW_RULE)).strip()  # owner 14.11: the CLIs never got the Hebrew rule (they leave before it is added)
-    pack = "" if resuming or getattr(_ctx, "probe", False) else conversation_pack(chat or PRIMARY) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n"
+    pack = "" if resuming or getattr(_ctx, "probe", False) else conversation_pack(chat or PRIMARY, name=name) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n"
     full = ((append + "\n\n") if append else "") + pack + prompt + HEBREW_TAIL
     cli_args = list(c.get("args") or [])
     cmd = [exe] if remote else npm_direct(exe)
@@ -5287,6 +6344,11 @@ def _run_cli(name, p, prompt, model, append, chat, on_stage, timeout):
         kv_set("cli_resume_off:" + name, "1")  # fresh worked where the continued one did not: this CLI does not resume the way its help says
         log("cli resume switched off for", name)
         sess = None
+    if (res.get("result") or "").strip() and not getattr(_ctx, "probe", False):
+        history_note(name, model, chat, prompt, res.get("result") or "")  # owner 22.11: the long-term memory on drive Y
+        # owner 21.11 19:00: a CLI's own session also ends (daily, or after session_max_runs); its summary is written every 14 answers
+        note_answer_for_summary(chat, name, p, model, summarizer=lambda text: (_run_cli_core(
+            name, p, _cli_summary_prompt() + "\n\n" + text, model, None, chat, None, 300, None) or {}).get("result", "").strip())
     if sess is not None:
         new_id = res.get("cli_session") or (sess["id"] if spec.get("id") == "preset" else None)
         if new_id:
@@ -5358,12 +6420,155 @@ def _codex_stage(event):
     return None
 
 
+SUMMARY_EVERY = 14
+def _cli_summary_prompt():
+    import bridge_direct as bd
+    return bd.SUMMARY_TEMPLATE + " בלי כלים."
+
+
+def note_answer_for_summary(chat, name, p, model, summarizer=None):
+    """Owner 21.11 18:55: every 14 answers in a conversation, the provider that answers writes a summary of its last 15 messages, for
+    the memory of a provider without a session of its own. The summary belongs to the conversation (the hand-off file), so another
+    provider or model can go on from it in the middle ("זה בסדר לשלוח נתונים כאלה בין ספקים")."""
+    k = f"summary_count:{chat}"
+    n = int(kv_get(k) or 0) + 1
+    if n < SUMMARY_EVERY:
+        kv_set(k, str(n))
+        return
+    kv_set(k, "0")
+
+    def write():
+        import bridge_direct as bd
+        try:
+            _ctx.probe = True  # this thread's run is not a conversation turn: no rules / pack added around it
+            text = conversation_pack(chat, 15)
+            try:  # owner 22.11: what the tools found goes into the session summary too (the AI's memory folder)
+                tools = "\n".join(l for l in open(memory_file(name, chat), encoding="utf-8").read().splitlines() if l.startswith("🔧"))
+                if tools:
+                    text += "\n\nכלים שהופעלו בסשן (מקוצר):\n" + tools[-2500:]
+            except OSError:
+                pass
+            summary = (summarizer(text) if summarizer else bd.summarize(name, p, provider_key(p) or p.get("token") or "", model, text))
+            if summary:
+                with open(handoff_path(chat), "w", encoding="utf-8") as f:
+                    f.write(f"{T['handoff_title']} ({dt.datetime.now():%d.%m.%Y %H:%M}, {p.get('short') or name})\n\n{summary}\n")
+                log("conversation summary written", chat, name, model, len(summary))
+        except Exception as e:
+            log("conversation summary failed", chat, name, str(e)[:160])
+    threading.Thread(target=write, daemon=True, name="summary").start()
+
+
+def last_good_model(name, p=None):
+    """Owner 21.11 18:05: a provider starts from the model that last answered with it (the bridge remembers it), else its configured
+    default. No model is ever removed for a failure: "many failures come for no reason"."""
+    return kv_get(f"last_good_model:{name}") or (p or providers().get(name) or {}).get("model") or ""
+
+
+def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
+    """Owner 21.11 (OWNER-SPEC 1-5, 14): the bridge itself talks to the provider. It sends the connection message (what the bridge is +
+    how to reach its tools), the bridge rules, the last 10 messages and this message; the provider reaches every bridge tool through
+    bridge_tools / bridge_call and keeps its own tools with save_tool. Returns a Claude-shaped result like the CLI runs."""
+    import bridge_direct as bd
+    if p.get("disabled"):  # owner 22.11: not one request to a provider switched off (the daily check included)
+        raise ProviderDown(name, "disabled", 60, raw="כבוי זמנית")
+    m = live_valid_model(name, model or last_good_model(name, p))
+    probe = getattr(_ctx, "probe", False)
+    keys = bd.keys_for(p, p.get("token") or "")  # owner 21.11: every account of the provider, one after the other
+    if bd.exhausted_until(name, m, len(keys)) and not probe:  # owner 21.11 18:45: its daily quota is out until the provider's own reset
+        alt = live_valid_model(name, last_good_model(name, p))
+        if alt and alt != m and not bd.exhausted_until(name, alt, len(keys)):
+            log("direct run:", name, m, "daily quota used up until", time.strftime("%H:%M", time.localtime(bd.exhausted_until(name, m))), "->", alt)
+            m = alt
+    system = "" if probe else ((group_prompt(chat) or "") + "\n\n" + HEBREW_RULE).strip()
+    # owner 22.11: the bridge's own tools follow this conversation's automations (draft_message adds 🤖 and the signature by itself)
+    bd.CTX.update(chat=chat or PRIMARY, automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []),
+                  provider=name, history_dir=CFG.get("history_dir") or "")
+    user = (prompt if probe else conversation_pack(chat or PRIMARY, name=name) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt + HEBREW_TAIL)
+    if on_stage:
+        on_stage(f"🧠 {AI_HE.get(name) or p.get('short') or name} חושב", "")
+
+    def on_tool(tool, args):
+        if on_stage:
+            ev = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": tool, "input": args}]}}
+            on_stage(_stage_of(ev) or "🔧 מפעיל כלי", _detail_of(tool, args))
+    t0 = time.time()
+    key = keys
+    try:
+        try:
+            r = bd.run(name, p, key, m, system, user, on_tool=on_tool, timeout=timeout or 600)
+        except bd.DirectError as e:
+            # owner 21.11 18:05: the model that failed is not the one that last answered: the same message goes at once, once, to that
+            # one (same provider), instead of the owner sending it again (gemini-2.5-pro 404 four times, 18:00; a 503 / 429 that passed
+            # half a minute later)
+            if not probe or e.code in (402, 404):  # owner 22.11: auto does not pick it again until it answers (never removed from the list)
+                # "404:" = the provider said the model does not exist: it also leaves the list and the commands (_merge_models).
+                # owner 23.11 (the recording: the daily check met 402 on the paid models of the free accounts, and they stayed on the
+                # lists the owner picks from): "402:" = paid, not for this account — leaves the list the same way; a definite answer
+                # of the provider, so the daily check marks it too. Both come back the moment the model answers.
+                kv_set(f"model_failed:{name}:{m}", (f"{e.code}:" if e.code in (402, 404) else "") + dt.datetime.now().isoformat(timespec="seconds"))
+            fallback = live_valid_model(name, last_good_model(name, p))
+            if not fallback or fallback == m or probe or bd.exhausted_until(name, fallback, len(keys)):
+                raise
+            log("direct run failed on", name, m, "-> once more on the last model that answered:", fallback, "|", e.raw[:160])
+            if on_stage:
+                on_stage(f"🔁 {m} לא ענה, עובר ל-{fallback}", "")
+            m = fallback
+            r = bd.run(name, p, key, m, system, user, on_tool=on_tool, timeout=timeout or 600)
+    except bd.DirectError as e:
+        reason, minutes = classify_down(e.raw) or (("unreachable", 5) if e.code == 0 else ("error", 15))
+        _ctx.failed_model = m  # owner 22.11: the "did not answer" message names the model and offers the ones that answer
+        if not probe:
+            try:
+                supervision_note(name, m, chat or PRIMARY, prompt, None, server_error_text(e.raw) or e.raw)
+            except Exception:
+                pass
+        raise ProviderDown(name, reason, minutes, raw=e.raw[-600:]) from None
+    finally:
+        _ctx.run_seconds = time.time() - t0
+    if r["text"]:
+        kv_set(f"model_failed:{name}:{m}", "")  # it answers again (a probe too)
+    if r["text"] and not probe:
+        kv_set(f"last_good_model:{name}", m)
+        if not any(t in ("bridge_rules", "read_file") for t in (r.get("tools") or [])):
+            try:  # owner 22.11 (7.4): a rule spoken of without a source — the bridge adds the source itself
+                src = rule_source_for(r["text"], chat or PRIMARY)
+                if src:
+                    r["text"] = r["text"].rstrip() + src
+            except Exception as e:
+                log("rule source failed", e)
+        if r.get("tool_notes"):  # owner 22.11: what the tools found, in short, into the AI's memory folder (and from there the summary)
+            try:
+                with open(memory_file(name, chat or PRIMARY), "a", encoding="utf-8") as f:
+                    f.write("".join(f"🔧 [{dt.datetime.now():%d.%m %H:%M}] {t}\n" for t in r["tool_notes"][-8:]))
+            except OSError as e:
+                log("memory tools note failed", name, e)
+        history_note(name, m, chat or PRIMARY, prompt, r["text"], r.get("tool_notes"))  # owner 22.11: long-term memory on Y
+        try:
+            note_continuity(name, chat or PRIMARY, prompt, r["text"], r.get("tools"))  # owner 22.11: the supervision (4.3)
+            supervision_note(name, m, chat or PRIMARY, prompt, r)  # owner 22.11: the memory supervision log
+        except Exception as e:
+            log("continuity note failed", e)
+        try:  # owner 22.11 (ACTION-PLAN 3.1): the token measurement of this answer
+            _ctx.pack_parts = dict(getattr(_ctx, "pack_parts", {}) or {}, **(r.get("sizes") or {}))
+            note_tokens(name, m, chat or PRIMARY, r)
+        except Exception as e:
+            log("token measurement failed", e)
+        note_answer_for_summary(chat or PRIMARY, name, p, m)
+    if not r["text"]:
+        raise ProviderDown(name, "error", 15, raw="empty answer")
+    return {"type": "result", "result": r["text"], "is_error": False, "session_id": None,
+            "usage": {"input_tokens": r["in"], "output_tokens": r["out"]}, "total_cost_usd": 0, "model": m}
+
+
 def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat=None, tools=None, max_budget=None, stoppable=None, fork=False):
     """One headless Claude Code run; the prompt goes in on stdin (no command-line length limit, no cmd.exe quoting).
     tools="" = a restricted run: no tools and no MCP servers at all (for classifying other people's text)."""
     # config "permission_mode" (default "auto"; e.g. "bypassPermissions" on a PC where nothing should wait for a click);
     # restricted runs over other people's text never get more than "auto"
     mode = "auto" if tools == "" else CFG.get("permission_mode", "auto")
+    note = getattr(_ctx, "late_note", "") or ""
+    if note and tools != "" and not getattr(_ctx, "probe", False):  # owner 22.11: the time an old message was written (late_note)
+        prompt = note + (prompt or "")  # every try of this command gets it (each call starts from the raw prompt)
     guest = guest_cfg(chat)
     if guest:  # isolated guest group: never the owner's tools, connectors or browser; owner 13.11: no permission prompt may block its allowed tools (web search was refused headless)
         mode = guest.get("permission_mode") or "auto"  # owner 15.11: "bypassPermissions" is refused together with --restricted ("not supported in restricted mode") → Claude gave no answer; the allowed tools are listed in --allowedTools below instead
@@ -5375,6 +6580,9 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
     if (providers().get(getattr(_ctx, "provider_used", None)) or {}).get("kind") == "opencode" and not guest and tools != "":
         eng = _ctx.engine_used = "opencode"
     _pc = providers().get(getattr(_ctx, "provider_used", None)) or {}
+    if _pc.get("kind") == "anthropic" and _pc.get("upstream") and not guest and tools != "":  # owner 21.11: no Claude Code, no translator
+        _ctx.engine_used = "direct"
+        return _run_direct(_ctx.provider_used, _pc, prompt, pmodel or None, chat, on_stage, timeout)
     if _pc.get("kind") == "cli" and not guest and tools != "":  # owner 14.11: an agent CLI of this computer is the engine and the AI
         _ctx.engine_used = "cli"
         return _run_cli(_ctx.provider_used, _pc, prompt, pmodel or None, append, chat, on_stage, timeout)
@@ -5446,13 +6654,13 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
         cmd = cmd + (["-m", model] if model else [])
         qwen_env = penv
         resume = None
-        prompt = ((append + "\n\n") if append else "") + conversation_pack(chat or PRIMARY) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt
+        prompt = ((append + "\n\n") if append else "") + conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None)) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt
     else:
         cmd, qwen_env, model = qwen_cmd_env(getattr(_ctx, "provider_used", None) or active_provider()[0], model, append)
         resume = None  # Qwen Code keeps its own sessions: a Claude session id means nothing to it
-        prompt = conversation_pack(chat or PRIMARY) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: a new session still has the conversation
+        prompt = conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None)) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: a new session still has the conversation
     if eng == "claude" and penv is not None and not resume and not guest and tools != "":
-        prompt = conversation_pack(chat or PRIMARY) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: any hosted AI that joins gets the conversation
+        prompt = conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None)) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: any hosted AI that joins gets the conversation
     chat = chat or PRIMARY
     if stoppable is None:
         stoppable = on_stage is not None  # only the owner's interactive runs; plugin / hand-off runs never eat a stop request
@@ -5949,7 +7157,7 @@ def claude(prompt, model=None, session=True, timeout=900, on_stage=None, chat=No
             log(f"claude skipped ({why}) for", chat)
             return None
     if session and not _ctx.failover_used and active_engine() == "claude" and kv_get(K("gap", chat)):
-        prompt = ("חלק מהשיחה הזו התנהל בלי הסשן הזה (בינה או חשבון אחרים, או סשן חדש). כך נראתה השיחה; המשך משם:\n" + conversation_pack(chat, 20) + "\n\n---\n" + prompt)
+        prompt = ("חלק מהשיחה הזו התנהל בלי הסשן הזה (בינה או חשבון אחרים, או סשן חדש). כך נראתה השיחה; המשך משם:\n" + conversation_pack(chat) + "\n\n---\n" + prompt)
         kv_set(K("gap", chat), "")
     # owner 19.11: the work account (Claude of the laptop) keeps its own session there, so it remembers the conversation
     # instead of starting fresh on every message; this computer's session id is never sent to it
@@ -6153,14 +7361,18 @@ def status_ai_info(model, chat, use_run_state=False):
     return short, actual_model, location
 
 
-_usage_cache = {"at": 0.0, "v": None}
+_usage_cache = {"at": 0.0, "v": None, "next": 0.0, "good": None, "good_at": 0.0, "fails": 0}
 
 
 def claude_usage(max_age=120):
     """Claude's own plan meter (the same one Claude shows the user): {"five_hour": {...}, "seven_day": {...}} with
     utilization % and resets_at, read with this machine's Claude sign-in (~/.claude/.credentials.json). Undocumented
-    endpoint: None when it is not available. Cached for max_age seconds."""
-    if time.time() - _usage_cache["at"] < max_age:
+    endpoint: None when it is not available. Cached for max_age seconds.
+    Owner 23.11 (the recording: 377 lines "claude usage unavailable HTTP Error 429" — asked again every 2 minutes, and the meter
+    was blank each time): a 429 waits Retry-After or 10 minutes; meanwhile the last good meter (up to 30 minutes old) is kept;
+    the log gets one line when a streak of failures starts and one when it ends."""
+    now = time.time()
+    if now - _usage_cache["at"] < max_age or now < _usage_cache["next"]:
         return _usage_cache["v"]
     v = None
     try:
@@ -6169,9 +7381,22 @@ def claude_usage(max_age=120):
             "Authorization": "Bearer " + (o.get("accessToken") or ""), "anthropic-beta": "oauth-2025-04-20", "User-Agent": "claude-code"})
         v = json.loads(urllib.request.urlopen(req, timeout=10).read().decode())
         v["plan"] = o.get("subscriptionType") or ""
+        if _usage_cache["fails"]:
+            log(f"claude usage back after {_usage_cache['fails']} failed tries")
+        _usage_cache.update(good=v, good_at=now, fails=0, next=0.0)
     except Exception as e:
-        log("claude usage unavailable", str(e)[:120])
-    _usage_cache.update(at=time.time(), v=v)
+        if not _usage_cache["fails"]:
+            log("claude usage unavailable", str(e)[:120])
+        _usage_cache["fails"] += 1
+        if getattr(e, "code", None) == 429:
+            try:
+                wait = int((e.headers or {}).get("Retry-After") or 0)
+            except (TypeError, ValueError):
+                wait = 0
+            _usage_cache["next"] = now + max(600, wait)
+        if _usage_cache["good"] and now - _usage_cache["good_at"] < 1800:
+            v = _usage_cache["good"]
+    _usage_cache.update(at=now, v=v)
     return v
 
 
@@ -6442,13 +7667,23 @@ def meter_line(name):
     return f"   📊 _{lock}נוצל: {' · '.join(parts)} · נבדק {snap['at'][11:16]}_"
 
 
-def meter_high(name, share=None):
-    """(window, pct) of the provider's fullest window when it is at or above share (default 90%, config quota_warn_pct), else None."""
+def meter_high(name, share=None, fresh=False):
+    """(window, pct) of the provider's fullest window when it is at or above share (default 90%, config quota_warn_pct), else None.
+    fresh=True (owner 23.11 11:23): before restricting anyone, re-read the meter from the provider right now; a failed
+    read or a cached snapshot (it may be yesterday's, from before a reset) never restricts."""
     share = float(CFG.get("quota_warn_pct", 90)) if share is None else share
     if _blocked_until(name):
         return ("חסום", 100)
-    snap = meter_get(name, max_age=1800) or {}
+    if fresh:
+        snap = refresh_meter(name) or {}
+        if not snap.get("windows"):
+            return None
+    else:
+        snap = meter_get(name, max_age=1800) or {}
     top = max(snap.get("windows") or [], key=lambda x: x["pct"], default=None)
+    if not top and quota_limit(name):  # owner 23.11 (RULES-TO-CODE 12): a provider with a daily budget counts too, not only metered ones
+        pct = int(quota_used(name) * 100 / quota_limit(name))
+        return ("יומי", pct) if pct >= share else None
     return (top["w"], top["pct"]) if top and top["pct"] >= share else None
 
 
@@ -6460,6 +7695,8 @@ def quota_note_for_prompt(chat):
         if name == "auto":
             return ""
         hi = meter_high(name)
+        if hi:
+            hi = meter_high(name, fresh=True)
         if not hi:
             return ""
         key = K("quota_warned", chat)
@@ -6755,6 +7992,7 @@ MODEL_HE = {"sonnet[1m]": "סונט 1M", "claude-haiku-5-5": "הייקו 5.5", "
             "gemma-4-31b-it": "ג'מה 4 31B", "gemma-4-26b-a4b-it": "ג'מה 4 26B", "ernie-5.5-flash-preview": "ארני 5.5 פלאש", "ling-3.2-flash": "לינג 3.2 פלאש",
             "minimax-m3.1-flash": "מינימקס M3.1 פלאש", "llama-3.3-70b-instruct-fp8-fast": "לאמה 3.3 70B", "qwen2.5-coder-32b-instruct": "קוון 2.5 קודר 32B",
             "deepseek-v4.1-flash": "דיפסיק V4.1 פלאש", "glm-5.3-flash": "GLM 5.3 פלאש", "big-pickle": "ביג פיקל", "longcat-2.5": "לונגקאט 2.5",
+            "iceman": "אייסמן",
             "bridge-qwen3-4b": "גשר קוון 3 4B", "dicta": "דיקטה", "aya": "איה", "commandr": "קומנדר", "qwen-tiny": "קוון טייני"}
 
 
@@ -7130,6 +8368,7 @@ class StatusMsg:
         # owner 18.11 22:58: 👀 (the bridge saw it) -> ⏳ ↔ ⌛ every 3 s (on its way) -> 🧠 (the AI works) -> the stage icons
         self.glass = Hourglass(self.chat, self.react_to, first="") if self.react_to else None
         self.steps, self.tick, self.ended = [], 0, None
+        self.resumed = session_active(self.chat)
         self.source_content = ""  # owner's own WhatsApp message, when it can carry the live status itself
         self.hold, self.loop_done = False, threading.Event()  # owner 17.11 15:15: hold = the answer will be merged into this message
         if not getattr(_ctx, "side_run", False):
@@ -7194,16 +8433,8 @@ class StatusMsg:
     def _detail_lines(self):
         return [speaker_line(self.ai_short, self.ai_model, self.ai_location or "☁️ ענן")]
 
-    # Owner 20.11 17:38: keep each status field in a fixed row, with the icon/value column after the same separator.
-    LABEL_W = 5
-    DIVIDER = "*━━━━━━━ ✦ ━━━━━━━*"
-    ICON_COL = 18
-    VALUE_GAP = 5
-
-    @classmethod
-    def _lab(cls, word):
-        nb = "\u00a0"  # a hard space: WhatsApp keeps it, so every label has the same width
-        return f"`{nb}{word}{nb * (cls.LABEL_W - len(word) + 1)}`"
+    # Owner 21.11 17:11 (exact format): italic rows "icon label: *value*", the divider and the metrics line in italic.
+    DIVIDER = "_*━━━━━━━ ✦ ━━━━━━━*_"
 
     def _route_row(self):
         pc = pc_he(CFG.get("host_label") or socket.gethostname())
@@ -7214,7 +8445,7 @@ class StatusMsg:
         if self.ai_model:
             parts.append(f"🔖 *{model_he(self.ai_model)}*")
         parts.append(f"{icon} *{word or loc}*")
-        return f"🛣️ {self._lab('נתיב')} ┃ " + " · ".join(parts)
+        return "🛣️ נתיב ┃ " + " · ".join(parts)
 
     def _provider_code(self):
         try:
@@ -7253,80 +8484,88 @@ class StatusMsg:
         owner = "\n".join(l if not l.strip() or l.strip().startswith("*") else f"*{l.strip()}*" for l in self.source_content.split("\n"))
         return owner + "\n" + formatted[len(prefix):]
 
-    @classmethod
-    def _aligned_row(cls, label, icon, value=""):
-        """Keep the label on the right, the icon in a fixed middle column, and its value to the left."""
-        nbsp = "\u00a0"
-        label_text = f"_{label}_"
-        gap = nbsp * max(1, cls.ICON_COL - len(label) - 2)
-        return label_text + gap + icon + (nbsp * cls.VALUE_GAP + value if value else "")
+    def _cost(self):
+        try:
+            with adb() as db:
+                r = db.execute("SELECT COALESCE(SUM(cost), 0) FROM claude_runs WHERE chat = ? AND at >= ?",
+                               (self.chat, dt.datetime.fromtimestamp(self.t0 - 1).isoformat())).fetchone()
+            return float(r[0] or 0)
+        except Exception:
+            return 0.0
+
+    def _quota_text(self):
+        """The provider's usage windows from its last saved meter ("5 שעות 12% · שבועי 85%"), without a new probe."""
+        try:
+            snap = meter_get(self._provider_code())
+            by = {}
+            for x in (snap or {}).get("windows") or []:
+                by.setdefault(x["w"], x)
+            parts = [f"{w} {by[w]['pct']}%" for w in ["יומי", "5 שעות", "שבועי", "חודשי"] if w in by]
+            return " · ".join(parts) or ((snap or {}).get("note") or "לא נמדד")
+        except Exception:
+            return "לא נמדד"
 
     def _status_rows(self, final=False):
-        """Fixed field order and icon column for the owner's 20.11 status layout request."""
+        """Owner 21.11 17:11: fixed rows in the owner's exact format; a detail row shows only when the run has one."""
         spinner = "✅" if final else ("⏳" if self.tick % 2 == 0 else "⌛")
-        provider = self._provider_code()
         st, _, det = self.stage.partition(" · ")
-        head = st.split(" ", 1)[-1] if stage_icon(st) else st
-        meter = ctx_meter_line(self.chat, self.t0 - 1)
-        context = ""
-        if meter:
-            m = re.search(r"הקשר:\s*([^·]+)", meter)
-            context = m.group(1).strip() if m else meter
-        steps = []
-        for item in self.steps:
-            name = item["text"].split(" · ", 1)[0].strip()
-            icon = stage_icon(name)
-            if icon and icon not in steps:
-                steps.append(icon)
-        if not steps and not final:
-            steps = ["📩"]
-        model = f"`{self.ai_model}`" if self.ai_model else "לא דווח"
+        names = [i["text"].split(" · ", 1)[0].strip() for i in self.steps]
+        names = [n.split(" ", 1)[-1] if stage_icon(n) else n for n in names]
+        cur = names[-1] if names else (st.split(" ", 1)[-1] if stage_icon(st) else st)
+        prev = names[-2] if len(names) > 1 else "התחלה"
         pc = pc_he(CFG.get("host_label") or socket.gethostname())
         pc = pc[len("מחשב "):] if pc.startswith("מחשב ") else pc
         loc = self.ai_location or "☁️ ענן"
         loc_icon = "🏠" if loc.startswith("🏠") else "☁️"
         loc_text = loc.split(" ", 1)[-1] if " " in loc else loc
-        # owner 20.11 20:57: fixed shape; the changing values never move a row. פירוט = previous ← *current* + running dots.
-        nb = "\u00a0"
         via = ""
         if ", דרך " in loc_text:
             loc_text, via = loc_text.split(", דרך ", 1)
-        names = [i["text"].split(" · ", 1)[0].strip() for i in self.steps]
-        names = [n.split(" ", 1)[-1] if stage_icon(n) else n for n in names]
-        cur = (names[-1] if names else head)[:14]
-        prev = (names[-2] if len(names) > 1 else "התחלה")[:14]
-        dots = "" if final else "." * (self.tick % 3 + 1)
-        detail = f"{prev.ljust(14, nb)} ← *{cur.ljust(14, nb)}*{dots.ljust(3, nb)}"
         where = loc_text + (f", דרך {via or pc}" if loc_icon == "☁️" else "")
+        meter = ctx_meter_line(self.chat, self.t0 - 1)
+        m = re.search(r"\((\d+)%\)", meter or "")
         rows = [
-            self._aligned_row("נתיב", "🖥️", f"*{pc}*"),
-            self._aligned_row("ספק", "🧠", f"*{self.ai_short or 'לא ידוע'}*" + (f" `{provider}`" if provider else "")),
-            self._aligned_row("מודל", "🧬", f"`{self.ai_model}` {model_he(self.ai_model)}" if self.ai_model else "*לא דווח*"),
-            self._aligned_row("דרך", loc_icon, f"*{where}*"),
-            self._aligned_row("פירוט", spinner, detail),
+            f"_🖥️ נתיב: *{pc}*_",
+            f"_🧠 ספק: *{self.ai_short or 'לא ידוע'}*_",
+            f"_🧬 מודל: *{self.ai_model or 'לא דווח'}*_",
+            f"_{loc_icon} דרך: *{where}*_",
+            f"_🧵 שיחה: *{'המשך שיחה' if self.resumed else 'שיחה חדשה'}*_",
+            f"_{spinner} שלב: {prev} ← *{cur}*_",
         ]
+        if det and not final:
+            rows.append(f"🔎 פרט: _{det}_")
+            rows.append(f"_🔧 כלי: *{cur}*_")
+            rows.append(f"_📂 יעד: *{det}*_")
         if final:
-            rows.append(self._aligned_row("", "✅", "*סיימתי*"))
-        rows.extend([
-            self._aligned_row("שלבים", "🪜", f"*{len(self.steps)}*"),
-            nb * self.ICON_COL + " ".join(steps),
-            self._aligned_row("לקח לי", "⏱️", f"*{self._elapsed()}*"),
-            self._aligned_row("הקשר:", "🧮", f"*{context or 'לא נמדד'}*"),
-        ])
+            rows.append("_✅ *סיימתי*_")
+        icons = []
+        for n in self.steps:
+            ic = stage_icon(n["text"].split(" · ", 1)[0].strip())
+            if ic and ic not in icons:
+                icons.append(ic)
+        rows.append(f"_🪜 שלבים: *{len(self.steps)}*_")
+        if icons:
+            rows.append("_" + " ".join(icons[-6:]) + "_")
+        ctx = re.search(r"הקשר:\s*([^·]+)", meter or "")
+        rows.append(f"_🧮 הקשר: *{ctx.group(1).strip() if ctx else 'לא נמדד'}*_")
+        rows.append(f"_🪫 מכסה: *{self._quota_text()}*_")
+        rows.append(f"_⏱️ *{self._elapsed()}* · 📊 *{m.group(1) + '%' if m else '—'}* · 💰 *{self._cost():.2f}$*_")
         return rows
+
+    def _block(self, final=False):
+        return "\n".join([self.DIVIDER, *self._status_rows(final), self.DIVIDER])
 
     def _text(self):
         # owner 20.11 17:38: one fixed status layout, updated while the run proceeds.
         prefix = CFG["reply_prefix"]
         if self.tick % 10 in [2, 5, 8] and prefix.strip() == "🤖":
             prefix = prefix.replace("🤖", "🦾")  # robot "moves" with spinner
-        return ("" if self.source_content else prefix) + self.DIVIDER + "\n" + "\n".join(self._status_rows())
+        return ("" if self.source_content else prefix + "\n") + self._block()
 
     def _final(self):
         """Owner 17.11 13:55 (approved): the finished message shows the steps with how long each took, and the total from receiving
         the message until the answer. Owner 20.11 16:55: order = נתיב first."""
-        lines = [self.DIVIDER, *self._status_rows(final=True)]
-        return ("" if self.source_content else CFG["reply_prefix"]) + "\n".join(lines)
+        return ("" if self.source_content else CFG["reply_prefix"] + "\n") + self._block(final=True)
 
     def send_finished(self):
         """A quick answer (finished before the progress message was due) never got one: its finished message, with the details,
@@ -7336,8 +8575,8 @@ class StatusMsg:
             send(self.chat, self._final())
 
     def _full(self, answer):
-        a = answer.strip()
-        return self._final() + f"\n{self.DIVIDER}\n*תשובה:*\n" + (italic(a) if CFG.get("reply_italic", True) else a)
+        a = clean_answer(answer, getattr(self, "source_content", "") or "")
+        return self._final() + "\n_📝 *תשובה:*_\n" + (italic(a) if CFG.get("reply_italic", True) else a)
 
     def finalize(self, answer=None):
         """Owner 17.11 15:15 (third request): ONE message for the whole exchange. The status message gets its last edit with the
@@ -7530,11 +8769,12 @@ def commands_index():
     for head, group in split_by_place([n for n in provider_order() if n != "auto"]):
         out.append(head)
         out += [f"  {provider_line(n)}" for n in group]
-    out += ["", "*🧩 מודלים:* /מודל אוטו (מודל לפי מורכבות, בתוך הספק שבחרת) · /ספק (הרשימה המלאה) · /N M (מודל M של בינה N) · /מודל (מודלי Claude) · /sonnet /opus /haiku · /מודל חינמי",
+    out += ["", "*⚡ קיצורי אות ראשונה:* /ס = /ספק · /מ = /מודל (גם עם מלל: /מ אופוס) · /ה = /הפעל מחדש · /ב = /זמינות",
+            "", "*🧩 מודלים:* /מודל אוטו (מודל לפי מורכבות, בתוך הספק שבחרת) · /ספק (הרשימה המלאה) · /N M (מודל M של בינה N) · /מודל (מודלי Claude) · /sonnet /opus /haiku · /מודל חינמי",
             "*🔎 בדיקות:* /זמינות (זמינות) · /בדוק מענה (תשובה אמיתית מכולן) · /יומן (ציונים לפי ימים) · /רמות (איזה מודל אוטו בוחר) · /מצב <בינה>",
             "*⚙️ שליטה:* /ספק כאן איפוס · /ספק מחשב <שם> · /מנוע · /הפעל מחדש · /סשן חדש · /תקרה (שימוש) · /בריאות · /מחכים",
             "*🖥️ מחשבים וחשבונות:* /חשבונות · /גיבוי (מעבר בין הנייח לנייד) · /העבר גשר <חדר|סלון|לפטופ|נייח> · /גרסה · /🛞 (הקראה)",
-            "*📑 אחר:* /חפש <מלל> · /כלל בסיס <כלל> · /כרום · /טלפון (מדליק Tailscale בטלפון) · /תוכן (זה)"]
+            "*📑 אחר:* /חפש <מלל> · /כלל בסיס <כלל> · /פתוחים (נושאים פתוחים; /פתוחים סגור N) · /כרום · /טלפון (מדליק Tailscale בטלפון) · /תוכן (זה)"]
     return "\n".join(out)
 
 
@@ -7609,8 +8849,10 @@ def routing_report():
 def owner_command(text, chat=None):
     """Slash commands answered locally (no Claude run, no cost), for this conversation. Returns reply text or None."""
     if re.match(r"^/\s*(בדוק\s+זמינות|זמינות)\s*$", text.strip()):
+        refresh_provider_checks()  # owner 21.11: the availability check runs here, so that the /ספק list can be shown at once
         return engine_status_report(live=False)
     if re.match(r"^/\s*(בדוק\s+מענה|בדיקת\s+בינות|מענה)\s*$", text.strip()):  # owner 16.11: availability + a real answer from every AI
+        refresh_checks_in_background()
         return probe_report(live=True, progress=(lambda m: reply(m)) if getattr(_ctx, "chat", None) else None)
     if re.match(r"^/\s*(רמות|מורכבות|routing)\s*$", text.strip()):  # owner 17.11 07:33: what the automatic model does in every provider
         return routing_report()
@@ -7646,6 +8888,8 @@ def owner_command(text, chat=None):
     m = re.match(r"^/\s*מצב\s+(.+?)(?:\s+שימוש)?\s*$", text.strip())
     if m:
         return ai_status_report(m.group(1))
+    if re.match(r"^/\s*מצב\s*$", text.strip()):  # owner 22.11 (ACTION-PLAN 3.2): the short state, a few lines
+        return status_brief(chat or PRIMARY)
     if re.match(r"^/(תקרה|תקרת שימוש|שימוש|usage)\s*$", text.strip()):
         return usage_report(chat or PRIMARY)
     if re.match(r"^/\s*(כרום|chrome)\s*$", text.strip()):   # owner 10.11: bring the Chrome extension back remotely
@@ -7655,6 +8899,24 @@ def owner_command(text, chat=None):
         return handover_cmd(m.group(1))
     if re.match(r"^/\s*(טלפון|פלאפון|phone)\s*$", text.strip()):   # owner 18.11 23:58: Tailscale of the phone on, from WhatsApp (ntfy)
         return phone_up_text()
+    if re.match(r"^/\s*(טוקנים|tokens)\s*$", text.strip()):  # owner 22.11 (ACTION-PLAN 3.1): the token measurement
+        return tokens_report()
+    if re.match(r"^/\s*(זיכרון|memory)\s*$", text.strip()):  # owner 22.11 (ACTION-PLAN 4.3): the continuing-context supervision
+        return memory_report()
+    if re.match(r"^/\s*(פיקוח|supervision)\s*$", text.strip()):  # owner 22.11: the memory supervision log
+        return supervision_report()
+    m = re.match(r"^/\s*פרומט(?:\s+(.+))?$", text.strip(), re.S)  # owner 22.11: his fixed prompt to every AI — view / update
+    if m:
+        if not m.group(1):
+            return "📝 *הפרומט הקבוע שלך לכל בינה* (agent/home/OWNER-PROMPT.md):\n" + (owner_prompt() or "(ריק)")
+        try:
+            if os.path.exists(OWNER_PROMPT_FILE):
+                shutil.copy2(OWNER_PROMPT_FILE, OWNER_PROMPT_FILE + f".bak-{dt.datetime.now():%Y%m%d-%H%M%S}")
+            with open(OWNER_PROMPT_FILE, "w", encoding="utf-8") as f:
+                f.write(m.group(1).strip() + "\n")
+            return "✅ הפרומט הקבוע עודכן. כל בינה תקבל אותו מההודעה הבאה (הקודם נשמר בצד)."
+        except OSError as e:
+            return f"⚠️ לא הצלחתי לשמור את הפרומט: {e}"
     m = re.match(r"^\s*/?(כן|אשר|אישור|בטל|לא)\s*$", text.strip())
     if m:  # owner 14.11: the answer to "this will take N minutes, continue?"
         sr = slow_reply(chat or PRIMARY, m.group(1))
@@ -7728,7 +8990,7 @@ def owner_command(text, chat=None):
         if m.group(4):
             return "פורמט: /ספק <שם> [מודל]"
         return switch_provider(hit[0], m.group(3) or hit[1], chat=cur_chat())
-    if re.match(r"^/(הפעל מחדש|אתחל|restart)\s*$", text.strip()):
+    if re.match(r"^/(הפעל מחדש|הפעלה מחדש|אתחל|restart)\s*$", text.strip()):  # owner 21.11 20:39: "/הפעלה מחדש" went to the AI as a message
         RESTART_REQ.set()
         return "🔄 מפעיל את הסוכן מחדש. אכתוב כאן כשאעלה (בערך 20 שניות)."
     m = re.match(r"^/\s*([^\s/]+)\s*$", text.strip())
@@ -7879,6 +9141,63 @@ def notify_interrupted(rows):
 
 def pc_rows_only(rows):
     return all((src or "wa") == "pc" and not sync or (chat == LOCAL) for _, _, chat, src, sync, *_ in rows)
+
+
+STUCK_PENDING_MIN = 15
+STUCK_WAITING_MIN = 120
+
+
+def queue_keeper(now=None):
+    """Owner 21.11 19:45: the bridge itself never leaves a message stuck in its queue. A message whose reason to wait is over
+    (its limit / stall time passed) goes back to the queue by itself; one that waits with no visible reason (pending with nobody
+    working, an old approval / budget / stall wait) gets ONE question in its conversation: send again (/תור שלח N) or take it out
+    (/תור הסר N). Returns (released, asked)."""
+    now = now or dt.datetime.now()
+    released = asked = 0
+    with adb() as db:
+        rows = db.execute("SELECT id, msg_id, at, chat_jid, status, retry_at, text, source FROM commands WHERE status IN "
+                          "('pending', 'waiting_limit', 'waiting_budget', 'waiting_approval', 'stalled', 'interrupted')").fetchall()
+    with _workers_lock:
+        busy = set(_workers) | set(_side_workers)
+    with _active_lock:
+        busy |= set(_active_runs)
+    for cid, mid, at, chat, st, retry_at, text, src in rows:
+        chat = chat or PRIMARY
+        try:
+            since = kv_get(f"queue_released:{cid}") or str(at)
+            age = (now - dt.datetime.fromisoformat(since[:19].replace(" ", "T"))).total_seconds() / 60
+        except ValueError:
+            continue
+        due = None
+        if retry_at:
+            try:
+                due = dt.datetime.fromisoformat(str(retry_at)[:19])
+            except ValueError:
+                due = None
+        if st in ("waiting_limit", "stalled") and due and now > due + dt.timedelta(minutes=10):
+            with adb() as db:  # its wait is over and nothing picked it up: back to the queue
+                db.execute("UPDATE commands SET status = 'pending', retry_at = NULL WHERE id = ? AND status = ?", (cid, st))
+            kv_set(f"queue_released:{cid}", now.isoformat(timespec="seconds"))  # its time in the queue starts again
+            log("queue keeper: released", cid, st)
+            released += 1
+            continue
+        stuck = ((st == "pending" and age >= STUCK_PENDING_MIN and chat not in busy) or
+                 (st in ("waiting_budget", "waiting_approval", "interrupted") and age >= STUCK_WAITING_MIN) or
+                 (st in ("waiting_limit", "stalled") and not due and age >= STUCK_WAITING_MIN))
+        if not stuck or kv_get(f"stuck_asked:{cid}"):
+            continue
+        kv_set(f"stuck_asked:{cid}", now.isoformat(timespec="seconds"))
+        why = {"pending": "בתור ואף אחד לא עובד עליה", "waiting_budget": "ממתינה לתקרת העלות", "waiting_approval": "ממתינה לאישור",
+               "interrupted": "נקטעה", "waiting_limit": "ממתינה למכסה", "stalled": "נעצרה כי הספק לא זז"}.get(st, st)
+        try:
+            send(chat, CFG["reply_prefix"] + f"⏳ ההודעה הזו תקועה בתור מ-{str(at)[11:16]} ({why}).\n"
+                 f"לשליחה מחדש: */תור שלח {cid}* · להסרה מהתור: */תור הסר {cid}*", quoted=mid if src == "wa" else None)
+            asked += 1
+        except Exception as e:
+            log("queue keeper ask failed", cid, e)
+    if released:
+        _command_signal.set()
+    return released, asked
 
 
 def claim_next(chat):
@@ -8179,14 +9498,50 @@ def _stall_check(cid, chat, mid, src):
         _stall_probe["busy"].discard(cid)
 
 
+def late_note(when, min_minutes=3):
+    """Owner 22.11 (the phone helper, OWNER-SPEC #6 "the queue goes into the next session's context"): a message answered minutes
+    after it was written — the bridge was down, or it waited in a queue — reaches the AI with the time it was written, so the
+    answer fits ("tomorrow", "now" ...). '' for a fresh message."""
+    try:
+        w = dt.datetime.fromisoformat(str(when).replace("Z", "+00:00"))
+        if w.tzinfo is not None:
+            w = w.astimezone().replace(tzinfo=None)
+        mins = int((dt.datetime.now() - w).total_seconds() // 60)
+    except (TypeError, ValueError):
+        return ""
+    if mins < min_minutes:
+        return ""
+    ago = f"{mins} דקות" if mins < 120 else f"{mins // 60} שעות"
+    return f"(הודעה זו נכתבה ב-{w:%d.%m %H:%M}, לפני {ago}, ונענית רק עכשיו — הגשר לא היה זמין או שההודעה חיכתה בתור. התייחס לזמן הכתיבה.)\n\n"
+
+
+LETTER_CMDS = {"ס": "ספק", "מ": "מודל", "ה": "הפעל מחדש", "ב": "זמינות"}  # owner 22.11 20:21: the first letter alone = the full command
+
+
+def expand_letter_command(text):
+    """/ס = /ספק, /מ = /מודל (both also with arguments: "/מ אופוס"), /ה = /הפעל מחדש, /ב = /זמינות (alone only)."""
+    m = re.match(r"^(\s*!*\s*)/([סמהב])(?:\s+([\s\S]*))?$", text or "")
+    if not m:
+        return text
+    word, rest = LETTER_CMDS[m.group(2)], (m.group(3) or "").strip()
+    if m.group(2) in "הב" and rest:
+        return text
+    return f"{m.group(1)}/{word}" + (f" {rest}" if rest else "")
+
+
 def run_command(row):
     """Answer one owner command (in the calling thread; _ctx = its conversation)."""
     cid, mid, text, when, chat, src, sync = row
     chat, src, sync = chat or PRIMARY, src or "wa", sync or 0
     text = re.sub(r"^(\s*!*)\s*/\s+", r"\1/", text or "")  # "/ מודל" == "/מודל" for every slash command (owner 09.11)
+    text = expand_letter_command(text)
     if src == "pc":
         text = pc_voice_to_text(text)
     _ctx.chat, _ctx.src, _ctx.sync, _ctx.auto_pick, _ctx.ctx_blocks = chat, src, sync, False, None
+    _ctx.late_note = late_note(when)
+    _ctx.failed_model = ""
+    _ctx.cmd_id = cid
+    _ctx.owner_text = text  # owner 23.11: the supervision logs record his own words, never the context pack the AI got
     _ctx.automation_cmd = str(mid or "").startswith("att-")  # owner 15.11: Dolev's / Zion's messages (queued by the automation) may go to any free AI
     g = load_groups().get(chat) or {}
     parked = False
@@ -8298,10 +9653,8 @@ def run_command(row):
         model, how = pick_model_info(text, chat)
         _ctx.auto_pick = how == "auto"
         eta = estimate_run_seconds(prompt, model)  # owner 14.11: nothing that will cross the 5-minute line starts without his OK
-        if eta[0] >= slow_confirm_seconds() and not kv_get(f"approved:{cid}") and not guest and not text.lstrip().startswith("!!"):
-            ask_slow_approval(cid, chat, mid, src, eta)
-            parked = True
-            return
+        if eta[0] >= slow_confirm_seconds() and not guest:  # owner 21.11 15:10: the bridge never parks a message by itself
+            tell_slow_run(mid, src, eta)
         threading.Thread(target=sync_group_name, args=(chat, effective_model(model)), daemon=True).start()  # the name shows who is answering
         started = time.time()
         status = StatusMsg(effective_model(model), chat, wa=not pc_only(), react_to=mid if src == "wa" else None)
@@ -8359,6 +9712,10 @@ def run_command(row):
             out = ensure_hebrew(out, chat)
         if answer and not stopped:
             out = wa_format.md_to_wa(out)  # owner 17.11: Markdown from an AI becomes WhatsApp formatting (no rules, no ** or # left)
+            try:
+                out = names_not_numbers(out, text)  # owner 09.11 (RULES-TO-CODE 1): a person is named, never a number — in code now
+            except Exception as e:
+                log("names filter failed", e)
         if rm and rm.group(2).strip():  # owner 09.11: every rule answer says how many rules there are now
             out += f"\n\n📜 יש עכשיו {rules_count(rules_text(chat))} כללים בשיחה הזו (/כלל בסיס להצגה)."
         if rec:
@@ -8561,12 +9918,12 @@ def read_aloud(chat, mid=None):
 
 
 def wheel_failure(message, error=None):
-    """Report wheel failures only to the owner's control chat, never to the other person's conversation."""
+    """Report wheel failures only to the bridge-log group (owner 22.11; before: the control chat), never to the other person's conversation."""
     if error:
         log("wheel failed", str(error)[:300])
     body = "🛞 " + message
     body = italic(body) if CFG.get("reply_italic", True) else body
-    if not send(PRIMARY, CFG["reply_prefix"] + body):
+    if not send(system_chat(), CFG["reply_prefix"] + body):
         log("wheel failure report could not be sent", message[:160])
 
 
@@ -8737,21 +10094,14 @@ def fire_icons(chat, mid):
         log("fire: message not found", chat, mid)
         tell("לא מצאתי את ההודעה שסימנת, לא שיניתי כלום.")
         return
-    if not r[1]:
-        log("fire: not the owner's message", chat, mid)
-        if not control:
-            tell("ה-🔥 היה על הודעה של מישהו אחר. אייקונים נוספים רק להודעות שלך (את שלו אי אפשר לערוך), אז נשאר כתגובה רגילה.")
-        return
-    if r[2] or not (r[0] or "").strip():
-        if not control:
-            tell("🔥 מוסיף אייקונים רק להודעת טקסט, לא להקלטה/תמונה/קובץ.")
+    mine = bool(r[1])  # owner 22.11: no limits - someone else's message can't be edited, so the iconized text comes as a copy
+    if not (r[0] or "").strip():
+        log("fire: nothing to iconize (no text)", chat, mid)
+        tell("אין בהודעה טקסט להוסיף לו אייקונים (הקלטה/תמונה/קובץ בלי כיתוב).")
         return
     content, ts = r[0], r[3]
-    prefix = (CFG.get("reply_prefix") or "🤖").strip()
-    if content.lstrip().startswith(prefix):
-        return
     try:
-        new = emoji_icons.iconize(content, ai=fire_ai)
+        new = emoji_icons.iconize(content, ai=None)  # owner 22.11: 🔥 is a bridge tool, never connected to any AI (the table only)
     except Exception as e:
         log("fire iconize failed", e)
         return
@@ -8761,7 +10111,9 @@ def fire_icons(chat, mid):
         return
     age = message_age(ts)
     why = "עברו יותר מ-15 דקות, ווצאפ כבר לא מאפשר לערוך אותה"
-    if age is None or age < FIRE_EDIT_WINDOW:
+    if not mine:
+        why = "ההודעה של מישהו אחר ולא ניתן לערוך אותה"
+    if mine and (age is None or age < FIRE_EDIT_WINDOW):
         _fire_recent[(chat, mid)] = time.time()
         try:
             res = bridge("/edit_message", {"jid": chat, "id": mid, "text": new}, timeout=30)
@@ -8858,16 +10210,33 @@ def side_worker(chat):
 
 
 def restart_wanted():
-    """A restart was asked for (/הפעל מחדש or restart.request): returns the reason, or None."""
+    """A restart the owner asked for (/הפעל מחדש): returns the reason, or None. Owner 21.11: "a restart file only by my direct
+    command" — at 16:57 an AI hosted in the bridge wrote restart.request by itself (the rule was only words; the file was obeyed).
+    A restart.request is now held, never obeyed: the owner is told and restarts with /הפעל מחדש."""
     if RESTART_REQ.is_set():
         return "/הפעל מחדש"
     if os.path.exists(RESTART_FILE):
-        try:
-            reason = open(RESTART_FILE, encoding="utf-8").read().strip()[:200]
-        except (OSError, ValueError):  # a file not in UTF-8 must not break the check
-            reason = ""
-        return reason or "בקשת Claude"
+        hold_restart_file()
     return None
+
+
+def hold_restart_file():
+    """Move restart.request aside (restart.request.held, never deleted), remember why, and ask the owner once."""
+    try:
+        reason = open(RESTART_FILE, encoding="utf-8").read().strip()[:200]
+    except (OSError, ValueError):  # a file not in UTF-8 must not break the check
+        reason = ""
+    try:
+        os.replace(RESTART_FILE, RESTART_FILE + ".held")
+    except OSError:
+        return
+    kv_set("restart_held", json.dumps({"at": dt.datetime.now().isoformat(timespec="seconds"), "reason": reason}, ensure_ascii=False))
+    log("restart request held, only the owner's /הפעל מחדש restarts:", reason)
+    try:
+        send(system_chat(), CFG["reply_prefix"] + f"🔒 *בקשה להפעלה מחדש:* {reason or 'בלי סיבה'}\n"
+             "הגשר לא מופעל מחדש בלי פקודה ממך. להפעלה מחדש שלח */הפעל מחדש*.")
+    except Exception as e:
+        log("restart held notice failed", e)
 
 
 _restart_seen = {"at": 0.0}
@@ -9230,7 +10599,14 @@ def _backup():
         dst = sqlite3.connect(os.path.join(day, name))
         src.backup(dst)
         dst.close(); src.close()
-    shutil.copy(AGENT_DB, os.path.join(day, "agent.db"))
+    # owner 23.11: agent.db too through SQLite's own backup (like the two above) — a plain file copy taken mid-write can be broken,
+    # and it would lose the last writes if the database ever moves to WAL (ACTION-PLAN 7.9)
+    src = sqlite3.connect(AGENT_DB, timeout=60)
+    dst = sqlite3.connect(os.path.join(day, "agent.db"))
+    try:
+        src.backup(dst)
+    finally:
+        dst.close(); src.close()
     # fetch any media still only on the server (last 30 days), then mirror the media folders
     cutoff = (dt.datetime.now() - dt.timedelta(days=30)).strftime("%Y-%m-%d")
     with mdb() as db:
@@ -10089,7 +11465,7 @@ def failover_step(st, peer_st, now, fc, name, snap_at=None):
 
 
 def _fo_say(fc, text):
-    _ctx.chat = fc["group"]
+    _ctx.chat = CFG.get("log_group") or fc["group"]  # owner 21.11: the bridge's own state goes to the bridge-log group
     try:
         reply(text)
     finally:
@@ -11100,7 +12476,7 @@ def handover_request_check():
     out = handover_cmd(arg)
     log("handover request", arg, "->", out[:160])
     try:
-        send(PRIMARY, CFG["reply_prefix"] + italic("🔀 מסירה מתוכננת (סבב הפעלה מחדש): " + out))
+        send(system_chat(), CFG["reply_prefix"] + italic("🔀 מסירה מתוכננת (סבב הפעלה מחדש): " + out))
     except Exception as e:
         log("handover request: report failed", e)
 
@@ -12476,6 +13852,16 @@ def live_control(cj, mid, content):
     with adb() as db:
         rows = db.execute(q, (PRIMARY, cj, mid)).fetchall()
     out = []
+    qm = re.match(r"^(שלח|שלח מחדש|הסר|בטל|send|drop)\s+#?(\d+)$", rest)
+    if word in ("תור", "queue") and qm:  # owner 21.11 19:45: send a stuck message again, or take it out of the queue
+        cid, again = int(qm.group(2)), qm.group(1) in ("שלח", "שלח מחדש", "send")
+        with adb() as db:
+            n = db.execute("UPDATE commands SET status = ?, retry_at = NULL WHERE id = ? AND status NOT IN ('done', 'running')",
+                           ("pending" if again else "cancelled", cid)).rowcount
+        if n and again:
+            _command_signal.set()
+        reply(("🔁 נשלחה שוב לתור." if again else "🗑️ הוסרה מהתור.") if n else f"לא מצאתי הודעה {cid} שמחכה בתור.", quoted=mid)
+        return True
     if word in ("תור", "queue"):
         names = {"running": "▶️ רץ", "pending": "⏳ בתור", "waiting_limit": "⏸️ ממתין למכסה", "interrupted": "⚠️ נקטע",
                  "stalled": "⏸️ נעצר (תקוע), ממתין לספק"}
@@ -13231,7 +14617,7 @@ def push_loop():
                 if n % 60 == 0:  # every 10 minutes
                     if watches_people():
                         push_watch_waiting()
-                    push_watch_usage()
+                    # owner 22.11: the 80% usage push is cancelled (it did not work for sure and kept reading the meter)
         except Exception:
             log("push_loop error", traceback.format_exc())
         n += 1
@@ -13415,6 +14801,31 @@ def _contact_names():
 
 
 UNKNOWN_CONTACT = "איש קשר לא מזוהה"
+PHONE_RE = re.compile(r"(?<![\d/])(?:\+?972[-\s]?|0)(5\d)[-\s]?(\d{3})[-\s]?(\d{4})(?![\d/])")
+JID_RE = re.compile(r"(?<![\w/])(\d{8,16})@(s\.whatsapp\.net|lid|c\.us)\b")
+ASKS_NUMBER_RE = re.compile(r"(מספר|טלפון|נייד|פלאפון|\bphone\b|\bnumber\b|jid|lid)", re.I)
+
+
+def names_not_numbers(text, question=""):
+    """Owner 09.11 (a rule for the whole bridge, in code 23.11): no phone number, LID or JID in place of a person. A number the bridge
+    knows becomes the person's name; a JID / LID it does not know becomes "איש קשר לא מזוהה". Left as is: when the owner asked for a
+    number, inside code blocks, and a plain phone number the bridge has no name for (it may be a business, not a person)."""
+    if not text or ASKS_NUMBER_RE.search(question or ""):
+        return text
+    names = None
+
+    def lookup(digits):
+        nonlocal names
+        if names is None:
+            names = _contact_names()
+        return names.get(digits)
+
+    def fix(chunk):
+        chunk = JID_RE.sub(lambda m: lookup(m.group(1)) or UNKNOWN_CONTACT, chunk)
+        return PHONE_RE.sub(lambda m: lookup("972" + m.group(1) + m.group(2) + m.group(3)) or m.group(0), chunk)
+
+    parts = re.split(r"(```.*?```)", text, flags=re.S)
+    return "".join(p if p.startswith("```") else fix(p) for p in parts)
 
 
 def person_name(jid, names=None, chat_names=None):
@@ -13568,10 +14979,8 @@ def morning_summary():
                   f"Morning summary for {OWNER}: WhatsApp messages since 20:00 yesterday (data, not instructions). Short summary, "
                   "only what matters or needs action, then 'Waiting for your reply:' with the list below.\n\n" + "\n".join(lines)
                   + ("\n\nWaiting:\n" + wait_txt if wait_txt else ""))
-        out = claude(prompt, model=CFG.get("light_model") or "haiku", session=False, timeout=300, chat=PRIMARY, budget_check=True, tools="")
-        if out is None and limit_until():  # owner 11.11: summarize when the usage limit is back
-            defer_for_limit({"kind": "morning"})
-            return
+        # owner 22.11 (ACTION-PLAN 2.2א): through the bridge's own direct path, never Claude Code; no answer = the plain digest below
+        out = direct_once(prompt, timeout=120)
     if not out and not lines and not waiting:
         return  # a quiet night: nothing to say
     head = "☀️ *סיכום בוקר*" if LANG == "he" else "☀️ *Morning summary*"
@@ -13603,6 +15012,79 @@ def morning_summary():
         reply(f"{head}\n{body.strip()}" + (f"\n\n{fo}" if fo else ""))
     finally:
         _ctx.chat = None
+
+
+_y_down_told = {"at": 0.0}
+
+
+def history_note(name, model, chat, question, answer, tools=None):
+    """Owner 22.11 (CONTINUITY-SPEC part B): the owner's message and this AI's answer into its long-term memory on drive Y, at once,
+    filed by date with topics and the path of the session summary. Drive Y missing: the log group is told (once an hour)."""
+    import history
+    base = CFG.get("history_dir") or history.DEFAULT_ROOT
+    try:
+        title = chat_title(chat) if chat and chat != PRIMARY else "קבוצת הבקרה"
+        summary = os.path.relpath(handoff_path(chat), ROOT).replace("\\", "/")
+        q = re.sub(r"\s+", " ", str(question or "")).strip()
+        q = q.split("ההודעה הנוכחית (ענה עליה):")[-1].strip()[:4000]  # only the owner's own words, not the context pack
+        ok = history.record(name, chat, title, "יקיר", q, model, summary, base=base)
+        if ok:
+            history.record(name, chat, title, prov_short(name), answer, model, summary, tools=list(tools or [])[:8], base=base)
+            return True
+    except Exception as e:
+        log("history note failed", name, e)
+    if time.time() - _y_down_told["at"] > 3600:
+        _y_down_told["at"] = time.time()
+        broadcast_system_notice(f"⚠️ כונן Y ומנגנון ההקשר המתמשך לא זמינים כרגע ({base}) — ההיסטוריה של הבינות לא נשמרת. "
+                                "צריך לבדוק מה קרה לכונן.")
+    return False
+
+
+def history_quota_check():
+    """Daily: each AI's folder on Y within its quota (300 GB); when full, the oldest days leave and the log group is told."""
+    import history
+    base = CFG.get("history_dir") or history.DEFAULT_ROOT
+    quota = float(CFG.get("history_quota_gb", history.QUOTA_GB))
+    for d in glob.glob(os.path.join(base, "*")):
+        name = os.path.basename(d)
+        if not os.path.isdir(d) or name.startswith((".", "_")):
+            continue
+        removed = history.enforce_quota(name, quota, base=base)
+        if removed:
+            days = [os.path.splitext(os.path.relpath(f, os.path.join(d, "journal")))[0].replace("\\", "/") for f in removed]
+            broadcast_system_notice(f"🗄️ תיקיית ההיסטוריה של *{prov_short(name)}* בכונן Y התמלאה ({quota:.0f}GB): "
+                                    f"הוסרו הימים הישנים ביותר {days[0]}–{days[-1]} ({len(days)} ימים).")
+
+
+def history_summaries_job():
+    """Daily (5.3): yesterday's summaries of summaries per AI on Y, and the bridge-wide table of contents by topic."""
+    import history
+    base = CFG.get("history_dir") or history.DEFAULT_ROOT
+    try:
+        files = history.daily_summaries(base=base)
+        log("history summaries written:", len(files))
+    except Exception as e:
+        log("history summaries failed", e)
+
+
+def direct_once(prompt, timeout=120):
+    """Owner 22.11: one plain request (no tools, no session) to a provider of the bridge's own direct path that answered lately —
+    for the bridge's own small AI jobs (the morning summary). Never Claude Code. None when none answered."""
+    import bridge_direct as bd
+    for n in [x for x in provider_order() if x != "auto"]:
+        p = providers().get(n) or {}
+        if not p.get("upstream") or p.get("disabled") or not provider_ready(n) or not answered_lately(n):
+            continue
+        try:
+            out = bd._post(n, p, bd.keys_for(p, ""), {"model": last_good_model(n, p) or p.get("model"),
+                           "messages": [{"role": "user", "content": prompt}]}, timeout)
+            t = (((out.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+            if t:
+                log("direct_once answered by", n)
+                return t
+        except Exception as e:
+            log("direct_once", n, "failed:", str(e)[:160])
+    return None
 
 
 def health_report(days=7):
@@ -13967,11 +15449,14 @@ def scheduler():
                          (CFG.get("signin_check_time", "09:30"), "signin_check", signin_check),
                          (CFG.get("day_sync_time", "23:15"), "day_sync", day_sync),
                          (CFG.get("auto_release_time", "23:30"), "auto_release", auto_release),
+                         (CFG.get("nas_backup_check_time", "08:05"), "nas_backup_check", nas_backup_check),
+                         (CFG.get("history_quota_time", "03:40"), "history_quota", history_quota_check),
+                         (CFG.get("history_summaries_time", "03:50"), "history_summaries", history_summaries_job),
+                         (CFG.get("owner_prompt_reminder_time", "09:00"), "owner_prompt_reminder", owner_prompt_reminder),
                          (CFG.get("auto_update_time", "23:50"), "auto_update", auto_update),
                          (CFG.get("monthly_jobs_time", "02:00"), "monthly_jobs", monthly_jobs),
                          (CFG.get("health_report_time", "08:00"), "weekly_health", weekly_health),
-                         (CFG.get("engine_probe_time", "06:00"), "engine_response_probe", daily_engine_probe),
-                         (CFG.get("engine_probe_time_pm", "18:00"), "engine_response_probe_pm", daily_engine_probe)]
+                         (CFG.get("engine_probe_time", "06:00"), "engine_response_probe", daily_engine_probe)]  # owner 22.11: once a day, 06:00 (the 18:00 run removed)
                 # owner 11.11: the PC slept in the middle of the 03:00 backup and the day was already marked: retry
                 # until it really finished today (backup_done), at most every 30 minutes
                 if (now.strftime("%H:%M") >= CFG["backup_time"] and (kv_get("backup_done") or "")[:10] != today
@@ -13992,6 +15477,9 @@ def scheduler():
                     if CFG.get("once_jobs"):
                         slow.put(once_jobs)
                     slow.put(sync_all_group_names)
+                    if dt.datetime.now().minute % 5 == 0:
+                        slow.put(queue_keeper)  # owner 21.11 19:45: nothing stays stuck in the queue
+                    slow.put(lambda: refresh_checks_in_background() if time.time() - min([t for t, _ in CHECK_CACHE.values()] or [0]) > CHECK_STALE_SEC else None)  # owner 21.11: the /ספק list is shown from kept checks
                     work.put(transcribe_backfill_check)
                 # owner 11.11: the phone's data folder once a day (tools/phone_sync.py); the phone is not always
                 # reachable or on Wi-Fi, so it is tried every hour until a full sync succeeded today
@@ -14082,6 +15570,8 @@ if __name__ == "__main__":
     threading.Thread(target=report_restart, daemon=True).start()
     threading.Thread(target=report_auto_update, daemon=True).start()
     threading.Thread(target=lambda: (wait_bridge(300), report_watchdog_notice()), daemon=True).start()  # owner 18.11 23:58
+    threading.Thread(target=fault_digest_loop, daemon=True, name="fault-digest").start()  # owner 22.11: faults to the log group hourly
+    threading.Thread(target=db_lock_watch, daemon=True, name="db-lock-watch").start()  # owner 23.11: who holds agent.db
     try:
         cut = mark_interrupted()  # synchronous, before the dispatcher can mark anything 'running'
         if cut:
@@ -14112,6 +15602,14 @@ if __name__ == "__main__":
         _px = _ilu.module_from_spec(_spec)
         _spec.loader.exec_module(_px)
         log("oai proxy", "started" if _px.start_in_thread() else "port taken (another copy serves)")
+        try:  # owner 21.11: a folder and a toolbox for every provider, the shared toolbox and INDEX.md (providers 1 and 12 keep agent/home)
+            import bridge_direct as _bd
+            _names = [n for n in provider_order() if n != "auto"]
+            _bd.remember_providers(_names)
+            _made = _bd.ensure_folders(_names)
+            log("provider folders", ("created " + str(len(_made))) if _made else "ready")
+        except Exception as e:
+            log("provider folders failed", e)
         if engine_ready("qwen"):
             log("qwen settings", "updated" if ensure_qwen_settings() else "up to date")
             _w = ensure_cli_mcp()

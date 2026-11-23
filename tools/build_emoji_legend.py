@@ -26,8 +26,8 @@ for ph, (emos, cat, pr) in ei.PHRASES.items():
 # lookup deliberately filters generic words, so 121 otherwise valid emoji had
 # no entry in the old legend. Direct descriptions make those emoji discoverable
 # without weakening the filters used by 🔥 matching.
-for source in (os.path.join(os.environ.get("TEMP", "."), "cldr", "he.json"),
-               os.path.join(os.environ.get("TEMP", "."), "cldr", "he_der.json")):
+for source in (os.path.join(ROOT, "agent", "unicode_data", "he.json"),
+               os.path.join(ROOT, "agent", "unicode_data", "he_der.json")):
     if not os.path.exists(source):
         continue
     for emo, ann in load_cldr(source).items():
@@ -40,6 +40,17 @@ for source in (os.path.join(os.environ.get("TEMP", "."), "cldr", "he.json"),
         for word in words:
             add(emo, word, "cldr")
 out = {e: (d["hand"] + [x for x in d["cldr"] if x not in d["hand"]]) for e, d in leg.items()}
+uni = json.load(open(os.path.join(ROOT, "agent", "emoji_unicode.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "agent", "emoji_unicode.json")) else {}
+_k = {}
+for e in sorted(out, key=lambda x: "️" in x):  # a key with FE0F wins (where the hand words live)
+    _k[e.replace("️", "")] = e
+for e, u in uni.items():  # owner 22.11 12:16: Unicode+CLDR layer appended AFTER the hand words: official name, English keywords, Hebrew subgroup
+    key = _k.get(e.replace("️", ""), e)
+    cur = out.setdefault(key, [])
+    for w in [u["name"]] + u["en"] + [u["he_group"]] + u["he"]:
+        if w and w not in cur and w not in ei._EN_GENERIC:
+            cur.append(w)
+ei.merge_extra(out, ei._load_extra_contexts())  # owner 22.11: contexts from emoji_contexts_extra.json
 with open(os.path.join(ROOT, "agent", "emoji_legend.json"), "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=0)
 with open(os.path.join(ROOT, "agent", "emoji_legend.md"), "w", encoding="utf-8") as f:
