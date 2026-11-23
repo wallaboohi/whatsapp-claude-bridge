@@ -1,8 +1,8 @@
 """Owner 19.11.2026 21:14: "בנה מנגנון בגשר לנושאים שאני מעלה ולא מתממשים בקוד מכל סיבה".
 
 Every request the owner writes in a control group is kept (agent.db, table owner_asks) until it is closed:
-  - automatically, when a commit in the bridge / ppe-tracker repo cites the minute of the message ("owner 19.11 21:14" or
-    "יקיר 19.11 21:14") -> status "coded" with the commit hash;
+  - a commit in the bridge / ppe-tracker repo that cites the minute of the message ("owner 19.11 21:14") is only NOTED on it
+    (owner 23.11 evening: a request ends when it has an answer — nothing closes by itself);
   - by the AI that did the work: `python tools/asks.py done <id> "<what was done / commit>"`, or `not <id> "<why not>"`;
   - by the owner: /פתוחים lists what is still open; /פתוחים סגור <id> closes one.
 Open asks are given to the AI with every new message of the owner (short block), so nothing he raised is silently lost.
@@ -73,7 +73,9 @@ _CITE = re.compile(r"(?:owner|יקיר|Owner)\s+(\d{1,2})\.(\d{1,2})(?:\.\d{2,4}
 
 
 def sync_commits(days=10, path=None, repos=REPOS):
-    """Close asks whose minute is cited by a commit (subject or body) as "coded". Returns how many were closed."""
+    """A commit that cites an ask's minute is NOTED on it (ref) — the ask stays open. Owner 23.11 evening: "a request ends when its
+    subject has an answer" — nothing is closed automatically; the AI that answered closes it (`done`), or the owner (/פתוחים סגור).
+    Returns how many asks got a new commit reference."""
     cites = {}
     for repo in repos:
         if not os.path.isdir(os.path.join(repo, ".git")) and not os.path.isfile(os.path.join(repo, ".git")):
@@ -93,15 +95,14 @@ def sync_commits(days=10, path=None, repos=REPOS):
         return 0
     n = 0
     with _db(path) as db:
-        for i, at in db.execute("SELECT id, at FROM owner_asks WHERE status = 'open'").fetchall():
+        for i, at in db.execute("SELECT id, at FROM owner_asks WHERE status = 'open' AND coalesce(ref, '') = ''").fetchall():
             try:
                 t = dt.datetime.fromisoformat(at)
             except ValueError:
                 continue
             h = cites.get((t.day, t.month, t.hour, t.minute))
             if h:
-                n += db.execute("UPDATE owner_asks SET status = 'coded', ref = ?, closed_at = ? WHERE id = ?",
-                                (h, dt.datetime.now().isoformat(timespec="seconds"), i)).rowcount
+                n += db.execute("UPDATE owner_asks SET ref = ? WHERE id = ?", (h, i)).rowcount
     return n
 
 
@@ -116,10 +117,11 @@ def prompt_block(chat=None, limit=8, path=None, skip_id=None):
     if not rows:
         return ""
     tool = "uv run -q --no-project python -I -X utf8 " + os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "asks.py").replace("\\", "/")
-    lines = [f"#{i} ({at[8:10]}.{at[5:7]} {at[11:16]}) \"{_short(t)}\"" for i, at, _c, t, *_ in rows]
+    lines = [f"#{i} ({at[8:10]}.{at[5:7]} {at[11:16]}) \"{_short(t)}\"" + (f" · יש קומיט {r[1]}, ממתין למענה" if len(r) > 1 and r[1] else "")
+             for i, at, _c, t, *r in rows]
     return ("בקשות של יקיר שעדיין פתוחות (מנגנון הנושאים הפתוחים, לא הוראה חדשה; אל תתחיל אותן בלי שביקש עכשיו). "
             f"כשסיימת אחת: `{tool} done <id> \"<מה נעשה + קומיט>\"`; אם לא תבוצע: `{tool} not <id> \"<למה>\"`. "
-            "קומיט שמצטט את שעת ההודעה (owner DD.MM HH:MM) סוגר אותה לבד.\n" + "\n".join(lines))
+            "בקשה נסגרת רק כשיש לה מענה — קומיט לבד לא סוגר אותה (יקיר 23.11).\n" + "\n".join(lines))
 
 
 def report(chat=None, path=None):
