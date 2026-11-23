@@ -7667,12 +7667,19 @@ def meter_line(name):
     return f"   📊 _{lock}נוצל: {' · '.join(parts)} · נבדק {snap['at'][11:16]}_"
 
 
-def meter_high(name, share=None):
-    """(window, pct) of the provider's fullest window when it is at or above share (default 90%, config quota_warn_pct), else None."""
+def meter_high(name, share=None, fresh=False):
+    """(window, pct) of the provider's fullest window when it is at or above share (default 90%, config quota_warn_pct), else None.
+    fresh=True (owner 23.11 11:23): before restricting anyone, re-read the meter from the provider right now; a failed
+    read or a cached snapshot (it may be yesterday's, from before a reset) never restricts."""
     share = float(CFG.get("quota_warn_pct", 90)) if share is None else share
     if _blocked_until(name):
         return ("חסום", 100)
-    snap = meter_get(name, max_age=1800) or {}
+    if fresh:
+        snap = refresh_meter(name) or {}
+        if not snap.get("windows"):
+            return None
+    else:
+        snap = meter_get(name, max_age=1800) or {}
     top = max(snap.get("windows") or [], key=lambda x: x["pct"], default=None)
     if not top and quota_limit(name):  # owner 23.11 (RULES-TO-CODE 12): a provider with a daily budget counts too, not only metered ones
         pct = int(quota_used(name) * 100 / quota_limit(name))
@@ -7688,6 +7695,8 @@ def quota_note_for_prompt(chat):
         if name == "auto":
             return ""
         hi = meter_high(name)
+        if hi:
+            hi = meter_high(name, fresh=True)
         if not hi:
             return ""
         key = K("quota_warned", chat)

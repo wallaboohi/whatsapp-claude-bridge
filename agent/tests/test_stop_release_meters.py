@@ -132,7 +132,10 @@ def test_meters_line_and_the_90_percent_rule(agent, monkeypatch):
     sent = []
     monkeypatch.setattr(mod, "reply", lambda text, quoted=None: sent.append(text))
     monkeypatch.setattr(mod, "active_provider", lambda chat=None: ("codex_work", None))
+    reads = []
+    monkeypatch.setattr(mod, "refresh_meter", lambda n: reads.append(n) or json.loads(mod.kv_get("meter:" + n)))
     note = mod.quota_note_for_prompt("1203630004@g.us")
+    assert reads == ["codex_work"], "a fresh read from the provider happens before restricting"
     assert "93%" in note and "אל תתחיל עבודה גדולה" in note
     assert sent and "93%" in sent[0] and "עבודה גדולה" in sent[0]
     mod.quota_note_for_prompt("1203630004@g.us")
