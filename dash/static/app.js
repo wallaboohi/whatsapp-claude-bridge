@@ -1370,7 +1370,11 @@ function renderAuto(full) {
     pane.innerHTML = `<div class="au-top">
         <span class="au-count"><b>${items.length}</b> ${L("אוטומציות", "automations")} · ${nOn} ${L("פעילות", "on")} · ${items.length - nOn} ${L("כבויות", "off")}</span>
         <span class="au-filters" role="group" aria-label="${L("סינון", "Filter")}">${[["all", L("הכול", "All")], ...groups.map(g => [g, g])].map(([k, t]) => `<button type="button" class="btn small${auFilter === k ? " primary" : ""}" data-aufilter="${esc(k)}">${esc(t)}</button>`).join("")}</span>
-        <button type="button" class="btn small" id="auRefresh">⟳ ${L("רענן", "Refresh")}</button></div>
+        <button type="button" class="btn small" id="auRefresh">⟳ ${L("רענן", "Refresh")}</button>
+        <button type="button" class="btn small primary" id="auEditor">🛠️ ${L("עורך בתצוגת ווצאפ", "Editor with WhatsApp view")}</button></div>
+      <div class="au-editor" id="auEditorBox" hidden><div class="au-editor-bar"><span>🛠️ ${L("עורך האוטומציות — כל נוסח, שעה ופרט, בתצוגת ווצאפ", "Automation editor — every text, hour and detail, in WhatsApp's view")}</span>
+        <a class="btn small" id="auEditorWin" target="_blank" rel="noopener">↗ ${L("בחלון נפרד", "Own window")}</a><button type="button" class="btn small" id="auEditorClose">✕</button></div>
+        <iframe id="auEditorFrame" title="${L("עורך האוטומציות", "Automation editor")}"></iframe></div>
       <div class="au-restart" id="auRestart" hidden></div>
       <p class="note tight help">${L("שינוי טקסטים ושעות של מקטע D ושל תזכורת הרכש נכנס לתוקף מיד (התוספים קוראים את הקובץ בכל ריצה). פרמטר או מתג עם ↻ נכנס לתוקף רק אחרי הפעלה מחדש של הסוכן. לפני כל שמירה נשמר עותק ‎.bak-ui של הקובץ.", "Segment D texts/times and the procurement reminder apply at once. Parameters or switches marked ↻ apply after an agent restart. A .bak-ui copy is kept before every save.")}</p>
       <div class="au-list"></div>`;
@@ -1426,6 +1430,18 @@ function auRestartNote(j) { if (j && j.restart) setTimeout(() => toast(L("נכנ
     const b = e.target.closest("button, input[data-autog]"); if (!b) return;
     if (b.dataset.aufilter) { auFilter = b.dataset.aufilter; renderAuto(true); return; }
     if (b.id === "auRefresh") { loadAuto(false); return; }
+    if (b.id === "auEditor") {  // owner 24.11: the automation editor (ppe-tracker/automation_editor.py), inside the dashboard
+      b.disabled = true;
+      try {
+        const j = await post({ do: "editor_open" });
+        if (j.error) { toast(j.error); return; }
+        const box = $("auEditorBox"); box.hidden = false;
+        $("auEditorFrame").src = j.url; $("auEditorWin").href = j.url;
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (er) { toast(L("פתיחת העורך נכשלה", "Opening the editor failed")); } finally { b.disabled = false; }
+      return;
+    }
+    if (b.id === "auEditorClose") { $("auEditorBox").hidden = true; $("auEditorFrame").src = "about:blank"; return; }
     if (b.id === "auRestartBtn") {
       if (!confirm(L("להפעיל את הסוכן מחדש עכשיו? הוא עולה תוך כחצי דקה ומודיע בקבוצה.", "Restart the agent now? Back in about 30 seconds."))) return;
       const j = await post({ do: "auto_restart" });

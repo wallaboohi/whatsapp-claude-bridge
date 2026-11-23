@@ -2094,10 +2094,39 @@ def _au_write(fkey, changes, why):
                  f"{', '.join(changes)} (backup {os.path.basename(f)}.bak-ui)\n")
 
 
+EDITOR_PORT = 8796
+
+
+def editor_open(tab=""):
+    """Owner 24.11: every automation in the editor with WhatsApp's view, connected to the dashboard — the editor (ppe-tracker/
+    automation_editor.py) is started when it is not listening yet, and the dashboard shows it inside the automations page."""
+    import socket
+    url = f"http://127.0.0.1:{EDITOR_PORT}/" + (f"?a={tab}" if tab else "")
+    with socket.socket() as s:
+        s.settimeout(0.5)
+        up = s.connect_ex(("127.0.0.1", EDITOR_PORT)) == 0
+    if not up:
+        path = os.path.join(_au_plugin_dir(), "automation_editor.py")
+        if not os.path.exists(path):
+            return {"error": "עורך האוטומציות לא נמצא: " + path.replace(os.sep, "/")}
+        subprocess.Popen([sys.executable, "-X", "utf8", path, "--no-open"], cwd=os.path.dirname(path), stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        for _ in range(20):
+            time.sleep(0.25)
+            with socket.socket() as s:
+                s.settimeout(0.5)
+                if s.connect_ex(("127.0.0.1", EDITOR_PORT)) == 0:
+                    up = True
+                    break
+    return {"ok": up, "url": url, "started": True} if up else {"error": "העורך לא עלה (פורט 8796)"}
+
+
 def automation_action(a):
     kind = a.get("do")
     if kind == "automations":
         return automations_view()
+    if kind == "editor_open":
+        return editor_open(str(a.get("tab") or ""))
     if kind == "auto_restart":
         names_ = [AU_BY_ID[k]["name"] for k in _au_pending] or ["הגדרות אוטומציות"]
         open(os.path.join(ROOT, "agent", "restart.request"), "w", encoding="utf-8").write(
@@ -2167,7 +2196,7 @@ def automation_action(a):
 def action(a):
     kind = a.get("do")
     p = paths()
-    if kind in ("automations", "auto_toggle", "auto_save", "auto_restart"):
+    if kind in ("automations", "auto_toggle", "auto_save", "auto_restart", "editor_open"):
         return automation_action(a)
     if kind == "provider_set":  # legend: the bridge's provider (+ model); only a reachable one
         name = a.get("provider") or ""

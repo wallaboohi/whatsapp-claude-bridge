@@ -297,3 +297,28 @@ def test_a_group_id_in_a_settings_path_stays_whole(dash):
     assert doc == {"120363431750792742@g.us": {"automations": ["segment_d"]}}
     assert srv._au_dig(doc, "120363431750792742@g.us.automations") == (True, ["segment_d"])
     assert srv._au_keys("lunch.notify_after_send.approved") == ["lunch", "notify_after_send", "approved"]
+
+
+def test_the_dashboard_opens_the_automation_editor(dash, monkeypatch):
+    """Owner 24.11: every automation in the editor with WhatsApp's view, connected to the dashboard — started when not running."""
+    dash, tmp_path = dash
+    started, state = [], {"up": False}
+    plug = tmp_path / "ppe"
+    plug.mkdir()
+    (plug / "automation_editor.py").write_text("", encoding="utf-8")
+    monkeypatch.setattr(dash, "_au_plugin_dir", lambda: str(plug))
+
+    class Sock:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def settimeout(self, t): pass
+        def connect_ex(self, addr): return 0 if state["up"] else 1
+
+    import socket as _s
+    monkeypatch.setattr(_s, "socket", lambda *a, **k: Sock())
+    monkeypatch.setattr(dash.subprocess, "Popen", lambda *a, **k: started.append(a[0]) or state.update(up=True))
+    monkeypatch.setattr(dash.time, "sleep", lambda s: None)
+    got = dash.action({"do": "editor_open", "tab": "weather"})
+    assert got["ok"] and got["url"].endswith("?a=weather") and started and started[0][-2].endswith("automation_editor.py")
+    started.clear()
+    assert dash.action({"do": "editor_open"})["ok"] and not started, "already running: not started twice"
