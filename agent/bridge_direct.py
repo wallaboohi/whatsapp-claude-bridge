@@ -465,9 +465,9 @@ BRIDGE_TOOLS = {
                      "no words = its sections.", _schema({"q": S})),
     "index_search": (tool_index_search, "The tables of contents by kind — tools (how to do something), code (where something is "
                      "implemented or kept), groups (each group's purpose, rules, automations, data folders), personal (the owner, "
-                     "people, preferences, memory), capabilities (the legend: what the bridge can do). Give the kind and a few words; "
+                     "people, preferences, memory), capabilities (the legend: what the bridge can do), now (what runs now: automations and their hours, the owner's open requests by group, the provider of every group). Give the kind and a few words; "
                      "no words = its sections. Open one kind, then only the file it points to.",
-                     _schema({"kind": {"type": "string", "enum": ["tools", "code", "groups", "personal", "capabilities"]}, "q": S}, ["kind"])),
+                     _schema({"kind": {"type": "string", "enum": ["tools", "code", "groups", "personal", "capabilities", "now"]}, "q": S}, ["kind"])),
     "recent_messages": (tool_recent_messages, "This conversation's earlier messages: the 15 before the ones in your context (the 30-message "
                         "pool); older ones are in history_search.", _schema({"skip": {"type": "integer"}, "count": {"type": "integer"}})),
     "history_search": (tool_history_search, "Your long-term memory (drive Y): every message of the owner and every answer of yours, "

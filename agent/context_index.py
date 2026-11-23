@@ -25,6 +25,7 @@ KINDS = {
     "groups": ("מידע קבוצות", "כל קבוצה: מטרה, כללים, תקציר, אוטומציות ותיקיות התוסף — מה קורה בקבוצה ומאיפה הנתונים שלה"),
     "personal": ("מידע אישי", "יקיר, אנשים וכינויים, העדפות, מילון, זיכרון ארוך — מי זה ומה יקיר ביקש"),
     "capabilities": ("מקרא יכולות", "מה הגשר יודע לעשות ובאיזה כלי, המנגנונים, האוטומציות, הפקודות ומה נוסף לאחרונה — לפני 'אין לי גישה'"),
+    "now": ("מה רץ עכשיו", "האוטומציות ושעותיהן, הבקשות הפתוחות של יקיר לפי קבוצה, הספק בכל קבוצה והסנכרון האחרון"),
 }
 MAX_AGE = 3600
 
@@ -278,6 +279,9 @@ def build_groups(a, bd):
         if g.get("guest"):
             L.append(f"- קבוצת אורח · תיקיית האורח: {_fwd(g.get('home') or '')}")
         L.append(f"- ההודעות שלה: bridge_call list_messages {{\"chat_jid\": \"{jid}\"}} · ישנות: bridge_call history_search")
+        n = len(_open_asks().get(jid, []))
+        if n:  # owner 23.11 (8.9): a request without an answer sits in its group's branch
+            L.append(f"- בקשות פתוחות של יקיר בקבוצה: {n} — bridge_call index_search {{\"kind\": \"now\", \"q\": \"{g['name']}\"}}")
         L.append("")
     L += ["## כל שאר הקבוצות בווצאפ", "- רשימה: bridge_call list_chats · חברים ותיאור: bridge_call group_info", ""]
     for d in plug:
@@ -324,7 +328,92 @@ def build_personal(a, bd):
     return L
 
 
-BUILDERS = {"tools": build_tools, "code": build_code, "groups": build_groups, "personal": build_personal, "capabilities": build_capabilities}
+def _open_asks():
+    """{chat: [(id, at, text)]} of the owner's requests still without an answer (agent/asks.py)."""
+    try:
+        import asks
+        out = {}
+        for i, at, chat, text, *_ in asks.open_asks(days=30):
+            out.setdefault(chat, []).append((i, at, text))
+        return out
+    except Exception:
+        return {}
+
+
+def _plugin_settings(plug):
+    """The segment plugin's settings as it runs them (its defaults merged with segment_d.json); {} when not loadable."""
+    import importlib.util
+    for d in plug:
+        f = os.path.join(d, "segment_d_auto.py")
+        if not os.path.exists(f):
+            continue
+        try:
+            spec = importlib.util.spec_from_file_location("segd_index_view", f)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            return m.settings()
+        except Exception:
+            try:
+                return json.load(open(os.path.join(d, "segment_d.json"), encoding="utf-8"))
+            except (OSError, ValueError):
+                return {}
+    return {}
+
+
+DAYS_HE = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון"]
+
+
+def build_now(a, bd):
+    """Owner 23.11 evening (8.8, the tree: the bridge -> WHAT RUNS NOW -> the owner -> the groups -> each group): the automations and
+    their hours, the owner's open requests by group, the provider of every group, the last sync. Rebuilt with every context."""
+    L = _head("now")
+    plug = _plugin_dirs(a)
+    s = _plugin_settings(plug)
+    g = lambda path, dflt="": (lambda d: d if d not in (None, "") else dflt)(
+        __import__("functools").reduce(lambda x, k: x.get(k) if isinstance(x, dict) else None, path.split("."), s))
+    if s:
+        on = lambda k: "פעיל" if g(k + ".enabled", False) or g(k + ".active", False) else "כבוי"
+        wd = lambda k: DAYS_HE[int(g(k, 2))] if str(g(k, "")).isdigit() else "?"
+        L += ["## אוטומציות מקטע D — מתי רצות (מהקובץ החי; עריכה: עורך האוטומציות)",
+              f"- הזמנת האוכל ({on('lunch')}): תזכורת {g('lunch.reminder.at')} (ראשון {g('lunch.reminder.at_sun')}) · בדיקה {g('lunch.check_minutes_before')} דק׳ לפני · "
+              f"שליחה לציפורה {g('lunch.send')} (ראשון {g('lunch.send_sun')}) · עדכון תיאור {g('lunch.date_update')}",
+              f"- תזכורות נוכחות ({on('attendance')}): " + " · ".join(f"{k} {v}" for k, v in (g('attendance.times', {}) or {}).items()),
+              f"- הדוח היומי ({on('report')}): למנהל האתר {g('report.manager_time', '09:30')}",
+              f"- מזג אוויר ({on('weather')}): {g('weather.at', '05:55')} — " + ", ".join(t.get("name", "") for t in (g('weather.targets', []) or [])),
+              f"- רכז הלינה ({on('rooms')}): סקר {wd('rooms.poll_weekday')} {g('rooms.poll_time')} · טופס לרכז {wd('rooms.coord_weekday')} {g('rooms.coord_time')} · "
+              f"תזכורות {g('rooms.reminder_time')} · מסירת חדר {g('rooms.exit_time')}"
+              + (f" · ביקורת יקיר {g('rooms.owner_inspection.time')}" if g('rooms.owner_inspection.enabled', False) else ""), ""]
+    try:
+        groups = a.load_groups()
+    except Exception:
+        groups = {}
+    name = lambda j: (groups.get(j) or {}).get("name") or j
+    asks_by = _open_asks()
+    L.append("## בקשות פתוחות של יקיר (ממתינות למענה; סגירה: tools/asks.py done <id>)")
+    for chat, rows in asks_by.items():
+        for i, at, text in rows[-12:]:
+            L.append(f"- {name(chat)} · #{i} ({at[8:10]}.{at[5:7]} {at[11:16]}): {' '.join(str(text).split())[:180]}")
+    if not asks_by:
+        L.append("- אין")
+    L.append("")
+    try:
+        L.append("## הספק בכל קבוצה עכשיו")
+        for j, gg in groups.items():
+            if isinstance(gg, dict) and gg.get("name") and str(j).endswith("@g.us"):
+                L.append(f"- {gg['name']}: {a.active_provider(j)[0]}")
+        L.append("")
+    except Exception:
+        pass
+    try:
+        tail = [l for l in open(os.path.join(HOME, "SYNC-LOG.md"), encoding="utf-8").read().splitlines() if l.startswith(("-", "|", "*"))][-3:]
+        L += ["## הסנכרון האחרון בין המחשבים (agent/home/SYNC-LOG.md)"] + [f"- {l.lstrip('-*| ').strip()[:200]}" for l in tail] + [""]
+    except OSError:
+        pass
+    return L
+
+
+BUILDERS = {"tools": build_tools, "code": build_code, "groups": build_groups, "personal": build_personal, "capabilities": build_capabilities,
+            "now": build_now}
 
 
 def _sources(a):
@@ -343,7 +432,8 @@ def build(a, bd, force=False):
     newest = max([os.path.getmtime(p) for p in _sources(a)] or [0])
     for kind, fn in BUILDERS.items():
         p = path(kind)
-        if not force and os.path.exists(p) and time.time() - os.path.getmtime(p) < MAX_AGE and os.path.getmtime(p) >= newest:
+        age = 300 if kind == "now" else MAX_AGE  # "what runs now" changes with every request and every switch: 5 minutes
+        if not force and os.path.exists(p) and time.time() - os.path.getmtime(p) < age and os.path.getmtime(p) >= newest:
             continue
         try:
             text = "\n".join(fn(a, bd)).rstrip() + "\n"
@@ -410,7 +500,9 @@ def map_text(owner, handoff_rel, toolbox_rel, memory_rel):
         "• למעלה כבר יש תקציר הסשן וההודעות האחרונות. הודעה שלא צריכה יותר מזה — ענה מיד, בלי כלים.",
         "• צריך מידע? בחר את הסוג שמתאים להודעה, חפש בו במילה, ופתח רק את מה שנמצא. אל תפתח כמה תוכני עניינים יחד ואל תקרא קבצים שלמים בלי צורך.",
         "תוכני עניינים לפי סוג — bridge_call index_search {\"kind\": \"<סוג>\", \"q\": \"<מילים>\"} (בלי q: רשימת הפרקים):"]
-    L += [f"• {k} — {he}: {what}" for k, (he, what) in KINDS.items()]
+    tree = ("capabilities", "tools", "now", "personal", "groups", "code")  # owner 23.11 (8.8): the bridge -> what runs now -> the owner -> the groups
+    L += ["• העץ (מלמעלה למטה): הגשר (מה אפשר ואיך) ← מה רץ עכשיו ← יקיר ← הקבוצות ← כל קבוצה; תוכן עניינים מפנה לתוכן עניינים."]
+    L += [f"• {k} — {KINDS[k][0]}: {KINDS[k][1]}" for k in tree if k in KINDS]
     L += [caps_map_line()]
     L += ["• כללים: bridge_rules (בלי מספר = תוכן העניינים; עם מספר = הכלל המלא)",
           "• הודעות קודמות בשיחה: bridge_call recent_messages · ישנות יותר: bridge_call history_search",

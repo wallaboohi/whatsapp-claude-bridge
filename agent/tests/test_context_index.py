@@ -73,6 +73,24 @@ def test_the_legend_of_capabilities_is_a_tool_with_mechanisms_automations_and_re
     assert "מקרא יכולות ככלי" in bd.tool_capabilities("מקרא")
 
 
+def test_what_runs_now_layer_with_open_requests_in_their_group_branch(agent, monkeypatch, tmp_path):
+    """Owner 23.11 (8.8 the tree; 8.9 a request without an answer sits in its group's branch)."""
+    mod, _ = agent
+    bd, ci = _typed(mod, monkeypatch, tmp_path)
+    g = "120363431750792742@g.us"
+    open(mod.GROUPS_FILE, "w", encoding="utf-8").write(json.dumps({g: {"name": "אוטומציה 4M-D"}}))
+    monkeypatch.setattr(ci, "_open_asks", lambda: {g: [(485, "2026-11-23 21:20:00", "תוסיף מנהל לוגיסטי זה אני")]})
+    monkeypatch.setattr(ci, "_plugin_settings", lambda plug: {"weather": {"enabled": True, "at": "05:55", "targets": [{"name": "מקטע D"}]},
+                                                             "rooms": {"active": True, "poll_weekday": 2, "poll_time": "07:55"}})
+    ci.build(mod, bd, force=True)
+    now = ci.search("now", "מנהל לוגיסטי")
+    assert "#485" in now and "אוטומציה 4M-D" in now
+    assert "סקר רביעי 07:55" in ci.search("now", "רכז הלינה")
+    assert "בקשות פתוחות של יקיר בקבוצה: 1" in ci.search("groups", "בקשות פתוחות")
+    short = mod.bridge_map_text("groq", mod.PRIMARY)
+    assert "מה רץ עכשיו" in short and short.index("• capabilities —") < short.index("• now —") < short.index("• personal —") < short.index("• groups —")
+
+
 def test_our_rename_goes_into_groups_json_at_once(agent):
     """Owner 23.11 22:30: WhatsApp renamed at 21:35:18, groups.json (the AI's context) followed only at 21:36:09."""
     mod, _ = agent
@@ -124,4 +142,4 @@ def test_index_search_is_a_bridge_tool():
     import bridge_direct as bd
     assert "index_search" in bd.BRIDGE_TOOLS
     import context_index as ci
-    assert bd.BRIDGE_TOOLS["index_search"][2]["properties"]["kind"]["enum"] == list(ci.KINDS) == ["tools", "code", "groups", "personal", "capabilities"]
+    assert bd.BRIDGE_TOOLS["index_search"][2]["properties"]["kind"]["enum"] == list(ci.KINDS) == ["tools", "code", "groups", "personal", "capabilities", "now"]
