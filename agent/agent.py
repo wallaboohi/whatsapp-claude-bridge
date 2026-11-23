@@ -19,6 +19,7 @@ import importlib.util
 import wa_format  # WhatsApp formatting tools (owner 17.11)
 import emoji_icons  # 🔥 = emoji icons in the owner's own message (owner 18.11)
 import asks  # owner 19.11 21:14: what the owner raised and is not yet in the code
+import owner_texts  # owner 24.11: the owner's own wording for every text of the bridge (the automation editor)
 import glob
 import hashlib
 import json
@@ -393,7 +394,7 @@ def send(recipient, text, media=None, quoted=None, read_aloud_of=None, card_chat
     """Send through the bridge (send policy + pacing apply there). Never retried: a retry could double-send.
     read_aloud_of = the message the owner reacted 🛞 on: the bridge lets that one voice note skip the draft.
     want_id=True returns the real WhatsApp message id from /api/send (used by the status message to edit itself)."""
-    text = rtl(text)
+    text = rtl(owner_texts.apply(text))
     body = {"recipient": recipient, "message": text}
     if media:
         try:  # remember our own voice note: its echo comes back as an "owner voice message" under another id (owner 13.11)
@@ -4721,6 +4722,7 @@ def local_say(chat, role, text, files=None):
 
 def reply(text, quoted=None):
     text = unwrap_provider_event_stream(text)[0]  # owner 19.11 23:34: last guard - no raw provider events in WhatsApp, on any path
+    text = owner_texts.apply(text)  # owner 24.11: before the italics, which would split a changed text line by line
     chat = cur_chat()
     if chat == PRIMARY:
         kv_set("last_tool_msg", json.dumps({"ts": dt.datetime.now().isoformat(timespec="seconds"), "text": text.strip()[:300]}, ensure_ascii=False))
@@ -4896,6 +4898,8 @@ def phone_of(chat_jid):
 
 def notify(title, body):
     """Windows toast notification (works without WhatsApp)."""
+    # owner 24.11: the owner's wording (the automation editor); a ' would end the PowerShell string
+    title, body = (str(owner_texts.apply(x)).replace("'", "''") for x in (title, body))
     ps = ("[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null;"
           "$t=[Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
           "$x=$t.GetElementsByTagName('text');"
@@ -8668,6 +8672,7 @@ class StatusMsg:
 
     def _edit_payload(self, status_text):
         """Append the status to the owner's message, preserving right-to-left marks on the added lines."""
+        status_text = owner_texts.apply(status_text)
         if not self.source_content:
             return rtl(status_text)
         prefix = CFG["reply_prefix"]
@@ -14672,7 +14677,7 @@ def push_send_due(now=None):
             newest = oldest = 0
         if now - newest < gather and now - oldest < gather * 3:
             continue  # more may come right now: wait a little and send them together
-        texts = [t for _, t, _ in items]
+        texts = [owner_texts.apply(t) for _, t, _ in items]
         # owner 10.11: an event without an end stays "ongoing" on the phone and keeps notifying — end it a minute later
         body = {"jid": chat, "kind": "event", "start": int(time.time()) + 5, "end": int(time.time()) + 65}
         if len(texts) == 1:
