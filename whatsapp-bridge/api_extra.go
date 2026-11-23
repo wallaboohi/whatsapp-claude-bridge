@@ -158,7 +158,8 @@ func registerExtraAPI(client *whatsmeow.Client) {
 	// {"jid":"...@g.us"} — live group name from WhatsApp; also heals the stored chat name if it drifted (agent's daily check)
 	http.HandleFunc("/api/group_info", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
-			JID string `json:"jid"`
+			JID   string `json:"jid"`
+			About bool   `json:"about"` // also each member's WhatsApp "about" text (often the person's name)
 		}
 		if r.Method != http.MethodPost || json.NewDecoder(r.Body).Decode(&req) != nil {
 			http.Error(w, "POST json", http.StatusBadRequest)
@@ -180,6 +181,31 @@ func registerExtraAPI(client *whatsmeow.Client) {
 			res["name"] = info.Name
 			res["description"] = info.Topic
 			res["members"] = len(info.Participants)
+			// owner 23.11 09:42: who is in the group (phone, LID, admin) so names/nicknames can be checked for every member
+			parts := make([]map[string]any, 0, len(info.Participants))
+			for _, p := range info.Participants {
+				parts = append(parts, map[string]any{"jid": p.JID.String(), "phone": p.PhoneNumber.User, "lid": p.LID.User,
+					"admin": p.IsAdmin || p.IsSuperAdmin, "display_name": p.DisplayName})
+			}
+			if req.About && len(info.Participants) > 0 {
+				jids := make([]types.JID, 0, len(info.Participants))
+				for _, p := range info.Participants {
+					jids = append(jids, p.JID)
+				}
+				if ui, uerr := client.GetUserInfo(ctx, jids); uerr == nil {
+					for i, p := range info.Participants {
+						if u, ok := ui[p.JID]; ok {
+							parts[i]["about"] = u.Status
+							if u.VerifiedName != nil && u.VerifiedName.Details != nil {
+								parts[i]["business_name"] = u.VerifiedName.Details.GetVerifiedName()
+							}
+						}
+					}
+				} else {
+					res["about_error"] = uerr.Error()
+				}
+			}
+			res["participants"] = parts
 			res["stored_name"] = ""
 			res["healed"] = false
 			if globalStore != nil && info.Name != "" {
