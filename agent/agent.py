@@ -5664,6 +5664,7 @@ def bridge_map_text(name, chat):
              f"• תקציר הסשן: {rel(handoff_path(chat))}",
              "• תוכן עניינים נושאי של כל הגשר, מכל הבינות (להמשיך עבודה של בינה אחרת): Y:/YB-bridge-memory/_bridge/topics-index.md"]
     lines.append("• לוג תקלות מרכזי של כל הספקים והגשר (לקרוא רק כשעובדים על תקלות/תיקון; לרשום תקלה שזיהית): whatsapp-bridge/store/faults.jsonl · היסטוריה: faults_history.jsonl · כלי: uv run -q --no-project python -I -X utf8 tools/fault_log.py add|list|fix|verify")
+    lines.append("• כינויי אנשי קשר (שם איש קשר, שם בווצאפ, כינוי של יקיר): טבלת people ב-agent/agent.db · tools/people.py find <שם|טלפון|LID>; מאגר אייקונים והקשרים: tools/emoji_legend.md · מפת נתונים מלאה: agent/home/SYSTEM-MAP.md (סעיף \"מפת נתונים וקבצי עזר\")")
     if name:
         lines.append(f"• הזיכרון שלך לשיחה הזו (10 מכווצות + מה שהכלים מצאו): {rel(memory_file(name, chat))}")
         import bridge_direct as bd
