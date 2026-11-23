@@ -556,7 +556,7 @@ _PERCENT = re.compile(r"^\d[\d.]*%$")
 STOP = set("""את של על עם אל אם כי גם או אבל רק עוד כבר לא כן זה זו זאת הוא היא הם הן אני אתה את אנחנו אתם אתן מה מי איך למה מתי איפה
               יש אין כל כמה הרבה מאוד קצת אז פה שם כאן לי לך לו לה לנו לכם להם שלי שלך שלו שלה שלנו שלהם אותו אותה אותם אצל בין
               לפני אחרי תוך בלי עד מול ליד כמו אחד אחת שתי שני שלוש ארבע חמש
-              קרה קרו קורה קורים קרתה""".split())  # owner 19.11: "קרה" = happened, not cold (it got a 🧊)
+              קרה קרו קורה קורים קרתה האם""".split())  # owner 19.11: "קרה" = happened, not cold (it got a 🧊)
 
 
 def is_emoji(s):
@@ -687,6 +687,31 @@ def _bold_pick(text, toks, hits, nwords):
     return picked
 
 
+def groups_of(emo):
+    """The context groups of one icon: {group: [words]} (empty when the icon has none)."""
+    return GROUPS.get(emo, {})
+
+
+def _ctx_rank(emojis, toks, k):
+    """Owner 23.11 16:47: re-order the candidate icons of the word at token k by how many OTHER words of the sentence appear in the
+    context groups of each icon (a word of the same sentence in the icon's situation / action / feeling group = a better fit)."""
+    if len(emojis) < 2 or not GROUPS:
+        return emojis
+    ctx = set()
+    for j, t in enumerate(toks):
+        if j != k and _LETTERS.search(t[2]):
+            ctx.update(candidates(t[2]))
+    if not ctx:
+        return emojis
+    def score(e):
+        gs = GROUPS.get(e)
+        if not gs:
+            return 0
+        return sum(1 for ws in gs.values() for w in ws if w in ctx or (" " in w and any(p in ctx for p in w.split())))
+    sc = {e: score(e) for e in emojis}
+    return tuple(sorted(emojis, key=lambda e: -sc[e]))  # stable: equal scores keep the original order
+
+
 def plan(text):
     """The table pass. Returns (tokens, picks, used, budget, bold): bold = token indexes to wrap in *...*; picks = {token index: emoji}; used = emoji already in the text or picked."""
     toks = _tokens(text)
@@ -734,7 +759,8 @@ def plan(text):
         hits = {k: hits[k] for k in keep}
     picks = {}
     for k in sorted(hits):
-        e = next((x for x in hits[k][0] if x not in used), None)
+        cand = _ctx_rank(hits[k][0], toks, k) if hits[k][1] == "legend" else hits[k][0]
+        e = next((x for x in cand if x not in used), None)
         if e:
             picks[k] = e
             used.add(e)
@@ -873,7 +899,33 @@ def merge_extra(legend, extra):
     return legend
 
 
-LEGEND = merge_extra(_load_legend(), _load_extra_contexts())  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
+GROUP_NAMES = ("מילולי", "פעולה", "רגש", "מצב", "ביטוי")
+
+
+def _load_groups():
+    """Owner 23.11 16:47: every icon has several context GROUPS (literal / action / feeling / situation / idiom) in agent/emoji_groups.json,
+    so the table pass can choose the icon by the context of the whole sentence. {icon: {group: [Hebrew words]}}"""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_groups.json"), encoding="utf-8") as f:
+            raw = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return {e: {g: he_only(ws) for g, ws in gs.items() if g in GROUP_NAMES and isinstance(ws, list)}
+            for e, gs in raw.items() if isinstance(gs, dict)}
+
+
+GROUPS = _load_groups()
+
+
+def merge_groups(legend, groups):
+    for emo, gs in groups.items():
+        cur = legend.setdefault(emo, [])
+        for ws in gs.values():
+            cur.extend(w for w in ws if w not in cur)
+    return legend
+
+
+LEGEND = merge_groups(merge_extra(_load_legend(), _load_extra_contexts()), GROUPS)  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
 
 LEGEND_MAX_ICONS = 40  # a word that "describes" more icons than this is too generic to pick one by
 
