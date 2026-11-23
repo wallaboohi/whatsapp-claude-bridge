@@ -139,6 +139,14 @@ def _fault_note(line):
         f = _faults.setdefault(k, {"n": 0, "first": line[1:20]})
         f["n"] += 1
         f["last"] = line[:300]
+        first = f["n"] == 1
+    if first:  # owner 23.11: a fault the bridge itself detected also goes to the central fault log (once per kind per digest period)
+        try:
+            sys.path.insert(0, os.path.join(ROOT, "tools"))
+            import fault_log
+            fault_log.record("הגשר (זוהה על ידי הגשר)", k, details=line[:300])
+        except Exception:
+            pass
 
 
 def fault_digest():

@@ -106,16 +106,25 @@ def cmd_verify(a):
     sys.exit("תקלה לא נמצאה")
 
 
-p = argparse.ArgumentParser()
-s = p.add_subparsers(dest="c", required=True)
-x = s.add_parser("add")
-x.add_argument("provider"); x.add_argument("error")
-x.add_argument("--details", default=""); x.add_argument("--session", default="")
-x.add_argument("--machine", default=os.environ.get("COMPUTERNAME", ""))
-x.add_argument("--network", default=""); x.add_argument("--verify", default="")
-x.set_defaults(f=cmd_add)
-x = s.add_parser("list"); x.add_argument("--all", action="store_true"); x.set_defaults(f=cmd_list)
-x = s.add_parser("fix"); x.add_argument("id", type=int); x.add_argument("note"); x.set_defaults(f=cmd_fix)
-x = s.add_parser("verify"); x.add_argument("id", type=int); x.set_defaults(f=cmd_verify)
-a = p.parse_args()
-a.f(a)
+def record(provider, error, details="", session="", machine=None, network="", verify=""):
+    """לשימוש הגשר עצמו (agent.py): רישום תקלה בלי שורת פקודה. provider = "הגשר" לתקלה שהגשר זיהה, אחרת שם הספק."""
+    from types import SimpleNamespace
+    cmd_add(SimpleNamespace(provider=provider, error=error, details=details, session=session,
+                            machine=machine if machine is not None else os.environ.get("COMPUTERNAME", ""),
+                            network=network, verify=verify))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    s = p.add_subparsers(dest="c", required=True)
+    x = s.add_parser("add")
+    x.add_argument("provider"); x.add_argument("error")
+    x.add_argument("--details", default=""); x.add_argument("--session", default="")
+    x.add_argument("--machine", default=os.environ.get("COMPUTERNAME", ""))
+    x.add_argument("--network", default=""); x.add_argument("--verify", default="")
+    x.set_defaults(f=cmd_add)
+    x = s.add_parser("list"); x.add_argument("--all", action="store_true"); x.set_defaults(f=cmd_list)
+    x = s.add_parser("fix"); x.add_argument("id", type=int); x.add_argument("note"); x.set_defaults(f=cmd_fix)
+    x = s.add_parser("verify"); x.add_argument("id", type=int); x.set_defaults(f=cmd_verify)
+    a = p.parse_args()
+    a.f(a)
