@@ -4957,6 +4957,19 @@ def transcribe(path):
         return " ".join(s.text.strip() for s in segs).strip()
 
 
+def transcribe_segments(path):
+    """Owner 24.11 (call recordings): the transcript with a time for every part, so a quote can point to its minute.
+    [{"start": s, "end": s, "text": ...}]; same model and lock as transcribe()."""
+    global _whisper
+    with _whisper_lock:
+        if _whisper is None:
+            from faster_whisper import WhisperModel
+            log("loading whisper model", CFG["whisper_model"])
+            _whisper = WhisperModel(CFG["whisper_model"], device="cpu", compute_type="int8")
+        segs, _ = _whisper.transcribe(decode_audio(path), language=CFG.get("whisper_language", "he"), vad_filter=True, beam_size=1)
+        return [{"start": round(s.start, 1), "end": round(s.end, 1), "text": s.text.strip()} for s in segs if s.text.strip()]
+
+
 PC_VOICE = re.compile(r"\[(?:קובץ מצורף|attached file): ([^\]]+\.(?:webm|ogg|oga|opus|m4a|wav|mp3))\]", re.I)
 
 
@@ -15524,7 +15537,7 @@ def phone_db_loop():
     time.sleep(180)
     while True:
         if not failover_standby():
-            for args, tmo in ((["sync"], 600), (["recordings", "--transcribe", "3"], 3600)):
+            for args, tmo in ((["sync"], 600), (["recordings", "--transcribe", str(int(pc.get("transcribe_n", 6)))], 3600)):
                 try:
                     subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(ROOT, "tools", "phone_db.py"), *args],
                                    capture_output=True, timeout=tmo, creationflags=NO_WINDOW, cwd=ROOT)

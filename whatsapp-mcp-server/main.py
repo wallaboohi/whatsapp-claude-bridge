@@ -354,6 +354,20 @@ def phone_search(query: str, limit: int = 20) -> Dict[str, Any]:
 
 
 @mcp.tool()
+def list_recordings(who: Optional[str] = None, kind: Optional[str] = None, days: int = 30, limit: int = 20) -> Dict[str, Any]:
+    """Recorded calls (regular and WhatsApp), newest first: when, who, kind, direction, duration, transcript status.
+    Optional who = name/phone/'#id'; kind = 'whatsapp' | 'cell'; days back (0 = all)."""
+    return _phone("recs", *(["--who", who] if who else []), *(["--source", kind] if kind else []), "--days", str(days), "--limit", str(limit))
+
+
+@mcp.tool()
+def call_transcript(ref: str) -> Dict[str, Any]:
+    """The transcript of one recorded call: ref = '#id' (from list_recordings) or a person (their latest recorded call).
+    Includes a minute-by-minute version (by_time) when available. Quote it; never invent what was said."""
+    return _phone("transcript", ref)
+
+
+@mcp.tool()
 def phone_index(limit: int = 50) -> Dict[str, Any]:
     """Table of contents of people: one row per person (calls, WhatsApp messages, last contact), newest contact first."""
     return _phone("index", str(limit))

@@ -40,7 +40,11 @@ REC_DIRS = phone_sync.CFG.get("recording_dirs") or [
     "/sdcard/Recordings/Call recordings", "/sdcard/Recordings/Call", "/sdcard/Recordings",
     "/sdcard/Music/Recordings/Call Recordings", "/sdcard/MIUI/sound_recorder/call_rec",
     "/sdcard/Android/data/com.mediatek.callrecorder/files", "/sdcard/Call", "/sdcard/CallRecordings",
-    "/sdcard/PhoneRecord", "/sdcard/Sounds/CallRecord"]
+    "/sdcard/PhoneRecord", "/sdcard/Sounds/CallRecord",
+    # owner 24.11: WhatsApp calls are recorded only by a recorder app on the phone (Cube ACR is the common one)
+    "/sdcard/CubeCallRecorder/All", "/sdcard/Recordings/Cube ACR",
+    "/sdcard/Android/media/com.catalinagroup.callrecorder/All", "/sdcard/Recordings/WhatsApp"]
+WA_HINT = re.compile(r"whatsapp|wa[ _-]?call|voip|cube", re.I)
 AUDIO = re.compile(r"\.(m4a|amr|3gp|wav|aac|mp3|ogg|opus)$", re.I)
 CALL_TYPES = {1: "in", 2: "out", 3: "missed", 4: "voicemail", 5: "rejected", 6: "blocked", 7: "answered_elsewhere"}
 MIME = "vnd.android.cursor.item/"
@@ -68,6 +72,9 @@ CREATE INDEX IF NOT EXISTS identities_phone ON identities(phone);
 CREATE INDEX IF NOT EXISTS identities_lid ON identities(lid);
 CREATE VIRTUAL TABLE IF NOT EXISTS phone_fts USING fts5(kind UNINDEXED, ref UNINDEXED, title, body, tokenize='unicode61');
 """
+# owner 24.11: which kind of call, the WhatsApp call it belongs to, the start time, the transcript with timestamps
+MIGRATE = [("recordings", "source", "TEXT"), ("recordings", "wa_call_id", "TEXT"), ("recordings", "started_ms", "INTEGER"),
+           ("recordings", "segments", "TEXT"), ("recordings", "error", "TEXT")]
 
 
 def db():
@@ -337,6 +344,35 @@ def _rec_time(name, mtime):
     return int(mtime) * 1000, False
 
 
+def _migrate(c):
+    have = {}
+    for table, col, typ in MIGRATE:
+        if table not in have:
+            have[table] = {r[1] for r in c.execute(f"PRAGMA table_info({table})")}
+        if col not in have[table]:
+            c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+    c.commit()
+
+
+def _link_wa(ms):
+    """A WhatsApp call recording: the bridge's own call events (CallOffer/Accept) closest in time (±10 min)."""
+    try:
+        with _ro(MSG_DB) as m:
+            rows = m.execute("SELECT call_id, caller, at FROM calls WHERE event IN ('offer','accept','CallOffer','CallAccept')").fetchall()
+    except Exception:
+        return None, None
+    best = None
+    for cid, caller, at in rows:
+        try:
+            t = int(dt.datetime.strptime(at[:19], "%Y-%m-%d %H:%M:%S").timestamp() * 1000)
+        except (TypeError, ValueError):
+            continue
+        d = abs(t - ms)
+        if d <= 600000 and (best is None or d < best[0]):
+            best = (d, cid, norm(caller or ""))
+    return (best[1], best[2] or None) if best else (None, None)
+
+
 def _link(c, name, mtime):
     """The call this recording belongs to: same number in the file name if present, closest start time (±10 min)."""
     ms, exact = _rec_time(name, mtime)
@@ -355,6 +391,7 @@ def _link(c, name, mtime):
 def recordings(transcribe_n=3):
     """Copy new call recordings (adb pull, read-only), link each to a call-log row, transcribe up to N pending ones."""
     c = db()
+    _migrate(c)
     found, new = 0, 0
     if phone_sync.connect():
         os.makedirs(REC_DIR, exist_ok=True)
@@ -373,10 +410,20 @@ def recordings(transcribe_n=3):
                 rc, out = phone_sync.adb("pull", "-a", path, local, timeout=600)
                 if rc != 0:
                     continue
-                call_id, phone = _link(c, os.path.basename(path), mtime)
-                c.execute("""INSERT INTO recordings (phone_path, local_path, size, mtime, call_id, phone, status)
-                             VALUES (?,?,?,?,?,?,'new') ON CONFLICT(phone_path) DO UPDATE SET local_path=excluded.local_path,
-                             size=excluded.size, mtime=excluded.mtime, status='new'""", (path, local, size, mtime, call_id, phone))
+                source = "whatsapp" if WA_HINT.search(path) else "cell"
+                ms, _exact = _rec_time(os.path.basename(path), mtime)
+                wa_call = None
+                if source == "whatsapp":
+                    wa_call, phone = _link_wa(ms)
+                    call_id = None
+                    if not phone:
+                        _cid, phone = _link(c, os.path.basename(path), mtime)
+                else:
+                    call_id, phone = _link(c, os.path.basename(path), mtime)
+                c.execute("""INSERT INTO recordings (phone_path, local_path, size, mtime, call_id, phone, status, source, wa_call_id, started_ms)
+                             VALUES (?,?,?,?,?,?,'new',?,?,?) ON CONFLICT(phone_path) DO UPDATE SET local_path=excluded.local_path,
+                             size=excluded.size, mtime=excluded.mtime, status='new'""",
+                          (path, local, size, mtime, call_id, phone, source, wa_call, ms))
                 new += 1
         c.commit()
         meta(c, "recordings_scan", dt.datetime.now().isoformat(timespec="seconds"))
@@ -384,8 +431,9 @@ def recordings(transcribe_n=3):
     done = []
     for rid, local in c.execute("SELECT id, local_path FROM recordings WHERE status='new' ORDER BY id LIMIT ?",
                                 (int(transcribe_n),)).fetchall():
-        text, err = _transcribe(local)
-        c.execute("UPDATE recordings SET transcript=?, status=? WHERE id=?", (text, "done" if text is not None else "failed", rid))
+        text, err, segs = _transcribe(local)
+        c.execute("UPDATE recordings SET transcript=?, status=?, segments=?, error=? WHERE id=?",
+                  (text, "done" if text is not None else "failed", json.dumps(segs, ensure_ascii=False) if segs else None, err, rid))
         if text:
             who = c.execute("""SELECT COALESCE(i.name, '') FROM recordings r LEFT JOIN identities i ON i.phone=r.phone
                                WHERE r.id=?""", (rid,)).fetchone()[0]
@@ -399,21 +447,77 @@ def recordings(transcribe_n=3):
 
 def _transcribe(path):
     """Transcribe with the agent's own faster-whisper setup (agent.transcribe, same model as voice notes), run in the
-    agent's venv. Returns (text, error)."""
+    agent's venv. Returns (text, error, segments with timestamps)."""
     py = os.path.join(ROOT, "agent", ".venv", "Scripts" if os.name == "nt" else "bin", "python.exe" if os.name == "nt" else "python")
     if not os.path.exists(py):
-        return None, "agent venv not found"
+        return None, "agent venv not found", None
     code = ("import sys, os, json; d = sys.argv[1]; os.chdir(d); sys.path.insert(0, d); import agent; "
-            "print(json.dumps({'text': agent.transcribe(sys.argv[2])}))")
+            "f = getattr(agent, 'transcribe_segments', None); "
+            "s = f(sys.argv[2]) if f else None; "
+            "print(json.dumps({'text': ' '.join(x['text'] for x in s) if s is not None else agent.transcribe(sys.argv[2]), 'segments': s}))")
     try:
         r = subprocess.run([py, "-X", "utf8", "-c", code, os.path.join(ROOT, "agent"), path], capture_output=True,
                            text=True, encoding="utf-8", timeout=3600, creationflags=phone_sync.NO_WINDOW)
         line = [ln for ln in r.stdout.splitlines() if ln.startswith('{"text"')]
         if line:
-            return json.loads(line[-1])["text"], None
-        return None, (r.stderr or r.stdout)[-300:]
+            j = json.loads(line[-1])
+            return j["text"], None, j.get("segments")
+        return None, (r.stderr or r.stdout)[-300:], None
     except (subprocess.TimeoutExpired, OSError) as e:
-        return None, str(e)[:200]
+        return None, str(e)[:200], None
+
+
+# ---------- owner 24.11: recordings by person / kind, and one call's transcript ----------
+def _rec_row(c, r):
+    rid, source, started, size, status, phone, cid, wa, tr, segs, err = r
+    who = c.execute("SELECT COALESCE(name, contact_name, wa_name, push_name) FROM identities WHERE phone=? LIMIT 1", (phone,)).fetchone() if phone else None
+    call = c.execute("SELECT type, duration FROM calls WHERE id=?", (cid,)).fetchone() if cid else None
+    return {"id": rid, "kind": "ווצאפ" if source == "whatsapp" else "רגילה", "when": dt.datetime.fromtimestamp((started or 0) / 1000).isoformat(timespec="minutes") if started else None,
+            "who": (who[0] if who and who[0] else None) or (UNKNOWN if not phone else phone), "direction": call[0] if call else None,
+            "duration_s": call[1] if call else None, "status": status, "chars": len(tr or ""), "error": err}
+
+
+def recs(who=None, source=None, days=30, limit=20):
+    c = db()
+    _migrate(c)
+    q = "SELECT id, source, started_ms, size, status, phone, call_id, wa_call_id, transcript, segments, error FROM recordings WHERE 1=1"
+    args = []
+    if days:
+        q += " AND COALESCE(started_ms, mtime*1000) >= ?"
+        args.append(int((dt.datetime.now() - dt.timedelta(days=int(days))).timestamp() * 1000))
+    if source in ("whatsapp", "cell"):
+        q += " AND COALESCE(source,'cell') = ?"
+        args.append(source)
+    if who:
+        phones = [i["phone"] for i in _ident(c, who) if i.get("phone")]
+        if not phones:
+            return {"recordings": [], "note": f"לא נמצא אדם בשם {who}"}
+        q += f" AND phone IN ({','.join('?' * len(phones))})"
+        args += phones
+    q += " ORDER BY COALESCE(started_ms, mtime*1000) DESC LIMIT ?"
+    args.append(int(limit))
+    return {"recordings": [_rec_row(c, r) for r in c.execute(q, args).fetchall()]}
+
+
+def transcript(ref):
+    """One call's transcript: '#id' or a person (their latest recorded call). With timestamps when available."""
+    c = db()
+    _migrate(c)
+    cols = "id, source, started_ms, size, status, phone, call_id, wa_call_id, transcript, segments, error"
+    if str(ref).lstrip("#").isdigit():
+        r = c.execute(f"SELECT {cols} FROM recordings WHERE id=?", (int(str(ref).lstrip("#")),)).fetchone()
+    else:
+        phones = [i["phone"] for i in _ident(c, ref) if i.get("phone")]
+        r = c.execute(f"SELECT {cols} FROM recordings WHERE phone IN ({','.join('?' * len(phones))}) ORDER BY COALESCE(started_ms, mtime*1000) DESC LIMIT 1",
+                      phones).fetchone() if phones else None
+    if not r:
+        return {"error": f"אין הקלטה עבור {ref}"}
+    out = _rec_row(c, r)
+    segs = json.loads(r[9]) if r[9] else None
+    out["transcript"] = r[8]
+    if segs:
+        out["by_time"] = [f"{int(s['start'] // 60):02d}:{int(s['start'] % 60):02d} {s['text']}" for s in segs]
+    return out
 
 
 # ---------- read commands ----------
@@ -617,6 +721,10 @@ if __name__ == "__main__":
         out = recordings(int(_opt(args, "--transcribe", 3)))
     elif cmd == "status":
         out = status()
+    elif cmd == "recs":
+        out = recs(_opt(args, "--who"), _opt(args, "--source"), int(_opt(args, "--days", 30)), int(_opt(args, "--limit", 20)))
+    elif cmd == "transcript" and args:
+        out = transcript(" ".join(args))
     else:
         print(__doc__)
         sys.exit(2)
