@@ -117,7 +117,9 @@
   "max_tokens": 2048,
   "max_tokens_note": "יקיר 22.11: תקרה רק ל-Groq — הוא סופר את התשובה במגבלה של 8000 טוקנים לדקה",
   "lean": true,
-  "lean_note": "יקיר 22.11: מגבלה של 8000 טוקנים בדקה — כללי הבסיס כתוכן עניינים עם נתיב, הקשר מצומצם"
+  "lean_note": "יקיר 22.11: מגבלה של 8000 טוקנים בדקה — כללי הבסיס כתוכן עניינים עם נתיב, הקשר מצומצם",
+  "compress": "llmlingua",
+  "compress_note": "owner 23.11 evening: a trial — the AI earlier answers compressed by LLMLingua-2 (tools/compress_server.py on drive Y), with the typed context (context_index). Remove to stop."
  },
  "openrouter_free": {
   "label": "OpenRouter · מודלים חינמיים",

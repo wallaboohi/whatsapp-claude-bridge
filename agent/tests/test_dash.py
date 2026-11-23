@@ -287,3 +287,13 @@ def test_the_periodic_provider_check_never_sends_a_model_request(dash, monkeypat
     srv._CHK.clear()
     assert srv.provider_check_cached("g")["ok"] and calls == []
     assert srv.provider_check("g", live=True)["detail"] == "live" and calls == [1]
+
+
+def test_a_group_id_in_a_settings_path_stays_whole(dash):
+    """Owner 23.11 evening: "<jid>.automations" was split at the dot inside the id -> broken keys "...@g": {"us": ...} in groups.json."""
+    srv = dash[0] if isinstance(dash, tuple) else dash
+    doc = {}
+    srv._au_plant(doc, "120363431750792742@g.us.automations", ["segment_d"])
+    assert doc == {"120363431750792742@g.us": {"automations": ["segment_d"]}}
+    assert srv._au_dig(doc, "120363431750792742@g.us.automations") == (True, ["segment_d"])
+    assert srv._au_keys("lunch.notify_after_send.approved") == ["lunch", "notify_after_send", "approved"]

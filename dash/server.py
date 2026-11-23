@@ -1765,9 +1765,15 @@ AUTOMATIONS = [
 AU_BY_ID = {x["id"]: x for x in AUTOMATIONS}
 
 
+def _au_keys(path):
+    """The keys of a dotted path — a WhatsApp id stays whole (owner 23.11 evening: "120363...@g.us.automations" was split at the
+    dot inside the id, and groups.json got broken keys "...@g" -> {"us": ...})."""
+    return re.findall(r"[^.]+@(?:g\.us|s\.whatsapp\.net|lid|newsletter)|[^.]+", path)
+
+
 def _au_dig(obj, path):
     cur = obj
-    for k in path.split("."):
+    for k in _au_keys(path):
         if not isinstance(cur, dict) or k not in cur:
             return False, None
         cur = cur[k]
@@ -1775,7 +1781,7 @@ def _au_dig(obj, path):
 
 
 def _au_plant(obj, path, v):
-    keys, cur = path.split("."), obj
+    keys, cur = _au_keys(path), obj
     for k in keys[:-1]:
         if not isinstance(cur.get(k), dict):
             cur[k] = {}

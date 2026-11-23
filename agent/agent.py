@@ -5747,6 +5747,38 @@ def memory_file(name, chat):
     return os.path.join(memory_dir(name), re.sub(r"[^0-9A-Za-z_-]", "_", str(chat or "pc")) + ".md")
 
 
+COMPRESS_URL = "http://127.0.0.1:8797"
+COMPRESS_PY = "Y:/YB-tools/llmlingua/.venv/Scripts/python.exe"
+_compress_cache, _compress_started = {}, [0.0]
+
+
+def compress_text(text, rate=0.6):
+    """Owner 23.11 evening (a trial): LLMLingua-2 compresses a text the AI wrote earlier (tools/compress_server.py on drive Y).
+    The same answer comes back in every turn, so each one is compressed once (cache). Anything wrong -> the original text."""
+    key = hashlib.sha1(f"{rate}|{text}".encode("utf-8")).hexdigest()
+    if key in _compress_cache:
+        return _compress_cache[key]
+    try:
+        req = urllib.request.Request(COMPRESS_URL + "/compress", data=json.dumps({"text": text, "rate": rate}).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"})
+        got = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8")).get("text") or ""
+        if got and len(got) < len(text):
+            _compress_cache[key] = got
+            if len(_compress_cache) > 500:
+                _compress_cache.pop(next(iter(_compress_cache)))
+            return got
+    except Exception as e:
+        if time.time() - _compress_started[0] > 600 and os.path.exists(COMPRESS_PY):  # not running: start it (once per 10 minutes)
+            _compress_started[0] = time.time()
+            try:
+                subprocess.Popen([COMPRESS_PY, "-X", "utf8", os.path.join(ROOT, "tools", "compress_server.py")], cwd=ROOT,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW | 0x00000008)
+                log("compress server started (LLMLingua-2 on drive Y)", e)
+            except Exception as e2:
+                log("compress server start failed", e2)
+    return text
+
+
 def compress_entry(e, width=170):
     """One line for an older exchange: who said what, the start of each part."""
     out = []
@@ -5823,11 +5855,23 @@ def conversation_pack(chat, n=None, name=None):
             log("memory file write failed", name, chat, e)
     if older:
         parts.append(f"{len(older)} ההודעות הקודמות (מכווצות, מהישנה לחדשה):\n" + "\n".join(older))
+    squeezed = 0
+    if recent and name and (providers().get(name) or {}).get("compress") == "llmlingua":
+        # owner 23.11 evening (a trial, Groq first): the AI's own earlier answers go compressed; the owner's words stay exact
+        def squeeze(m):
+            nonlocal squeezed
+            got = compress_text(m.group(2))
+            squeezed += len(m.group(2)) - len(got)
+            return m.group(1) + got
+        recent = [re.sub(r"(\[\d\d:\d\d\] הבינה: )(.{300,})", squeeze, e, flags=re.S) for e in recent]
     if recent:
-        parts.append(f"{len(recent)} ההודעות האחרונות במלואן (מהישנה לחדשה):\n" + "\n\n".join(recent))
+        parts.append(f"{len(recent)} ההודעות האחרונות במלואן (מהישנה לחדשה):\n" + "\n\n".join(recent)
+                     + ("\n(תשובות הבינה למעלה מכווצות — פרטים מלאים: bridge_call recent_messages)" if squeezed > 0 else ""))
     # owner 22.11 (ACTION-PLAN 3.1): the size of each part, for the token measurement
     _ctx.pack_parts = {"תקציר": len(parts[0]) if parts and parts[0].startswith("סיכום הסשן") else 0,
                        "מכווץ": sum(len(x) for x in older), "מלא": sum(len(x) for x in recent)}
+    if squeezed:
+        _ctx.pack_parts["נחסך בכיווץ"] = squeezed
     try:  # owner 22.11 (ACTION-PLAN 1.4): parallel runs are wanted — a message answered right now in another run is not answered twice
         with adb() as db:
             others = [r[0] for r in db.execute("SELECT text FROM commands WHERE coalesce(chat_jid, ?) = ? AND status = 'running' AND id != ?",

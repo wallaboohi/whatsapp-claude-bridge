@@ -45,6 +45,44 @@ def test_search_by_hebrew_words_finds_the_tool_and_the_full_plugin_path(agent, m
     assert "סוג לא מוכר" in ci.search("weather")
 
 
+def test_groq_gets_the_ai_answers_compressed_and_the_owner_words_exact(agent, monkeypatch):
+    """Owner 23.11 evening (a trial, Groq first): LLMLingua-2 compresses the AI's earlier answers; his own words stay exact."""
+    mod, db = agent
+    monkeypatch.setattr(mod, "providers", lambda: {"groq": {"lean": True, "compress": "llmlingua"}, "gemini": {}})
+    long_answer = "התשובה הארוכה של הבינה " * 30
+    rows = [("2026-11-23 20:00:00", 1, f"🤖 *שאלה:* מה המצב של הדוח היומי של המקטע?\n━━━━━━━ ✦ ━━━━━━━\n{long_answer}")]
+    monkeypatch.setattr(mod, "split_exchange", lambda t: ("מה המצב של הדוח היומי של המקטע?", long_answer) if "שאלה" in t else None)
+
+    class DB:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def execute(self, *a):
+            return type("C", (), {"fetchall": lambda self: rows})()
+    monkeypatch.setattr(mod, "mdb", lambda: DB())
+    calls = []
+    monkeypatch.setattr(mod, "compress_text", lambda t, rate=0.5: calls.append(t) or "תשובה מכווצת")
+    pack = mod.conversation_pack(mod.PRIMARY, name="groq")
+    assert "תשובה מכווצת" in pack and long_answer.strip() not in pack and "מה המצב של הדוח היומי" in pack
+    assert "מכווצות" in pack, "the AI is told where the full answers are"
+    calls.clear()
+    mod.conversation_pack(mod.PRIMARY, name="gemini")
+    assert calls == [], "the trial is Groq only"
+
+
+def test_compress_text_falls_back_to_the_original(agent, monkeypatch):
+    mod, _ = agent
+    monkeypatch.setattr(mod, "COMPRESS_PY", "Z:/none.exe")  # never start a real server from a test
+
+    def boom(*a, **k):
+        raise OSError("no server")
+    monkeypatch.setattr(mod.urllib.request, "urlopen", boom)
+    assert mod.compress_text("טקסט שנשאר כמו שהוא") == "טקסט שנשאר כמו שהוא"
+
+
 def test_index_search_is_a_bridge_tool():
     import bridge_direct as bd
     assert "index_search" in bd.BRIDGE_TOOLS
