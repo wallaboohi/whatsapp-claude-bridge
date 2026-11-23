@@ -1,4 +1,4 @@
-# מקרא אייקונים (4213): אייקון ← מילים שמתארות אותו
+# מקרא אייקונים (4255): אייקון ← מילים שמתארות אותו
 
 ⏰ שעה, שעות, שעון, בשעה, תזכורת, תזכורות, מעורר, שעון מעורר, alarm clock, alarm, clock, hours, hrs, late, time, waiting, זמן, מועד, בבוקר, דדליין, מסיימים שינויים
 🕗 שעה, שעות, שעון, בשעה, שמונה, שמונה בבוקר, שמונה בערב, 08:00, 20:00, eight o’clock, 8, 8:00, clock, eight, o’clock, time, זמן
@@ -502,14 +502,14 @@
 🧔‍♂️ ברברי, ברברים, ברבריות, ברבריים, פראי, פראית, man: beard, beard, bearded, man, whiskers, אדם, גבר עם זקן, גבר, גבר: זקן, זקן, קשוח, טרזן, ויקינג, אדם פרימיטיבי, כוחני, גס
 🪓 ברברי, ברברים, ברבריות, ברבריים, פראי, פראית, גרזן, לבקע, לחתוך, לקצוץ, עץ, axe, ax, chop, hatchet, split, wood, כלי עבודה, חטיבת עצים, כריתה, חוטב עצים, ויקינג, קשוח
 🦍 טרזן, ג'ונגל, ג'ונגלים, יער, יערות, גורילה, בעל חיים, gorilla, animal, יונק, קוף גדול, כוח, פראי, חזק
-🉐 "דיל", לחצן ״דיל״ ביפנית, ״דיל״, יפנית, לוגו, Japanese “bargain” button, bargain, ideograph, Japanese, אות ומספר
-🈹 "הנחה", מבצע, לחצן ״הנחה״ ביפנית, ״הנחה״, יפנית, לוגו, Japanese “discount” button, discount, ideograph, Japanese, אות ומספר
-🈁 "כאן", יפנית, קטאקאנה, לחצן ״כאן״ ביפנית, ״כאן״, Japanese “here” button, here, Japanese, katakana, אות ומספר
+🉐 "דיל", לחצן ״דיל״ ביפנית, ״דיל״, יפנית, לוגו, Japanese “bargain” button, bargain, ideograph, Japanese, אות ומספר, הזדמנות, מציאה, הנחה, יפנית הזדמנות, מבצע, עסקה
+🈹 "הנחה", מבצע, לחצן ״הנחה״ ביפנית, ״הנחה״, יפנית, לוגו, Japanese “discount” button, discount, ideograph, Japanese, אות ומספר, הנחה, מחיר מוזל, יפנית הנחה, אחוזים, קופון
+🈁 "כאן", יפנית, קטאקאנה, לחצן ״כאן״ ביפנית, ״כאן״, Japanese “here” button, here, Japanese, katakana, אות ומספר, כאן, ממש כאן, יפנית כאן, מקום, כניסה, שלט יפני
 ㊙ "סוד", לחצן ״סוד״ ביפנית, ״סוד״, יפנית, לוגו, Japanese “secret” button, ideograph, Japanese, secret, אות ומספר
 🧬 DNA, אבולוציה, ביולוגיה, גנטיקה, גנים, חיים, די אנ איי, dna, biologist, evolution, gene, genetics, life, מדע
 🔚 END, סוף, חץ לסוף, END arrow, arrow, חץ
 🆓 FREE, חופשי, חינם, לחצן free, FREE button, אות ומספר
-📺 TV, וידאו, טלוויזיה, מסך, television, tv, video, תאורה וידאו
+📺 TV, וידאו, טלוויזיה, מסך, television, tv, video, תאורה וידאו, צפייה, חדשות, תוכנית, שידור, ערוץ
 🆙 UP, מעלה, לחצן up!, למעלה, UP! button, UP!, אות ומספר
 📼 VHS, וידאו, קלטת, קסטה, קלטת וידאו, videocassette, old, school, tape, vcr, vhs, video, תאורה וידאו
 🚹 WC, גברים, ציבוריים, שירותים, שירותי גברים, שלט שירותי גברים, men’s room, bathroom, lavatory, man, men’s, restroom, room, toilet, שלט תחבורה
@@ -517,35 +517,35 @@
 🆎 ab, סוג דם, לחצן AB (סוג דם), AB button (blood type), AB, blood, type, אות ומספר
 🔤 abc, הזנה, לטינית, קלט, לחצן אותיות לטיניות, לחצן, מקש, input latin letters, alphabet, input, latin, letters, אות ומספר
 🆑 cl, מחיקה, מחק, לחצן CL, לחצן cl, CL button, CL, אות ומספר
-📀 dvd, אופטי, דיסק, תקליטור, מחשב, Blu-ray, cd, computer, disk, DVD, optical
+📀 dvd, אופטי, דיסק, תקליטור, מחשב, Blu-ray, cd, computer, disk, DVD, optical, דיסק די וי די, קובץ, גיבוי, סרט, אחסון
 🆖 ng, לחצן NG, NG button, NG, אות ומספר
 🫢 omg, הפתעה, חרדה, יראה, מביך, מפחד, שוק, תדהמה, חוסר אמון, פרצוף המום, פרצוף עם יד על הפה ועיניים פעורות, face with open eyes and hand over mouth, amazement, awe, disbelief, embarrass, eyes, gasp, hand, mouth, open, over, quiet, scared, shock, surprise, פרצוף עם יד
 ☮ peace, היפי, היפים, שלום, סמל השלום, peace symbol, healing, peaceful, דת
 ™ tm, זכויות, סימן מסחרי, trade mark, TM, trade, trademark, סמל, סימן
 💤 zzz, ישן, ישנה, לילה, לישון, נוחר, נחירה, נחירות, שינה, סימן נחירה, ZZZ, comic, good, goodnight, night, sleep, sleeping, sleepy, tired, רגש
-🪼 אאוץ', אוקיאנוס, אקווריום, ג'לי, כוויה, מדוזה, עקיצה, אאוץ׳, בעל חיים, ג׳לי, ים, jellyfish, animal, aquarium, burn, invertebrate, jelly, life, marine, ocean, ouch, plankton, sea, sting, stinger, tentacles, חיה ימית
-🥑 אבוקדו, אוכל, מאכל, פרי, avocado, food, fruit, ירק
+🪼 אאוץ', אוקיאנוס, אקווריום, ג'לי, כוויה, מדוזה, עקיצה, אאוץ׳, בעל חיים, ג׳לי, ים, jellyfish, animal, aquarium, burn, invertebrate, jelly, life, marine, ocean, ouch, plankton, sea, sting, stinger, tentacles, חיה ימית, עוקצת, חוף, שקוף, קיץ
+🥑 אבוקדו, אוכל, מאכל, פרי, avocado, food, fruit, ירק, סלט, בריאות, ירוק, ארוחת בוקר
 🫆 אבטחה, זהות, זיהוי, זיהוי פלילי, טביעות אצבע, טביעת אצבע, fingerprint, clue, crime, detective, forensics, identity, mystery, print, safety, trace, סמל אדם
-🌼 אביב, חרצית, פריחה, שינן, פרח, blossom, buttercup, dandelion, flower, plant
+🌼 אביב, חרצית, פריחה, שינן, פרח, blossom, buttercup, dandelion, flower, plant, פשטות, גינה, עדינות
 🛡 אביר, מגן, כלי נשק
 🥌 אבן, משחק, אבן קרלינג, curling stone, curling, game, rock, stone, ספורט
 🧮 אבקוס, חישוב, חשבון, חשבוניה, חשבונייה, abacus, calculation, calculator, מחשב, ספירה, מספרים, חישובים
-👸 אגדה, כתר, מלכה, נסיכה, princess, crown, fairy, fairytale, fantasy, queen, royal, royalty, tale, תפקיד מקצוע
+👸 אגדה, כתר, מלכה, נסיכה, princess, crown, fairy, fairytale, fantasy, queen, royal, royalty, tale, תפקיד מקצוע, מלכותי, מפונקת
 👼 אגדה, מלאך, פנטסיה, תינוק, מלאך תינוק, baby angel, angel, baby, church, fairy, fairytale, fantasy, tale, דמות פנטזיה
 🧌 אגדה, טרול, יצור, מפלצת, פנטזיה, troll, fairy, fantasy, monster, tale, trolling, דמות פנטזיה, ענק, פראי, גס, מעצבן
 🐉 אגדה, אגדי, דרקון, סיני, משחקי הכס, dragon, animal, fairy, fairytale, knights, tale, זוחל
-🧚 אגדה, טיטניה, טינקרבל, כנפיים, מיתוס, פיה, פנטזיה, שדונת, fairy, fairytale, fantasy, myth, person, pixie, tale, wings, דמות פנטזיה
+🧚 אגדה, טיטניה, טינקרבל, כנפיים, מיתוס, פיה, פנטזיה, שדונת, fairy, fairytale, fantasy, myth, person, pixie, tale, wings, דמות פנטזיה, קסם, קסומה, פיית שיניים
 🐲 אגדה, אגדי, דרקון, סין, סיני, פני דרקון, פרצוף דרקון, בעל חיים, dragon face, animal, dragon, fairy, fairytale, tale, זוחל
 😈 אגדות, קרניים, שד, שטן, חיוך מרושע, חיוך עם קרניים, פרצוף מחייך עם קרניים, smiling face with horns, demon, devil, evil, fairy, fairytale, fantasy, horns, purple, shade, smile, smiling, tale, פרצוף כועס, פרצוף
 🚣 אגם, דייג, חתירה, משוטים, נהר, שייט, אדם בסירה, סירת משוטים, אדם חותר בסירת משוטים, ים, סירה, person rowing boat, boat, canoe, cruise, fishing, lake, oar, paddle, person, raft, river, row, rowboat, rowing, ספורטאי
-🍐 אגס, פרי, pear, fruit
+🍐 אגס, פרי, pear, fruit, ירוק, מתוק, פירות, מיץ
 🤛 אגרוף, בוקס, שמאלה, יד קמוצה שמאלה, left-facing fist, fist, left-facing, leftwards
 🥊 אגרוף, איגרוף, בוקס, כפפה, כפפת אגרוף, boxing glove, boxing, glove, ספורט
 👊 אגרוף, אלימות, בוקס, כוח, מכה, מכת אגרוף, כועס, oncoming fist, absolutely, agree, boom, bro, bruh, bump, clenched, correct, fist, hand, knuckle, oncoming, pound, punch, rock, ttyl
 ✊ אגרוף, אלימות, התנגדות, כוח, כח, מכה, אגרוף מורם, טוק טוק, raised fist, clenched, fist, hand, punch, raised, solidarity
 ♨ אדים, חם, מעיינות, קיטור, מעיינות חמים
 🦰 אדמוני, ג'ינג'י, שיער ג'ינג'י, שיער ג׳ינג׳י, ג׳ינג׳י
-🫛 אדממה, אפונה, ירקות, קטניות, שעועית, צמח, pea pod, beans, beanstalk, edamame, legume, pea, pod, soybean, vegetable, veggie, ירק
+🫛 אדממה, אפונה, ירקות, קטניות, שעועית, צמח, pea pod, beans, beanstalk, edamame, legume, pea, pod, soybean, vegetable, veggie, ירק, תרמיל, ירוק, מרק
 👨‍💼 אדריכל, מנהל, משרד, פקיד, איש עסקים, עובד משרד, צווארון לבן, man office worker, architect, business, man, manager, office, white-collar, worker, תפקיד מקצוע, גבר
 👩‍💼 אדריכלית, מנהלת, משרד, פקידה, אשת עסקים, עובדת משרד, צווארון לבן, woman office worker, architect, business, manager, office, white-collar, woman, worker, תפקיד מקצוע, אישה
 🩷 אהבתי, ורוד, חמוד, רגש, לב ורוד, אהבה, pink heart, 143, adorable, cute, emotion, heart, ily, like, love, pink, special, sweet, לב
@@ -553,13 +553,13 @@
 🧚‍♂ אוברון, פוק, פיה בן, man fairy, fairy, fairytale, fantasy, man, myth, Oberon, person, pixie, Puck, tale, wings, דמות פנטזיה
 🇺🇬 אוגנדה, דגל: אוגנדה, flag: Uganda, flag, דגל מדינה, דגל
 🐹 אוגר, חיית מחמד, פני אוגר, בעל חיים, hamster, animal, pet, יונק, פנים
-😚 אוהב, מנשק, נשיקה, סגורות, פרצוף מנשק עם עיניים סגורות, נשיקה עם עיניים סגורות, עיניים, kissing face with closed eyes, 143, bae, blush, closed, date, dating, eye, eyes, flirt, ily, kisses, kissing, smooches, xoxo, פרצוף אוהב, פרצוף
-😙 אוהב, אוהבת, מנשק, פרצוף מנשק עם עיניים מחייכות, אהבה, נשיקה עם עיניים מחייכות, עיניים, kissing face with smiling eyes, 143, closed, date, dating, eye, eyes, flirt, ily, kiss, kisses, kissing, love, night, smile, smiling, פרצוף אוהב, חיוך, פרצוף
+😚 אוהב, מנשק, נשיקה, סגורות, פרצוף מנשק עם עיניים סגורות, נשיקה עם עיניים סגורות, עיניים, kissing face with closed eyes, 143, bae, blush, closed, date, dating, eye, eyes, flirt, ily, kisses, kissing, smooches, xoxo, פרצוף אוהב, פרצוף, נשיקה בעיניים עצומות, אהבה, חיבה, תודה חמה, ממתק של תודה
+😙 אוהב, אוהבת, מנשק, פרצוף מנשק עם עיניים מחייכות, אהבה, נשיקה עם עיניים מחייכות, עיניים, kissing face with smiling eyes, 143, closed, date, dating, eye, eyes, flirt, ily, kiss, kisses, kissing, love, night, smile, smiling, פרצוף אוהב, חיוך, פרצוף, שריקה, נשיקה קטנה, חיבה, רוגע, נינוחות, שיר
 🫶 אוהבים, ידיים לב, סימן לב עם הידיים, אהבה, heart hands, <3, hands, heart, love, you, ידיים, לב, תודה, חיבוק, אכפתיות, באהבה
 💕 אוהבת, לבבות, שני לבבות, אהבה, two hearts, 143, anniversary, date, dating, emotion, heart, hearts, ily, kisses, love, loving, two, xoxo, לב
 🎪 אוהל, קרקס, אוהל קרקס, circus tent, circus, tent, מקום
 🏕 אוהל, טיול, מחנאות, מחנה, קמפינג
-🪿 אווז, טפשות, עוף, ציפור, goose, animal, bird, duck, flock, fowl, gaggle, gander, geese, honk, ornithology, silly
+🪿 אווז, טפשות, עוף, ציפור, goose, animal, bird, duck, flock, fowl, gaggle, gander, geese, honk, ornithology, silly, ציפור מים, הלם, צווחנית, חווה
 ✈ אווירון, ג'מבו, טיסה, מטוס, ג׳מבו
 🛬 אווירון, בנחיתה, מטוס, נוחת, נוחתים, נחיתה, מטוס נוחת, airplane arrival, aeroplane, airplane, arrival, arrivals, arriving, landing, plane, כלי טיס, הגעה, הגעתי, הגיע
 🇺🇿 אוזבקיסטן, דגל: אוזבקיסטן, flag: Uzbekistan, flag, דגל מדינה, דגל
@@ -567,13 +567,13 @@
 🚎 אוטובוס, חשמלי, טראם, טרולי, אוטובוס חשמלי, תחבורה, trolleybus, bus, tram, trolley, רכב תחבורה יבשתית
 🚏 אוטובוס, תחנה, תמרור, תחנת אוטובוס, תחבורה, bus stop, bus, busstop, stop, רכב תחבורה יבשתית
 🛣 אוטוסטרדה, בינעירוני, כביש, מהיר, כביש מהיר
-🤭 אוי, אופס, טעות, פרצוף עם יד על הפה, face with hand over mouth, giggle, giggling, hand, mouth, oops, realization, secret, shock, sudden, surprise, whoops, פרצוף עם יד
+🤭 אוי, אופס, טעות, פרצוף עם יד על הפה, face with hand over mouth, giggle, giggling, hand, mouth, oops, realization, secret, shock, sudden, surprise, whoops, פרצוף עם יד, צחוק מאופק, הפתעה קטנה, סוד, חיוך מתחת ליד, ציחקוק, רכילות
 🦪 אויסטר, חלזונות, צדפה, צדפות, שבלולים, פירות ים, oyster, diving, pearl, חיה ימית
-🥝 אוכל, קיווי, פרי, kiwi fruit, food, fruit, kiwi
-🫔 אוכל, טמלה, מקסיקני, ראפ, tamale, food, mexican, pamonha, wrapped, אוכל מוכן
+🥝 אוכל, קיווי, פרי, kiwi fruit, food, fruit, kiwi, ירוק, חמצמץ, ויטמין סי, פירות
+🫔 אוכל, טמלה, מקסיקני, ראפ, tamale, food, mexican, pamonha, wrapped, אוכל מוכן, טמאלה, אוכל מקסיקני, עלה תירס, ארוחה, מאכל
 🫐 אוכמניות, פירות, פירות יער, פרי יער, blueberries, berries, berry, bilberry, blue, blueberry, food, fruit, פרי, כחול
 🤷‍♂ אולי, ספק, אין לי מושג, גבר מושך בכתפיו, לא אכפת לי, לא יודע, מושך בכתפיים, נראה לי, לא בטוח, man shrugging, doubt, dunno, guess, idk, ignorance, indifference, knows, man, maybe, shrug, shrugging, whatever, who, אדם בתנועה, איש, גבר
-💒 אולם, אירוע, חתונה, רומנטיקה, אהבה, wedding, chapel, hitched, nuptials, romance, בניין
+💒 אולם, אירוע, חתונה, רומנטיקה, אהבה, wedding, chapel, hitched, nuptials, romance, בניין, כנסייה, נישואין, אירוסין, טקס
 🎙 אולפן, הקלטה, מיקרופון, שירה, מיקרופון אולפן, מוזיקה
 🕉 אום, דת, הינדו, הינדי, om, Hindu, religion
 🧑‍🎤 אומן, אמן, אמנית, זמר, זמר/ת, זמרת, שחקן, שחקנית, singer, actor, entertainer, rock, rockstar, star, תפקיד מקצוע
@@ -600,18 +600,18 @@
 🚴‍♀ אופניים, רוכבת אופניים, רכיבה על אופניים, אישה רוכבת על אופניים, ספורט, woman biking, bicycle, bicyclist, bike, biking, cycle, cyclist, riding, sport, woman, ספורטאי, אישה
 🚵‍♂ אופניים, הרים, רוכב אופניים, גבר רוכב על אופני הרים, man mountain biking, bicycle, bicyclist, bike, biking, cycle, cyclist, man, mountain, riding, sport, ספורטאי, איש, גבר
 🚵‍♀ אופניים, הרים, רוכבת אופניים, אישה רוכבת על אופני הרים, woman mountain biking, bicycle, bicyclist, bike, biking, cycle, cyclist, mountain, riding, sport, woman, ספורטאי, אדם, אישה
-🐙 אוקטופוס, תמנון, בעל חיים, octopus, animal, creature, ocean, חיה ימית
+🐙 אוקטופוס, תמנון, בעל חיים, octopus, animal, creature, ocean, חיה ימית, זרועות רבות, ים, ריבוי משימות, מעורבות, מלא ידיים
 🪸 אוקיינוס, אלמוג, ים, שונית אלמוגים, שינוי אקלים, coral, change, climate, ocean, reef, sea, חיה ימית
 🇺🇦 אוקראינה, דגל: אוקראינה, flag: Ukraine, flag, דגל מדינה, דגל
 🕯 אור, להבה, נר
-🌻 אור, חמניה, פרח, שמש, sunflower, flower, outdoors, plant, sun
+🌻 אור, חמניה, פרח, שמש, sunflower, flower, outdoors, plant, sun, שמחה, אופטימיות, קיץ, שדה
 ☀ אור, חם, שמש, קיץ
 🎃 אור, דלעת, האלווין, מנורה, ליל כל הקדושים, מנורת דלעת, jack-o-lantern, celebration, halloween, jack, lantern, pumpkin, אירוע חג
 🎹 אורגן, פסנתר, קלידים, כלי נגינה, מוזיקה, musical keyboard, instrument, keyboard, music, musical, piano
 🇺🇾 אורוגוואי, דגל: אורוגוואי, flag: Uruguay, flag, דגל מדינה, דגל
 🍛 אורז, קארי, אורז קארי, curry rice, curry, food, rice, אוכל אסייתי
 🍘 אורז, פריכיות, פריכית אורז, rice cracker, cracker, food, rice, אוכל אסייתי
-🦧 אורנג-אוטן, אורנג-אוטנג, אורנגאוטן, קוף, בעל חיים, orangutan, animal, ape, monkey, יונק
+🦧 אורנג-אוטן, אורנג-אוטנג, אורנגאוטן, קוף, בעל חיים, orangutan, animal, ape, monkey, יונק, קוף גדול, פרימט, ג'ונגל
 🫍 אורקה, ימי, לוויתן, אוקיינוס ​​, orca, marine, ocean, whale, חיה ימית
 ☦ אורתודוכסי, נוצרי, נצרות, צלב, צלב אורתודוכסי, דת, orthodox cross, Christian, cross, orthodox, religion
 🔡 אותיות, הזנה, לטינית, קטנות, קלט, לחצן אותיות קטנות, input latin lowercase, abcd, input, latin, letters, lowercase, אות ומספר
@@ -627,18 +627,18 @@
 👩‍⚕ אחות, מטפלת, רופאה, שירותי בריאות, woman health worker, doctor, health, healthcare, nurse, therapist, woman, worker, תפקיד מקצוע, אדם, אישה
 👭 אחיות, חברות, ידיים, לסביות, נשים, זוג בנות, מחזיקות ידיים, שתי נשים מחזיקות ידיים, זוג, women holding hands, bae, bestie, bff, couple, dating, flirt, friends, girls, hand, hold, sisters, twins, women, משפחה
 😏 אחלה, בוס, זחוח, משוויץ, סנוב, עף על עצמו, פרצוף זחוח, smirking face, boss, dapper, flirt, homie, kidding, leer, shade, slick, sly, smirk, smug, snicker, suave, suspicious, swag, פרצוף ספקני, פרצוף
-🫙 אחסון, מיכל, צנצנת, ריק, jar, condiment, container, empty, nothing, sauce, store, כלי אוכל
+🫙 אחסון, מיכל, צנצנת, ריק, jar, condiment, container, empty, nothing, sauce, store, כלי אוכל, בקבוק זכוכית, שימורים, ריבה, מזווה
 🛅 אחסון, כבודה, מזוודות, תיקים, שלט אחסון כבודה, left luggage, baggage, case, left, locker, luggage, שלט תחבורה
 🕚 אחת-עשרה, אחת עשרה בבוקר, אחת עשרה בערב, 11:00, 23:00, eleven o’clock, 11, clock, eleven, o’clock, time, זמן
 ⚛ אטום, אתאיזם, אתאיסט, גרעיני, כור, סמל אטום, סמל האטום, atom symbol, atheist, atom, דת
-🦵 איבר, בעיטה, גפיים, רגל, leg, bent, foot, kick, knee, limb, איבר גוף
+🦵 איבר, בעיטה, גפיים, רגל, leg, bent, foot, kick, knee, limb, איבר גוף, ברך, ירך, הליכה, כושר, פציעה ברגל, שריר
 🤹 איזון, ג'גלינג, להטוט, להטוטן, מולטי-טסק, מולטיטסקינג, מיומנות, אדם עושה ג'גלינג, זריקת כדורים באוויר, ריבוי משימות, אדם עושה ג׳גלינג, ג׳גלינג, person juggling, act, balance, balancing, handle, juggle, juggling, manage, multitask, person, skill, ספורטאי
 🤹‍♂ איזון, ג'אגלינג, ג'גלינג, להטוטנות, מולטי-טסקינג, עומס, גבר מלהטט, גבר עושה ג'גלינג, זריקת כדורים באוויר, ריבוי משימות, גבר עושה ג׳גלינג, ג׳אגלינג, ג׳גלינג, man juggling, act, balance, balancing, handle, juggle, juggling, man, manage, multitask, skill, ספורטאי, אדם, איש
-🦥 איטי, עצלן, sloth, lazy, slow, יונק
+🦥 איטי, עצלן, sloth, lazy, slow, יונק, לא ממהר, נרגע, עצלות, איטיות
 🇮🇹 איטליה, דגל: איטליה, flag: Italy, flag, דגל מדינה, דגל
-🦌 אייל, איילים, איל, בעל חיים, deer, animal, יונק
+🦌 אייל, איילים, איל, בעל חיים, deer, animal, יונק, צבי, קרניים, יער, חיית בר, חג המולד
 🫎 אייל, חיה, מוס, קרניים, אייל קורא, בעל חיים, moose, alces, animal, antlers, elk, mammal, יונק
-🪳 איכס, ג'וק, מקק, תיקן, בעל חיים, ג׳וק, חרק, cockroach, animal, insect, pest, roach
+🪳 איכס, ג'וק, מקק, תיקן, בעל חיים, ג׳וק, חרק, cockroach, animal, insect, pest, roach, מזיק, מלוכלך, מגעיל, ניקיון
 🤢 איכסה, בחילה, הקאה, להקיא, מגעיל, פרצוף סובל מבחילה, nauseated face, gross, nasty, nauseated, sick, vomit, פרצוף חולה, פרצוף
 😱 אימה, בהלה, מונק, פחד, צועק, צורח, פרצוף צורח בפחד, face screaming in fear, epic, fear, fearful, munch, scared, scream, screamer, screaming, shocked, surprised, woah, פרצוף מודאג, פרצוף
 🙆‍♂ אימון, ידיים על הראש, גבר עם הידיים על הראש, man gesturing OK, exercise, gesture, gesturing, hand, man, OK, omg, אדם בתנועה, אדם, איש, גבר
@@ -655,30 +655,30 @@
 🚯 איסור, פסולת, אין להשליך פסולת, אסור להשליך פסולת, לא ללכלך, אסור, no littering, forbidden, litter, littering, no, not, prohibited, אזהרה
 🚷 איסור, אין כניסה, הולך רגל, הולכי רגל, אין כניסה להולכי רגל, אסור, no pedestrians, forbidden, no, not, pedestrian, pedestrians, prohibited, אזהרה
 🔞 איסור, הגבלת גיל, מגיל שמונה-עשרה בלבד, שמונה עשרה, 18, אסור, לא, no one under eighteen, age, eighteen, forbidden, no, not, one, prohibited, restriction, underage, אזהרה
-🕋 איסלם, חאג', כעבה, מוסלמי, מכה, דת, חאג׳, kaaba, hajj, islam, Muslim, religion, umrah, מקום דתי
+🕋 איסלם, חאג', כעבה, מוסלמי, מכה, דת, חאג׳, kaaba, hajj, islam, Muslim, religion, umrah, מקום דתי, תפילה, מוסלמים, עלייה לרגל
 ☪ איסלם, מוסלמי, כוכב וסהר, דת, סהר, star and crescent, crescent, islam, Muslim, ramadan, religion, star, כוכב
 🇮🇸 איסלנד, דגל: איסלנד, flag: Iceland, flag, דגל מדינה, דגל
-💄 איפור, טיפוח, יופי, קוסמטיקה, שפתון, lipstick, cosmetics, date, makeup, בגד ביגוד, אישה
+💄 איפור, טיפוח, יופי, קוסמטיקה, שפתון, lipstick, cosmetics, date, makeup, בגד ביגוד, אישה, אופנה, אדום, מסיבה
 🏟 איצטדיון, אצטדיון, ספורט, stadium, בניין
 ❎ איקס, לסמן, כפתור סימן איקס, לחצן עם איקס, סימן איקס, x, cross mark button, ×, cross, multiplication, multiply, square, סמל, ריבוע
 🇮🇷 איראן, דגל: איראן, flag: Iran, flag, דגל מדינה, דגל
 🇮🇪 אירלנד, דגל: אירלנד, flag: Ireland, flag, דגל מדינה, דגל
 ☘ אירלנד, עלה, צמח, תלתן, shamrock, irish, plant
 ✔ אישור, לסמן, סימן V, סימן אישור ירוק, סימן בחירה, סימן ביקורת, סימן וי
-📟 איתורית, ביפר, זימונית, pager, communication, טלפון
-🛙 איתות, הנחיה, ימאות, מגדלור, משואה, ניווט, תקווה, אור, ים, lighthouse, beacon, enlightenment, guidance, hope, light, maritime, navigation, sea, signal, כלי שיט
+📟 איתורית, ביפר, זימונית, pager, communication, טלפון, מכשיר קשר, התראה, הודעה, קריאה, ישן
+🛙 איתות, הנחיה, ימאות, מגדלור, משואה, ניווט, תקווה, אור, ים, lighthouse, beacon, enlightenment, guidance, hope, light, maritime, navigation, sea, signal, כלי שיט, אות שמש, חיפוש, סמל, מקום, נקודה, מטרה
 🇦🇱 אלבניה, דגל: אלבניה, flag: Albania, flag, דגל מדינה, דגל
 🇩🇿 אלג'יריה, דגל: אלג׳יריה, אלג׳יריה, flag: Algeria, flag, דגל מדינה, דגל
 🟰 אלגברה, חשבון, מתמטיקה, שווה, סימן שווה עבה, שני קווים מקבילים, heavy equals sign, answer, equal, equality, equals, heavy, math
-🐊 אליגטור, קרוקודיל, תמסח, תנין, crocodile, animal, zoo, זוחל
-🍶 אלכוהול, בר, משקה, סאקה, יפן, sake, bar, beverage, bottle, cup, drink, restaurant
+🐊 אליגטור, קרוקודיל, תמסח, תנין, crocodile, animal, zoo, זוחל, נהר, טורף, שיניים, דמעות תנין, מסוכן
+🍶 אלכוהול, בר, משקה, סאקה, יפן, sake, bar, beverage, bottle, cup, drink, restaurant, בקבוק, שתייה
 🥃 אלכוהול, ויסקי, כוס, כוסית, כוס ויסקי, משקה חריף, tumbler glass, glass, liquor, scotch, shot, tumbler, whiskey, whisky, משקה
 🍸 אלכוהול, בר, מרטיני, משקה, קוקטייל, כוס קוקטייל, cocktail glass, alcohol, bar, booze, club, cocktail, drink, drinking, drinks, glass, mad, martini, men
 🍹 אלכוהול, בר, טרופי, מרגריטה, משקה, קוקטייל, קוקטייל טרופי, tropical drink, alcohol, bar, booze, club, cocktail, drink, drinking, drinks, drunk, mai, party, tai, tropical, tropics
 🧝 אלף, מיסטי, מיתוס, פולקלור, פנטזיה, שדון, אדם שדון, יצור קסום, elf, elves, enchantment, fantasy, folklore, magic, magical, myth, דמות פנטזיה
 🧝‍♀ אלפית, יצור קסום, woman elf, elf, elves, enchantment, fantasy, folklore, magic, magical, myth, woman, דמות פנטזיה
-🦙 אלפקה, גואניקו, צמר, למה, בעל חיים, llama, alpaca, animal, guanaco, vicuña, wool, יונק
-🦠 אמבה, וירוס, חיידק, מיקרואורגניזם, מיקרוב, microbe, amoeba, bacteria, science, virus, חרק
+🦙 אלפקה, גואניקו, צמר, למה, בעל חיים, llama, alpaca, animal, guanaco, vicuña, wool, יונק, לאמה, פרו, חיה חמודה, הרים
+🦠 אמבה, וירוס, חיידק, מיקרואורגניזם, מיקרוב, microbe, amoeba, bacteria, science, virus, חרק, מחלה, חיטוי, בריאות, מעבדה, קורונה, זיהום
 🛁 אמבטיה, מקלחת, bathtub, bath, משק בית, רחצה, שירותי מקלחת
 🛀 אמבטיה, מקלחת, אדם באמבטיה, person taking bath, bath, bathtub, person, taking, tub, אדם נח
 🤱 אמהות, הנקה, מיניקה, מניקה, אישה מניקה, חלב אם, תינוק, breast-feeding, baby, breast, feeding, mom, mother, nursing, woman, תפקיד מקצוע
@@ -694,11 +694,11 @@
 🇦🇴 אנגולה, דגל: אנגולה, flag: Angola, flag, דגל מדינה, דגל
 🇦🇩 אנדורה, דגל: אנדורה, flag: Andorra, flag, דגל מדינה, דגל
 🇦🇶 אנטארקטיקה, דגל: אנטארקטיקה, flag: Antarctica, flag, דגל מדינה, דגל
-🍍 אננס, טרופי, פרי, pineapple, colada, fruit, pina, tropical
+🍍 אננס, טרופי, פרי, pineapple, colada, fruit, pina, tropical, פרי טרופי, מתוק, פיצה עם אננס, קיץ, חם
 🪫 אנרגיה, בטריה, חשמל, מרוקן, סוללה, מעט אנרגיה, סוללה נמוכה, low battery, battery, drained, electronic, energy, low, power, מחשב, סוללה חלשה, אין סוללה, טעינה נדרשת, מצבר ריק
 🇸🇿 אסוואטיני, דגל: אסוואטיני, flag: Eswatini, flag, דגל מדינה, דגל
 🛘 אסון, הר, מפולת, סכנה, סלעים, מפולת בוץ, מפולת שלגים, רעידת אדמה, landslide, avalanche, danger, disaster, earthquake, mountain, mudslide, rocks, נוף טבע
-🈲 אסור, יפנית, לוגו, לחצן ״אסור״ ביפנית, Japanese “prohibited” button, ideograph, Japanese, prohibited, אות ומספר
+🈲 אסור, יפנית, לוגו, לחצן ״אסור״ ביפנית, Japanese “prohibited” button, ideograph, Japanese, prohibited, אות ומספר, איסור, לא מותר, יפנית אסור, חסום, פסול
 🙈 אסור, קוף, לא ראיתי, מכסה עיניים, see-no-evil monkey, embarrassed, evil, forbidden, forgot, gesture, hide, monkey, no, omg, prohibited, scared, secret, smh, watch, פרצוף
 🙉 אסור, קוף, לא שמעתי, מכסה אוזניים, hear-no-evil monkey, animal, ears, evil, forbidden, gesture, hear, listen, monkey, no, not, prohibited, secret, shh, tmi, פרצוף
 🙊 אסור, קוף, לא דיברתי, מכסה פה, speak-no-evil monkey, animal, evil, forbidden, gesture, monkey, no, not, oops, prohibited, quiet, secret, speak, stealth, פרצוף
@@ -710,7 +710,7 @@
 ✳ אסטריסק, כוכבית, לחצן כוכבית, כוכבית עם שמונה פינות, eight-spoked asterisk, *, asterisk, eight-spoked, סמל
 🚽 אסלה, נוחיות, שירותים, בית שימוש, toilet, bathroom, משק בית, שירותים כימיים, שרותים, תא שירותים
 ⚕ אסקלפיוס, רפואה, סמל הרפואה, אל הרפואה במיתולוגיה היוונית והרומית, medical symbol, aesculapius, medical, medicine, staff, סמל
-👃 אף, להריח, ריח, nose, body, noses, nosey, odor, smell, smells, איבר גוף
+👃 אף, להריח, ריח, nose, body, noses, nosey, odor, smell, smells, איבר גוף, הרחה, לחשוד, חוש ריח, מריח
 🐽 אף, חזיר, אף חזיר, pig nose, animal, farm, nose, pig, smell, snout, יונק
 🇦🇫 אפגניסטן, דגל: אפגניסטן, flag: Afghanistan, flag, דגל מדינה, דגל
 🪋 אפוקליפסה, מטאור, סלע, כדור אש, כוח כבידה, חלל, meteor, apocalypse, falling, fireball, gravity, rock, space, star, מזג אוויר שמיים, כוכב
@@ -718,10 +718,10 @@
 0⃣ אפס, מקש, מקש: 0, 0, keycap: 0, keycap, zero
 🦱 אפרו, מתולתל, תלתלים, שיער מתולתל
 🪮 אפרו, טיפוח, מסרק, שיער, תלתלים, מסרק שיער, סידור שיער, hair pick, Afro, comb, groom, hair, pick, בגד ביגוד
-🐤 אפרוח, גוזל, ציפור, בעל חיים, baby chick, animal, baby, bird, chick, ornithology
+🐤 אפרוח, גוזל, ציפור, בעל חיים, baby chick, animal, baby, bird, chick, ornithology, תינוק, חמוד, בוקר, התחלה חדשה
 🐣 אפרוח, בוקע, ביצה, אפרוח בוקע, hatching chick, animal, baby, bird, chick, egg, hatching, ציפור
 🐥 אפרוח, גוזל, אפרוח מלפנים, front-facing baby chick, animal, baby, bird, chick, front-facing, newborn, ornithology, ציפור
-🍑 אפרסק, פרי, peach, fruit
+🍑 אפרסק, פרי, peach, fruit, מתוק, קיץ, עגול, פירות
 🤞 אצבעות, בהצלחה, מחזיק, יד מחזיקה אצבעות, crossed fingers, cross, crossed, finger, fingers, hand, luck, יד
 🤌 אצבעות, סבלנות, רגע, תיכף, כף יד, רק רגע, יד מסמנת רק רגע, pinched fingers, fingers, gesture, hand, hold, huh, interrogation, patience, pinched, relax, sarcastic, ugh, what, zip, יד
 ✌ אצבעות, וי, ניצחון, פיס, אצבעות מסמנות ניצחון, victory hand, hand, peace, v, victory, יד
@@ -732,7 +732,7 @@
 🫅 אציל, מלך, מלכה, מלכותי, נסיך, נסיכה, פרצוף עם כתר, person with crown, crown, monarch, noble, person, regal, royal, royalty, תפקיד מקצוע
 🇪🇨 אקוודור, דגל: אקוודור, flag: Ecuador, flag, דגל מדינה, דגל
 ♻ אקולוגיה, מחזור, מיחזור, סביבה, סמל מיחזור, recycling symbol, recycle, recycling, סמל
-🪗 אקורדיאון, אקורדיון, מוסיקה, קונצרטינה, accordion, box, concertina, instrument, music, squeeze, squeezebox, כלי נגינה
+🪗 אקורדיאון, אקורדיון, מוסיקה, קונצרטינה, accordion, box, concertina, instrument, music, squeeze, squeezebox, כלי נגינה, מוזיקה, עממי, נגינה, שמחה
 👜 אקססוריז, ארנק, ביגוד, תיק יד, handbag, bag, clothes, clothing, dress, lady, purse, shopping, בגד ביגוד
 👝 אקססוריז, פאוץ', תיק, תיק ערב, תיק קלאץ', פאוץ׳, תיק קלאץ׳, clutch bag, bag, clothes, clothing, clutch, dress, handbag, pouch, purse, בגד ביגוד
 🤸‍♀ אקרובטיקה, גלגלון, התעמלות, פעילות, אישה מבצעת גלגלון, ילדה עושה גלגלון, עמידת ידיים, ספורט, שמחה, woman cartwheeling, active, cartwheel, cartwheeling, excited, flip, gymnastics, happy, somersault, woman, ספורטאי, אישה
@@ -748,7 +748,7 @@
 🏺 ארכאולוגיה, ארכיאולוגיה, יין, כד, עתיק, עתיקות, כד עתיק, משקה, amphora, Aquarius, cooking, drink, jug, tool, weapon, zodiac, כלי אוכל
 🏯 ארמון, טירה, יפן, אחוזה יפנית, טירה יפנית, Japanese castle, building, castle, Japanese, בניין
 🇦🇲 ארמניה, דגל: ארמניה, flag: Armenia, flag, דגל מדינה, דגל
-🐇 ארנב, ארנבון, ארנבת, שפן, בעל חיים, rabbit, animal, bunny, pet, יונק
+🐇 ארנב, ארנבון, ארנבת, שפן, בעל חיים, rabbit, animal, bunny, pet, יונק, מהירות, פסחא, קפיצה, פרווה, חמוד
 🐰 ארנב, שפן, שפנפן, פני ארנב, בעל חיים, חיית מחמד, rabbit face, animal, bunny, pet, rabbit, יונק, פנים
 👯 ארנבות, רוקדות, רקדניות, שפנפנות, תאומות, אוזני ארנב, אוזני שפן, נשים עם אוזני ארנב רוקדות, מסיבה, people with bunny ears, bestie, bff, bunny, counterpart, dancer, double, ear, identical, pair, party, partying, people, soulmate, twin, twinsies, אדם בפעילות, אישה
 🫓 ארפה, לאפה, לוואשי, לחם, נאן, פיתה, אוכל, מאפה, flatbread, arepa, bread, food, gordita, lavash, naan, pita, אוכל מוכן, טאבון, לחם שטוח
@@ -758,7 +758,7 @@
 🧞‍♂ אשמדאי, ג'יני, דמון, שד, שדון, ג׳יני, man genie, djinn, fantasy, genie, jinn, lamp, man, myth, rub, wishes, דמות פנטזיה
 🧙 אשף, כישוף, מכשף, פנטזיה, קוסם, קסם, משחק תפקידים, mage, fantasy, magic, play, sorcerer, sorceress, sorcery, spell, summon, witch, wizard, דמות פנטזיה, אדם
 🗑 אשפה, סל, פח, סל ניירות
-🫏 אתון, בועט, חיה, חמור, עקשנות, בעל חיים, donkey, animal, ass, burro, hinny, mammal, mule, stubborn, יונק
+🫏 אתון, בועט, חיה, חמור, עקשנות, בעל חיים, donkey, animal, ass, burro, hinny, mammal, mule, stubborn, יונק, עקשן, עבודה קשה, מטען, בהמת משא
 🇪🇹 אתיופיה, דגל: אתיופיה, flag: Ethiopia, flag, דגל מדינה, דגל
 🐞 באגים, חיפושית, משה רבנו, פרת משה רבנו, בעל חיים, lady beetle, animal, beetle, garden, insect, lady, ladybird, ladybug, nature, חרק
 🎳 באולינג, כדורת, פינים, כדור באולינג, כדור, משחק, bowling, ball, game, sport, strike, ספורט
@@ -768,12 +768,12 @@
 😩 באסה, בוכה, מבאס, מותש, עייף, פרצוף מותש, עצוב, weary face, crying, fail, feels, hungry, mad, nooo, sad, sleepy, tired, unhappy, weary, פרצוף מודאג, פרצוף
 🧛‍♀ באפי, דרוסילה, ערפדית, woman vampire, blood, fangs, halloween, scary, supernatural, teeth, undead, vampire, woman, דמות פנטזיה
 🐃 באפלו, מים, תאו, תאו המים, בעל חיים, water buffalo, animal, buffalo, water, zoo, יונק
-🪞 בבואה, השתקפות, מראה, ראי, mirror, makeup, reflection, reflector, speculum, משק בית
+🪞 בבואה, השתקפות, מראה, ראי, mirror, makeup, reflection, reflector, speculum, משק בית, הסתכלות, לבדוק מראה, יופי
 🪆 בבושקה, בובה, מטריושקה, רוסית, בובות בבושקה, nesting dolls, babooshka, baboushka, babushka, doll, dolls, matryoshka, nesting, russia, משחק
 🥺 בבקשה, מתחנן, רחמים, עיניים מתחננות, פרצוף מתחנן, למה, עצוב, pleading face, begging, big, eyes, mercy, not, pleading, please, pretty, puppy, sad, why, פרצוף מודאג
-🥻 בגד, הודו, סארי, sari, clothing, dress, בגד ביגוד
-👗 בגד, חגיגית, יפה, שמלה, dress, clothes, clothing, dressed, fancy, shopping, בגד ביגוד
-👙 בגד, ביקיני, ים, קיץ, bikini, bathing, beach, clothing, pool, suit, swim, בגד ביגוד
+🥻 בגד, הודו, סארי, sari, clothing, dress, בגד ביגוד, בגד הודי, אישה, בגד מסורתי, אופנה
+👗 בגד, חגיגית, יפה, שמלה, dress, clothes, clothing, dressed, fancy, shopping, בגד ביגוד, אישה, אירוע, אופנה, ערב
+👙 בגד, ביקיני, ים, קיץ, bikini, bathing, beach, clothing, pool, suit, swim, בגד ביגוד, בגד ים, חוף, בריכה, שחייה
 👚 בגד, חולצה, חולצת אישה, woman’s clothes, blouse, clothes, clothing, collar, dress, dressed, lady, shirt, shopping, woman, woman’s, בגד ביגוד, אישה
 🧑‍🦰 בגיר, מבוגר, ללא מגדר, מגדר נייטרלי, שיער ג'ינג'י, אדם: שיער ג׳ינג׳י, שיער ג׳ינג׳י, person: red hair, adult, person, red hair, אדם
 🧑‍🦱 בגיר, מבוגר, ללא מגדר, מגדר נייטרלי, שיער מתולתל, אדם: שיער מתולתל, person: curly hair, adult, curly hair, person, אדם
@@ -790,29 +790,29 @@
 🤦‍♀ בהלם, תסכול, אוי לא, אין מצב, אישה מתוסכלת, לא מאמינה, לא עוד פעם, נו באמת, woman facepalming, again, bewilder, disbelief, exasperation, facepalm, no, not, oh, omg, shock, smh, woman, אדם בתנועה, אדם, אישה
 🫡 בהצלחה, הצדעה, צבא, דרך צלחה, חם כאן, כן המפקד/ת, פרצוף מצדיע, saluting face, good, luck, ma’am, OK, respect, salute, saluting, sir, troops, yes, פרצוף עם יד, צדיעה, קיבלתי, מבוצע, כבוד, הבנתי, חייל
 🫄 בהריון, בטן, היריון, הריון, כרס, נפוח, נפוחה, שמן, אישה בהיריון, pregnant person, belly, bloated, full, overeat, person, pregnant, stuffed, תפקיד מקצוע
-🦨 בואש, מסריח, סירחון, skunk, animal, stink, יונק
-🧸 בובה, דובון, דובי, ילדים, צעצוע, teddy bear, bear, plaything, plush, stuffed, teddy, toy, משחק
+🦨 בואש, מסריח, סירחון, skunk, animal, stink, יונק, ריח רע, מגעיל, מרתיע, חיית ריח
+🧸 בובה, דובון, דובי, ילדים, צעצוע, teddy bear, bear, plaything, plush, stuffed, teddy, toy, משחק, חמוד, מתנה, פרווה
 🎎 בובות, חג, פסטיבל, בובות יפניות, יפני, Japanese dolls, celebration, doll, dolls, festival, Japanese, אירוע חג
 🧑‍🎓 בוגר, בוגרת, סטודנט, סטודנט/ית, סטודנטית, student, graduate, תפקיד מקצוע
 ☸ בודהיזם, בודהיסט, גלגל, דהרמה, גלגל הדהרמה, דת, wheel of dharma, Buddhist, dharma, religion, wheel
-🪷 בודהיזם, הודו, הינדואיזם, לוטוס, שלווה, פרח, lotus, beauty, Buddhism, calm, flower, Hinduism, peace, purity, serenity
+🪷 בודהיזם, הודו, הינדואיזם, לוטוס, שלווה, פרח, lotus, beauty, Buddhism, calm, flower, Hinduism, peace, purity, serenity, רוגע, מדיטציה, בריכה
 🤟 בוהן, אצבע וזרת מורמות, רוק אנד רול, בוהן, אצבע וזרת מורמות, אהבה, love-you gesture, fingers, gesture, hand, ILY, love, love-you, three, you, יד
 👎 בוז, נגד, רע, אגודל למטה, לא אהבתי, לא טוב, ממש לא, למטה, thumbs down, -1, bad, dislike, down, good, hand, no, nope, thumb, thumbs, אגרוף, דחייה, התנגדות, לא מסכים
-🥜 בוטן, בוטנים, נשנוש, פיצוחים, peanuts, food, nut, peanut, vegetable, ירק
+🥜 בוטן, בוטנים, נשנוש, פיצוחים, peanuts, food, nut, peanut, vegetable, ירק, אגוזים, חטיף, אלרגיה, אגוז, קליפה
 🇧🇼 בוטסואנה, דגל: בוטסואנה, flag: Botswana, flag, דגל מדינה, דגל
 😭 בוכה, בקול, דמעות, פרצוף בוכה בקול, loudly crying face, bawling, cry, crying, loudly, sad, sob, tear, tears, unhappy, פרצוף מודאג, פרצוף
 😿 בוכה, דמעה, חתול בוכה, חתול, עצוב, crying cat, animal, cat, cry, crying, sad, tear, פרצוף
 😪 בוכה, ישנוני, מנוזל, מצונן, פרצוף ישנוני, עצוב, sleepy face, crying, good, night, sad, sleep, sleeping, sleepy, tired, פרצוף עייף, פרצוף
 🇧🇬 בולגריה, דגל: בולגריה, flag: Bulgaria, flag, דגל מדינה, דגל
 🇧🇴 בוליביה, דגל: בוליביה, flag: Bolivia, flag, דגל מדינה, דגל
-💣 בום, פצצה, קומיקס, רימון, bomb, boom, comic, dangerous, explosion, hot, כלי עבודה
-🦫 בונה, סכר, סכרים, בעל חיים, beaver, animal, dam, teeth, יונק
+💣 בום, פצצה, קומיקס, רימון, bomb, boom, comic, dangerous, explosion, hot, כלי עבודה, פיצוץ, הפתעה גדולה, סכנה, חומר נפץ, חדשות קשות
+🦫 בונה, סכר, סכרים, בעל חיים, beaver, animal, dam, teeth, יונק, עבודה קשה, מהנדס, עץ, נהר
 🗨 בועה, דו-שיח, דיאלוג, דיבור, בועת דיבור משמאל, ענן, left speech bubble, balloon, bubble, dialog, left, speech, רגש
 🗯 בועה, דו-שיח, דיאלוג, דיבור, בועת דיבור כועס מימין, כועס, ענן, right anger bubble, anger, angry, balloon, bubble, mad, right, רגש
 🫧 בועות, גיהוק, נקי, סבון, פנינים, צדפה, קונכייה, תת-ימי, מתחת למים, bubbles, bubble, burp, clean, floating, pearl, soap, underwater, משק בית
 🧋 בועות, חלב, טאיוואן, תה, אייס קפה, באבל טי, משקה, bubble tea, boba, bubble, food, milk, pearl, tea
-🦬 בופאלו, ביזון, בפאלו, חיה, עדר, תאו, בעל חיים, bison, animal, buffalo, herd, wisent, יונק
-🤠 בוקרים, כובע, קאובוי, פרצוף עם כובע בוקרים, cowboy hat face, cowboy, cowgirl, hat, פרצוף עם כובע, פרצוף
+🦬 בופאלו, ביזון, בפאלו, חיה, עדר, תאו, בעל חיים, bison, animal, buffalo, herd, wisent, יונק, ערבות, כוח, פרא
+🤠 בוקרים, כובע, קאובוי, פרצוף עם כובע בוקרים, cowboy hat face, cowboy, cowgirl, hat, פרצוף עם כובע, פרצוף, כובע בוקרים, מערב פרוע, ביטחון עצמי, כיפאק, נדלן, חווה
 🕳 בור, חור
 🇧🇮 בורונדי, דגל: בורונדי, flag: Burundi, flag, דגל מדינה, דגל
 🫣 בושה, הצצה, מתבייש, נבוך, פרצוף מסמיק, שקוע במשהו, פרצוף מציץ עם יד על העיניים, face with peeking eye, captivated, embarrass, eye, hide, hiding, peek, peeking, peep, scared, shy, stare, פרצוף עם יד
@@ -830,7 +830,7 @@
 🍠 בטטה, צלויה, תפו"א, בטטה צלויה, תפוח אדמה, תפו״א, roasted sweet potato, food, potato, roasted, sweet, אוכל אסייתי
 ⛑ בטיחות, קסדה, קסדת בטיחות, קסדה עם צלב לבן
 🛟 בטיחות, גלגל, הצילו, הצלה, מצוף, גלגל הצלה, ring buoy, buoy, float, life, lifesaver, preserver, rescue, ring, safety, save, saver, swim, כלי שיט
-🫃 בטן, היריון, כרס, נפוח, שמן, איש עם בטן היריון, pregnant man, belly, bloated, full, man, overeat, pregnant, תפקיד מקצוע, גבר
+🫃 בטן, היריון, כרס, נפוח, שמן, איש עם בטן היריון, pregnant man, belly, bloated, full, man, overeat, pregnant, תפקיד מקצוע, גבר, הריון של גבר, שבע, אכלתי יותר מדי, מלא
 🌈 בי, גאווה, גיי, טרנס, להט"ב, לסבית, קשת, קשת בענן, גשם, להט״ב, rainbow, gay, genderqueer, glbt, glbtq, lesbian, lgbt, lgbtq, lgbtqia, nature, pride, queer, rain, trans, transgender, weather, מזג אוויר שמיים
 🎩 ביגוד, כובע, מגבעת, מהודר, צילינדר, קוסם, מגבעת צילינדר, top hat, clothes, clothing, fancy, formal, hat, magic, top, tophat, בגד ביגוד, גבר
 🫈 ביגפוט, יטי, ענק, שיער, שעיר, יצור שעיר, hairy creature, bigfoot, cryptid, forest, giant, hairy, sasquatch, woodwose, yeti, דמות פנטזיה
@@ -839,11 +839,11 @@
 🧫 ביולוגיה, חיידקים, מעבדה, ניסויים, תרבית, צלחת פטרי, petri dish, bacteria, biologist, biology, culture, dish, lab, petri, מדע
 👩‍🔬 ביולוגית, כימאית, מדענית, מהנדסת, מקצוע, ניסוי, פיזיקאית, woman scientist, biologist, chemist, engineer, mathematician, physicist, scientist, woman, תפקיד מקצוע, אישה
 ✖ ביטול, פסילה, איקס עבה, כפול X, סימן כפל, multiply, ×, cancel, multiplication, x, מתמטיקה
-🪌 ביטול, הסרה, טעות, כתיבה, מחיקה, מחק, ציור, שגיאה, תיקון, eraser, correction, delete, drawing, erase, error, mistake, remove, rub, undo, writing
-🥯 בייגל, לחם, מאפה, ארוחת בוקר, bagel, bakery, bread, breakfast, schmear, אוכל מוכן
+🪌 ביטול, הסרה, טעות, כתיבה, מחיקה, מחק, ציור, שגיאה, תיקון, eraser, correction, delete, drawing, erase, error, mistake, remove, rub, undo, writing, שקע חשמל, תקע, חשמל, טעינה, כבל, חיבור, סוללה
+🥯 בייגל, לחם, מאפה, ארוחת בוקר, bagel, bakery, bread, breakfast, schmear, אוכל מוכן, אפייה, קרם גבינה
 🥨 בייגלה, פרצל, צורת 8, pretzel, convoluted, twisted, אוכל מוכן
 ⚾ בייסבול, כדור, כדור בסיס, ספורט, baseball, ball, sport
-🥎 בייסבול, כפפה, סופטבול, כדור, softball, ball, glove, sports, underarm, ספורט
+🥎 בייסבול, כפפה, סופטבול, כדור, softball, ball, glove, sports, underarm, ספורט, משחק, קבוצה
 🧢 בייסבול, כובע, מצחיה, כובע מצחייה, billed cap, baseball, bent, billed, cap, dad, hat, בגד ביגוד
 🥓 בייקון, חזיר, טרף, לא כשר, קותלי חזיר, bacon, breakfast, food, meat, אוכל מוכן
 🪩 בילויים, דיסקו, מסיבות, נצנצים, ריקודים, כדור דיסקו, כדור מראה, mirror ball, ball, dance, disco, glitter, mirror, party, משחק
@@ -859,7 +859,7 @@
 🥹 בכי, גאווה, התנגדות, התרגשות, כעס, נחת, שמחה, פרצוף עם דמעות, עצוב, פרצוף עם דמעות בעיניים, face holding back tears, admiration, aww, back, cry, embarrassed, feelings, grateful, gratitude, holding, joy, please, proud, resist, sad, tears, פרצוף מודאג
 🇧🇾 בלארוס, דגל: בלארוס, flag: Belarus, flag, דגל מדינה, דגל
 🇧🇪 בלגיה, דגל: בלגיה, flag: Belgium, flag, דגל מדינה, דגל
-👱 בלונד, בלונדיני, בלורית, אדם עם שיער בלונדיני, person: blond hair, blond, blond-haired, human, person, אדם, איש, גבר, פנים
+👱 בלונד, בלונדיני, בלורית, אדם עם שיער בלונדיני, person: blond hair, blond, blond-haired, human, person, אדם, איש, גבר, פנים, שיער בהיר, ראש בלונדיני
 👱‍♂ בלונדיני, man: blond hair, blond, blond-haired, hair, man, אדם, איש, גבר
 👱‍♀ בלונדינית, woman: blond hair, blond, blond-haired, blonde, hair, woman, אדם, אישה
 🧑‍🩰 בלט, מחול, ריקוד, רקדנית, רקדן בלט, ballet dancer, ballet, dancer, אדם בפעילות
@@ -894,16 +894,16 @@
 🧅 בצל, תבלין, onion, flavoring, ירק, בצל קצוץ, בלי בצל
 🍾 בקבוק, פקק, שמפניה, הרמת כוסית, בקבוק שמפניה עם פקק עף, אלכוהול, בר, מסיבה, משקה, bottle with popping cork, bar, bottle, cork, drink, popping
 🧑‍🍼 בקבוק, האכלה, הנקה, חלב, הנקה של תינוק, אבא, תינוק, person feeding baby, baby, feed, feeding, nanny, newborn, nursing, parent, תפקיד מקצוע, איש, אישה
-🐂 בקר, פר, שור, בעל חיים, ox, animal, animals, bull, farm, Taurus, zodiac, יונק
+🐂 בקר, פר, שור, בעל חיים, ox, animal, animals, bull, farm, Taurus, zodiac, יונק, תאו, כוח, עקשנות, שוק מניות עולה, חווה
 🔜 בקרוב, חץ בקרוב, SOON arrow, arrow, brb, omw, SOON, חץ, בהמשך, בקרוב מאוד, הבא
 🇧🇧 ברבדוס, דגל: ברבדוס, flag: Barbados, flag, דגל מדינה, דגל
 🦢 ברבור, הברווזון המכוער, עופות מים, בעל חיים, ציפור, swan, animal, bird, cygnet, duckling, ornithology, ugly
 🍧 ברד, ממותק, קינוח, קרח, קערית ברד, shaved ice, dessert, ice, restaurant, shaved, sweet, מתוק קינוח
-🐆 ברדלס, טורף, נמר, בעל חיים, leopard, animal, big, cat, predator, zoo, יונק
-🦆 ברווז, עוף, בעל חיים, duck, animal, bird, ornithology, ציפור
-🦕 ברונטוזאורוס, ברכיוזאורוס, דינוזאור, דיפלודוקוס, סרופוד, sauropod, brachiosaurus, brontosaurus, dinosaur, diplodocus, זוחל
+🐆 ברדלס, טורף, נמר, בעל חיים, leopard, animal, big, cat, predator, zoo, יונק, מנמר, מהירות, כתמים, ספורטיבי
+🦆 ברווז, עוף, בעל חיים, duck, animal, bird, ornithology, ציפור, מים, ברבור, קוואק, בריכה, חיית בית
+🦕 ברונטוזאורוס, ברכיוזאורוס, דינוזאור, דיפלודוקוס, סרופוד, sauropod, brachiosaurus, brontosaurus, dinosaur, diplodocus, זוחל, ארוך צוואר, הפרהיסטוריה, ענק, ישן, קדום
 🇧🇳 ברוניי, דגל: ברוניי, flag: Brunei, flag, דגל מדינה, דגל
-🥦 ברוקולי, ירק, broccoli, cabbage, wild
+🥦 ברוקולי, ירק, broccoli, cabbage, wild, ירוק, בריאות, דיאטה, ירקות
 🇧🇷 ברזיל, דגל: ברזיל, flag: Brazil, flag, דגל מדינה, דגל
 🇬🇧 בריטניה, דגל: בריטניה, flag: United Kingdom, flag, דגל מדינה, דגל
 🏊‍♀ בריכה, לשחות, שוחה, שחיה, שחייה, שחיינית, אישה שוחה, woman swimming, freestyle, man, sport, swim, swimmer, swimming, triathlon, ספורטאי, אישה
@@ -921,17 +921,17 @@
 🎽 ג'וגינג, חולצה, ריצה, חולצת ריצה, ג׳וגינג, ספורט, running shirt, athletics, running, sash, shirt
 🕹 ג'ויסטיק, מחשב, משחקי וידאו, ג׳ויסטיק, משחק, joystick, game, video, videogame
 🦜 ג'ונגל, תוכי, ציפור מדברת, בעל חיים, ג׳ונגל, ציפור, parrot, animal, bird, ornithology, pirate, talk
-🃏 ג'וקר, משחק, קלף, ג׳וקר, joker, card, game, wildcard
+🃏 ג'וקר, משחק, קלף, ג׳וקר, joker, card, game, wildcard, קלפים, פוקר, מצחיק, שולח
 🇩🇯 ג'יבוטי, דגל: ג׳יבוטי, ג׳יבוטי, flag: Djibouti, flag, דגל מדינה, דגל
-🧞 ג'ין, ג'יני, משאלה, משאלות, שד, שדון, ג׳ין, ג׳יני, genie, djinn, fantasy, jinn, lamp, myth, rub, wishes, דמות פנטזיה
+🧞 ג'ין, ג'יני, משאלה, משאלות, שד, שדון, ג׳ין, ג׳יני, genie, djinn, fantasy, jinn, lamp, myth, rub, wishes, דמות פנטזיה, קסם, ג'יני מהמנורה, שלוש משאלות
 🧞‍♀ ג'יני, שדה, שדונית, ג׳יני, woman genie, djinn, fantasy, genie, jinn, lamp, myth, rub, wishes, woman, דמות פנטזיה
 🦒 ג'ירף, ג'ירפה, נקודות, בעלי חיים, ג׳ירף, בעל חיים, ג׳ירפה, giraffe, animal, spots, יונק
 🇯🇲 ג'מייקה, דגל: ג׳מייקה, ג׳מייקה, flag: Jamaica, flag, דגל מדינה, דגל
-🧥 ג'קט, ז'קט, מעיל, קר, ג׳קט, ז׳קט, חורף, coat, brr, bundle, cold, jacket, up, בגד ביגוד
+🧥 ג'קט, ז'קט, מעיל, קר, ג׳קט, ז׳קט, חורף, coat, brr, bundle, cold, jacket, up, בגד ביגוד, קור, בגד חם, ביגוד
 🇯🇪 ג'רזי, דגל: ג׳רזי, ג׳רזי, flag: Jersey, flag, דגל מדינה, דגל
 🥲 גאווה, דומע, דמעה, מרגש, מתרגש, חיוך עם דמעה, פרצוף מחייך עם דמעה, מחייך, smiling face with tear, glad, grateful, happy, joy, pain, proud, relieved, smile, smiley, smiling, tear, touched, פרצוף אוהב
-🦚 גאוותן, טווס, צבעוני, ראוותני, בעל חיים, ציפור, peacock, animal, bird, colorful, ornithology, ostentatious, peahen, pretty, proud
-💠 גאומטריה, יהלום, מעויין, מעוין, מעוין כחול עם נקודה, diamond with a dot, comic, diamond, dot, geometric, צורה גאומטרית, כחול, צורה
+🦚 גאוותן, טווס, צבעוני, ראוותני, בעל חיים, ציפור, peacock, animal, bird, colorful, ornithology, ostentatious, peahen, pretty, proud, יוהרה, יופי, שוויץ, גאווה
+💠 גאומטריה, יהלום, מעויין, מעוין, מעוין כחול עם נקודה, diamond with a dot, comic, diamond, dot, geometric, צורה גאומטרית, כחול, צורה, יהלום עם נקודה, קריסטל, עיצוב, מיוחד, נקודה
 🇬🇪 גאורגיה, דגל: גאורגיה, flag: Georgia, flag, דגל מדינה, דגל
 🇬🇭 גאנה, דגל: גאנה, flag: Ghana, flag, דגל מדינה, דגל
 ⛰ גבוה, הר
@@ -939,19 +939,19 @@
 🇬🇦 גבון, דגל: גבון, flag: Gabon, flag, דגל מדינה, דגל
 🎖 גבורה, גיבור, מדליה, עיטור, צבא, מדליה צבאית
 🥸 גבות, הסוואה, מסיכה, מצחיק, משקפיים, שפם, תחפושת, פרצוף עם תחפושת, disguised face, disguise, eyebrow, glasses, incognito, moustache, mustache, nose, person, spy, tache, tash, פרצוף עם כובע, פרצוף
-🫕 גבינות, סיר, פונדו, שוקולד, אוכל, fondue, cheese, chocolate, food, melted, pot, ski, אוכל מוכן
+🫕 גבינות, סיר, פונדו, שוקולד, אוכל, fondue, cheese, chocolate, food, melted, pot, ski, אוכל מוכן, גבינה, ארוחה משותפת, חם, טבילה
 ♂ גברים, סמל גבר, male sign, male, man, מגדר, איש, גבר
 👬 גברים, גיי, זוג, חברים, ידיים, מחזיקים ידיים, שני גברים מחזיקים ידיים, אהבה, men holding hands, bae, bestie, bff, boys, brothers, couple, dating, flirt, friends, hand, hold, men, twins, משפחה
 🤼‍♂ גברים, דו-קרב, היאבקות, התאבקות, קרב, גברים מתאבקים, זירת אגרוף, זירת התאבקות, טורניר היאבקות, men wrestling, combat, duel, grapple, men, ring, tournament, wrestle, wrestling, ספורטאי, אדם
 🤶 גברת, סנטה, גב' סנטה, גב’ קלאוס, חג המולד, גב׳ סנטה, Mrs. Claus, celebration, Christmas, claus, fairy, fantasy, holiday, merry, mother, Mrs, santa, tale, xmas, דמות פנטזיה
 ♑ גדי, מזל גדי, גלגל המזלות, מזל, Capricorn, goat, horoscope, zodiac
-🐐 גדי, עז, צאן, תיש, בעל חיים, goat, animal, Capricorn, farm, milk, zodiac, יונק
+🐐 גדי, עז, צאן, תיש, בעל חיים, goat, animal, Capricorn, farm, milk, zodiac, יונק, ענק של כל הזמנים, הכי טוב, חווה, גבינה, מקסים
 💗 גדל, מתרגש, מתרחב, לב גדל, אהבה, growing heart, 143, emotion, excited, growing, heart, heartpulse, ily, kisses, muah, nervous, pulse, xoxo, לב
 🇬🇹 גואטמלה, דגל: גואטמלה, flag: Guatemala, flag, דגל מדינה, דגל
 🇬🇺 גואם, דגל: גואם, flag: Guam, flag, דגל מדינה, דגל
-👺 גובלין, יצור, מפחיד, מפלצת, קרניים, goblin, angry, creature, fairy, fairytale, fantasy, mask, mean, monster, tale, תחפושת, אדום, פרצוף
+👺 גובלין, יצור, מפחיד, מפלצת, קרניים, goblin, angry, creature, fairy, fairytale, fantasy, mask, mean, monster, tale, תחפושת, אדום, פרצוף, שד טנגו, מסכה, כעס, קנאה, מסכת תיאטרון
 🇬🇵 גוואדלופ, דגל: גוואדלופ, flag: Guadeloupe, flag, דגל מדינה, דגל
-💀 גולגולת, מוות, מפחיד, שלד, skull, body, dead, death, fairy, fairytale, i’m, lmao, monster, tale, yolo, פרצוף כועס, פרצוף
+💀 גולגולת, מוות, מפחיד, שלד, skull, body, dead, death, fairy, fairytale, i’m, lmao, monster, tale, yolo, פרצוף כועס, פרצוף, מת מצחוק, סכנה, מסוכן, אין סיכוי, הסוף
 ☠ גולגולת, מוות, מסוכן, מפחיד, שלד, סמל פיראטים, skull and crossbones, bone, crossbones, dead, death, monster, skull, פרצוף כועס
 🏌‍♀ גולף, אישה משחקת גולף, woman golfing, ball, birdie, caddy, driving, golf, golfing, green, pga, putt, range, tee, woman, ספורטאי, אישה
 🏌‍♂ גולף, גבר משחק גולף, man golfing, ball, birdie, caddy, driving, golf, golfing, green, man, pga, putt, range, tee, ספורטאי, איש, גבר
@@ -961,7 +961,7 @@
 🏂 גולש, סנובורד, סקי, שלג, גולש סנובורד, ספורט, snowboarder, ski, snow, snowboard, sport, ספורטאי
 🏄 גולש, גלים, גלישה, גלשן, חוף, גולש גלים, גלישת גלים, אדם גולש על גלשן, ים, ספורט, person surfing, beach, ocean, person, sport, surf, surfer, surfing, swell, waves, ספורטאי
 ✂ גזירה, יצירה, לגזור, מספריים, scissors, cut, cutting, paper, tool, משרד
-🥕 גזר, ירק, סלט, carrot, food, vegetable
+🥕 גזר, ירק, סלט, carrot, food, vegetable, כתום, מרק, בריאות, ארנב, ירקות
 🇬🇾 גיאנה, דגל: גיאנה, flag: Guyana, flag, דגל מדינה, דגל
 🦸‍♂ גיבור, סופרמן, גיבור על, man superhero, good, hero, man, superhero, superpower, דמות פנטזיה
 🦸‍♀ גיבורה, סופרוומן, גיבורת על, woman superhero, good, hero, heroine, superhero, superpower, woman, דמות פנטזיה, אישה
@@ -976,10 +976,10 @@
 🦡 גירית, סמוריים, גירית הדבש, בעל חיים, badger, animal, honey, pester, יונק
 ♿ גישה, נגיש, נכה, נכים, לנכים בלבד, שלט לנכים בלבד, wheelchair symbol, access, handicap, wheelchair, שלט תחבורה
 🤸 גלגול, גלגלון, הנאה, התעמלות, שמחה, ילדה עושה גלגלון, פעילות גופנית, ספורט, person cartwheeling, active, cartwheel, cartwheeling, excited, flip, gymnastics, happy, person, somersault, ספורטאי
-🛼 גלגיליות, החלקה, סקטים, roller skate, blades, roller, skate, skates, sport, רכב תחבורה יבשתית
+🛼 גלגיליות, החלקה, סקטים, roller skate, blades, roller, skate, skates, sport, רכב תחבורה יבשתית, ספורט, קיץ, נוער, סקייט
 🤸‍♂ גלגלון, התעמלות, פעילות, גבר מבצע גלגלון, ילד עושה גלגלון, ספורט, שמחה, man cartwheeling, active, cartwheel, cartwheeling, excited, flip, gymnastics, happy, man, somersault, ספורטאי, אדם, איש, גבר
 🖲 גלגלת, מחשב, עכבר, גלגלת עכבר, trackball, computer
-🛹 גלגשת, סקטבורד, סקייטבורד, skateboard, board, skate, skater, wheels, רכב תחבורה יבשתית
+🛹 גלגשת, סקטבורד, סקייטבורד, skateboard, board, skate, skater, wheels, רכב תחבורה יבשתית, ספורט, קיץ, נוער, טריקים, גלגלים
 ↭ גלי, שמאלה וימינה, חץ גלי שמאלה ימינה
 〰 גלי, סימני פיסוק, קו גלי, קו מפריד, wavy dash, dash, punctuation, wavy, סימן פיסוק
 🏄‍♀ גלים, גלישה, לגלוש, אישה גולשת, ים, ספורט, woman surfing, beach, ocean, person, sport, surf, surfer, surfing, swell, waves, ספורטאי, אדם, אישה
@@ -991,7 +991,7 @@
 👨‍🌾 גנן, חוואי, חקלאי, man farmer, farmer, gardener, man, rancher, תפקיד מקצוע, אדם, איש
 🧑‍🌾 גנן, גננת, חווה, חקלאות, חקלאי, חקלאי/ת, חקלאית, farmer, gardener, rancher, תפקיד מקצוע, שטח, איכר, עבודות שטח
 👩‍🌾 גננית, חוואית, חקלאית, עובדת משק, woman farmer, farmer, gardener, rancher, woman, תפקיד מקצוע, אישה
-🧦 גרביים, socks, stocking, בגד ביגוד
+🧦 גרביים, socks, stocking, בגד ביגוד, זוג, בגד, רגליים, כביסה, נעליים
 🇬🇱 גרינלנד, דגל: גרינלנד, flag: Greenland, flag, דגל מדינה, דגל
 🇩🇪 גרמניה, דגל: גרמניה, flag: Germany, flag, דגל מדינה, דגל
 🇬🇩 גרנדה, דגל: גרנדה, flag: Grenada, flag, דגל מדינה, דגל
@@ -1004,10 +1004,10 @@
 🥋 ג’ודו, חליפה, טקוואנדו, קראטה, אמנויות לחימה, חגורה שחורה, חליפת אומנויות לחימה, ספורט, martial arts uniform, arts, judo, karate, martial, taekwondo, uniform
 ☯ דאו, דאואיזם, דאואיסט, טאו, יין-יאנג, יין ויאנג, דת, yin yang, difficult, lives, religion, tao, taoist, total, yang, yin, yinyang
 🐻 דב, דוב, דובי, פני דוב, בעל חיים, bear, animal, grizzly, growl, honey, יונק, פנים
-🐝 דבורה, דבש, צרעה, בעל חיים, חרק, honeybee, animal, bee, bumblebee, honey, insect, nature, spring
-🦝 דביבון, סקרן, ערמומי, רקון, בעל חיים, raccoon, animal, curious, sly, יונק
+🐝 דבורה, דבש, צרעה, בעל חיים, חרק, honeybee, animal, bee, bumblebee, honey, insect, nature, spring, עבודה קשה, קן, עמלה, עוקץ, טורח
+🦝 דביבון, סקרן, ערמומי, רקון, בעל חיים, raccoon, animal, curious, sly, יונק, גנב, חיה חמודה, חיית לילה
 🍯 דבש, מתוק, כד דבש, צנצנת דבש, honey pot, barrel, bear, food, honey, honeypot, jar, pot, sweet, מתוק קינוח
-🦈 דג, כריש, shark, animal, fish, חיה ימית
+🦈 דג, כריש, shark, animal, fish, חיה ימית, ים, טורף, מסוכן, שיניים, תחרותי
 🐡 דג, קוצים, אבו נפחא, בעל חיים, blowfish, animal, fish, חיה ימית
 🎣 דג, דיג, דייג, חכה, חכת דיג, fishing pole, entertainment, fish, fishing, pole, sport, ספורט
 ♓ דגים, מזל דגים, גלגל המזלות, מזל, Pisces, fish, horoscope, zodiac
@@ -1016,16 +1016,16 @@
 📯 דואר, חצוצרה, קרן, קרן דואר, postal horn, horn, post, postal, קול
 📫 דואר, סגורה, תיבת דואר, תיבת דואר סגורה עם דגלון למעלה, closed mailbox with raised flag, closed, communication, flag, mail, mailbox, postbox, raised
 📪 דואר, סגורה, תיבת דואר, תיבת דואר סגורה עם דגלון למטה, closed mailbox with lowered flag, closed, flag, lowered, mail, mailbox, postbox
-🍒 דובדבן, דובדבנים, פרי, cherries, berries, cherry, fruit, red
+🍒 דובדבן, דובדבנים, פרי, cherries, berries, cherry, fruit, red, מתוק, קישוט, אדום, זוג
 ✡ דוד, יהדות, יהודי, מגן דוד, דת
 🦤 דודו, מאוריציוס, זן נכחד, ציפור גדולה, ציפור דודו, dodo, animal, bird, extinction, large, ornithology, ציפור
 😛 דווקא, לשון, מחייך, משרבב לשון, פרצוף מוציא לשון, face with tongue, awesome, cool, nice, party, stuck-out, sweet, tongue, פרצוף עם לשון, פרצוף
-🐬 דולפין, פליפר, קופץ, dolphin, animal, beach, flipper, ocean, חיה ימית
+🐬 דולפין, פליפר, קופץ, dolphin, animal, beach, flipper, ocean, חיה ימית, ים, משחק, חכם, קפיצות, חוף
 🚬 דולקת, סיגריה, עישון, סיגריה דולקת, cigarette, smoking, חפץ
 🤑 דולר, לשון, משכורת, סימני דולר, תאב בצע, פרצוף עם סימני דולר בעיניים ובלשון, כסף, money-mouth face, money, money-mouth, mouth, paid, פרצוף עם לשון, פרצוף
 🇩🇲 דומיניקה, דגל: דומיניקה, flag: Dominica, flag, דגל מדינה, דגל
-🍩 דונט, מאפה, מתוק, סופגניה, doughnut, breakfast, dessert, donut, food, sweet, מתוק קינוח
-🤲 דועא, תפילה, כפות ידיים מוצמדות ופונות כלפי מעלה, כפות ידיים במחוות תפילה, palms up together, cupped, dua, hands, palms, pray, prayer, together, up, wish, ידיים
+🍩 דונט, מאפה, מתוק, סופגניה, doughnut, breakfast, dessert, donut, food, sweet, מתוק קינוח, דונאט, חנוכה, קינוח, ממתק
+🤲 דועא, תפילה, כפות ידיים מוצמדות ופונות כלפי מעלה, כפות ידיים במחוות תפילה, palms up together, cupped, dua, hands, palms, pray, prayer, together, up, wish, ידיים, כפות ידיים, קבלה, בקשה, נתינה, תודה, שתי ידיים
 🫀 דופק, מרכז, פעימות לב, לב, anatomical heart, anatomical, beat, cardiology, heart, heartbeat, organ, pulse, real, red, איבר גוף
 🫸 דחיפה, חסימה, כיף, סירוב, יד דוחפת ימינה, לך מפה, עד כאן, rightwards pushing hand, block, five, halt, hand, high, hold, pause, push, pushing, refuse, rightward, rightwards, slap, stop, wait, יד פתוחה, יד
 🫷 דחיפה, חסימה, כיף, לדחוף, לחכות, לסרב, סירוב, עצור, יד דוחפת שמאלה, לך מפה, עד כאן, leftwards pushing hand, block, five, halt, hand, high, hold, leftward, leftwards, pause, push, pushing, refuse, slap, stop, wait, יד פתוחה, יד
@@ -1046,11 +1046,11 @@
 ♒ דלי, מים, מזל דלי, גלגל המזלות, מזל, Aquarius, bearer, horoscope, water, zodiac
 🩸 בדיקת דם, דם, רפואה, טיפת דם, תרומת דם, drop of blood, bleed, blood, donation, drop, injury, medicine, menstruation
 🧛 דם, דרקולה, האלווין, ניבים, ערפד, שיניים, תחפושת, אדם ערפד, חי מת, על טבעי, vampire, blood, Dracula, fangs, halloween, scary, supernatural, teeth, undead, דמות פנטזיה
-😥 דמעה, כמעט, מאוכזב, פרצוף מאוכזב עם דמעה, עצוב, sad but relieved face, anxious, call, close, complicated, disappointed, not, relieved, sad, sweat, time, whew, פרצוף מודאג, פרצוף
+😥 דמעה, כמעט, מאוכזב, פרצוף מאוכזב עם דמעה, עצוב, sad but relieved face, anxious, call, close, complicated, disappointed, not, relieved, sad, sweat, time, whew, פרצוף מודאג, פרצוף, אכזבה, הקלה אחרי לחץ, עצב קל, דאגה, מזיע מחשש, בכי שקט
 😹 דמעות, מצחיק, שמחה, קורע מצחוק, חתול עם דמעות שמחה, חתול, מחייך, cat with tears of joy, animal, cat, joy, laugh, laughing, lol, tear, tears, פרצוף
 🇩🇰 דנמרק, דגל: דנמרק, flag: Denmark, flag, דגל מדינה, דגל
 🕰 דקורטיבי, שעון, שעון דקורטיבי
-🤺 דקירה, סייף, סיף, ספורט, person fencing, fencer, fencing, person, sword, ספורטאי
+🤺 דקירה, סייף, סיף, ספורט, person fencing, fencer, fencing, person, sword, ספורטאי, קרב, תחרות, לוחם, הגנה
 🥥 דקל, קוקוס, פינה קולדה, coconut, colada, palm, piña, פרי
 🏝 דקל, הישרדות, חופש, אי בודד, ים
 ⬇ דרום, כיוון, למטה, חץ למטה
@@ -1059,7 +1059,7 @@
 🧛‍♂ דרקולה, ערפד בן, man vampire, blood, fangs, halloween, man, scary, supernatural, teeth, undead, vampire, דמות פנטזיה
 🀄 דרקון, מה-ג'ונג, דרקון אדום במה-ג'ונג, דרקון אדום מה-ג'ונג, דרקון אדום מה-ג׳ונג, דרקון אדום במה-ג׳ונג, מה-ג׳ונג, משחק, mahjong red dragon, dragon, game, mahjong, red, אדום
 🛐 דת, תפילה, בית תפילה, place of worship, place, pray, religion, worship
-⛪ דת, כנסייה, נוצרי, נצרות, church, bless, chapel, Christian, cross, religion, מקום דתי
+⛪ דת, כנסייה, נוצרי, נצרות, church, bless, chapel, Christian, cross, religion, מקום דתי, בית תפילה, צלב, אירוע דתי, בניין, חתונה
 ⛩ דת, מקדש, שינטו, מקדש שינטו, יפן, shinto shrine, religion, shinto, shrine, מקום דתי
 🤼‍♀ האבקות, היאבקות, התאבקות, זירה, נשים, קרב, טורניר התאבקות, נשים בזירת התאגרפות, נשים מתאבקות, women wrestling, combat, duel, grapple, ring, tournament, women, wrestle, wrestling, ספורטאי
 🇭🇹 האיטי, דגל: האיטי, flag: Haiti, flag, דגל מדינה, דגל
@@ -1071,7 +1071,7 @@
 👏 כל הכבוד, ישר כוח, יפה מאוד, הדרן, ידיים, כפיים, מחיאות כפיים, clapping hands, applause, approval, awesome, clap, congrats, congratulations, excited, good, great, hand, homie, job, nice, prayed, well, yay, ברכות, מעולה, הערכה, עבודה טובה
 🇮🇳 הודו, דגל: הודו, flag: India, flag, דגל מדינה, דגל
 🛕 הודו, הינדואיזם, מקדש, מקדש הינדי, דת, hindu temple, hindu, temple, מקום דתי
-🪧 הודעה, הפגנה, כרזה, מודעה, פלקט, שלט, placard, card, demonstration, notice, picket, plaque, protest, חפץ
+🪧 הודעה, הפגנה, כרזה, מודעה, פלקט, שלט, placard, card, demonstration, notice, picket, plaque, protest, חפץ, מחאה, שלט עם מסר, שלט קטן
 🇻🇦 הוותיקן, דגל: הוותיקן, flag: Vatican City, flag, דגל מדינה, דגל
 🚶‍♂ הולך, הליכה, גבר הולך, man walking, amble, gait, hike, man, pace, pedestrian, stride, stroll, walk, walking, אדם בפעילות, איש, גבר
 🚶‍♂‍➡ הולך, הליכה, פונה, גבר הולך: פונה ימינה, ימינה, man walking facing right, amble, facing, gait, hike, man, pace, pedestrian, right, stride, stroll, walk, walking, אדם בפעילות, איש, גבר
@@ -1079,12 +1079,12 @@
 🚶‍♀ הולכת, הליכה, צעידה, אישה הולכת, woman walking, amble, gait, hike, man, pace, pedestrian, stride, stroll, walk, walking, woman, אדם בפעילות, אישה
 🚶‍♀‍➡ הולכת, הליכה, פונה, צעידה, אישה הולכת: פונה ימינה, ימינה, woman walking facing right, amble, facing, gait, hike, man, pace, pedestrian, right, stride, stroll, walk, walking, woman, אדם בפעילות, אישה
 🇳🇱 הולנד, דגל: הולנד, flag: Netherlands, flag, דגל מדינה, דגל
-🌷 הולנד, טוליפ, פרח, צבעוני, tulip, blossom, flower, growth, plant
+🌷 הולנד, טוליפ, פרח, צבעוני, tulip, blossom, flower, growth, plant, אביב, גינה, מתנה, יום האם
 🇭🇺 הונגריה, דגל: הונגריה, flag: Hungary, flag, דגל מדינה, דגל
 🇭🇳 הונדורס, דגל: הונדורס, flag: Honduras, flag, דגל מדינה, דגל
 ⏏ הוצאה, להוציא, לחצן הוצאה, eject button, eject, סמל שמע וידאו, חץ
 🏑 הוקי, מחבט, שדה, הוקי שדה, ספורט, field hockey, ball, field, game, hockey, stick
-🏒 הוקי, מחבט, קרח, מקל ודיסקית של הוקי קרח, ספורט, ice hockey, game, hockey, ice, puck, stick
+🏒 הוקי, מחבט, קרח, מקל ודיסקית של הוקי קרח, ספורט, ice hockey, game, hockey, ice, puck, stick, מקל, משחק, חורף
 🧑‍🧑‍🧒‍🧒 הורה, מבוגר, משפחה: הורה, משפחה: הורה, הורה, ילד, ילד, ילד, ילדה, family: adult, adult, child, child, adult, child, family, סמל אדם
 🧑‍🧑‍🧒 הורה, מבוגרת, משפחה: הורה, משפחה: הורה, הורה, ילד, ילד, ילדה, מבוגר, family: adult, adult, child, adult, child, family, סמל אדם
 🔣 הזנה, סימנים, סמלים, קלט, לחצן סמלים, input symbols, &, %, ♪, 〒, input, symbols, אות ומספר
@@ -1092,16 +1092,16 @@
 🫝 החמצה, חומץ, חמוצים, כיבוש, מלח, מלפפונים, מלפפון חמוץ, pickle, brine, condiment, cucumber, ferment, gherkin, relish, trouble, ירק
 🚼 החתלה, תינוק, להחליף חיתול, סמל של תינוק, baby symbol, baby, changing, שלט תחבורה
 🤼 היאבקות, זירה, מתאבק, מתאבקים, קרב, גברים בזירת היאבקות, טורניר היאבקות, ספורט, people wrestling, combat, duel, grapple, people, ring, tournament, wrestle, wrestling, ספורטאי
-🌺 היביסקוס, פרח, hibiscus, flower, plant
+🌺 היביסקוס, פרח, hibiscus, flower, plant, פרח טרופי, חופשה, הוואי, יפה, קיץ
 🙋‍♂ היי, מצביע, שאלה, שלום, מרים יד, גבר מרים את היד, man raising hand, gesture, hand, here, know, man, me, pick, question, raise, raising, אדם בתנועה, איש, גבר
 👨‍💻 הייטק, חוקר, טכנולוג, מפתח, מתכנת, תוכנה, man technologist, coder, computer, developer, inventor, man, software, technologist, תפקיד מקצוע, איש, גבר
 🎰 הימורים, מהמר, קזינו, מכונת מזל, מזל, משחק, slot machine, casino, gamble, gambling, game, machine, slot, slots
 👰‍♂ הינומה, איש בהינומה, איש עם הינומה, man with veil, man, veil, wedding, תפקיד מקצוע, איש
 👰‍♀ הינומה, אישה בהינומה, אישה עם הינומה, woman with veil, bride, veil, wedding, woman, תפקיד מקצוע, אישה
-🦛 היפו, היפופוטם, בעל חיים, hippopotamus, animal, hippo, יונק
+🦛 היפו, היפופוטם, בעל חיים, hippopotamus, animal, hippo, יונק, גדול, כבד, נהר, אפריקה, שמן
 🧔 היפסטר, זקן, מזוקן, אדם מזוקן, person: beard, beard, bearded, person, whiskers, אדם, גבר
 🤰 היריון, הרה, הריונית, אישה בהיריון, pregnant woman, pregnant, woman, תפקיד מקצוע, אישה
-😦 הלם, עצוב, שוק, פרצוף עצוב עם פה פתוח, פה, frowning face with open mouth, caught, frown, frowning, guard, mouth, open, scared, scary, surprise, what, wow, פרצוף מודאג, פרצוף
+😦 הלם, עצוב, שוק, פרצוף עצוב עם פה פתוח, פה, frowning face with open mouth, caught, frown, frowning, guard, mouth, open, scared, scary, surprise, what, wow, פרצוף מודאג, פרצוף, דאגה, הפתעה לא נעימה, חוסר אונים, אוי, בעיה, מתעצב, מבוהל קלות
 😳 הלם, מסמיק, נדהם, עיניים, שוק, תדהמה, פרצוף נדהם וסמוק, flushed face, amazed, awkward, crazy, dazed, dead, disbelief, embarrassed, flushed, geez, heat, hot, impressed, jeez, what, wow, פרצוף מודאג
 😧 הלם, ואו, מטורף, מיוסר, מפוחד, פוחד, פרצוף מיוסר, anguished face, anguished, forgot, scared, scary, stressed, surprise, unhappy, what, wow, פרצוף מודאג, פרצוף
 🤦 הלם, זועמת, זעזוע, כועסת, אוי לא, לא יכול להיות, לא מאמינה, אישה עם יד על הפנים, person facepalming, again, bewilder, disbelief, exasperation, facepalm, no, not, oh, omg, person, shock, smh, אדם בתנועה, אישה
@@ -1116,7 +1116,7 @@
 ⏹ הפסקה, לעצור, עצירה, לחצן עצירה, stop button, square, stop, סמל שמע וידאו, ריבוע
 ▶ הפעלה, השמעה, לחצן השמעה, play button, arrow, play, right, triangle, סמל שמע וידאו, חץ
 🚔 הצלה, חירום, משטרה, ניידת, פשע, ניידת משטרה מלפנים, רכב חירום, oncoming police car, car, oncoming, police, רכב תחבורה יבשתית
-😌 הקלה, נחת, סיפוק, עצומות, רגוע, פרצוף של אנחת רווחה, מחייך, עיניים, relieved face, calm, peace, relief, relieved, zen, פרצוף עייף
+😌 הקלה, נחת, סיפוק, עצומות, רגוע, פרצוף של אנחת רווחה, מחייך, עיניים, relieved face, calm, peace, relief, relieved, zen, פרצוף עייף, רוגע, שלווה, בסדר גמור, נינוח
 ⏺ הקלט, הקלטה, לחצן הקלטה, record button, circle, record, סמל שמע וידאו, עיגול
 🚞 הרים, רכבת בהרים, רכבת הררית, רכבת, תחבורה, mountain railway, car, mountain, railway, trip, רכב תחבורה יבשתית
 ⏩ הרצה, מהר, קדימה, לחצן הרצה קדימה, fast-forward button, arrow, double, fast, fast-forward, forward, סמל שמע וידאו, חץ, דילוג, מתקדם, המשך
@@ -1125,7 +1125,7 @@
 🥂 מזל טוב, השקה, חוגגים, יין, כוסות, לחיים, שמפניה, הרמת כוסית, השקת כוסות לחיים, משקה, clinking glasses, celebrate, clink, clinking, drink, glass, glasses
 🔇 השתקה, ווליום, להשתיק, מושתק, רמקול, שקט, קול מושתק, רמקול מושתק, muted speaker, mute, muted, quiet, silent, sound, speaker, קול, ללא קול
 🧩 התאמה, פאזל, קשר, רמז, חלק בפאזל, חתיכה מהפאזל, puzzle piece, clue, interlocking, jigsaw, piece, puzzle, משחק, חלק, רכיב, תוסף, פתרון, חיבור חלקים, מודול
-🫟 התזה, כתם, נשפך, צבע, רבב, splatter, drip, holi, ink, liquid, mess, paint, spill, stain, סמל
+🫟 התזה, כתם, נשפך, צבע, רבב, splatter, drip, holi, ink, liquid, mess, paint, spill, stain, סמל, כתם צבע, התיזה, לכלוך, צבע שנשפך, נתז, מלוכלך
 🐦‍🔥 התחדשות, להשתנות, נצחי, פנטזיה, פניקס, תפארת, לידה מחדש, עוף החול, ציפור האש, חירום, phoenix, ascend, ascension, emerge, fantasy, firebird, glory, immortal, rebirth, reincarnation, reinvent, renewal, revival, revive, rise, transform, ציפור
 🙇‍♂ התנצלות, טובה, מצטער, משתחווה, סליחה, גבר משתחווה, man bowing, apology, ask, beg, bow, bowing, favor, forgive, gesture, man, meditate, meditation, pity, regret, sorry, אדם בתנועה, איש, גבר
 🙇‍♀ התנצלות, טובה, מצטערת, משתחווה, מתנצלת, סליחה, אישה משתחווה, woman bowing, apology, ask, beg, bow, bowing, favor, forgive, gesture, meditate, meditation, pity, regret, sorry, woman, אדם בתנועה, אישה
@@ -1143,19 +1143,19 @@
 👩‍❤‍💋‍👨 ולנטיין, טו באב, נשיקה: אישה, איש, אהבה, זוג, נשיקה, רומנטי, רומנטיקה, kiss: woman, man, anniversary, babe, bae, couple, date, dating, heart, kiss, love, man, mwah, person, romance, together, woman, xoxo, משפחה, איש, אישה, לב
 🇻🇺 ונואטו, דגל: ונואטו, flag: Vanuatu, flag, דגל מדינה, דגל
 🇻🇪 ונצואלה, דגל: ונצואלה, flag: Venezuela, flag, דגל מדינה, דגל
-🌹 ורד, רומנטי, רומנטיקה, שושנה, פרח, rose, beauty, elegant, flower, love, plant, red, valentine
+🌹 ורד, רומנטי, רומנטיקה, שושנה, פרח, rose, beauty, elegant, flower, love, plant, red, valentine, אהבה, מתנה, יום האהבה, תודה
 🦩 ורוד, טרופי, פלמינגו, צבעוני, עוף מים, בעל חיים, flamingo, animal, bird, flamboyant, ornithology, tropical, ציפור
 🐺 זאב, בעל חיים, wolf, animal, יונק, פנים, פראי, בודד, להקה
 🚮 זבל, פח, פסולת, שלט פסולת לפח, litter in bin sign, bin, litter, litterbin, שלט תחבורה
-🦓 זברה, פסים, בעל חיים, zebra, animal, stripe, יונק
-👿 זדוני, זועף, קרניים, שטן, פרצוף כועס עם קרניים, כועס, angry face with horns, angry, demon, devil, evil, fairy, fairytale, fantasy, horns, imp, mischievous, purple, shade, tale, פרצוף כועס, פרצוף
+🦓 זברה, פסים, בעל חיים, zebra, animal, stripe, יונק, שחור לבן, ספארי, אפריקה
+👿 זדוני, זועף, קרניים, שטן, פרצוף כועס עם קרניים, כועס, angry face with horns, angry, demon, devil, evil, fairy, fairytale, fantasy, horns, imp, mischievous, purple, shade, tale, פרצוף כועס, פרצוף, כעס, שטן כועס, אדום בפנים, זעם, נבל, איום, עצבני מאוד
 🪎 זהב, עושר, פרס, שלל, תכשיטים, אבן חן, חפצי ערך, תיבת אוצר, כסף, treasure chest, gem, gold, jewels, loot, money, prize, silver, valuables, wealth
 🧑‍🤝‍🧑 זוג, ידיים, תאומים, אנשים מחזיקים ידיים, מחזיקים ידיים, people holding hands, bae, bestie, bff, couple, dating, flirt, friends, hand, hold, people, twins, משפחה, יד
 💑 זוג, רומנטי, רומנטיקה, זוג עם לב, אהבה, couple with heart, anniversary, babe, bae, couple, dating, heart, kiss, love, person, relationship, romance, together, you, משפחה, לב
 👨‍❤‍👨 זוג, רומנטי, זוג עם לב, זוג עם לב: איש, איש, אהבה, רומנטיקה, couple with heart: man, man, anniversary, babe, bae, couple, dating, heart, kiss, love, man, person, relationship, romance, together, you, משפחה, איש, לב
 👩‍❤‍👩 זוג, רומנטי, זוג עם לב, זוג עם לב: אישה, אישה, אהבה, רומנטיקה, couple with heart: woman, woman, anniversary, babe, bae, couple, dating, heart, kiss, love, person, relationship, romance, together, woman, you, משפחה, אישה, לב
 🌟 זוהר, מנצנץ, כוכב זוהר, glowing star, glittery, glow, glowing, night, shining, sparkle, star, win, מזג אוויר שמיים, כוכב
-🦎 זוחל, לטאה, בעל חיים, lizard, animal, reptile
+🦎 זוחל, לטאה, בעל חיים, lizard, animal, reptile, שמש, מדבר, סלמנדרה, קמיליון
 😡 זועם, זועף, כועס, פרצוף זועף, enraged face, anger, angry, enraged, feels, mad, maddening, pouting, rage, red, shade, unhappy, upset, פרצוף כועס, פרצוף
 😼 זועם, חתול, חיוך עקום, חתול עם חיוך עקום, cat with wry smile, animal, cat, ironic, smile, wry, פרצוף
 🙍 זועמת, זועפת, כועסת, כעוסה, מאוכזבת, עצובה, אישה לא מרוצה, אישה מוטרדת, הבעת פנים, לא מרוצה, person frowning, annoyed, disappointed, disgruntled, disturbed, frown, frowning, frustrated, gesture, irritated, person, upset, אדם בתנועה
@@ -1181,27 +1181,27 @@
 🧓 זקן, זקנה, מבוגר, מבוגרת, איש מבוגר, מגדר נייטרלי, older person, adult, elderly, grandparent, old, person, wise, אדם
 🤕 חבול, כואב, פצוע, פציעה, תחבושת על הראש, פרצוף עם תחבושת ראש, face with head-bandage, bandage, head-bandage, hurt, injury, ouch, פרצוף חולה, פרצוף
 🛢 חבית, נפט, חבית נפט
-🥞 חביתיות, חביתית, חם, פנקייק, פנקייקס, קרפ, pancakes, breakfast, crêpe, food, hotcake, pancake, אוכל מוכן
+🥞 חביתיות, חביתית, חם, פנקייק, פנקייקס, קרפ, pancakes, breakfast, crêpe, food, hotcake, pancake, אוכל מוכן, לביבות, ארוחת בוקר, סירופ, מתוק, פאנקייק
 ⚜ חבצלת, מלוכה, פלר דה ליס, שושן צחור, fleur-de-lis, knights, סמל
 🎋 חג, חגיגה, יפני, קישוט, קישוט חג יפני, tanabata tree, banner, celebration, Japanese, tanabata, tree, אירוע חג
 🎐 חג, פעמון, רוח, פעמון רוח, חגיגה, יפני, wind chime, bell, celebration, chime, wind, אירוע חג
 🎑 חג, טקס, טקס ירח, חגיגה, יפני, ירח, moon viewing ceremony, celebration, ceremony, moon, viewing, אירוע חג
-🎏 חג, קוי, דגלים בצורת דגי קוי, חגיגה, יפני, carp streamer, carp, celebration, streamer, אירוע חג, דגל
+🎏 חג, קוי, דגלים בצורת דגי קוי, חגיגה, יפני, carp streamer, carp, celebration, streamer, אירוע חג, דגל, דגל קרפיון, יפן, בניית ילדים
 🧕 חג'אב, חיג'אב, צעיף, רעלה, אישה עם רעלה, חג׳אב, חיג׳אב, woman with headscarf, bandana, head, headscarf, hijab, kerchief, mantilla, tichel, woman, תפקיד מקצוע
-🦗 חגב, חרק, צרצר, cricket, animal, bug, grasshopper, insect, Orthoptera
+🦗 חגב, חרק, צרצר, cricket, animal, bug, grasshopper, insect, Orthoptera, לילה, שקט, קפיצה, רעש בלילה
 🚈 חדפס, קלה, רכבת, תחבורה, רכבת קלה, light rail, arrived, light, monorail, rail, railway, רכב תחבורה יבשתית
 📰 חדשות, עיתון, תקשורת, newspaper, communication, news, paper, ספר נייר, עדכון, כתבה, מבזק
 🗞 חדשות, מגולגל, עיתון, עיתון מגולגל, rolled-up newspaper, news, newspaper, paper, rolled, rolled-up, ספר נייר
-🧵 חוט, מחט, סליל, תפירה, thread, needle, sewing, spool, string, אמנות יצירה
+🧵 חוט, מחט, סליל, תפירה, thread, needle, sewing, spool, string, אמנות יצירה, שרשור, פתיל, שרשור הודעות, טקסטיל
 🦉 חוכמה, ינשוף, דורס לילה, דורסי לילה, בעל חיים, ציפור, owl, animal, bird, ornithology, wise
-🐀 חולדה, עכבר, עכברוש, rat, animal, יונק
+🐀 חולדה, עכבר, עכברוש, rat, animal, יונק, מכרסם, מלוכלך, בוגד, מזיק, ביוב, חבר מכרסם
 🔗 חוליות, קישור, שילוב, שרשרת, חוליות משולבות, link, links, כלי עבודה, לינק, כתובת, חיבור
 🧆 חומוס, כדורים, פלאפל, אוכל רחוב, falafel, chickpea, meatball, אוכל מוכן, כדורי פלאפל, מנה צמחונית
 🏖 חוף, חופשה, ים, שמשיה, חוף עם שמשיה, קיץ
 ⛱ חוף, צל, שמשיה, ים, קיץ, umbrella on ground, ground, rain, sun, umbrella, מזג אוויר שמיים
 ⛏ חופר, חפירה, לחפור, מכוש, כלי עבודה
 🚸 חוצים, ילדים, כביש, הולכי רגל, זהירות בדרכים, ילדים חוצים, מעבר חצייה, children crossing, child, children, crossing, pedestrian, traffic, אזהרה
-👽 חוצן, חייזר, יצור, עב"מ, חלל, עב״מ, alien, creature, extraterrestrial, fairy, fairytale, fantasy, monster, space, tale, ufo, תחפושת, פרצוף
+👽 חוצן, חייזר, יצור, עב"מ, חלל, עב״מ, alien, creature, extraterrestrial, fairy, fairytale, fantasy, monster, space, tale, ufo, תחפושת, פרצוף, מוזר, לא מכאן, עב"ם, מדע בדיוני, זר
 👾 חוצן, חייזר, עב"ם, מפלצת חייזרית, משחק מחשב, חלל, עב״ם, alien monster, alien, creature, extraterrestrial, fairy, fairytale, fantasy, game, gamer, games, monster, pixelated, space, tale, ufo, תחפושת
 💁‍♀ חוצפה, טיפ, מידע, עזרה, אישה מבקשת טיפ
 🗂 חוצצים, כרטיסיות, כרטסת, כרטסת עם חוצצים, card index dividers, card, dividers, index, משרד
@@ -1210,10 +1210,10 @@
 ❄ חורף, פתית, שלג, פתית שלג
 ☃ חורף, שלג, איש שלג
 ⛄ חורף, איש שלג, איש שלג בלי שלג, snowman without snow, cold, man, snow, snowman, מזג אוויר שמיים
-🧣 חורף, צוואר, צעיף, scarf, bundle, cold, neck, up, בגד ביגוד
+🧣 חורף, צוואר, צעיף, scarf, bundle, cold, neck, up, בגד ביגוד, קור, בגד, חם
 🌑 חושך, חשוך, מולד, ירח חדש, חלל, ירח, new moon, dark, moon, new, space, מזג אוויר שמיים
 👤 חזה, צל, צללית, ראש, צללית ראש וחזה, bust in silhouette, bust, mysterious, shadow, silhouette, סמל אדם, אדם, משתמש, איש קשר, פרופיל, יחיד
-🐖 חזיר, חזירה, בעל חיים, pig, animal, bacon, farm, pork, sow, יונק
+🐖 חזיר, חזירה, בעל חיים, pig, animal, bacon, farm, pork, sow, יונק, בשר, חווה, מלוכלך, לא כשר, אדם מלוכלך
 🐗 חזיר, חזיר בר, בעל חיים, boar, animal, pig, יונק
 🐷 חזיר, פני חזיר, בעל חיים, pig face, animal, bacon, farm, pig, pork, יונק, פנים
 🔂 חזרה, חצים, פעם אחת, סמל חזרה על שיר אחד, repeat single button, arrow, clockwise, once, repeat, single, סמל שמע וידאו
@@ -1222,14 +1222,14 @@
 👐 חיבוק, קבלה, ידיים פתוחות, כפות ידיים פתוחות, open hands, hand, hands, hug, jazz, open, swerve, ידיים
 🈂 חיוב, קטאקאנה, לחצן ״דמי שירות״ ביפנית, ״דמי שירות״, יפנית, Japanese “service charge” button, charge, Japanese, katakana, service, אות ומספר
 ➗ חילוק, חלקי, חשבון, מתמטיקה, סימן חילוק, סימן חילוק עבה, divide, ÷, division, heavy, math
-🪲 חיפושית, חרק, בעל חיים, beetle, animal, bug, insect
+🪲 חיפושית, חרק, בעל חיים, beetle, animal, bug, insect, זחל, בועת תוכנה, באג, תקלה
 ⇆ חיצים, חיצים ימינה ושמאלה, ימינה ושמאלה
 ⇅ חיצים, חיצים למעלה ולמטה, חיצים שפונים למעלה ולמטה, למטה, למעלה
 ⛓‍💥 חירות, קטיעה, שבירה, שלשלאות, שרשרת, שרשרת שבורה, broken chain, break, breaking, broken, chain, cuffs, freedom, כלי עבודה
 🧏 חירש, כבד שמיעה, לקוי שמיעה, לקות שמיעה, נגישות, deaf person, accessibility, deaf, ear, gesture, hear, person, אדם בתנועה
 🧏‍♂ חירש, איש כבד שמיעה, כבד שמיעה, לקוי שמיעה, לקות שמיעה, נגישות, deaf man, accessibility, deaf, ear, gesture, hear, man, אדם בתנועה
 🧏‍♀ חירשת, אישה כבדת שמיעה, כבדת שמיעה, לקוי שמיעה, לקות שמיעה, נגישות, deaf woman, accessibility, deaf, ear, gesture, hear, woman, אדם בתנועה
-⭕ חישוק, עיגול אדום חלול, 0, hollow red circle, circle, heavy, hollow, large, o, red, סמל, אדום, גדול, עיגול
+⭕ חישוק, עיגול אדום חלול, 0, hollow red circle, circle, heavy, hollow, large, o, red, סמל, אדום, גדול, עיגול, עיגול אדום, נכון, סימון, מטרה, חשוב, כן
 🧷 חיתול, סיכה, סיכת ביטחון, פאנק רוק, safety pin, diaper, pin, punk, rock, safety, משק בית
 🤓 חכם, חנון, מומחה, משקפופר, משקפיים, אבו ארבע, פרצוף עם משקפיים, פרצוף של חנון, מחייך, nerd face, brainy, clever, expert, geek, gifted, glasses, intelligent, nerd, smart
 🪈 חליל, חלילית, נגינה, חליל עץ, כלי נשיפה, מוזיקה, flute, band, fife, flautist, instrument, marching, music, orchestra, piccolo, pipe, recorder, woodwind, כלי נגינה
@@ -1249,7 +1249,7 @@
 🏪 חנות, מכולת, פיצוציה, 24 שעות, חנות נוחות, convenience store, 24, building, convenience, hours, store, בניין
 🅿 חניה, חניון, חנייה, לחצן P, P
 🦐 חסילון, שרימפ, פירות ים, בעל חיים, shrimp, food, shellfish, small, חיה ימית
-🪏 חפירה, לחפור, מעדר, את, shovel, bury, dig, garden, hole, plant, scoop, snow, spade, כלי עבודה
+🪏 חפירה, לחפור, מעדר, את, shovel, bury, dig, garden, hole, plant, scoop, snow, spade, כלי עבודה, אתר, עבודות עפר, חפירות
 💁‍♂ חצוף, ציני, שובב, גבר מבקש טיפ, מבקש נדבה, איש בדלפק מידע או מבקש טיפ, man tipping hand, fetch, flick, flip, gossip, hand, man, sarcasm, sarcastic, sassy, seriously, tipping, whatever, אדם בתנועה, איש, גבר
 🎺 חצוצרה, מוסיקה, כלי נגינה, מוזיקה, trumpet, instrument, music
 🍆 חציל, ירק, eggplant, aubergine, vegetable, חצילים, חציל מטוגן, סלט חצילים
@@ -1258,20 +1258,20 @@
 ⚔ חרבות, מוצלבות, חרבות מוצלבות, כלי נשק, crossed swords, crossed, swords, weapon, כלי עבודה
 🌶 חריף, סחוג, פלפל, צ'ילי, פלפל חריף, ירק, צ׳ילי, hot pepper, hot, pepper
 🕷 חרק, עכביש, בעל חיים, spider, animal, insect
-🦋 חרק, יופי, מעופף, פרפר, בעל חיים, butterfly, insect, pretty
+🦋 חרק, יופי, מעופף, פרפר, בעל חיים, butterfly, insect, pretty, שינוי, טרנספורמציה, חופש, אביב
 ➕ חשבון, מתמטיקה, פלוס, סימן חיבור, plus, +
 ➖ חשבון, מינוס, מתמטיקה, סימן חיסור, minus, -, −, heavy, math
 🫫 חשיפה, מסכה, מתח, מתפורר, נחשף, שבור, שינוי, פרצוף שבור, cracking face, breaking, crumbling, masking, resilience, reveal, tension, transformation, פרצוף מחייך
-🚊 חשמלית, רכבת, תחבורה, tram, trolleybus, רכב תחבורה יבשתית
+🚊 חשמלית, רכבת, תחבורה, tram, trolleybus, רכב תחבורה יבשתית, רכבת קלה, תחבורה ציבורית, נסיעה, קו, חשמלית בעיר
 🚋 חשמלית, קרון, קרון חשמלית, רכבת, תחבורה, tram car, bus, car, tram, trolley, trolleybus, רכב תחבורה יבשתית
 🚃 חשמלית, טרוליבוס, מכונית, נסיעה, קרון רכבת, רכבת, railway car, car, electric, railway, train, tram, travel, trolleybus, רכב תחבורה יבשתית
 🐈‍⬛ חתול, חתלתול, מיאו, חתול שחור, black cat, animal, black, cat, feline, halloween, meow, unlucky, יונק, שחור
 😺 חתול, חתול מחייך, מחייך, פה, פרצוף של חתול מחייך עם פה פתוח, grinning cat, animal, cat, grinning, mouth, open, smile, smiling, פרצוף
 😽 חתול, מנשק, חתול מנשק, עיניים סגורות, פרצוף של חתול מנשק עם עיניים סגורות, kissing cat, animal, cat, closed, eye, eyes, kiss, kissing, פרצוף
-🛶 חתירה, לחתור, סירה, קאנו, canoe, boat, כלי שיט
+🛶 חתירה, לחתור, סירה, קאנו, canoe, boat, כלי שיט, נהר, טיול, טבע, משוט
 🚣‍♂ חתירה, סירה, גבר חותר בסירה, man rowing boat, boat, canoe, cruise, fishing, lake, man, oar, paddle, raft, river, row, rowboat, rowing, ספורטאי, איש, גבר
 🚣‍♀ חתירה, סירה, אישה חותרת בסירה, סירת משוטים, woman rowing boat, boat, canoe, cruise, fishing, lake, oar, paddle, raft, river, row, rowboat, rowing, woman, ספורטאי, אדם, אישה
-🌮 טאקו, מקסיקני, taco, mexican, אוכל מוכן
+🌮 טאקו, מקסיקני, taco, mexican, אוכל מוכן, אוכל מקסיקני, ארוחה, ירקות, בשר, טורטייה
 👨‍🍳 טבח, מבשל, מקצוע, שף, man cook, chef, cook, man, תפקיד מקצוע, אדם, גבר, מטבח, ציפורה, הכנת אוכל, ארוחה
 🧑‍🍳 טבח, טבח/ית, טבחית, שף, שפית, cook, chef, תפקיד מקצוע
 🏞 טבע, טיול, פארק, שמורת טבע, national park, national, park, נוף טבע
@@ -1287,7 +1287,7 @@
 👳‍♂ טורבן, גבר עם טורבן, man wearing turban, man, turban, wearing, תפקיד מקצוע, איש, גבר
 👳 טורבן, אדם חובש טורבן, אדם עם טורבן, חובש טורבן, person wearing turban, person, turban, wearing, תפקיד מקצוע, אדם, איש, גבר
 🌪 טורנדו, סופה, סערה, רוח
-🐅 טורף, טיגריס, טייגר, יונק, בעל חיים, tiger, animal, big, cat, predator, zoo
+🐅 טורף, טיגריס, טייגר, יונק, בעל חיים, tiger, animal, big, cat, predator, zoo, נמר, חתול גדול, פסים, חיית בר, אדיר
 🇹🇷 טורקיה, דגל: טורקיה, flag: Türkiye, flag, דגל מדינה, דגל
 🇹🇲 טורקמניסטן, דגל: טורקמניסטן, flag: Turkmenistan, flag, דגל מדינה, דגל
 🧚‍♀ טיטניה, טינקרבל, פיה בת, woman fairy, fairy, fairytale, fantasy, myth, person, pixie, tale, Titania, wings, woman, דמות פנטזיה
@@ -1298,7 +1298,7 @@
 🥡 טייק-אוויי, משלוח, ערימת צדפות, קופסת משלוח, takeout box, box, chopsticks, delivery, food, oyster, pail, takeout, אוכל אסייתי
 🇹🇱 טימור-לסטה, דגל: טימור-לסטה, flag: Timor-Leste, flag, דגל מדינה, דגל
 🛩 טיסה, מטוס קטן, מטוס קל
-🪽 טיסה, כנף, כנפיים, מיתולוגיה, מלאכים, עופות, ציפורים, תעופה, wing, angelic, ascend, aviation, bird, fly, flying, heavenly, mythology, soar, ציפור
+🪽 טיסה, כנף, כנפיים, מיתולוגיה, מלאכים, עופות, ציפורים, תעופה, wing, angelic, ascend, aviation, bird, fly, flying, heavenly, mythology, soar, ציפור, מלאך, גבהים, חופש, קל
 💅 טיפוח, לק, מניקור, ציפורניים, קוסמטיקה, מריחת לק, מריחת לק על ציפורניים, nail polish, bored, care, cosmetics, done, makeup, manicure, nail, polish, whatever, יד
 💇 טיפוח, יופי, מספרה, שיער, תספורת, תסרוקת, אישה מסתפרת, סלון יופי, ספר, person getting haircut, barber, beauty, chop, cosmetology, cut, groom, hair, haircut, parlor, person, shears, style, אדם בפעילות, אישה
 💆 טיפול, מסאז', ספא, עיסוי, רגיעה, תרפיה, מכון יופי, סלון יופי, עיסוי פנים, מסאז׳, person getting massage, getting, headache, massage, person, relax, relaxing, salon, soothe, spa, tension, therapy, treatment, אדם בפעילות, פנים
@@ -1313,7 +1313,7 @@
 🇹🇿 טנזניה, דגל: טנזניה, flag: Tanzania, flag, דגל מדינה, דגל
 🎾 טניס, מחבט, כדור טניס, כדור, ספורט, tennis, ball, racquet, sport
 🪱 טפיל, שלשול, תולעים, תולעת, תולעת פרקים, בעל חיים, worm, animal, annelid, earthworm, parasite, חרק
-🥭 טרופי, מנגו, פרי, mango, food, fruit, tropical
+🥭 טרופי, מנגו, פרי, mango, food, fruit, tropical, פרי טרופי, מתוק, קיץ, כתום
 🧜‍♂ טריטון, בן ים, merman, creature, fairytale, folklore, Neptune, ocean, Poseidon, sea, siren, trident, Triton, דמות פנטזיה
 ⚧ טרנסג'נדר, סמל לטרנסג'נדר, סמל לטרנסג׳נדר, טרנסג׳נדר, transgender symbol, transgender, מגדר
 🏳‍⚧ טרנסג'נדר, דגל טרנסג'נדר, דגל טרנסג׳נדר, טרנסג׳נדר, transgender flag, blue, flag, light, pink, transgender, white, דגל
@@ -1325,8 +1325,8 @@
 🧘‍♂ יוגה, לוטוס, מדיטציה, איש בתנוחת לוטוס, man in lotus position, cross, legged, legs, lotus, man, meditation, peace, position, relax, serenity, yoga, yogi, zen, אדם נח
 🧘‍♀ יוגה, לוטוס, מדיטציה, אישה בתנוחת לוטוס, woman in lotus position, cross, legged, legs, lotus, meditation, peace, position, relax, serenity, woman, yoga, yogi, zen, אדם נח
 🇬🇷 יוון, דגל: יוון, flag: Greece, flag, דגל מדינה, דגל
-📓 יומן, מחברת, ספרון, notebook, ספר נייר
-📔 יומן, כריכה, כתיבה, מחברת, מחברת עם כריכה מעוטרת, ספר, notebook with decorative cover, book, cover, decorated, decorative, education, notebook, school, writing, ספר נייר
+📓 יומן, מחברת, ספרון, notebook, ספר נייר, פנקס, רישום, כתיבה, לימודים, רשימות
+📔 יומן, כריכה, כתיבה, מחברת, מחברת עם כריכה מעוטרת, ספר, notebook with decorative cover, book, cover, decorated, decorative, education, notebook, school, writing, ספר נייר, פנקס, רישום, תיעוד, כרטיסייה
 🕊 יונה, שלום, עלה זית
 🧜 ים, בת הים, בת ים, בתולת ים, merperson, creature, fairytale, folklore, ocean, sea, siren, trident, דמות פנטזיה
 → ימין, חץ שמצביע ימינה, ימינה
@@ -1337,21 +1337,21 @@
 🎴 יפני, קלפי פרחים, משחק, קלף, flower playing cards, card, cards, flower, game, Japanese, playing
 🍡 יפני, מתוק, קינוח, שיפוד, שיפוד כופתאות, dango, dessert, Japanese, skewer, stick, sweet, אוכל אסייתי
 🈷 יפנית, לוגו, לחצן ״כמות חודשית״ ביפנית, ״כמות חודשית״, Japanese “monthly amount” button, amount, ideograph, Japanese, monthly, אות ומספר
-🈶 יפנית, לוגו, לחצן ״לא בחינם״ ביפנית, ״לא בחינם״, Japanese “not free of charge” button, charge, free, ideograph, Japanese, not, אות ומספר
-🈯 יפנית, לוגו, לחצן ״מקום שמור״ ביפנית, ״מקום שמור״, Japanese “reserved” button, ideograph, Japanese, reserved, אות ומספר
-🈚 יפנית, לוגו, לחצן ״חינם״ ביפנית, Japanese “free of charge” button, charge, free, ideograph, Japanese, אות ומספר
+🈶 יפנית, לוגו, לחצן ״לא בחינם״ ביפנית, ״לא בחינם״, Japanese “not free of charge” button, charge, free, ideograph, Japanese, not, אות ומספר, בתשלום, לא בחינם, תשלום, מחיר, יפנית בתשלום, עלות
+🈯 יפנית, לוגו, לחצן ״מקום שמור״ ביפנית, ״מקום שמור״, Japanese “reserved” button, ideograph, Japanese, reserved, אות ומספר, שמור, הזמנה, שמורה, מושב שמור, יפנית שמור, הזמנה מראש
+🈚 יפנית, לוגו, לחצן ״חינם״ ביפנית, Japanese “free of charge” button, charge, free, ideograph, Japanese, אות ומספר, חינם, ללא תשלום, בחינם, יפנית חינם, אין עלות, מתנה
 👻 יצור, לשון, מוות, רוח רפאים, מחייך, ghost, boo, creature, excited, fairy, fairytale, fantasy, halloween, haunting, monster, scary, silly, tale, תחפושת, פרצוף
-👹 יצור, מפחיד, מפלצת, עוג, קרניים, ogre, creature, devil, fairy, fairytale, fantasy, mask, monster, scary, tale, תחפושת, אדום, פרצוף
+👹 יצור, מפחיד, מפלצת, עוג, קרניים, ogre, creature, devil, fairy, fairytale, fantasy, mask, monster, scary, tale, תחפושת, אדום, פרצוף, שד יפני, בוס קשוח, עונש, אוגר זעם
 🪻 יקינתון, לבנדר, עמוד, פריחה, שיח, תפרחת, זר פרחים, פרח, צמח, hyacinth, bloom, bluebonnet, flower, indigo, lavender, lilac, lupine, plant, purple, shrub, snapdragon, spring, violet, סגול
 🇯🇴 ירדן, דגל: ירדן, flag: Jordan, flag, דגל מדינה, דגל
 🌚 ירח, פני ירח חדש, new moon face, moon, new, space, מזג אוויר שמיים, פנים
 🌘 ירח, סהר, סהר ירח מתרוקן, חלל, waning crescent moon, crescent, moon, space, waning, מזג אוויר שמיים
-🍄 ירק, פטריה, mushroom, fungus, toadstool, צמח
+🍄 ירק, פטריה, mushroom, fungus, toadstool, צמח, פטרייה, יער, פטריות, מרק, אוכל, רעל, מריו
 🌽 ירק, תירס, קלח תירס, ear of corn, corn, crops, ear, farm, maize, maze
 🥒 ירק, מלפפון, סלט, cucumber, food, pickle, vegetable, חמוצים, מלפפון חמוץ
 🏚 ישן, מוזנח, נטוש, בית מוזנח, derelict house, derelict, home, house, בניין
 🗝 ישן, לנעול, מנעול, מפתח, רמז, מפתח ישן
-🫩 ישנוני, עייף, שקיות, תשוש, פרצוף עם שקיות מתחת לעיניים, face with bags under eyes, bags, bored, exhausted, eyes, fatigued, late, sleepy, tired, weary, פרצוף עייף, פרצוף
+🫩 ישנוני, עייף, שקיות, תשוש, פרצוף עם שקיות מתחת לעיניים, face with bags under eyes, bags, bored, exhausted, eyes, fatigued, late, sleepy, tired, weary, פרצוף עייף, פרצוף, עייפות, תשישות, שקיות מתחת לעיניים, אין כוח, לא ישנתי, מותש
 😣 כאב, להתרכז, סובל, פרצוף סובל, persevering face, concentrate, concentration, focus, headache, persevere, persevering, פרצוף מודאג, פרצוף
 🧑‍🚒 כבאות, כבאי, כבאית, כיבוי, לוחם אש, לוחם/ת אש, לוחמת אש, מכבי אש, firefighter, fire, firetruck, תפקיד מקצוע
 👨‍🚒 כבאי, כיבוי, לוחם אש, מכבי אש, man firefighter, fire, firefighter, firetruck, man, תפקיד מקצוע, איש, גבר
@@ -1367,8 +1367,8 @@
 🤾‍♂ כדוריד, ספורטאי, גבר משחק כדוריד, כדור יד, גבר משחק כדור יד, man playing handball, athletics, ball, catch, chuck, handball, hurl, lob, man, pitch, playing, sport, throw, toss, אדם, איש, גבר
 ⛹‍♀ כדורסל, כדורסלנית, מכדררת, אישה מקפיצה כדור, כדור, woman bouncing ball, athletic, ball, basketball, bouncing, championship, dribble, net, player, throw, woman, ספורטאי, אישה
 ⛹ כדורסל, הקפצת כדור, ילד מכדרר כדורסל, ילד מקפיץ כדור, מקפיץ כדור, כדור, ספורט
-🏐 כדורעף, משחק, כדור, ספורט, volleyball, ball, game
-👲 כובע, סיני, אדם עם כובע סיני, person with skullcap, cap, Chinese, gua, guapi, hat, mao, person, pi, skullcap, תפקיד מקצוע
+🏐 כדורעף, משחק, כדור, ספורט, volleyball, ball, game, חוף, קבוצה
+👲 כובע, סיני, אדם עם כובע סיני, person with skullcap, cap, Chinese, gua, guapi, hat, mao, person, pi, skullcap, תפקיד מקצוע, כובע סיני, אדם עם כובע, תרבות, גבר עם כיפה סינית
 👒 כובע, קיצי, כובע של אישה, קיץ, woman’s hat, clothes, clothing, garden, hat, hats, party, woman, woman’s, בגד ביגוד, אישה
 🇰🇼 כווית, דגל: כווית, flag: Kuwait, flag, דגל מדינה, דגל
 🪐 כוכבים, שבתאי, כוכב לכת, כוכב לכת עם טבעות, ringed planet, planet, ringed, saturn, saturnine, מזג אוויר שמיים
@@ -1387,14 +1387,14 @@
 🎻 כינור, כלי נגינה, מוזיקה, מוסיקה, violin, instrument, music
 🧙‍♀ כישוף, מכשפה, קוסמת, קסם, woman mage, fantasy, mage, magic, play, sorcerer, sorceress, sorcery, spell, summon, witch, wizard, woman, דמות פנטזיה
 🧙‍♂ כישוף, מכשף, קוסם, קסם, קוסם עם זקן, man mage, fantasy, mage, magic, man, play, sorcerer, sorceress, sorcery, spell, summon, witch, wizard, דמות פנטזיה
-🦴 כלב, עצם, עצמות, שלד, bone, bones, dog, skeleton, wishbone, איבר גוף
+🦴 כלב, עצם, עצמות, שלד, bone, bones, dog, skeleton, wishbone, איבר גוף, שבר, פציעה, שריד
 🐩 כלב, פודל, חיית מחמד, בעל חיים, poodle, animal, dog, fluffy, יונק
 🐕‍🦺 כלב, נחייה, עיוורים, שירות, כלב שירות, נגישות, service dog, accessibility, animal, assistance, dog, service, יונק
 🛠 כלים, עבודה, פטיש, פטיש ומפתח ברגים, כלי עבודה, מפתח ברגים
 🎟 כניסה, כרטיס, כרטיס כניסה
-🎫 כניסה, כרטיס, ticket, admission, stub, אירוע חג
+🎫 כניסה, כרטיס, ticket, admission, stub, אירוע חג, הופעה, סרט, קופה, אירוע, כרטיס לאירוע
 🏳 כניעה, מתנפנף, נכנע, דגל לבן, white flag, flag, waving, white, דגל, לבן
-🩶 כסוף, רגש, לב אפור, אהבה, grey heart, 143, emotion, gray, grey, heart, ily, love, silver, slate, special, לב, אפור
+🩶 כסוף, רגש, לב אפור, אהבה, grey heart, 143, emotion, gray, grey, heart, ily, love, silver, slate, special, לב, אפור, אהבה שקטה, ניטרלי, חיבה
 🧧 כסף, מתנה, סין, מעטפה אדומה, מזל טוב, red envelope, envelope, gift, good, hóngbāo, lai, luck, money, red, see, אירוע חג
 💢 כעס, פיצוץ, סמל כעס, anger symbol, anger, angry, comic, mad, upset, רגש
 ⏫ כפול, לחצן מעלה במהירות, fast up button, arrow, double, fast, up, סמל שמע וידאו, חץ
@@ -1402,14 +1402,14 @@
 ➿ כפולה, לולאה, תלתל, לולאה כפולה, double curly loop, curl, curly, double, loop, סמל
 🥄 חדר אוכל, כפית, סכו"ם, כלי שולחן, סכו״ם, spoon, eat, tableware, כלי אוכל
 🩴 כפכפים, קיץ, כפכפי אצבע, נעלי אצבע, thong sandal, beach, flip, flop, sandal, sandals, shoe, thong, thongs, zōri, בגד ביגוד
-📇 כרטיסיות, כרטסת, רולודקס, card index, card, index, old, rolodex, school, משרד
+📇 כרטיסיות, כרטסת, רולודקס, card index, card, index, old, rolodex, school, משרד, כרטיסייה, אנשי קשר, רשימת שמות, כרטיס ביקור, ארגון
 🗃 כרטיסיות, קופסה, תיוק, קופסת תיוק כרטיסיות
-🥪 כריך, סנדביץ', סנדביץ׳, sandwich, bread, אוכל מוכן
+🥪 כריך, סנדביץ', סנדביץ׳, sandwich, bread, אוכל מוכן, סנדוויץ', ארוחת צהריים, לחם, פרוסות, אוכל, לחם עם משהו
 🎅 כריסמס, מתנות, סנטה, חג המולד, סנטה קלאוס, Santa Claus, celebration, Christmas, claus, fairy, fantasy, father, holiday, merry, santa, tale, xmas, דמות פנטזיה
 🧑‍🎄 כריסמס, סנטה, קלאוס, קריסמס, גב' סנטה, גב’ קלאוס, חג המולד, גב׳ סנטה, Mx Claus, celebration, Christmas, claus, fairy, fantasy, holiday, merry, Mx, santa, tale, xmas, דמות פנטזיה, איש, אישה
 🧎 כריעה, אדם כורע ברך, כריעת ברך, לכרוע ברך, person kneeling, kneel, kneeling, knees, person, אדם בפעילות
 🧎‍➡ כריעה, פונה, אדם כורע ברך, כריעת ברך, לכרוע ברך, אדם כורע ברך: פונה ימינה, ימינה, person kneeling facing right, facing, kneel, kneeling, knees, person, right, אדם בפעילות
-👑 כתר, מלך, מלכה, crown, clothing, family, king, medieval, queen, royal, royalty, win, בגד ביגוד
+👑 כתר, מלך, מלכה, crown, clothing, family, king, medieval, queen, royal, royalty, win, בגד ביגוד, הכי טוב, ניצחון, מנהיג, מלכות, בוס
 🤴 כתר, מלך, נסיך, נסיך עם כתר, prince, crown, fairy, fairytale, fantasy, king, royal, royalty, tale, תפקיד מקצוע
 🇱🇦 לאוס, דגל: לאוס, flag: Laos, flag, דגל מדינה, דגל
 💞 לבבות, מעגל, לבבות מסתובבים, לבבות נעים במעגל, אהבה, revolving hearts, 143, adorbs, anniversary, emotion, heart, hearts, revolving, לב
@@ -1417,24 +1417,24 @@
 🇱🇧 לבנון, דגל: לבנון, flag: Lebanon, flag, דגל מדינה, דגל
 🤙 לגלוש, תתקשר, תתקשר אליי, יד מסמנת ’תתקשר אליי’, call me hand, call, hand, hang, loose, me, Shaka, יד
 👁 להסתכל, לצפות, לראות, עין, גוף האדם, eye, 1, body, one, איבר גוף
-🪁 להעיף, מתעופף, מתרומם, עפיפון, kite, fly, soar, משחק
+🪁 להעיף, מתעופף, מתרומם, עפיפון, kite, fly, soar, משחק, רוח, ילדים, קיץ, שמיים, חג
 🫳 להפיל, עזרה, קישטה, לא משנה, לך מפה, כף יד פונה למטה, palm down hand, dismiss, down, drop, dropped, hand, palm, pick, shoo, up, יד פתוחה
 👈 להצביע, מצביעה, צד שמאל, גב יד מצביעה שמאלה, שמאלה, backhand index pointing left, backhand, finger, hand, index, left, point, pointing, אצבע מצביעה, אצבע, יד
 👉 להצביע, מצביעה, צד ימין, גב יד מצביעה ימינה, ימינה, backhand index pointing right, backhand, finger, hand, index, point, pointing, right, אצבע מצביעה, אצבע, יד
-👆 להצביע, מצביעה, גב יד מצביעה למעלה, למעלה, מקום ראשון, backhand index pointing up, backhand, finger, hand, index, point, pointing, up, אצבע מצביעה, אצבע, יד
-👇 להצביע, מצביעה, גב יד מצביעה למטה, כאן, למטה, backhand index pointing down, backhand, down, finger, hand, index, point, pointing, אצבע מצביעה, אצבע, יד
+👆 להצביע, מצביעה, גב יד מצביעה למעלה, למעלה, מקום ראשון, backhand index pointing up, backhand, finger, hand, index, point, pointing, up, אצבע מצביעה, אצבע, יד, הצבעה למעלה, שימו לב, ההודעה שלמעלה, אחד, ראשון
+👇 להצביע, מצביעה, גב יד מצביעה למטה, כאן, למטה, backhand index pointing down, backhand, down, finger, hand, index, point, pointing, אצבע מצביעה, אצבע, יד, הצבעה למטה, להלן, בהמשך, קישור למטה, ראו למטה, לחצו
 🫵 להצביע, מצביע, אצבע מצביעה, הצבעה עליך, את, אתה, index pointing at the viewer, at, finger, hand, index, pointing, poke, viewer, you, אצבע
 ☝ להצביע, מצביעה, הכי טוב, יד מצביעה למעלה, למעלה, מקום ראשון, index pointing up, finger, hand, index, point, pointing, this, up, אצבע מצביעה, אצבע, יד
 🇱🇾 לוב, דגל: לוב, flag: Libya, flag, דגל מדינה, דגל
 🦞 לובסטר, סרטנים, מאכלי ים, מרק סרטנים, בעל חיים, lobster, animal, bisque, claws, seafood, חיה ימית
-🉑 לוגו, מותר, לחצן ״מותר״ ביפנית, יפנית, Japanese “acceptable” button, acceptable, ideograph, Japanese, אות ומספר
+🉑 לוגו, מותר, לחצן ״מותר״ ביפנית, יפנית, Japanese “acceptable” button, acceptable, ideograph, Japanese, אות ומספר, מקובל, אושר, בסדר, יפנית מקובל, מתאים, מוסכם
 ⚱ לוויה, מוות, כד אפר, funeral urn, ashes, death, funeral, urn, חפץ
 ⚰ לוויה, מוות, ערפד, ארון קבורה, coffin, dead, death, vampire, חפץ
-🐋 לווייתן, לוויתן, בעל חיים, whale, animal, beach, ocean, חיה ימית
-🐳 לווייתן, מתיז, סילון, לווייתן מתיז סילון מים, בעל חיים, מים, spouting whale, animal, beach, ocean, spouting, whale, חיה ימית
+🐋 לווייתן, לוויתן, בעל חיים, whale, animal, beach, ocean, חיה ימית, ים, ענק, עמוק, מים, חיית ים גדולה
+🐳 לווייתן, מתיז, סילון, לווייתן מתיז סילון מים, בעל חיים, מים, spouting whale, animal, beach, ocean, spouting, whale, חיה ימית, לוויתן, ים, ענק, נפיחה, דוקר
 🥷 לוחם, נינג'ה, אומנויות לחימה, נינג׳ה, ninja, assassin, fight, fighter, hidden, person, secret, skills, sly, soldier, stealth, war, תפקיד מקצוע, שקט, בהסתר, חמקן, בלי רעש
 🦦 לוטרה, שעשוע, כלב נהר, otter, animal, fishing, playful, יונק
-➰ לולאה, תלתל, curly loop, curl, curly, loop, סמל
+➰ לולאה, תלתל, curly loop, curl, curly, loop, סמל, פיתול, עיקול, חזרה, חוט, סליל
 ↫ לולאה, שמאלה, חץ שמאלה עם לולאה
 ↬ לולאה, חץ ימינה עם לולאה, ימינה
 💂‍♀ לונדון, מאבטחת, שומרת, ארמון באקינגהאם, משמר המלכה, woman guard, buckingham, guard, helmet, london, palace, woman, תפקיד מקצוע, אישה
@@ -1454,7 +1454,7 @@
 📕 לימודים, סגור, ספר, ספר סגור, closed book, book, closed, education, ספר נייר
 🍋 לימון, פרי הדר, פרי, lemon, citrus, fruit, sour
 🛏 לינה, לישון, מיטה, מלון
-👄 ליפסטיק, נשיקה, שפתיים, פה, mouth, beauty, body, kiss, kissing, lips, lipstick, איבר גוף
+👄 ליפסטיק, נשיקה, שפתיים, פה, mouth, beauty, body, kiss, kissing, lips, lipstick, איבר גוף, דיבור, שפתון, לחשוש
 🤡 ליצן, פרצוף ליצן, clown face, clown, תחפושת, פרצוף
 👅 ליקוק, ללקק, לק, לשון, גוף האדם, tongue, body, lick, slurp, איבר גוף
 ✏ לכתוב, עיפרון, עפרון, עפרונות, כלי כתיבה
@@ -1465,19 +1465,19 @@
 ↥ למעלה, חץ למעלה מהפס
 🔼 למעלה, לחצן מעלה, upwards button, arrow, red, up, upwards, סמל שמע וידאו, חץ
 ↑ למעלה, חץ שמצביע למעלה, מצביע למעלה
-🧽 לנקות, לספוג, לרחוץ, מקלחת, נקבובי, ספוג, sponge, absorbing, cleaning, porous, soak, משק בית
+🧽 לנקות, לספוג, לרחוץ, מקלחת, נקבובי, ספוג, sponge, absorbing, cleaning, porous, soak, משק בית, ניקיון, שטיפה, כלים, רחצה, לשפשף, כביסה
 🇱🇸 לסוטו, דגל: לסוטו, flag: Lesotho, flag, דגל מדינה, דגל
 🆚 לעומת, נגד, לחצן VS, מול, VS button, versus, VS, אות ומספר
-🪶 לעוף, נוצה, נוצות, ציפורים, feather, bird, flight, light, plumage, ציפור
+🪶 לעוף, נוצה, נוצות, ציפורים, feather, bird, flight, light, plumage, ציפור, קלילות, כתיבה, עט נוצה, קל
 🪭 לפלרטט, לקרר, לרקוד, מאוורר, מניפה, קירור, מניפת יד, מניפת יד מתקפלת, חם, folding hand fan, clack, clap, cool, cooling, dance, fan, flirt, flutter, folding, hand, hot, shy, בגד ביגוד
 🤿 לצלול, צלילה, שנורקל, מסיכת צלילה, diving mask, diving, mask, scuba, snorkeling, ספורט
 📙 לקרוא, ספר, ספריה, קריאה, ספר כתום, orange book, book, education, fantasy, library, orange, reading, ספר נייר, כתום
 🥍 לקרוס, מקל, משחק רשת, כדור, lacrosse, ball, goal, sports, stick, ספורט
-🪡 לרקום, לתפור, מחט, רקמה, תפירה, sewing needle, embroidery, needle, sew, sewing, stitches, sutures, tailoring, thread, אמנות יצירה
-😜 לשון, קורץ, שובב, פרצוף מוציא לשון וקורץ, מחייך, winking face with tongue, crazy, epic, eye, funny, joke, loopy, nutty, party, stuck-out, tongue, wacky, weirdo, wink, winking, yolo, פרצוף עם לשון, פרצוף
+🪡 לרקום, לתפור, מחט, רקמה, תפירה, sewing needle, embroidery, needle, sew, sewing, stitches, sutures, tailoring, thread, אמנות יצירה, חייטות, תיקון, תפור, לתקן בגד
+😜 לשון, קורץ, שובב, פרצוף מוציא לשון וקורץ, מחייך, winking face with tongue, crazy, epic, eye, funny, joke, loopy, nutty, party, stuck-out, tongue, wacky, weirdo, wink, winking, yolo, פרצוף עם לשון, פרצוף, קריצה עם לשון, שטות, הצחקה, בדיחה, לא ברצינות, מתיחה, שובבות
 🤐 לשתוק, סגור, רוכסן, ריצ'רץ', שותק, שקט, אין מילים, פרצוף עם פה סגור ברוכסן, פה, ריצ׳רץ׳, zipper-mouth face, keep, mouth, quiet, secret, shut, zip, zipper, zipper-mouth, פרצוף ספקני, פרצוף
 🪘 לתופף, מתופף, קונגה, קצב, תוף, תופים, תיפוף, תוף גבוה, long drum, beat, conga, drum, instrument, long, rhythm, כלי נגינה
-🛷 מִזְחֶלֶת, מזחלת, שלג, sled, luge, sledge, sleigh, snow, toboggan, ספורט
+🛷 מִזְחֶלֶת, מזחלת, שלג, sled, luge, sledge, sleigh, snow, toboggan, ספורט, חורף, ילדים, מגלשה, הרים
 💂‍♂ מאבטח, שומר, man guard, buckingham, guard, helmet, london, man, palace, תפקיד מקצוע, איש, גבר
 🫤 מאוכזב, מבולבל, מתוסכל, ספקן, ככה ככה, פרצוף מעקם את הפה, לא בטוח, מה, face with diagonal mouth, confused, confusion, diagonal, disappointed, doubt, doubtful, frustrated, frustration, meh, mouth, skeptical, unsure, whatever, wtv, פרצוף מודאג
 🇲🇷 מאוריטניה, דגל: מאוריטניה, flag: Mauritania, flag, דגל מדינה, דגל
@@ -1487,23 +1487,23 @@
 🧑‍⚖ מאזניים, משפט, משפטים, שופט, שופט/ת, שופטת, מאזני הצדק
 👩‍⚖ מאזניים, משפט, צדק, שופטת, בית משפט, woman judge, judge, justice, law, scales, woman, תפקיד מקצוע, אדם, אישה
 👨‍⚖ מאזניים, משפט, צדק, שופט, בית משפט, man judge, judge, justice, law, man, scales, תפקיד מקצוע, אדם, איש, גבר
-🧉 מאטה, משקאות, קפאין, mate, drink, משקה
+🧉 מאטה, משקאות, קפאין, mate, drink, משקה, ארגנטינה, תה, חם, משקה חם
 🇾🇹 מאיוט, דגל: מאיוט, flag: Mayotte, flag, דגל מדינה, דגל
 🇲🇱 מאלי, דגל: מאלי, flag: Mali, flag, דגל מדינה, דגל
-🥧 מאפה, פאי, פשטידה, pie, apple, filling, fruit, meat, pastry, pumpkin, slice, מתוק קינוח
+🥧 מאפה, פאי, פשטידה, pie, apple, filling, fruit, meat, pastry, pumpkin, slice, מתוק קינוח, עוגה, קינוח, אפייה, מתוק, פירות
 🥐 ארוחת בוקר, מאפה, צרפתי, קוראסון, קורסון, קרואסון, croissant, bread, breakfast, crescent, food, french, roll, אוכל מוכן
-🍥 מאפה, עוגייה, עיטור, קישוט, עוגיית אורז עם עיטור, fish cake with swirl, cake, fish, food, pastry, restaurant, swirl, אוכל אסייתי
+🍥 מאפה, עוגייה, עיטור, קישוט, עוגיית אורז עם עיטור, fish cake with swirl, cake, fish, food, pastry, restaurant, swirl, אוכל אסייתי, נארוטו, דג, אוכל יפני, מרק, עוגת דגים, סוטה
 🧁 מאפין, עוגה, קפקייק, עוגה אישית, מאפה, מתוק, cupcake, bakery, dessert, sprinkles, sugar, sweet, treat, מתוק קינוח
 🧑‍🧒‍🧒 מבוגרת, משפחה: מבוגר, משפחה: מבוגר, מבוגרת, ילד, ילדה, ילד, ילדה, family: adult, child, child, adult, child, family, סמל אדם
 🧑‍🧒 מבוגרת, משפחה: הורה, משפחה: הורה, ילד, משפחה: מבוגר, ילד, ילדה, family: adult, child, adult, child, family, סמל אדם
-🩼 מגבלה, מקל, נכות, עזרה, פצוע, פציעה, צליעה, קב, קביים, crutch, aid, cane, disability, help, hurt, injured, mobility, stick, רפואה
+🩼 מגבלה, מקל, נכות, עזרה, פצוע, פציעה, צליעה, קב, קביים, crutch, aid, cane, disability, help, hurt, injured, mobility, stick, רפואה, הליכה, רגל שבורה, שיקום
 🙄 מגלגל, עיניים, גלגול עיניים, פרצוף מגלגל עיניים, למעלה, face with rolling eyes, eyeroll, eyes, rolling, shade, ugh, whatever, פרצוף ספקני, פרצוף
 🛝 מגלשה, מגלשות, גן משחקים, גן שעשועים, משחקי ילדים, playground slide, amusement, park, play, playground, playing, slide, sliding, theme, מקום
 🎿 מגלשיים, סקי, מגלשי סקי, ספורט, שלג, skis, ski, snow, sport
 🧲 מגנוט, מגנט, מגנטי, משיכה, פרסה, magnet, attraction, horseshoe, magnetic, negative, positive, shape, u, כלי עבודה, משך, משוך
 💩 מגעיל, מסריח, צואה, קקי, גוש קקי, pile of poo, bs, comic, doo, dung, fml, monster, pile, poo, poop, smelly, smh, stink, stinks, stinky, turd, תחפושת
 👢 מגף, נעליים, קניות, מגף של אישה, חורף, woman’s boot, boot, clothes, clothing, dress, shoe, shoes, shopping, woman, woman’s, בגד ביגוד, אישה, מגפיים, נעלי בטיחות, ציוד
-🌵 מדבר, צבר, קוצים, קוצני, קישקשתא, קקטוס, צמח, cactus, desert, drought, nature, plant
+🌵 מדבר, צבר, קוצים, קוצני, קישקשתא, קקטוס, צמח, cactus, desert, drought, nature, plant, יובש, נגב
 🇲🇬 מדגסקר, דגל: מדגסקר, flag: Madagascar, flag, דגל מדינה, דגל
 🌡 מדחום, תרמומטר, מזג אוויר
 🏅 מדליה, ניצחון, מדליית ספורט, ספורט, sports medal, award, gold, medal, sports, winner, פרס מדליה
@@ -1511,7 +1511,7 @@
 🖨 מדפסת, מחשב
 📎 מהדק, אטב נייר, paperclip, משרד, קובץ מצורף, מצורף, צרופה, נספח, קובץ
 🖇 מהדקים, מחוברים, אטבי נייר, אטבי נייר מחוברים, linked paperclips, link, linked, paperclip, paperclips, משרד
-🚅 מהירה, מהירות, רכבת מהירה עם חרטום בצורת קליע, רכבת, תחבורה, bullet train, bullet, high-speed, nose, railway, shinkansen, speed, train, travel, רכב תחבורה יבשתית
+🚅 מהירה, מהירות, רכבת מהירה עם חרטום בצורת קליע, רכבת, תחבורה, bullet train, bullet, high-speed, nose, railway, shinkansen, speed, train, travel, רכב תחבורה יבשתית, רכבת מהירה, רכבת קלה, נסיעה, שינקנסן
 👩‍🏫 מוֹרָה, מורה, מנחה, מקצוע, מרצה, פרופסורית, woman teacher, instructor, lecturer, professor, teacher, woman, תפקיד מקצוע, אישה
 ℹ מודיעין, מידע, סמל מידע, information, I, אות ומספר
 ♪ מוזיקה, מקצב, תו, שמינית תו
@@ -1532,8 +1532,8 @@
 ♉ מזל, שור, גלגל המזלות, מזל שור, Taurus, bull, horoscope, ox, zodiac
 ♊ מזל, תאומים, גלגל המזלות, מזל תאומים, Gemini, horoscope, twins, zodiac
 ♋ מזל, סרטן, גלגל המזלות, מזל סרטן, Cancer, crab, horoscope, zodiac
-⛲ מזרקה, מים, fountain, מקום
-🏏 מחבט, קריקט, כדור, משחק, ספורט, cricket game, ball, bat, cricket, game
+⛲ מזרקה, מים, fountain, מקום, כיכר, גינה, עיר, פארק
+🏏 מחבט, קריקט, כדור, משחק, ספורט, cricket game, ball, bat, cricket, game, קבוצה
 🏓 מחבט, טניס שולחן, פינג פונג, כדור, משחק, ping pong, ball, bat, game, paddle, ping, pingpong, pong, table, tennis, ספורט
 🎚 מחוון, סאונד, סליידר, עוצמה, צליל, קול, רמה, מחוון עוצמת קול, level slider, level, music, slider, מוזיקה
 🫹 מחזיק, מחזיקה, מפנה, ניטרלי, ניטרלית, אגודל שמאלה, הצבעה שמאלה, שמאלה, leftwards thumb sign, grip, left, neutral, point, that, this, אגרוף
@@ -1557,12 +1557,12 @@
 🪄 מכשף, מכשפה, קוסם, קוסמים, קסם, קסמים, שרביט, שרביט קסמים, magic wand, magic, magician, wand, witch, wizard, משחק, אוטומטי, שיפור, קסם אוטומטי, תיקון אוטומטי
 💌 מכתב, רומנטיקה, מכתב אהבה, מכתב חתום בלב, אהבה, דואר, love letter, heart, letter, love, mail, romance, valentine, לב
 🇲🇼 מלאווי, דגל: מלאווי, flag: Malawi, flag, דגל מדינה, דגל
-🍈 מלון, פרי, קיץ, melon, cantaloupe, fruit
+🍈 מלון, פרי, קיץ, melon, cantaloupe, fruit, פרי קיץ, מתוק, ירוק, קנטלופ
 🏩 מלון, בית מלון, מלון אהבה, אהבה, love hotel, building, hotel, love, בניין
 🛎 מלון, פעמון, קבלה, פעמון קבלה
 🛋 מלון, מנורה, סלון, ספה, ספה ומנורה, couch and lamp, couch, hotel, lamp, משק בית
 🇲🇾 מלזיה, דגל: מלזיה, flag: Malaysia, flag, דגל מדינה, דגל
-🧂 מלח, תבלין, תבלינים, salt, condiment, flavor, mad, salty, shaker, taste, upset, אוכל מוכן
+🧂 מלח, תבלין, תבלינים, salt, condiment, flavor, mad, salty, shaker, taste, upset, אוכל מוכן, מלחייה, טעם, בישול, מלוח, פלפל
 🗜 מלחציים, כלי עבודה, clamp, compress, tool, vice
 🇲🇹 מלטה, דגל: מלטה, flag: Malta, flag, דגל מדינה, דגל
 🪤 מלכודת, פח, להפיל בפח, מלכודת עכברים, mouse trap, bait, cheese, lure, mouse, mousetrap, snare, trap, משק בית
@@ -1570,29 +1570,29 @@
 🏃‍♂‍➡ ממהר, מרוץ, מרתון, גבר רץ, גבר רץ: פונה ימינה, ימינה, פונה, ריצה, man running facing right, facing, fast, hurry, man, marathon, move, quick, race, racing, right, run, rush, speed, אדם בפעילות, איש, גבר
 🏃‍♀ ממהרת, מרוץ, מרתון, ריצה, אישה רצה, woman running, fast, hurry, marathon, move, quick, race, racing, run, rush, speed, woman, אדם בפעילות, אישה
 🏃‍♀‍➡ ממהרת, מרוץ, מרתון, ריצה, אישה רצה, אישה רצה: פונה ימינה, ימינה, פונה, woman running facing right, facing, fast, hurry, marathon, move, quick, race, racing, right, run, rush, speed, woman, אדם בפעילות, אישה
-🍢 מנגל, קבב, שיפוד, אוכל, על האש, oden, food, kebab, restaurant, seafood, skewer, stick, אוכל אסייתי
+🍢 מנגל, קבב, שיפוד, אוכל, על האש, oden, food, kebab, restaurant, seafood, skewer, stick, אוכל אסייתי, אודן, אוכל רחוב, יפן, חטיף, דגים
 ⚙ מנגנון, גלגל שיניים
-🚂 מנוע, קטר, קיטור, רכבת, תחבורה, locomotive, caboose, engine, railway, steam, train, trains, travel, רכב תחבורה יבשתית
+🚂 מנוע, קטר, קיטור, רכבת, תחבורה, locomotive, caboose, engine, railway, steam, train, trains, travel, רכב תחבורה יבשתית, נסיעה, רכבת ישנה
 🔏 מנעול, סגור, עט, פרטיות, מנעול עם עט, locked with pen, ink, lock, locked, nib, pen, privacy
 🙂‍↔ מנענע, מנענע ראש מצד לצד, לא, head shaking horizontally, head, horizontally, no, shake, shaking, פרצוף ספקני
 💖 מנצנץ, לב מנצנץ, אהבה, sparkling heart, 143, emotion, excited, good, heart, ily, kisses, morning, night, sparkle, sparkling, xoxo, לב
 😗 מנשק, נשיקה, פוצי מוצי, פרצוף מנשק, אהבה, kissing face, 143, date, dating, flirt, ily, kiss, love, smooch, smooches, xoxo, you, פרצוף אוהב, פרצוף
 💆‍♂ מסאג', עיסוי, גבר מקבל עיסוי פנים, מסאג׳, man getting massage, getting, headache, man, massage, relax, relaxing, salon, soothe, spa, tension, therapy, treatment, אדם בפעילות, איש, גבר, פנים
 🐚 מסולסל, צדף, קונכיה, צדף מסולסל, spiral shell, animal, beach, conch, sea, shell, spiral, חיה ימית
-👘 מסורתי, קימונו, בגד, יפן, יפני, kimono, clothing, comfortable, בגד ביגוד
-🪅 מסיבה, פיניאטה, פינייטה, חגיגה, piñata, candy, celebrate, celebration, cinco, de, festive, mayo, party, pinada, pinata, משחק
+👘 מסורתי, קימונו, בגד, יפן, יפני, kimono, clothing, comfortable, בגד ביגוד, בגד יפני, בגד מסורתי, שמלה, תרבות, אירוע
+🪅 מסיבה, פיניאטה, פינייטה, חגיגה, piñata, candy, celebrate, celebration, cinco, de, festive, mayo, party, pinada, pinata, משחק, ממתקים, יום הולדת, ילדים
 🛤 מסילה, רכבת, מסילת רכבת, railway track, railway, track, train, רכב תחבורה יבשתית
 🖥 מסך, נייח, מחשב שולחני, מחשב
 📂 מסמכים, פתוחה, תיקיה, תיקייה, תיקיית מסמכים פתוחה, open file folder, file, folder, open, משרד
 🙅 מסמן, אין סיכוי, אישה מסמנת 'לא', סימן ידיים, עושה לא, אישה מסמנת ״לא בסדר״, אישה מסמנת ׳לא׳, אסור, לא, person gesturing NO, forbidden, gesture, hand, NO, not, person, prohibit, אדם בתנועה, אדם
 💈 מספרה, תספורת, עמוד מספרה, barber pole, barber, cut, fresh, haircut, pole, shave, מקום
 💇‍♂ מספרה, תספורת, גבר מסתפר, man getting haircut, barber, beauty, chop, cosmetology, cut, groom, hair, haircut, man, parlor, person, shears, style, אדם בפעילות, אדם, איש, גבר
-🎦 מסרטה, סרט, צילום, קולנוע, cinema, camera, film, movie, סמל שמע וידאו
+🎦 מסרטה, סרט, צילום, קולנוע, cinema, camera, film, movie, סמל שמע וידאו, קליפ, מצלמה, סימן קולנוע, הקרנה
 🎥 מסרטה, מצלמה, פילם, קולנוע, מצלמת קולנוע, סרט, צילום, movie camera, bollywood, camera, cinema, film, hollywood, movie, record, תאורה וידאו, וידאו
 🟠 מעגל, עיגול כתום, orange circle, circle, orange, צורה גאומטרית, כתום, עיגול, אזהרה, חצי, בדרך
 🟡 מעגל, עיגול צהוב, yellow circle, circle, yellow, צורה גאומטרית, עיגול, צהוב, אזהרה, בטיפול, ממתין, חלקי, זהירות
 🟣 מעגל, עיגול סגול, purple circle, circle, purple, צורה גאומטרית, סגול, עיגול, מיוחד, פרמיום
-🟤 מעגל, עיגול חום, brown circle, brown, circle, צורה גאומטרית, חום, עיגול
+🟤 מעגל, עיגול חום, brown circle, brown, circle, צורה גאומטרית, חום, עיגול, צבע חום, סימון, אדמה, קפה
 ↺ מעגלי, נגד כיוון השעון, חץ מעגלי פתוח נגד כיוון השעון
 ↻ מעגלי, עם כיוון השעון, חץ מעגלי פתוח עם כיוון השעון
 ↶ מעגלי, עליון, נגד כיוון השעון, חץ מעגלי עליון נגד כיוון השעון
@@ -1606,7 +1606,7 @@
 🌥 מעונן, ענן, שמש, שמש מאחורי ענן גדול, sun behind large cloud, behind, cloud, sun, weather, מזג אוויר שמיים
 🌫 מעונן, ערפל, מזג אוויר, ענן
 🌤 מעונן, שמש מאחורי ענן קטן, מזג אוויר, ענן, שמש
-🦇 מעופף, עטלף, ערפד, בעל חיים, bat, animal, vampire, יונק
+🦇 מעופף, עטלף, ערפד, בעל חיים, bat, animal, vampire, יונק, לילה, מערה, ליל כל הקדושים, קרוב משפחה
 🗺 מפה, עולם, מפת העולם
 😫 מפהק, עייף, עצוב, פרצוף עייף, tired face, cost, feels, nap, sad, sneeze, tired, פרצוף מודאג, פרצוף
 👩‍🏭 מפעילה, מפעל, מרכיבה, עובדת, פועלת, עובדת תעשייה, woman factory worker, assembly, factory, industrial, woman, worker, תפקיד מקצוע, אישה
@@ -1617,15 +1617,15 @@
 🇲🇽 מקסיקו, דגל: מקסיקו, flag: Mexico, flag, דגל מדינה, דגל
 #⃣ מקש, מקש: #
 *⃣ מקש, מקש: *, keycap: *, keycap
-🔟 מקש, מקש: 10, keycap: 10, keycap
+🔟 מקש, מקש: 10, keycap: 10, keycap, עשר, עשרה, מספר עשר, 10, עשירי, סעיף 10
 1⃣ מקש, מקש: 1, 1, אחת, keycap: 1, keycap, one
 2⃣ מקש, שתיים, מקש: 2, 2, keycap: 2, keycap, two
-🟥 מרובע, ריבוע אדום, red square, card, penalty, red, square, צורה גאומטרית, אדום, ריבוע
-🟧 מרובע, ריבוע כתום, orange square, orange, square, צורה גאומטרית, כתום, ריבוע
-🟨 מרובע, ריבוע צהוב, yellow square, card, penalty, square, yellow, צורה גאומטרית, צהוב, ריבוע
-🟩 מרובע, ריבוע ירוק, green square, green, square, צורה גאומטרית, ירוק, ריבוע
-🟦 מרובע, ריבוע כחול, blue square, blue, square, צורה גאומטרית, כחול, ריבוע
-🟪 מרובע, ריבוע סגול, purple square, purple, square, צורה גאומטרית, סגול, ריבוע
+🟥 מרובע, ריבוע אדום, red square, card, penalty, red, square, צורה גאומטרית, אדום, ריבוע, חסום, אזהרה, כרטיס אדום, דחייה, בעיה
+🟧 מרובע, ריבוע כתום, orange square, orange, square, צורה גאומטרית, כתום, ריבוע, זהירות, בינוני, סטטוס כתום, בטיפול
+🟨 מרובע, ריבוע צהוב, yellow square, card, penalty, square, yellow, צורה גאומטרית, צהוב, ריבוע, אזהרה, כרטיס צהוב, ממתין, שימו לב
+🟩 מרובע, ריבוע ירוק, green square, green, square, צורה גאומטרית, ירוק, ריבוע, תקין, בסדר, אושר, מוכן, פס התקדמות
+🟦 מרובע, ריבוע כחול, blue square, blue, square, צורה גאומטרית, כחול, ריבוע, מידע, סימון, פס התקדמות, קבוצה
+🟪 מרובע, ריבוע סגול, purple square, purple, square, צורה גאומטרית, סגול, ריבוע, סימון, קטגוריה, פס התקדמות, מיוחד
 🇲🇦 מרוקו, דגל: מרוקו, flag: Morocco, flag, דגל מדינה, דגל
 🇲🇶 מרטיניק, דגל: מרטיניק, flag: Martinique, flag, דגל מדינה, דגל
 🦹‍♀ מרשעת, פושעת, כוחות הרשע, מרשעת על, woman supervillain, bad, criminal, evil, superpower, supervillain, villain, woman, דמות פנטזיה
@@ -1635,15 +1635,15 @@
 🏋‍♀ משקולות, מתעמלת, אישה מרימה משקולות, מרימת משקולות, woman lifting weights, barbell, bodybuilder, deadlift, lifter, lifting, powerlifting, weight, weightlifter, weights, woman, workout, ספורטאי, אישה
 🕶 משקפיים, שמש, משקפי שמש, sunglasses, dark, eye, eyewear, glasses, בגד ביגוד
 😮‍💨 משתנק, משתעל, מתנשם, מתנשף, נושף, נחנק, שיעול, בלי אוויר, פרצוף נושף, face exhaling, blow, blowing, exhale, exhaling, exhausted, gasp, groan, relief, sigh, smiley, smoke, whisper, whistle, פרצוף ספקני
-🍮 מתוק, פודינג, קינוח, custard, dessert, pudding, sweet, מתוק קינוח
+🍮 מתוק, פודינג, קינוח, custard, dessert, pudding, sweet, מתוק קינוח, קרם קרמל, מעדן, חלבי
 🔰 מתחיל, עלה, שברון, סמל יפני לרמת מתחילים, יפני, Japanese symbol for beginner, beginner, chevron, green, Japanese, leaf, tool, yellow, סמל, חדש, טירון, התחלה
-🏴 מתנפנף, דגל שחור, black flag, black, flag, waving, דגל, שחור
+🏴 מתנפנף, דגל שחור, black flag, black, flag, waving, דגל, שחור, אנרכיה, אבל, פיראטים, מחאה
 ⤴ מתעקל, חץ ימינה מתעקל מעלה, למעלה, right arrow curving up, arrow, curving, right, up, חץ
 ⤵ מתעקל, חץ ימינה מתעקל מטה, למטה, right arrow curving down, arrow, curving, down, right, חץ
 ↩ מתעקל, פרסה, חץ ימינה מתעקל שמאלה, שמאלה, right arrow curving left, arrow, curving, left, right, חץ
 🇳🇷 נאורו, דגל: נאורו, flag: Nauru, flag, דגל מדינה, דגל
 🔮 נבואה, ניבוי, עתידות, קריסטל, כדור בדולח, ראיית הנולד, מזל, crystal ball, ball, crystal, fairy, fairytale, fantasy, fortune, future, magic, tale, tool, משחק
-🪉 נבל, פריטה, קופידון, אהבה, מוזיקה, harp, cupid, instrument, love, music, orchestra, כלי נגינה
+🪉 נבל, פריטה, קופידון, אהבה, מוזיקה, harp, cupid, instrument, love, music, orchestra, כלי נגינה, מיתרים, נגינה, עדין
 🦹 נבל, פושע, רשע, כוחות הרשע, נבל על, supervillain, bad, criminal, evil, superpower, villain, דמות פנטזיה
 🦹‍♂ נבל, פושע, רשע, כוחות הרשע, כוחות על, רשע בעל כוחות על, man supervillain, bad, criminal, evil, man, superpower, supervillain, villain, דמות פנטזיה
 🙂‍↕ נד, מנענע ראש מלמעלה למטה, כן, head shaking vertically, head, nod, shaking, vertically, yes, פרצוף ספקני
@@ -1683,7 +1683,7 @@
 🇸🇷 סורינאם, דגל: סורינאם, flag: Suriname, flag, דגל מדינה, דגל
 💫 סחרחורת, קומיקס, כוכב במעגל, כוכב נע במעגל, dizzy, comic, shining, shooting, star, stars, רגש, כוכב
 ⏱ סטופר, עצר, שעון, שעון עצר
-🔖 סימון, סימנייה, bookmark, ספר נייר
+🔖 סימון, סימנייה, bookmark, ספר נייר, שמירה, תגית, עמוד, שמור למעקב
 〽 סימון, תחילת שיר, סמל יפני מתחום המוזיקה, מוזיקה, part alternation mark, alternation, part, סמל
 🏷 סימון, תג, תוויות, תווית, תיוג
 🇨🇳 סין, דגל: סין, flag: China, flag, דגל מדינה, דגל
@@ -1714,7 +1714,7 @@
 🇨🇶 סרק, דגל: סרק, flag: Sark, flag, דגל מדינה, דגל
 🍂 סתיו, עלים, שלכת, עלי שלכת, צמח, fallen leaf, autumn, fall, fallen, falling, leaf
 🍃 סתיו, עלים, רוח, שלכת, עלה נידף, עלה עף ברוח, עלים עפים ברוח, צמח, leaf fluttering in wind, blow, flutter, fluttering, leaf, wind
-🍅 עגבניה, עגבנייה, ירק, פרי, tomato, food, fruit, vegetable
+🍅 עגבניה, עגבנייה, ירק, פרי, tomato, food, fruit, vegetable, סלט, רוטב, אדום, אוכל, ירקות
 🇴🇲 עומאן, דגל: עומאן, flag: Oman, flag, דגל מדינה, דגל
 🧍 עומד, עמידה, אדם עומד, person standing, person, stand, standing, אדם בפעילות
 🧍‍♂ עומד, עמידה, איש עומד, man standing, man, stand, standing, אדם בפעילות, איש, גבר
@@ -1733,7 +1733,7 @@
 💆‍♀ עיסוי, אישה מקבלת עיסוי פנים, woman getting massage, getting, headache, massage, relax, relaxing, salon, soothe, spa, tension, therapy, treatment, woman, אדם בפעילות, אישה, פנים
 🇮🇶 עיראק, דגל: עיראק, flag: Iraq, flag, דגל מדינה, דגל
 🕸 עכביש, קורים, קורי עכביש, spider web, spider, web, חרק
-🐁 עכבר, בעל חיים, mouse, animal, animals, יונק
+🐁 עכבר, בעל חיים, mouse, animal, animals, יונק, מכרסם, חדר, פחד, קטן, ציפור קטנה בבית
 🐭 עכבר, פני עכבר, בעל חיים, mouse face, animal, mouse, יונק, פנים
 ♠ עלה, קלף, קלפים, קלף עלה, משחק, spade suit, card, game, spade, suit
 🌨 ענן, שלג, ענן עם שלג, חורף, cloud with snow, cloud, cold, snow, weather, מזג אוויר שמיים
@@ -1741,9 +1741,9 @@
 🛑 עצור, תמרור, מתומן אדום, תמרור עצור, stop sign, octagonal, stop, רכב תחבורה יבשתית, עצירה, הפסק, סטופ, חסימה
 🐾 עקבות, טביעות רגל, כפות רגל, טביעות רגל של חיה, paw prints, feet, paw, paws, print, prints, יונק
 ♏ עקרב, מזל עקרב, גלגל המזלות, מזל, Scorpio, horoscope, scorpion, Scorpius, zodiac
-🌰 ערמון, ערמונים, chestnut, almond, plant, ירק
+🌰 ערמון, ערמונים, chestnut, almond, plant, ירק, אגוז, סתיו, חטיף, אוכל, קליפה
 🌁 ערפל, מזג אוויר ערפילי, מזג אוויר, foggy, fog, מקום
-🕙 עשר, 10:00, 22:00, ten o’clock, 0, 10, clock, o’clock, ten, זמן
+🕙 עשר, 10:00, 22:00, ten o’clock, 0, 10, clock, o’clock, ten, זמן, שעה עשר, שעון, פגישה בעשר
 🇵🇱 פולין, דגל: פולין, flag: Poland, flag, דגל מדינה, דגל
 🧎‍♀‍➡ פונה, אישה כורעת ברך, כורעת ברך, אישה כורעת ברך: פונה ימינה, ימינה, woman kneeling facing right, facing, kneel, kneeling, knees, right, woman, אדם בפעילות, אישה
 🔛 פועל, חץ פועל!, ON! arrow, arrow, ON!, חץ
@@ -1751,7 +1751,7 @@
 🇵🇹 פורטוגל, דגל: פורטוגל, flag: Portugal, flag, דגל מדינה, דגל
 🇫🇯 פיג'י, דגל: פיג׳י, פיג׳י, flag: Fiji, flag, דגל מדינה, דגל
 ♟ פיון, רגלי, שח, שחמט, פיון בשחמט, chess pawn, chess, dupe, expendable, pawn, משחק
-🐧 פינגווין, ציפור, בעל חיים, penguin, animal, antarctica, bird, ornithology
+🐧 פינגווין, ציפור, בעל חיים, penguin, animal, antarctica, bird, ornithology, קור, קרח, קוטב, לינוקס, חמוד
 ↴ פינה, למטה וימינה, חץ פינתי למטה ימינה
 ↵ פינה, למטה ושמאלה, חץ פינתי למטה שמאלה
 🤥 פינוקיו, שקר, שקרן, אף ארוך, פרצוף עם אף פינוקיו, lying face, liar, lie, lying, pinocchio, פרצוף ספקני
@@ -1789,10 +1789,10 @@
 ⇀ קוץ, קוץ צלצל ימני למעלה
 ⇁ קוץ, קוץ צלצל ימני למטה
 ⇂ קוץ, קוץ צלצל ימינה למטה
-🦔 קוצים, קוצני, קיפוד, hedgehog, animal, spiny, יונק
+🦔 קוצים, קוצני, קיפוד, hedgehog, animal, spiny, יונק, קשוח מבחוץ, חמוד, חיית לילה
 🇨🇼 קוראסאו, דגל: קוראסאו, flag: Curaçao, flag, דגל מדינה, דגל
 😉 קורץ, קריצה, פרצוף קורץ, winking face, flirt, heartbreaker, sexy, slide, tease, wink, winking, winks, פרצוף מחייך, פרצוף
-🛴 קורקינט, kick scooter, kick, scooter, רכב תחבורה יבשתית
+🛴 קורקינט, kick scooter, kick, scooter, רכב תחבורה יבשתית, נסיעה, קורקינט חשמלי, ילדים, תחבורה, קורקינט רגיל
 🇰🇿 קזחסטן, דגל: קזחסטן, flag: Kazakhstan, flag, דגל מדינה, דגל
 🇶🇦 קטאר, דגל: קטאר, flag: Qatar, flag, דגל מדינה, דגל
 🇰🇬 קירגיזסטן, דגל: קירגיזסטן, flag: Kyrgyzstan, flag, דגל מדינה, דגל
@@ -1808,7 +1808,7 @@
 🛍 קניות, שופינג, שקיות, שקיות קניות
 🇨🇾 קפריסין, דגל: קפריסין, flag: Cyprus, flag, דגל מדינה, דגל
 🇭🇷 קרואטיה, דגל: קרואטיה, flag: Croatia, flag, דגל מדינה, דגל
-🦏 קרנף, בעל חיים, rhinoceros, animal, יונק
+🦏 קרנף, בעל חיים, rhinoceros, animal, יונק, חזק, עור עבה, ספארי, עקשן, כבד
 ♐ קשת, מזל קשת, גלגל המזלות, מזל, Sagittarius, archer, horoscope, zodiac
 🇷🇪 ראוניון, דגל: ראוניון, flag: Réunion, flag, דגל מדינה, דגל
 🌓 רבעון, חצי ירח מתמלא, ירח רבעון ראשון, שבוע ראשון, ירח, first quarter moon, first, moon, quarter, space, מזג אוויר שמיים
@@ -2094,34 +2094,34 @@
 ◥ חלק ימני עליון מלא של מלבן
 ◳ ריבוע חלול עם רביע ימני עליון חלול
 ◷ עיגול חלול עם רביע ימני עליון חלול
-😸 חתול מחייך עם עיניים מחייכות, חיוך גדול, חתול, מחייך, עיניים, פה, grinning cat with smiling eyes, animal, cat, eye, eyes, grin, grinning, smile, smiling, פרצוף
+😸 חתול מחייך עם עיניים מחייכות, חיוך גדול, חתול, מחייך, עיניים, פה, grinning cat with smiling eyes, animal, cat, eye, eyes, grin, grinning, smile, smiling, פרצוף, חתול מחייך, חתול שמח, מצחיק, חמוד, חיוך רחב של חתול
 ❤ לב אדום
-🧡 לב כתום, orange heart, 143, heart, orange, לב, כתום
-💛 לב צהוב, yellow heart, 143, cardiac, emotion, heart, ily, love, yellow, לב, צהוב
+🧡 לב כתום, orange heart, 143, heart, orange, לב, כתום, חום, אהבה, ידידות, תמיכה, חיבה
+💛 לב צהוב, yellow heart, 143, cardiac, emotion, heart, ily, love, yellow, לב, צהוב, ידידות, שמחה, אופטימיות, חום, אהבה
 💚 לב ירוק, green heart, 143, emotion, green, heart, ily, love, romantic, לב, ירוק, אישור, בריאות, טבע, אהבה
-💙 לב כחול, blue heart, 143, blue, emotion, heart, ily, love, romance, לב, כחול
-💜 לב סגול, purple heart, 143, bestest, emotion, heart, ily, love, purple, לב, סגול
-🤎 לב חום, brown heart, 143, brown, heart, לב, חום
-🤍 לב לבן, white heart, 143, heart, white, לב, לבן
+💙 לב כחול, blue heart, 143, blue, emotion, heart, ily, love, romance, לב, כחול, אמון, נאמנות, שקט, אהבה, תמיכה, כחול לבן
+💜 לב סגול, purple heart, 143, bestest, emotion, heart, ily, love, purple, לב, סגול, אהבה, תמיכה, חיבה
+🤎 לב חום, brown heart, 143, brown, heart, לב, חום, אהבה, קפה, אדמה, חיבה
+🤍 לב לבן, white heart, 143, heart, white, לב, לבן, טוהר, שלום, אהבה, זיכרון, שקט
 ↮ חץ מחוק שמאל ימין
 ↪ חץ שמאלה מתעקל ימינה, left arrow curving right, arrow, curving, left, right, חץ
 ✴ כוכב עם שמונה פינות, eight-pointed star, *, eight-pointed, star, סמל, כוכב
-🈸 לחצן ״הגשת בקשה״ ביפנית, יפנית, לוגו, לחצן ״הגשת בקשה״ ביפנית“, Japanese “application” button, application, ideograph, Japanese, אות ומספר
-🈴 לחצן ״ציון עובר״ ביפנית, יפנית, לוגו, לחצן ״ציון עובר״ ביפנית“, Japanese “passing grade” button, grade, ideograph, Japanese, passing, אות ומספר
-🈳 לחצן ״יש מקום״ ביפנית, יפנית, לוגו, לחצן ״יש מקום פנוי״ ביפנית“, Japanese “vacancy” button, ideograph, Japanese, vacancy, אות ומספר
+🈸 לחצן ״הגשת בקשה״ ביפנית, יפנית, לוגו, לחצן ״הגשת בקשה״ ביפנית“, Japanese “application” button, application, ideograph, Japanese, אות ומספר, בקשה, הגשה, הגשת בקשה, טופס, יפנית בקשה, פנייה
+🈴 לחצן ״ציון עובר״ ביפנית, יפנית, לוגו, לחצן ״ציון עובר״ ביפנית“, Japanese “passing grade” button, grade, ideograph, Japanese, passing, אות ומספר, ציון עובר, עבר, אושר, עמד בתנאים, יפנית ציון, מעבר
+🈳 לחצן ״יש מקום״ ביפנית, יפנית, לוגו, לחצן ״יש מקום פנוי״ ביפנית“, Japanese “vacancy” button, ideograph, Japanese, vacancy, אות ומספר, פנוי, ריק, חדר פנוי, מקום פנוי, יפנית פנוי, ללא איש
 ㊗ לחצן ״בשעה טובה״ ביפנית, יפנית, לוגו, Japanese “congratulations” button, congratulations, ideograph, Japanese, אות ומספר
-🈺 לחצן ״פתוח״ ביפנית, יפנית, לוגו, Japanese “open for business” button, business, ideograph, Japanese, open, אות ומספר
-🈵 לחצן ״אין מקום״ ביפנית, יפנית, לוגו, Japanese “no vacancy” button, ideograph, Japanese, no, vacancy, אות ומספר
+🈺 לחצן ״פתוח״ ביפנית, יפנית, לוגו, Japanese “open for business” button, business, ideograph, Japanese, open, אות ומספר, פתוח, פתוח לעסקים, שעות פעילות, עסק פועל, יפנית פתוח, פעיל
+🈵 לחצן ״אין מקום״ ביפנית, יפנית, לוגו, Japanese “no vacancy” button, ideograph, Japanese, no, vacancy, אות ומספר, מלא, אין מקום, תפוס, יפנית מלא, חדר מלא, מחסור במקום
 🔴 עיגול אדום, יפן, red circle, circle, geometric, red, צורה גאומטרית, אדום, עיגול, צורה, תקלה, לא פעיל, מנותק, לא זמין, כשל, עצור
 🔵 עיגול כחול, blue circle, blue, circle, geometric, צורה גאומטרית, כחול, עיגול, צורה, מידע, סטטוס, מחובר
 ⚪ עיגול לבן, white circle, circle, geometric, white, צורה גאומטרית, לבן, עיגול, צורה, ריק, לא צוין, לא ידוע
-⬛ ריבוע גדול שחור, black large square, black, geometric, large, square, צורה גאומטרית, צורה, ריבוע, שחור
-⬜ ריבוע גדול לבן, white large square, geometric, large, square, white, צורה גאומטרית, לבן, צורה, ריבוע
+⬛ ריבוע גדול שחור, black large square, black, geometric, large, square, צורה גאומטרית, צורה, ריבוע, שחור, ריבוע שחור גדול, ריק, פס התקדמות, חסר
+⬜ ריבוע גדול לבן, white large square, geometric, large, square, white, צורה גאומטרית, לבן, צורה, ריבוע, ריבוע לבן גדול, ריק, פס התקדמות, טרם בוצע
 ◼ ריבוע שחור בינוני, black medium square, black, geometric, medium, square, צורה גאומטרית, צורה, ריבוע, שחור
 ◻ ריבוע לבן בינוני, white medium square, geometric, medium, square, white, צורה גאומטרית, לבן, צורה, ריבוע
 ▪ ריבוע שחור קטן, black small square, black, geometric, small, square, צורה גאומטרית, צורה, ריבוע, שחור
 ▫ ריבוע לבן קטן, white small square, geometric, small, square, white, צורה גאומטרית, לבן, צורה, ריבוע
-🔺 משולש אדום כלפי מעלה, למעלה, red triangle pointed up, geometric, pointed, red, triangle, up, צורה גאומטרית, אדום, משולש, צורה
+🔺 משולש אדום כלפי מעלה, למעלה, red triangle pointed up, geometric, pointed, red, triangle, up, צורה גאומטרית, אדום, משולש, צורה, משולש אדום, ירידה, אזהרה, חץ אדום, מצב רע, משולש למעלה
 3⃣ מקש: 3, 3, מקש, שלוש, keycap: 3, keycap, three
 4⃣ מקש: 4, 4, ארבע, מקש, keycap: 4, four, keycap
 5⃣ מקש: 5, 5, חמש, מקש, keycap: 5, five, keycap
@@ -4197,9 +4197,9 @@
 🇹🇫 דגל: הטריטוריות הדרומיות של צרפת, הטריטוריות הדרומיות של צרפת, flag: French Southern and Antarctic Lands, flag, דגל מדינה, דגל
 🇺🇲 דגל: האיים המרוחקים הקטנים של ארה״ב, האיים המרוחקים הקטנים של ארה״ב, flag: U.S. Outlying Islands, flag, דגל מדינה, דגל
 🇻🇮 דגל: איי הבתולה של ארצות הברית, איי הבתולה של ארצות הברית, flag: U.S. Virgin Islands, flag, דגל מדינה, דגל
-🏴󠁧󠁢󠁥󠁮󠁧󠁿 flag: England, flag, דגל אזור, דגל: אנגליה, דגל
-🏴󠁧󠁢󠁳󠁣󠁴󠁿 flag: Scotland, flag, דגל אזור, דגל: סקוטלנד, דגל
-🏴󠁧󠁢󠁷󠁬󠁳󠁿 flag: Wales, flag, דגל אזור, דגל: ויילס, דגל
+🏴󠁧󠁢󠁥󠁮󠁧󠁿 flag: England, flag, דגל אזור, דגל: אנגליה, דגל, דגל אנגליה, אנגליה, בריטניה, כדורגל אנגלי, לונדון
+🏴󠁧󠁢󠁳󠁣󠁴󠁿 flag: Scotland, flag, דגל אזור, דגל: סקוטלנד, דגל, דגל סקוטלנד, סקוטלנד, בריטניה, אדינבורו, גבעות
+🏴󠁧󠁢󠁷󠁬󠁳󠁿 flag: Wales, flag, דגל אזור, דגל: ויילס, דגל, דגל ויילס, ויילס, בריטניה, קרדיף, דרקון
 🗂️ סיווג, תיוק, מיון, קטגוריות, ארגון
 🗡️ חרב, פגיון, קרב, ברברי, לוחם
 ⚔️ קרב, מאבק, ברברי, מלחמה, לוחם, קרב חרבות
@@ -4213,3 +4213,45 @@
 ▫️ לא צוין, חסר, ריק, תבליט, פריט
 🕵️ חקירה, בדיקה, מעקב, בלש, חשד, ביקורת
 🛋️ ספה, ריהוט, מנוחה, סלון
+🗯️ בועת כעס, צעקה, קריאה, כעס, זעם, בועת דיבור
+🖐️ יד פתוחה, עצור, שלום, חמש, הרמת יד, ברכה
+🐿️ סנאי, אגוזים, גינה, חיית עץ, אגירה, קפיצות
+🕷️ עכביש, קורים, חרק, מפחיד, ליל כל הקדושים, רשת
+☘️ תלתן, מזל, אירלנד, צמח, ירוק, שמרוק
+🏟️ אצטדיון, משחק, ספורט, קהל, מגרש, משחק כדורגל, אירוע
+⛴️ מעבורת, ספינה, ים, נסיעה, מעבר, חוף
+🌥️ מעונן חלקית, עננים, שמש מאחורי עננים, מזג אוויר, מעונן, תחזית
+⛱️ שמשייה, חוף, קיץ, חופשה, שמש, ים, צל
+⛸️ החלקה על קרח, מגלשיים, חורף, ספורט, קרח, אולם
+🎞️ סרט צילום, פילם, קולנוע, קטעי וידאו, קליפ, עריכה
+🖌️ מכחול, ציור, צבע, אמנות, עיצוב, צביעה, מברשת
+✂️ מספריים, חיתוך, גזירה, תספורת, לחתוך, קיצוץ, קוס
+↩️ חזרה, תגובה, החזר, כניסה, פנייה שמאלה, מעבר, לאחור
+↪️ מעבר קדימה, הפניה, העברה, פנייה ימינה, המשך, ברצף
+⤴️ חץ למעלה, עלייה, העלאה, שיפור, קדימה, מעלה ימינה
+⤵️ חץ למטה, ירידה, הורדה, להמשך למטה, מטה ימינה, נפילה
+🕉️ אום, הינדואיזם, סמל רוחני, מדיטציה, דת, רוחניות
+✝️ צלב, נצרות, דת, כנסייה, אמונה, סמל דתי
+♀️ נקבה, אישה, מגדר, סימן נשי, נשים, ונוס
+♂️ זכר, גבר, מגדר, סימן גברי, גברים, מאדים
+✴️ כוכב שמונה קודקודים, קישוט, כוכב, סימון, חשוב, זוהר
+❇️ ניצוץ, נצנוץ, נקי, חדש, קישוט, ירוק, ברק
+*️⃣ כוכבית, כפתור כוכבית, חיוג, כוכב, טלפון, קוד
+0️⃣ אפס, ספרה אפס, מספר, 0, ללא, כלום
+1️⃣ אחת, ספרה אחת, מספר, 1, ראשון, סעיף 1
+2️⃣ שתיים, ספרה שתיים, מספר, 2, שני, סעיף 2
+3️⃣ שלוש, ספרה שלוש, מספר, 3, שלישי, סעיף 3
+4️⃣ ארבע, ספרה ארבע, מספר, 4, רביעי, סעיף 4
+5️⃣ חמש, ספרה חמש, מספר, 5, חמישי, סעיף 5
+6️⃣ שש, ספרה שש, מספר, 6, שישי, סעיף 6
+7️⃣ שבע, ספרה שבע, מספר, 7, שביעי, סעיף 7
+8️⃣ שמונה, ספרה שמונה, מספר, 8, שמיני, סעיף 8
+9️⃣ תשע, ספרה תשע, מספר, 9, תשיעי, סעיף 9
+🈂️ שירות, עמלה, שירות בתשלום, תשלום, שלט יפני, עמלת שירות
+🈷️ סכום חודשי, חודש, מחיר חודשי, יפנית חודש, מנוי, סכום
+㊗️ ברכה, מזל טוב, ברכות, יפנית ברכות, חגיגה, איחולים
+㊙️ סוד, סודי, חסוי, סודיות, יפנית סוד, לא לפרסם
+◼️ ריבוע שחור בינוני, שחור, עצירה, סימון, ריבוע
+◻️ ריבוע לבן בינוני, לבן, ריק, סימון, תיבה, ריבוע
+▪️ ריבוע שחור קטן, נקודה, תבליט, סימון, סעיף, פריט ברשימה
+🏳️ דגל לבן, כניעה, שלום, הפסקת אש, ויתור, פרגון
