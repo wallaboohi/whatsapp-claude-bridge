@@ -1,4 +1,7 @@
-"""Owner 18.11.2026 11:33: the 4-PC backup chain, in one place.
+"""⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.
+Unavailable for now: the switcher is under renovation / validation; the owner will return to fix it soon. Do not run or extend it.
+
+Owner 18.11.2026 11:33: the 4-PC backup chain, in one place.
 
     desktop (YB-PC-HW, host) -> bedroom (PERROOM) -> living room (SALON) -> laptop (lap-yakir)
 

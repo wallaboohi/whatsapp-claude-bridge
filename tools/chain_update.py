@@ -1,4 +1,7 @@
-"""Rolling update along the 4-PC chain (owner 18.11 23:16 / 23:58): "restart the bridge on an update and push fixes as a chain".
+"""⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.
+Unavailable for now: the switcher is under renovation / validation; the owner will return to fix it soon. Do not run or extend it.
+
+Rolling update along the 4-PC chain (owner 18.11 23:16 / 23:58): "restart the bridge on an update and push fixes as a chain".
 
 Order: the backups first, one at a time, in chain order (bedroom -> living room -> laptop), each verified before the next;
 the PC that holds the bridge (the desktop) last. A backup in standby holds no WhatsApp session, so restarting it costs

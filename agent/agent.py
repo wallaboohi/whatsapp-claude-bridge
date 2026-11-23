@@ -12732,6 +12732,7 @@ def failover_resume():
 #   (peer_fence). A PC never seen holding (no history) is fenced at once instead of waited for.
 #   net_check: a backup without internet never takes over (its bridge could not connect; it would only fight later).
 
+# ⚠️ הסוויצ'ר (שרשרת המחשבים) לא זמין כרגע: בשיפוצים ובולידציה (יקיר 23.11.2026 19:19); יקיר יחזור לטפל בו בהקדם.
 CHAIN_DEFAULTS = {"check_seconds": 2, "http_timeout": 1.5, "machine_timeout": 1.5, "misses": 2, "agent_grace_seconds": 180,
                   "net_check": True, "pass_marker_seconds": 120, "bridge_stop_seconds": 8, "fence_seconds": 8,
                   # owner 20.11 21:50 (Switcher): a PC earlier in the chain gets the bridge back only after this long UP without a

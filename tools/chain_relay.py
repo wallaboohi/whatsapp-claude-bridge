@@ -1,4 +1,7 @@
-"""Relay restart along the 4-PC chain (owner 20.11 12:01): every PC that can hold the bridge holds it once, the bridge is never
+"""⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.
+Unavailable for now: the switcher is under renovation / validation; the owner will return to fix it soon. Do not run or extend it.
+
+Relay restart along the 4-PC chain (owner 20.11 12:01): every PC that can hold the bridge holds it once, the bridge is never
 left with nobody, and every PC runs a tool check when it receives the bridge, after it restarts and before it passes it on.
 
     uv run -q --no-project python -I -X utf8 tools/chain_relay.py [--dry-run]     (on the desktop, only on the owner's order)
