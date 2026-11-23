@@ -920,6 +920,19 @@ def test_peer_watch_alerts_once_and_reports_recovery(agent):
     assert out == [], "a short blip that never alerted stays quiet"
 
 
+def test_agent_db_in_wal_and_readers_do_not_wait_for_a_writer(agent):
+    mod, _ = agent  # owner 23.11 (7.9): a long write must not stop the other threads
+    with mod.adb() as d:
+        assert d.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    w = sqlite3.connect(mod.AGENT_DB)
+    w.execute("BEGIN IMMEDIATE")
+    w.execute("INSERT INTO kv VALUES ('x', '1')")
+    r = sqlite3.connect(mod.AGENT_DB, timeout=0.2)
+    assert r.execute("SELECT count(*) FROM kv WHERE k='x'").fetchone()[0] == 0, "reads the last commit, no 'database is locked'"
+    w.commit()
+    w.close(); r.close()
+
+
 def test_peer_backup_plan_newest_first_within_cap(agent):
     mod, _ = agent
     local = [("a/old.jpg", 100, 1), ("a/new.jpg", 300, 9), ("b/mid.ogg", 200, 5), ("b/have.ogg", 50, 7)]

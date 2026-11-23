@@ -227,6 +227,7 @@ def adb():
     with _schema_lock:
         if path not in _schema_done:
             _create_schema(db)
+            _wal(db)
             _schema_done.add(path)
     if path not in _migrated:  # per database file (a module reload in tests must not let an old thread mark a new db as migrated)
         with _schema_lock:
@@ -234,6 +235,20 @@ def adb():
                 _migrate(db)
                 _migrated.add(path)
     return db
+
+
+def _wal(db):
+    """Owner 23.11 (ACTION-PLAN 7.9): agent.db in WAL — readers never wait for a writer and a writer never waits for readers, so a
+    long write no longer stops every other thread ("database is locked", 01:05-01:09). Stays in the file once set. Safe with the
+    backups: the daily backup, the NAS backup and the peer copy all go through SQLite's backup API. `agent_db_wal: false` in
+    config.json turns it back (on the next start)."""
+    want = "wal" if CFG.get("agent_db_wal", True) else "delete"
+    try:
+        if db.execute("PRAGMA journal_mode").fetchone()[0].lower() != want:
+            got = db.execute(f"PRAGMA journal_mode={want}").fetchone()[0].lower()
+            log(f"agent.db journal mode -> {got}")
+    except sqlite3.OperationalError as e:  # another process holds it right now: the next start tries again
+        log("agent.db journal mode change failed", e)
 
 
 def _create_schema(db):
