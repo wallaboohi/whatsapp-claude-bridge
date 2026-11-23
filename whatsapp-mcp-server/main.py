@@ -360,6 +360,35 @@ def list_recordings(who: Optional[str] = None, kind: Optional[str] = None, days:
     return _phone("recs", *(["--who", who] if who else []), *(["--source", kind] if kind else []), "--days", str(days), "--limit", str(limit))
 
 
+def _branches(*args):
+    import json, os, subprocess, sys
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent", "branches.py")
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8", path, *args], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    if r.returncode != 0:
+        return {"error": (r.stderr or r.stdout)[-300:]}
+    return json.loads(r.stdout)
+
+
+@mcp.tool()
+def topic_branches(kind: Optional[str] = None, limit: int = 50) -> Dict[str, Any]:
+    """Topic branches (ענפי עניינים): one per person and per subject, filled from call recordings and voice notes,
+    newest first. kind = 'person' | 'topic'."""
+    return _branches("list", *([kind] if kind else []))
+
+
+@mcp.tool()
+def topic_branch(key: str) -> Dict[str, Any]:
+    """One branch (a person's name, a topic, or its key): the latest items with the facts that were actually said
+    (times, dates, amounts, agreements, tasks) and their source (#id for call_transcript)."""
+    return _branches("get", key)
+
+
+@mcp.tool()
+def branch_search(query: str) -> Dict[str, Any]:
+    """Search all branches (what was said in calls and voice notes, by whom, when)."""
+    return _branches("search", query)
+
+
 @mcp.tool()
 def call_transcript(ref: str) -> Dict[str, Any]:
     """The transcript of one recorded call: ref = '#id' (from list_recordings) or a person (their latest recorded call).

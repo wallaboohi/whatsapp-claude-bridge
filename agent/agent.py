@@ -5826,7 +5826,7 @@ def compress_entry(e, width=170):
     return (f"[{ts.group(1)}] " if ts else "") + " | ".join(out)
 
 
-def conversation_pack(chat, n=None, name=None):
+def conversation_pack(chat, n=None, name=None, current=None):
     """Owner 14.11: what another engine's fresh session needs to continue this conversation: the hand-off note and the last messages of the chat
     (the owner's and the bridge's own answers), plus the way to read more on demand.
     Owner 22.11: the session summary, then the 10 exchanges before the last 4 compressed to a line each — kept in the answering AI's
@@ -5916,6 +5916,10 @@ def conversation_pack(chat, n=None, name=None):
                          + "\n".join(f"• {tidy(t)[:200]}" for t in others[:5]))
     except Exception as e:
         log("running-elsewhere note failed", e)
+    block = branches_block(current)
+    if block:  # owner 24.11: concise, current facts from calls / voice notes about who and what this message is about
+        parts.append(block)
+        _ctx.pack_parts["ענפי עניינים"] = len(block)
     try:  # owner 22.11: the bridge map — every file and memory this AI may need, so it never has to search
         parts.append(bridge_map_text(name, chat))
     except Exception as e:
@@ -6217,7 +6221,7 @@ def _run_cli_core(name, p, prompt, model, append, chat, on_stage, timeout, sess=
         import bridge_direct as bd
         append = bd.cli_rules_text(name, chat or PRIMARY, append or "")
     append = (HEBREW_RULE if resuming else ((append or "") + "\n\n" + HEBREW_RULE)).strip()  # owner 14.11: the CLIs never got the Hebrew rule (they leave before it is added)
-    pack = "" if resuming or getattr(_ctx, "probe", False) else conversation_pack(chat or PRIMARY, name=name) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n"
+    pack = "" if resuming or getattr(_ctx, "probe", False) else conversation_pack(chat or PRIMARY, name=name, current=prompt) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n"
     full = ((append + "\n\n") if append else "") + pack + prompt + HEBREW_TAIL
     cli_args = list(c.get("args") or [])
     cmd = [exe] if remote else npm_direct(exe)
@@ -6650,7 +6654,7 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
     # owner 22.11: the bridge's own tools follow this conversation's automations (draft_message adds 🤖 and the signature by itself)
     bd.CTX.update(chat=chat or PRIMARY, automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []),
                   provider=name, history_dir=CFG.get("history_dir") or "")
-    user = (prompt if probe else conversation_pack(chat or PRIMARY, name=name) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt + HEBREW_TAIL)
+    user = (prompt if probe else conversation_pack(chat or PRIMARY, name=name, current=prompt) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt + HEBREW_TAIL)
     if on_stage:
         on_stage(f"🧠 {AI_HE.get(name) or p.get('short') or name} חושב", "")
 
@@ -6821,13 +6825,13 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
         cmd = cmd + (["-m", model] if model else [])
         qwen_env = penv
         resume = None
-        prompt = ((append + "\n\n") if append else "") + conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None)) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt
+        prompt = ((append + "\n\n") if append else "") + conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None), current=prompt) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt
     else:
         cmd, qwen_env, model = qwen_cmd_env(getattr(_ctx, "provider_used", None) or active_provider()[0], model, append)
         resume = None  # Qwen Code keeps its own sessions: a Claude session id means nothing to it
-        prompt = conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None)) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: a new session still has the conversation
+        prompt = conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None), current=prompt) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: a new session still has the conversation
     if eng == "claude" and penv is not None and not resume and not guest and tools != "":
-        prompt = conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None)) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: any hosted AI that joins gets the conversation
+        prompt = conversation_pack(chat or PRIMARY, name=getattr(_ctx, "provider_used", None), current=prompt) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt  # owner 14.11: any hosted AI that joins gets the conversation
     chat = chat or PRIMARY
     if stoppable is None:
         stoppable = on_stage is not None  # only the owner's interactive runs; plugin / hand-off runs never eat a stop request
@@ -15527,6 +15531,37 @@ def sms_sync_loop():
         time.sleep(300)
 
 
+def branches_loop():
+    """Owner 24.11 (ענפי עניינים): file every new call transcript and voice-note transcript into its person / topic branch
+    (agent/branches.py -> agent/branches.db) every 15 minutes. Config "branches": {"enabled": true, "minutes": 15, "inject": true}."""
+    bc = CFG.get("branches") or {}
+    if not bc.get("enabled", True):
+        return
+    time.sleep(240)
+    import branches
+    while True:
+        if not failover_standby():
+            try:
+                r = branches.ingest()
+                if any((r.get("added") or {}).values()):
+                    log("branches: filed", r)
+            except Exception as e:
+                log("branches ingest failed", e)
+        time.sleep(60 * int(bc.get("minutes", 15)))
+
+
+def branches_block(text):
+    """The precise injection (owner 24.11): the newest facts of the branches the current message is about. '' when none or off."""
+    if not (CFG.get("branches") or {}).get("inject", True) or not text:
+        return ""
+    try:
+        import branches
+        return branches.retrieve(text)
+    except Exception as e:
+        log("branches retrieve failed", e)
+        return ""
+
+
 def phone_db_loop():
     """Owner 18.11 23:58: the phone catalog (contacts, call log, calendar, call recordings -> agent/phone.db; tools/phone_db.py,
     read-only over adb) every 30 minutes, on the PC that holds the work (a backup in standby does not touch the phone).
@@ -15758,7 +15793,7 @@ if __name__ == "__main__":
         failover_resume()  # backup machine still holding another machine's plugins
     except Exception:
         log("failover resume failed", traceback.format_exc())
-    for target in [worker, slow_worker, command_worker, scheduler, event_listener, watchdog, tunnel_keeper, tunnel_watchdog, peer_watch, chain_watch, local_health_watch, push_loop, keep_awake, chrome_keeper, adb_keeper, sms_sync_loop, phone_db_loop] + list(_threads):
+    for target in [worker, slow_worker, command_worker, scheduler, event_listener, watchdog, tunnel_keeper, tunnel_watchdog, peer_watch, chain_watch, local_health_watch, push_loop, keep_awake, chrome_keeper, adb_keeper, sms_sync_loop, phone_db_loop, branches_loop] + list(_threads):
         threading.Thread(target=target, daemon=True).start()
     if _defer:
         threading.Thread(target=deferred_plugins, daemon=True).start()
