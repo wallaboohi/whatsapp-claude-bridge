@@ -1,10 +1,15 @@
 {
  "name": "get_weather",
- "description": "Get weather forecast for a location",
+ "description": "מזג אוויר עכשיו ותחזית לכל מקום (עברית או אנגלית) — Open-Meteo · Weather now and forecast for any place",
  "parameters": {
-  "location": "Haifa"
+  "type": "object",
+  "properties": {
+   "location": {"type": "string", "description": "שם המקום, למשל תל אביב / Haifa"},
+   "days": {"type": "integer", "description": "1-7, ברירת מחדל 3"}
+  },
+  "required": ["location"]
  },
  "run": "python main.py",
- "by": "kilo",
- "saved": "2026-11-22 09:20:10"
+ "by": "kilo; rebuilt by Claude Code 23.11 (owner 23.11 22:30)",
+ "saved": "2026-11-23 22:45:00"
 }

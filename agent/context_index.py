@@ -91,13 +91,49 @@ HE_TOOLS = {
 }
 
 
+# Owner 23.11 22:30: OpenCode answered "I have no access to weather forecasts" — the bridge has two weather tools, and the owner had to
+# tell it. The legend of capabilities, by the words a request uses: what the bridge HAS (and the tool), and what it does NOT have —
+# then the AI completes it with its own means (its web search, fetch_url) and says that it did. Kept by hand: a new tool = a new line.
+CAPS = [
+    ("מזג אוויר / תחזית / טמפרטורה / גשם", "ארגמן ובקעת הירדן: run_command `uv run -q --no-project python -I -X utf8 tools/weather_forecast.py` (Open-Meteo, 3 ימים, הודעה מעוצבת) · כל מקום (גם ארגמן; עכשיו ותחזית עד 7 ימים): bridge_call get_weather {\"location\": \"<מקום בעברית או באנגלית>\", \"days\": 3}, או בפקודה: `uv run -q --no-project python -I -X utf8 agent/providers/shared/tools/get_weather/main.py \"<מקום>\" 3` (Open-Meteo)"),
+    ("דף אינטרנט / קישור / מידע עדכני מהרשת", "bridge_call fetch_url · אין בגשר מנוע חיפוש — חיפוש ברשת רק בכלי שלך (אם יש לך), וכתוב שזה מהרשת"),
+    ("מי זה / טלפון / איש קשר / כינוי", "bridge_call phone_who · tools/people.py who <שם|טלפון>"),
+    ("יומן / פגישות / אירועים", "bridge_call phone_events · phone_search"),
+    ("שיחות טלפון", "bridge_call phone_calls"),
+    ("SMS", "קריאה: sms_search / sms_show / sms_index · שליחה: tools/sms_send.py (טיוטה לאישור יקיר)"),
+    ("מייל / ג'ימייל", "tools/gmail.py (קריאה, חיפוש, טיוטות)"),
+    ("תזכורת ליקיר", "tools/wa_remind.py add|list|done|cancel|snooze"),
+    ("הודעה לאדם או לקבוצה אחרת", "bridge_call draft_message (טיוטה לאישור; הגשר מעצב וחותם)"),
+    ("קובץ / PDF / תמונה לשלוח", "bridge_call send_file (בשיחה הזו) · draft_message (לאחרים)"),
+    ("הודעה קולית / תמלול", "list_transcripts (תמלולים קיימים) · send_audio_message"),
+    ("סקר / הצבעות", "bridge_call list_polls"),
+    ("גיליון מקטע D / נוכחות", "tools/gsheet.py (קריאה) · tools/gsheet_write.py (כתיבה)"),
+    ("זיכרון / מה אמרתי / שכחת", "bridge_call history_search · recent_messages"),
+    ("שם קבוצה / פרטי קבוצה", "bridge_call get_group_info · set_group_name (רק בבקשה מפורשת של יקיר)"),
+    ("תקלה / לוג", "tools/fault_log.py add|list"),
+    ("כלי שאין בגשר", "בנה אותו לתוך הגשר: save_tool (ארגז הכלים שלך; shared=true לכולם), כדי שיעבוד גם בלי בינה"),
+]
+CAPS_RULE = ("לפני שאתה עונה 'אין לי גישה' או 'אני לא יכול' — חפש כאן. יש כלי: השתמש בו. אין כלי בגשר: השלם בכלים שלך "
+             "(חיפוש ברשת, fetch_url) וכתוב שזה לא מכלי של הגשר. לעולם לא 'אין לי גישה' בלי לבדוק את המקרא.")
+
+
+def caps_lines():
+    return ["## מקרא יכולות — מה יש בגשר ובאיזה כלי (חפש כאן ראשון)", f"- {CAPS_RULE}"] + [f"- {k} ← {v}" for k, v in CAPS] + [""]
+
+
+def caps_map_line():
+    """The legend inside every provider's map (not only the typed one): OpenCode never opened a file before saying 'no access'."""
+    return ("• מקרא יכולות הגשר (מה יש ובאיזה כלי; המלא: agent/home/index/tools.md, פרק 'מקרא יכולות'): " + CAPS_RULE + "\n"
+            + "\n".join(f"  – {k} ← {v}" for k, v in CAPS))
+
+
 def _tool_line(name, desc):
     he = HE_TOOLS.get(name)
     return f"- {name} — " + (f"{he} · " if he else "") + desc
 
 
 def build_tools(a, bd):
-    L = _head("tools")
+    L = _head("tools") + caps_lines()
     try:
         mcp_tools = [t for t in bd.MCP.tools() if t["name"] not in bd.BRIDGE_TOOLS]
     except Exception:
@@ -295,6 +331,7 @@ def map_text(owner, handoff_rel, toolbox_rel, memory_rel):
         "• צריך מידע? בחר את הסוג שמתאים להודעה, חפש בו במילה, ופתח רק את מה שנמצא. אל תפתח כמה תוכני עניינים יחד ואל תקרא קבצים שלמים בלי צורך.",
         "תוכני עניינים לפי סוג — bridge_call index_search {\"kind\": \"<סוג>\", \"q\": \"<מילים>\"} (בלי q: רשימת הפרקים):"]
     L += [f"• {k} — {he}: {what}" for k, (he, what) in KINDS.items()]
+    L += [caps_map_line()]
     L += ["• כללים: bridge_rules (בלי מספר = תוכן העניינים; עם מספר = הכלל המלא)",
           "• הודעות קודמות בשיחה: bridge_call recent_messages · ישנות יותר: bridge_call history_search",
           f"• תקציר הסשן: {handoff_rel}" + (f" · הזיכרון שלך לשיחה: {memory_rel}" if memory_rel else "")

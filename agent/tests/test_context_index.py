@@ -45,6 +45,26 @@ def test_search_by_hebrew_words_finds_the_tool_and_the_full_plugin_path(agent, m
     assert "סוג לא מוכר" in ci.search("weather")
 
 
+def test_every_provider_gets_the_legend_of_capabilities(agent, monkeypatch, tmp_path):
+    """Owner 23.11 22:30: OpenCode answered 'no access to weather' — the bridge has a weather tool. Every map carries the legend."""
+    mod, _ = agent
+    bd, ci = _typed(mod, monkeypatch, tmp_path)
+    for name in ("groq", "gemini", "opencode"):
+        m = mod.bridge_map_text(name, mod.PRIMARY)
+        assert "מקרא יכולות" in m and "get_weather" in m and "אין לי גישה" in m, name
+    ci.build(mod, bd, force=True)
+    assert "get_weather" in ci.search("tools", "מזג אוויר")
+
+
+def test_our_rename_goes_into_groups_json_at_once(agent):
+    """Owner 23.11 22:30: WhatsApp renamed at 21:35:18, groups.json (the AI's context) followed only at 21:36:09."""
+    mod, _ = agent
+    g = "120363431750792742@g.us"
+    open(mod.GROUPS_FILE, "w", encoding="utf-8").write(json.dumps({g: {"name": "HW Groq YB אוטומציה 4M-D"}}))
+    mod._groups_file_name(g, "HW OpenCode YB אוטומציה 4M-D")
+    assert json.load(open(mod.GROUPS_FILE, encoding="utf-8"))[g]["name"] == "HW OpenCode YB אוטומציה 4M-D"
+
+
 def test_groq_gets_the_ai_answers_compressed_and_the_owner_words_exact(agent, monkeypatch):
     """Owner 23.11 evening (a trial, Groq first): LLMLingua-2 compresses the AI's earlier answers; his own words stay exact."""
     mod, db = agent

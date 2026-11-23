@@ -1336,6 +1336,21 @@ def sync_names_file():
         write_json(GROUPS_FILE, raw)
 
 
+def _groups_file_name(chat, name):
+    """Owner 23.11 22:30 ("the group-name glitch never ends"): WhatsApp renamed the group within a second of /ספק 8 (bridge.log
+    21:35:18), but groups.json — where the AI's context reads the group name — followed only at the next minute sync (21:36:09),
+    so the first answer after the switch still saw the previous provider's name. The new name is written there at once."""
+    try:
+        with open(GROUPS_FILE, encoding="utf-8") as f:
+            raw = json.load(f)
+        if isinstance(raw.get(chat), dict) and raw[chat].get("name") != name:
+            log("groups.json name follows our rename:", chat, raw[chat].get("name"), "->", name)
+            raw[chat]["name"] = name
+            write_json(GROUPS_FILE, raw)
+    except (OSError, ValueError) as e:
+        log("groups.json name update failed", chat, e)
+
+
 def automation_chat(name):
     """Owner 15.11: automations belong to a group. The group whose groups.json "automations" lists `name` (its approvals, cards,
     questions and reports live there); the primary control group when no group owns it."""
@@ -5719,6 +5734,9 @@ def bridge_map_text(name, chat):
              "ישנות יותר — bridge_call history_search (זיכרון טווח ארוך בכונן Y, לפי ספק וקבוצה; כל הודעה נשמרת שם מיד).",
              f"• תקציר הסשן: {rel(handoff_path(chat))}",
              "• תוכן עניינים נושאי של כל הגשר, מכל הבינות (להמשיך עבודה של בינה אחרת): Y:/YB-bridge-memory/_bridge/topics-index.md"]
+    import context_index
+    lines.append(context_index.caps_map_line())  # owner 23.11 22:30: OpenCode said "no access to weather" — every provider gets the legend
+    lines.append("• תוכני עניינים לפי סוג (כלים / קוד / קבוצות / מידע אישי): agent/home/index/{tools,code,groups,personal}.md")
     lines.append("• לוג תקלות מרכזי של כל הספקים והגשר (לקרוא רק כשעובדים על תקלות/תיקון; לרשום תקלה שזיהית): whatsapp-bridge/store/faults.jsonl · היסטוריה: faults_history.jsonl · כלי: uv run -q --no-project python -I -X utf8 tools/fault_log.py add|list|fix|verify")
     lines.append("• כינויי אנשי קשר (שם איש קשר, שם בווצאפ, כינוי של יקיר): טבלת people ב-agent/agent.db · tools/people.py find <שם|טלפון|LID>; מאגר אייקונים והקשרים: agent/emoji_legend.md · מפת נתונים מלאה: agent/home/SYSTEM-MAP.md (סעיף \"מפת נתונים וקבצי עזר\")")
     lines.append("• תוכן עניינים של כל קבצי הגשר (נתיב · שם בעברית · מה זה; יקיר 23.11 17:02): agent/home/FILES-INDEX.md · לחיפוש: grep בקובץ לפי מילה · נבנה מחדש: tools/build_file_index.py")
@@ -8315,6 +8333,7 @@ def sync_group_name(chat, model, label=None, force=False):
             if res.get("success", True) and not res.get("error"):
                 kv_set(K("name_set", chat), want)
                 log("group renamed for model:", chat, want)
+                _groups_file_name(chat, want)  # owner 23.11 22:30: the AI's context read the old name for a minute after /ספק
             else:
                 log("group rename failed", chat, res)
         except Exception as e:
