@@ -8052,8 +8052,44 @@ def instant_command(msg_id, text, chat):
         _ctx.chat = None
 
 
+def _wizard_env():
+    import provider_wizard
+    return provider_wizard.Env(lambda k: kv_get(k), lambda k, v: kv_set(k, v), PROVIDERS_FILE, SECRETS_DIR, provider_number)
+
+
+def wizard_message(msg_id, text, chat):
+    """Owner 23.11: /הוספת ספק חדש — a software wizard in any group, no AI. While it runs in a group, the owner's messages there are
+    its answers (the API key never reaches an AI). True when the message was the wizard's."""
+    import provider_wizard
+    if guest_cfg(chat):
+        return False  # a guest group's messages may be its guests' — adding a provider is the owner's alone
+    env = _wizard_env()
+    if not (provider_wizard.START.match(text or "") or provider_wizard.active(env, chat)):
+        return False
+
+    def run():
+        _ctx.chat, _ctx.src, _ctx.sync = chat, "wa", 0
+        try:
+            out = provider_wizard.turn(env, chat, text)
+            if out:
+                reply(out, quoted=msg_id)
+                react(msg_id, "✅")
+        except Exception:
+            log("provider wizard error", traceback.format_exc())
+            reply("⚠️ אשף הוספת הספק נתקע בשלב הזה. שום דבר לא נשמר. אפשר להתחיל שוב: /הוספת ספק חדש", quoted=msg_id)
+        finally:
+            _ctx.chat = None
+    threading.Thread(target=run, daemon=True).start()
+    return True
+
+
 def enqueue_command(msg_id, text, when, chat=None, direct=True):
     chat = chat or PRIMARY
+    try:
+        if direct and wizard_message(msg_id, text, chat):
+            return
+    except Exception as e:
+        log("provider wizard check failed", e)
     sm = SIDE_RE.match(text or "")
     if sm:  # not queued behind the running work: answered now, in its own thread
         threading.Thread(target=side_answer, args=(chat, sm.group(1).strip(), msg_id), daemon=True).start()
@@ -8927,7 +8963,7 @@ def commands_index():
     out += ["", "*⚡ קיצורי אות ראשונה:* /ס = /ספק · /מ = /מודל (גם עם מלל: /מ אופוס) · /ה = /הפעל מחדש · /ב = /זמינות",
             "", "*🧩 מודלים:* /מודל אוטו (מודל לפי מורכבות, בתוך הספק שבחרת) · /ספק (הרשימה המלאה) · /N M (מודל M של בינה N) · /מודל (מודלי Claude) · /sonnet /opus /haiku · /מודל חינמי",
             "*🔎 בדיקות:* /זמינות (זמינות) · /בדוק מענה (תשובה אמיתית מכולן) · /יומן (ציונים לפי ימים) · /רמות (איזה מודל אוטו בוחר) · /מצב <בינה>",
-            "*⚙️ שליטה:* /ספק כאן איפוס · /ספק מחשב <שם> · /מנוע · /הפעל מחדש · /סשן חדש · /תקרה (שימוש) · /בריאות · /מחכים",
+            "*⚙️ שליטה:* /ספק כאן איפוס · /ספק מחשב <שם> · /הוספת ספק חדש (אשף, בלי בינה) · /מנוע · /הפעל מחדש · /סשן חדש · /תקרה (שימוש) · /בריאות · /מחכים",
             "*🖥️ מחשבים וחשבונות:* /חשבונות · /גיבוי (מעבר בין הנייח לנייד) · /העבר גשר <חדר|סלון|לפטופ|נייח> · /גרסה · /🛞 (הקראה)",
             "*📑 אחר:* /חפש <מלל> · /כלל בסיס <כלל> · /פתוחים (נושאים פתוחים; /פתוחים סגור N) · /כרום · /טלפון (מדליק Tailscale בטלפון) · /תוכן (זה)"]
     return "\n".join(out)
