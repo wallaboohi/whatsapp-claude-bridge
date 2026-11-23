@@ -611,6 +611,9 @@ def lookup(word):
     for c in cands:  # second layer: the CLDR keywords of every emoji (only what the hand table does not know)
         if c in CLDR_WORDS and c not in STOP and c not in CLDR_SKIP:
             return CLDR_WORDS[c]
+    for c in cands:  # third layer (owner 23.11 15:19): the contexts of ALL the legend icons (LEGEND_WORDS, built below)
+        if c in LEGEND_WORDS and c not in STOP and c not in CLDR_SKIP:
+            return LEGEND_WORDS[c]
     return None
 
 
@@ -871,6 +874,37 @@ def merge_extra(legend, extra):
 
 
 LEGEND = merge_extra(_load_legend(), _load_extra_contexts())  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
+
+LEGEND_MAX_ICONS = 40  # a word that "describes" more icons than this is too generic to pick one by
+
+
+def _build_legend_index(legend):
+    """Owner 23.11 15:19: every icon and every context of it is available to the table pass (the third layer, lowest priority).
+    A single word maps to the icons that list it, best first: an earlier place in the icon's list and fewer icons sharing the
+    word weigh more. A multi-word context becomes a phrase. Only words the hand table and the CLDR layer do not know get here."""
+    scores = {}
+    phrases = {}
+    for emo, ws in legend.items():
+        for i, w in enumerate(ws):
+            toks = w.replace("_", " ").split()
+            if not toks or len(toks) > 3:
+                continue
+            wt = 1.0 / (1 + i * 0.05) / (1 + 0.08 * len(ws))  # a long list = a broad icon, weighs less per word
+            if len(toks) == 1:
+                scores.setdefault(toks[0], {})[emo] = max(wt, scores.get(toks[0], {}).get(emo, 0))
+            else:
+                phrases.setdefault(tuple(toks), {})[emo] = wt
+    def pack(d):
+        ranked = sorted(d, key=lambda e: -d[e])
+        return (tuple(ranked[:8]), "legend", 0)
+    words = {w: pack(d) for w, d in scores.items() if len(d) <= LEGEND_MAX_ICONS and len(w) >= 2}
+    return words, {p: pack(d) for p, d in phrases.items()}
+
+
+LEGEND_WORDS, _LEGEND_PHRASES = _build_legend_index(LEGEND)
+for _k, _v in _LEGEND_PHRASES.items():
+    PHRASES.setdefault(_k, _v)
+MAX_PHRASE = max((len(p) for p in PHRASES), default=1)
 
 
 _EN_GENERIC = {"sign", "symbol", "button", "mark", "face", "with", "of", "the", "and", "in", "on", "a"}  # owner 22.11: generic words of the Unicode layer
