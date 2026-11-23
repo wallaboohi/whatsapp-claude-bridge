@@ -1,0 +1,127 @@
+# LiteLLM on SALON (owner 24.11): one local address for every free provider of the bridge. Keys come from keys.env (never here).
+# 24.11 removed after a live test: gonka (key paused), ovhcloud (403), cloudflare qwen2.5-coder (invalid response).
+# 'free-code' = one name for coding tools; the router moves to the next provider when one is out of quota or down.
+model_list:
+  - model_name: mistral/codestral
+    litellm_params:
+      model: openai/codestral-latest
+      api_base: https://api.mistral.ai/v1
+      api_key: os.environ/MISTRAL_KEY
+  - model_name: mistral/mistral-code
+    litellm_params:
+      model: openai/mistral-code-latest
+      api_base: https://api.mistral.ai/v1
+      api_key: os.environ/MISTRAL_KEY
+  - model_name: zai/glm-4.7-flash
+    litellm_params:
+      model: openai/glm-4.7-flash
+      api_base: https://api.z.ai/api/paas/v4
+      api_key: os.environ/ZAI_KEY
+  - model_name: zai/glm-4.5-flash
+    litellm_params:
+      model: openai/glm-4.5-flash
+      api_base: https://api.z.ai/api/paas/v4
+      api_key: os.environ/ZAI_KEY
+  - model_name: openrouter/nemotron-3-ultra
+    litellm_params:
+      model: openai/nvidia/nemotron-3-ultra-550b-a55b:free
+      api_base: https://openrouter.ai/api/v1
+      api_key: os.environ/OPENROUTER_KEY
+  - model_name: openrouter/gemma-4-31b
+    litellm_params:
+      model: openai/google/gemma-4-31b-it:free
+      api_base: https://openrouter.ai/api/v1
+      api_key: os.environ/OPENROUTER_KEY
+  - model_name: openrouter/free
+    litellm_params:
+      model: openai/openrouter/free
+      api_base: https://openrouter.ai/api/v1
+      api_key: os.environ/OPENROUTER_KEY
+  - model_name: groq/gpt-oss-120b
+    litellm_params:
+      model: openai/openai/gpt-oss-120b
+      api_base: https://api.groq.com/openai/v1
+      api_key: os.environ/GROQ_KEY
+  - model_name: groq/qwen3.8-27b
+    litellm_params:
+      model: openai/qwen/qwen3.8-27b
+      api_base: https://api.groq.com/openai/v1
+      api_key: os.environ/GROQ_KEY
+  - model_name: gemini/flash
+    litellm_params:
+      model: openai/gemini-flash-latest
+      api_base: https://generativelanguage.googleapis.com/v1beta/openai
+      api_key: os.environ/GEMINI_KEY
+  - model_name: gemini/flash-lite
+    litellm_params:
+      model: openai/gemini-flash-lite-latest
+      api_base: https://generativelanguage.googleapis.com/v1beta/openai
+      api_key: os.environ/GEMINI_KEY
+  - model_name: nvidia/minimax-m3.1-flash
+    litellm_params:
+      model: openai/minimaxai/minimax-m3.1-flash
+      api_base: https://integrate.api.nvidia.com/v1
+      api_key: os.environ/NVIDIA_KEY
+  - model_name: cloudflare/gpt-oss-120b
+    litellm_params:
+      model: openai/@cf/openai/gpt-oss-120b
+      api_base: https://api.cloudflare.com/client/v4/accounts/{cloudflare_account_id}/ai/v1
+      api_key: os.environ/CLOUDFLARE_KEY
+  - model_name: kilo/auto-free
+    litellm_params:
+      model: openai/kilo-auto/free
+      api_base: https://api.kilo.ai/api/gateway
+      api_key: os.environ/KILO_KEY
+  - model_name: aionlabs/aion-3.5-mini
+    litellm_params:
+      model: openai/aion-labs/aion-3.5-mini
+      api_base: https://api.aionlabs.ai/v1
+      api_key: os.environ/AIONLABS_KEY
+  - model_name: free-code
+    litellm_params:
+      model: openai/codestral-latest
+      api_base: https://api.mistral.ai/v1
+      api_key: os.environ/MISTRAL_KEY
+  - model_name: free-code
+    litellm_params:
+      model: openai/nvidia/nemotron-3-ultra-550b-a55b:free
+      api_base: https://openrouter.ai/api/v1
+      api_key: os.environ/OPENROUTER_KEY
+  - model_name: free-code
+    litellm_params:
+      model: openai/glm-4.7-flash
+      api_base: https://api.z.ai/api/paas/v4
+      api_key: os.environ/ZAI_KEY
+  - model_name: free-code
+    litellm_params:
+      model: openai/openai/gpt-oss-120b
+      api_base: https://api.groq.com/openai/v1
+      api_key: os.environ/GROQ_KEY
+  - model_name: free-code
+    litellm_params:
+      model: openai/gemini-flash-latest
+      api_base: https://generativelanguage.googleapis.com/v1beta/openai
+      api_key: os.environ/GEMINI_KEY
+  - model_name: free-code
+    litellm_params:
+      model: openai/@cf/openai/gpt-oss-120b
+      api_base: https://api.cloudflare.com/client/v4/accounts/{cloudflare_account_id}/ai/v1
+      api_key: os.environ/CLOUDFLARE_KEY
+  - model_name: free-code
+    litellm_params:
+      model: openai/kilo-auto/free
+      api_base: https://api.kilo.ai/api/gateway
+      api_key: os.environ/KILO_KEY
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  allowed_fails: 1
+  cooldown_time: 120
+  fallbacks:
+    - free-code: ["openrouter/free", "zai/glm-4.5-flash", "groq/qwen3.8-27b"]
+litellm_settings:
+  drop_params: true
+  request_timeout: 180
+  telemetry: false
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

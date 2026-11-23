@@ -25,7 +25,7 @@ PRESETS = [
     ("groq", "Groq", "https://api.groq.com/openai/v1"),
     ("mistral", "Mistral", "https://api.mistral.ai/v1"),
     ("deepseek", "DeepSeek", "https://api.deepseek.com/v1"),
-    ("cerebras", "Cerebras", "https://api.cerebras.ai/v1"),
+    ("zai", "Z.ai (GLM)", "https://api.z.ai/api/paas/v4"),  # owner 24.11: Cerebras is paid - removed from the candidates for good
     ("together", "Together", "https://api.together.xyz/v1"),
     ("fireworks", "Fireworks", "https://api.fireworks.ai/inference/v1"),
     ("nvidia", "NVIDIA", "https://integrate.api.nvidia.com/v1"),

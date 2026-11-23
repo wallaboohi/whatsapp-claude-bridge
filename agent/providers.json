@@ -642,5 +642,255 @@
   "how": "AionLabs (aionlabs.ai/docs/quickstart): מפתח alv2_ מ-aionlabs.ai/app/api-keys, נשמר ב-secrets/aionlabs.key. 22.11: כל 5 המודלים ענו; לא נבדק אם זה חינמי קבוע או קרדיט הרשמה.",
   "cost": "חינם (לא אומת)",
   "where": "remote"
+ },
+ "aider": {
+  "label": "Aider · סוכן קוד בטרמינל (OpenRouter חינמי)",
+  "short": "Aider",
+  "kind": "cli",
+  "model": "",
+  "models": [],
+  "cli": {
+   "bin": "aider",
+   "args": [
+    "--no-git",
+    "--no-pretty",
+    "--no-stream",
+    "--yes-always",
+    "--no-analytics",
+    "--no-check-update",
+    "--no-show-model-warnings",
+    "--no-auto-commits"
+   ],
+   "prompt": "arg:--message",
+   "out": "text",
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONIOENCODING": "utf-8",
+    "NO_COLOR": "1"
+   },
+   "key_env": {
+    "OPENROUTER_API_KEY": "openrouter.key"
+   },
+   "answer_re": [
+    "\\*\\*ANSWER\\*\\*\\s*(.*?)\\s*(?:\nTokens:|\\Z)",
+    "Repo-map:[^\n]*\n(?:[\\s-]*\n)?\\s*(.*?)\\s*(?:\nTokens:|\\Z)"
+   ]
+  },
+  "aliases": [
+   "aider",
+   "איידר"
+  ],
+  "cost": "חינם",
+  "where": "local",
+  "how": "Aider 0.86.2 (uv tool, ~/.local/bin/aider.exe). המודל בקובץ ~/.aider.conf.yml (מודל חינמי של OpenRouter; הקובץ באנגלית בלבד, Aider קורא אותו בקידוד Windows). בלי PYTHONUTF8 הוא קורס על עברית בפלט. נוסף 23.11."
+ },
+ "cline": {
+  "label": "Cline · סוכן קוד (OpenRouter חינמי)",
+  "short": "Cline",
+  "kind": "cli",
+  "model": "",
+  "models": [],
+  "cli": {
+   "bin": "cline",
+   "args": [
+    "--json",
+    "-t",
+    "600"
+   ],
+   "prompt": "arg:",
+   "out": "jsonl:run_result.text",
+   "answer_re": [
+    "^Submission recorded(?: \\(verified\\))?:\\s*(.*)$"
+   ]
+  },
+  "aliases": [
+   "cline",
+   "קליין"
+  ],
+  "cost": "חינם",
+  "where": "local",
+  "how": "Cline CLI 3.0.75 (npm i -g cline). מחובר ל-OpenRouter דרך cline auth -p openrouter (המפתח נשמר ב-~/.cline). במצב JSON הוא לא קורא stdin ב-Windows, לכן השאלה עוברת כארגומנט אחרון. נוסף 23.11."
+ },
+ "crush": {
+  "label": "Crush · סוכן קוד של Charm (OpenRouter חינמי)",
+  "short": "Crush",
+  "kind": "cli",
+  "model": "",
+  "models": [],
+  "cli": {
+   "bin": "crush",
+   "args": [
+    "run",
+    "-q",
+    "-y"
+   ],
+   "prompt": "stdin",
+   "out": "text",
+   "key_env": {
+    "OPENROUTER_API_KEY": "openrouter.key"
+   }
+  },
+  "aliases": [
+   "crush",
+   "קראש"
+  ],
+  "cost": "חינם",
+  "where": "local",
+  "how": "Crush 0.102.0 (npm i -g @charmland/crush). ההגדרות ב-%LOCALAPPDATA%\\crush\\crush.json: OpenRouter מהמשתנה OPENROUTER_API_KEY, מודל חינמי. נוסף 23.11."
+ },
+ "goose": {
+  "label": "Goose · סוכן קוד פתוח (OpenRouter חינמי)",
+  "short": "Goose",
+  "kind": "cli",
+  "model": "",
+  "models": [],
+  "cli": {
+   "bin": "goose",
+   "args": [
+    "run",
+    "-q",
+    "--no-session",
+    "--no-profile",
+    "-i",
+    "-"
+   ],
+   "prompt": "stdin",
+   "out": "text",
+   "env": {
+    "GOOSE_PROVIDER": "openrouter",
+    "GOOSE_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "GOOSE_MODE": "auto",
+    "NO_COLOR": "1"
+   },
+   "key_env": {
+    "OPENROUTER_API_KEY": "openrouter.key"
+   }
+  },
+  "aliases": [
+   "goose",
+   "גוס"
+  ],
+  "cost": "חינם",
+  "where": "local",
+  "how": "Goose 1.60.2 (github.com/aaif-goose/goose, goose.exe ב-~/.local/bin). הספק והמודל במשתני הסביבה של ההגדרה (GOOSE_PROVIDER/GOOSE_MODEL), השאלה ב-stdin. נוסף 24.11."
+ },
+ "kilo_cli": {
+  "label": "Kilo CLI · סוכן קוד (מודלים חינמיים של Kilo)",
+  "short": "Kilo CLI",
+  "kind": "cli",
+  "model": "",
+  "models": [],
+  "cli": {
+   "bin": "kilo",
+   "args": [
+    "run",
+    "-m",
+    "kilo/kilo-auto/free"
+   ],
+   "prompt": "arg:",
+   "out": "text",
+   "env": {
+    "NO_COLOR": "1"
+   },
+   "answer_re": [
+    "^\\s*>[^\n]*\n(.*)$"
+   ]
+  },
+  "aliases": [
+   "kilo-cli",
+   "קילו סי אל איי"
+  ],
+  "cost": "חינם",
+  "where": "local",
+  "how": "Kilo CLI 7.8.32 (npm i -g @kilocode/cli). kilo/kilo-auto/free עונה בלי מפתח. שונה מהספק kilo (Kilo Gateway דרך שרת התרגום). נוסף 24.11."
+ },
+ "mistral": {
+  "label": "Mistral · Codestral (חינמי)",
+  "short": "Mistral",
+  "kind": "anthropic",
+  "base_url": "http://127.0.0.1:8799/p/mistral",
+  "token": "local-proxy",
+  "key_file": "mistral.key",
+  "model": "codestral-latest",
+  "models": [
+   "codestral-latest",
+   "mistral-code-latest",
+   "mistral-small-latest",
+   "mistral-medium-latest",
+   "magistral-small-latest"
+  ],
+  "upstream": {
+   "base": "https://api.mistral.ai/v1"
+  },
+  "aliases": [
+   "mistral",
+   "codestral",
+   "מיסטרל",
+   "קודסטרל"
+  ],
+  "how": "Mistral (console.mistral.ai, תוכנית Experiment החינמית): מפתח ב-secrets/mistral.key (המפתח הקודם החזיר 401 ונשמר בשם mistral.key.old-401-20261124). 24.11: codestral-latest ו-mistral-code-latest ענו; small/medium/magistral החזירו 429 (מגבלת קצב של התוכנית החינמית, בערך בקשה בשנייה) — לא אומת שהם זמינים.",
+  "cost": "חינם",
+  "where": "remote"
+ },
+ "zai": {
+  "label": "Z.ai · GLM Flash (חינמי)",
+  "short": "Z.ai",
+  "kind": "anthropic",
+  "base_url": "http://127.0.0.1:8799/p/zai",
+  "token": "local-proxy",
+  "key_file": "zai.key",
+  "model": "glm-4.7-flash",
+  "models": [
+   "glm-4.7-flash",
+   "glm-4.5-flash",
+   "glm-4.6v-flash"
+  ],
+  "upstream": {
+   "base": "https://api.z.ai/api/paas/v4"
+  },
+  "aliases": [
+   "zai",
+   "z.ai",
+   "glm",
+   "זי איי",
+   "ג'י אל אם"
+  ],
+  "how": "Z.ai (z.ai/manage-apikey): מפתח ב-secrets/zai.key. 24.11: רק מודלי Flash חינמיים — glm-4.7-flash, glm-4.5-flash, glm-4.6v-flash ענו. שאר המודלים (glm-5.x, glm-4.5-air) מחזירים 1113 'Insufficient balance' — בתשלום.",
+  "cost": "חינם",
+  "where": "remote"
+ },
+ "salon_gateway": {
+  "label": "שרת ה-API בסלון · כל החינמיים בכתובת אחת (LiteLLM)",
+  "short": "שרת הסלון",
+  "kind": "anthropic",
+  "base_url": "http://127.0.0.1:8799/p/salon_gateway",
+  "token": "local-proxy",
+  "key_file": "salon_gateway.key",
+  "model": "free-code",
+  "models": [
+   "free-code",
+   "mistral/codestral",
+   "zai/glm-4.7-flash",
+   "openrouter/nemotron-3-ultra",
+   "groq/gpt-oss-120b",
+   "gemini/flash",
+   "cloudflare/gpt-oss-120b",
+   "kilo/auto-free",
+   "nvidia/minimax-m3.1-flash",
+   "aionlabs/aion-3.5-mini"
+  ],
+  "upstream": {
+   "base": "http://100.98.150.79:4000/v1"
+  },
+  "aliases": [
+   "salon",
+   "gateway",
+   "litellm",
+   "סלון",
+   "שרת הסלון"
+  ],
+  "how": "LiteLLM 1.110.2 במחשב הסלון (C:/Users/yb-wh/litellm: config.yaml, keys.env, start.ps1; משימה מתוזמנת YB-LiteLLM בכניסה). מאזין רק ל-127.0.0.1:4000, ונגיש לשאר המחשבים רק ברשת Tailscale דרך tailscale serve (100.98.150.79:4000). המפתח הראשי ב-secrets/salon_gateway.key. 'free-code' = שם אחד ל-7 ספקים חינמיים; כשאחד נגמר או נופל, הנתב עובר לבא. נוסף 24.11.",
+  "cost": "חינם",
+  "where": "remote"
  }
 }
