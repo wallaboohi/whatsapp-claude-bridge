@@ -812,10 +812,30 @@ def iconize(text, ai=None, bold=True):
     return render(text, toks, picks, strong if bold else ())
 
 
+# Owner 23.11 13:07: the icon legend is Hebrew only. Latin words are translated (table) or dropped, in every load and build.
+_LATIN = re.compile("[A-Za-z]")
+HE_TRANSLATE = {
+    "pdf": "קובץ פי די אף", "wifi": "רשת אלחוטית", "ai": "בינה מלאכותית", "sms": "הודעת טקסט", "web": "רשת האינטרנט",
+    "sos": "קריאת מצוקה", "GPS": "איתור לוויני", "WC": "שירותים", "END": "סוף", "צוות 4m": "צוות פור אם",
+    "רכב 4x4": "רכב ארבע על ארבע", "אות M": "אות אם", "אות B": "אות בי", "סוג דם AB": "סוג דם איי בי",
+    "סימון AB": "סימון איי בי", "כפתור NG": "כפתור לא טוב", "חץ ON": "חץ דלוק", "סוג דם A": "סוג דם איי",
+    "אות A": "אות איי", "כפתור A": "כפתור איי",
+}
+
+
+def he_only(words):
+    out = []
+    for w in words:
+        w = HE_TRANSLATE.get(w, HE_TRANSLATE.get(str(w).lower(), w))
+        if isinstance(w, str) and not _LATIN.search(w) and w not in out:
+            out.append(w)
+    return out
+
+
 def _load_legend():
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_legend.json"), encoding="utf-8") as f:
-            return json.load(f)
+            return {k: he_only(v) if isinstance(v, list) else v for k, v in json.load(f).items()}
     except (OSError, ValueError):
         return {}
 
@@ -824,7 +844,7 @@ def _load_extra_contexts():
     """Owner 22.11: extra situations/contexts per icon (agent/emoji_contexts_extra.json), merged after the legend words."""
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_contexts_extra.json"), encoding="utf-8") as f:
-            return {k: v for k, v in json.load(f).items() if isinstance(v, list)}
+            return {k: he_only(v) for k, v in json.load(f).items() if isinstance(v, list)}
     except (OSError, ValueError):
         return {}
 
@@ -832,7 +852,7 @@ def _load_extra_contexts():
 def merge_extra(legend, extra):
     for emo, ws in extra.items():
         cur = legend.setdefault(emo, [])
-        cur.extend(w for w in ws if w not in cur)
+        cur.extend(w for w in he_only(ws) if w not in cur)
     return legend
 
 

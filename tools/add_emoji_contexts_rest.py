@@ -4,6 +4,8 @@ Derived: skin tone = base icon's context + tone words; flag = country name + fla
 The 'rest' (1094 base icons) come from hand-written files C:/Users/walla/emoji_ctx_out_N.json (N=0..2) when present.
     uv run --no-project python -X utf8 tools/add_emoji_contexts_rest.py [dir_with_ctx_out_files]"""
 import json, os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent"))
+import emoji_icons as ei  # he_only: Hebrew only (owner 23.11 13:07)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROOT, "agent", "emoji_contexts_extra.json")
 LEG = os.path.join(ROOT, "agent", "emoji_legend.json")
@@ -22,7 +24,7 @@ def ctxwords(e):
 def add(e, words):
     key = next((k for k in cur if n(k) == n(e)), e)
     old = cur.setdefault(key, [])
-    for w in words:
+    for w in ei.he_only(words):
         if w and w not in old:
             old.append(w)
 # 1) hand-written rest
@@ -51,6 +53,7 @@ for e in leg:
         for p in parts:
             w += ctxwords(p)[:3]
         add(e, w + ["דמות", "תפקיד", "אדם", "מקצוע"]); cnt["zwj"] += 1
+cur = {k: (ei.he_only(v) if isinstance(v, list) else v) for k, v in cur.items()}  # translate/drop any Latin word already stored
 json.dump(cur, open(P, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 left = [e for e in leg if n(e) not in {n(k) for k in cur if k != "_comment"}]
 print("hand", hand, cnt, "icons still without extra context:", len(left), left[:20])

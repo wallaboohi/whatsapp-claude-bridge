@@ -51,6 +51,7 @@ for e, u in uni.items():  # owner 22.11 12:16: Unicode+CLDR layer appended AFTER
         if w and w not in cur and w not in ei._EN_GENERIC:
             cur.append(w)
 ei.merge_extra(out, ei._load_extra_contexts())  # owner 22.11: contexts from emoji_contexts_extra.json
+out = {e: ei.he_only(ws) for e, ws in out.items()}  # owner 23.11 13:07: Hebrew only, never English words
 with open(os.path.join(ROOT, "agent", "emoji_legend.json"), "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=0)
 with open(os.path.join(ROOT, "agent", "emoji_legend.md"), "w", encoding="utf-8") as f:
