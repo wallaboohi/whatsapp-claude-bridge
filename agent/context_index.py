@@ -172,6 +172,12 @@ def build_groups(a, bd):
                   f"- נקודת הכניסה לדוח: {_fwd(os.path.join(d, 'daily_report_plus.py'))} · הפקה: {_fwd(os.path.join(d, 'segment_d_auto.py'))}",
                   f"- מצב סנכרון (קריאה בלבד): python -X utf8 {_fwd(os.path.join(d, 'last_sync.py'))}",
                   f"- דוח שנשמר ליקיר: {_rel(os.path.join(HOME, 'outbox'))}", ""]
+        if os.path.exists(os.path.join(d, "rooms", "INDEX.md")):  # owner 23.11 evening: the room mechanism in one folder
+            L += ["## מקטע D — מנגנון קבלת החדר / רכז הלינה (נתיב מלא)",
+                  f"- תוכן עניינים מלא (הודעות, קבצים, פורמטים, יומנים): {_fwd(os.path.join(d, 'rooms', 'INDEX.md'))}",
+                  f"- ההקשר וההחלטות של הפרויקט: {_fwd(os.path.join(d, 'rooms', 'PROJECT.md'))}",
+                  f"- כל נוסחי ההודעות: {_fwd(os.path.join(d, 'rooms', 'messages.json'))}",
+                  "- טפסים חתומים וקבצים מאוגדים: Y:/YB-bridge-memory/_automations/segment_d/rooms/ (אינדקס: index.jsonl)", ""]
     return L
 
 

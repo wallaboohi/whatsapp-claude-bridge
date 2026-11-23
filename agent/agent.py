@@ -217,6 +217,34 @@ def db_lock_watch(every=20, after=30):
             log("db lock watch failed", e)
 
 
+def draft_mirror_watch(every=30):
+    """Owner 23.11 evening (iron rule of the whole bridge): every message to another person that leaves the bridge gets a companion
+    in the bridge-log group. The exempt ones are mirrored where they are sent (segment_d: mirror_note, att_reply.py); this watches
+    the other road — a draft the owner approved (✅ / dashboard) that the bridge then sent: which draft, to whom, from which group."""
+    while CFG.get("log_group"):
+        draft_mirror_step(CFG["log_group"])
+        time.sleep(every)
+
+
+def draft_mirror_step(group):
+    try:
+        with mdb() as db:
+            last = kv_get("mirror_draft_last")
+            if last is None:  # first run: start from now, the old drafts are not mirrored again
+                last = str(db.execute("SELECT coalesce(max(id), 0) FROM drafts").fetchone()[0])
+                kv_set("mirror_draft_last", last)
+            rows = db.execute("SELECT id, recipient, name, message, coalesce(media_path,''), coalesce(kind,''), coalesce(card_chat,'') "
+                              "FROM drafts WHERE status='sent' AND id > ? ORDER BY id", (int(last or 0),)).fetchall()
+        for did, rcpt, name, msg, media, kind, card in rows:
+            quote = "\n".join(f"> {l}" for l in (msg or "").replace("🤖", "", 1).strip().splitlines()[:6] if l.strip())
+            send(group, f"🤖 🪞 *מראה · הודעה יצאה אחרי אישור טיוטה* (#{did})\n📍 מהקבוצה: {chat_title(card) if card else 'קבוצת השליטה'}"
+                        f" · נשלחה אל: *{name or chat_title(rcpt)}*" + (f" · {kind}" if kind else "") + (" · 📎 קובץ" if media else "")
+                        + (f"\n{quote}" if quote else ""))
+            kv_set("mirror_draft_last", str(did))
+    except Exception as e:
+        log("draft mirror watch failed", e)
+
+
 _schema_lock = threading.Lock()
 _schema_done = set()  # databases whose schema was created in this process (adb() is called very often, from several threads)
 
@@ -15613,6 +15641,7 @@ if __name__ == "__main__":
     threading.Thread(target=lambda: (wait_bridge(300), report_watchdog_notice()), daemon=True).start()  # owner 18.11 23:58
     threading.Thread(target=fault_digest_loop, daemon=True, name="fault-digest").start()  # owner 22.11: faults to the log group hourly
     threading.Thread(target=db_lock_watch, daemon=True, name="db-lock-watch").start()  # owner 23.11: who holds agent.db
+    threading.Thread(target=draft_mirror_watch, daemon=True, name="draft-mirror").start()  # owner 23.11 evening: iron rule, mirrors
     try:
         cut = mark_interrupted()  # synchronous, before the dispatcher can mark anything 'running'
         if cut:

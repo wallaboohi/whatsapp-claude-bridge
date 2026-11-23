@@ -920,6 +920,24 @@ def test_peer_watch_alerts_once_and_reports_recovery(agent):
     assert out == [], "a short blip that never alerted stays quiet"
 
 
+def test_every_approved_draft_that_went_out_is_mirrored_to_the_log_group(agent, monkeypatch):
+    mod, db = agent  # owner 23.11 evening (iron rule): every message that leaves the bridge has a companion in the bridge-log group
+    db.execute("CREATE TABLE drafts (id INTEGER PRIMARY KEY, recipient TEXT, name TEXT, message TEXT, media_path TEXT, created TEXT, "
+               "status TEXT, card_id TEXT, quoted_id TEXT, kind TEXT, payload TEXT, card_chat TEXT)")
+    db.execute("INSERT INTO drafts (id, recipient, name, message, status) VALUES (1, 'a@s.whatsapp.net', 'ישן', 'ישנה', 'sent')")
+    db.commit()
+    sent = []
+    monkeypatch.setattr(mod, "send", lambda to, text, **k: sent.append((to, text)) or True)
+    mod.draft_mirror_step("log@g.us")
+    assert sent == [], "the first run starts from now: old drafts are not mirrored again"
+    db.execute("INSERT INTO drafts (id, recipient, name, message, status) VALUES (2, 'b@s.whatsapp.net', 'משה', '🤖 שלום משה\nשורה 2', 'sent')")
+    db.execute("INSERT INTO drafts (id, recipient, name, message, status) VALUES (3, 'c@s.whatsapp.net', 'דני', 'בוטלה', 'cancelled')")
+    db.commit()
+    mod.draft_mirror_step("log@g.us")
+    mod.draft_mirror_step("log@g.us")
+    assert len(sent) == 1 and sent[0][0] == "log@g.us" and "*משה*" in sent[0][1] and "> שלום משה" in sent[0][1], "once, only what was sent"
+
+
 def test_agent_db_in_wal_and_readers_do_not_wait_for_a_writer(agent):
     mod, _ = agent  # owner 23.11 (7.9): a long write must not stop the other threads
     with mod.adb() as d:
