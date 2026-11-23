@@ -823,6 +823,20 @@ HE_TRANSLATE = {
 }
 
 
+def _load_translations():
+    """Owner 23.11 13:55: English words are translated (agent/emoji_translate_en.json), not dropped; only a word with no
+    Hebrew translation at all is left out of the legend."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_translate_en.json"), encoding="utf-8") as f:
+            return {k: v for k, v in json.load(f).items() if isinstance(v, str) and not _LATIN.search(v)}
+    except (OSError, ValueError):
+        return {}
+
+
+for _k, _v in _load_translations().items():
+    HE_TRANSLATE.setdefault(_k, _v)
+
+
 def he_only(words):
     out = []
     for w in words:
