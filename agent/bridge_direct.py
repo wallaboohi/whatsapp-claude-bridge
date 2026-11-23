@@ -354,7 +354,8 @@ CTX = {"chat": "", "automations": []}
 
 # the automations' fixed message rules — from the rules file into code (Gemini, 22.11: could not find them and invented a draft)
 AUTOMATION_STYLE = {
-    "segment_d": {"open": "🤖 ", "signature": "בנחת, בנועם, בשלווה ובאהבת הבריאות 🙏"},
+    # owner 23.11 23:40: "בנחת" and "מערכת האוטומציה" in bold, always, in every message of the segment
+    "segment_d": {"open": "🤖 ", "signature": "*בנחת*, בנועם, בשלווה ובאהבת הבריאות 🙏", "also": ("בנחת, בנועם, בשלווה ובאהבת הבריאות",)},
 }
 
 
@@ -367,7 +368,7 @@ def draft_text(text, automations=None):
             continue
         if st.get("open") and not t.startswith(st["open"].strip()):
             t = st["open"] + t
-        if st.get("signature") and st["signature"] not in t:
+        if st.get("signature") and st["signature"] not in t and not any(x in t for x in st.get("also", ())):
             t = t.rstrip() + "\n\n" + st["signature"]
     return t
 
