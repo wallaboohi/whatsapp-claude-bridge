@@ -1,112 +1,166 @@
 """Owner 22.11.2026 14:25: daily forecast for Argaman (Jordan Valley), 3 days (today + 2), 7-cell bars, Open-Meteo.
-    uv run --no-project python -X utf8 tools/weather_forecast.py   (prints the message)"""
-import json, math, os, sys, urllib.request
+Owner 24.11: "the weather automation is messy — an editor with WhatsApp's view is the solution": the whole message is a DESIGN (header,
+the day title, every section with its title, line, bar and on/off, the footer, days, width, place) — edited in the automation editor
+(C:/Users/walla/ppe-tracker/automation_editor.py, tab 🌤️) and kept in segment_d.json weather.design. DESIGN below is the default (the
+look of 22.11); a saved design is merged over it, so a missing key never breaks the message. Bars: the catalog agent/progress_bars.json.
+    uv run --no-project python -X utf8 tools/weather_forecast.py   (prints the message with the saved design)"""
+import copy, json, os, sys, urllib.request
 from datetime import datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "agent"))
 import progress_bars as pb  # noqa: E402
 
-LAT, LON = 32.09, 35.43   # Argaman
-ELEVATION_M = -200        # approx.; Open-Meteo then returns the local absolute pressure
-W = 7
+SETTINGS = os.path.join(os.path.dirname(ROOT), "ppe-tracker", "segment_d.json")
 DAYS_HE = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון"]
 
-
-def cells(frac, colors, empty="⬜", width=W):
-    n = max(0, min(width, int(round(frac * width))))
-    return "".join(colors[min(len(colors) - 1, i * len(colors) // width)] for i in range(n)) + empty * (width - n)
-
-
-def bar_temp(c):  # cold -> hot gradient, scale 0..45C
-    return "[" + cells(c / 45, ["🟦", "🟩", "🟨", "🟨", "🟧", "🟥", "🟥"]) + "]"
-
-
-def bar_uv(u):    # WHO scale, 0..11+
-    return "[" + cells(u / 11, ["🟩", "🟩", "🟨", "🟧", "🟧", "🟥", "🟪"]) + "]"
-
-
-def bar_pressure(kpa):  # dot on a track, 95..110 kPa
-    n = max(0, min(W - 1, int((kpa - 95) / 15 * W)))
-    return "".join("🔘" if i == n else "▫️" for i in range(W))
-
-
-
-
-def sun_arc(rise, sett, now=None):
-    r, s = datetime.fromisoformat(rise), datetime.fromisoformat(sett)
-    if now is None:
-        return "🌅 " + "▰" * W + " 🌇"
-    t = (now - r).total_seconds()
-    if t < 0:
-        return "🌅 " + "▱" * W + " 🌇"
-    if t > (s - r).total_seconds():
-        return "🌅 " + "▰" * W + " 🌇"
-    n = min(W - 1, int(t / (s - r).total_seconds() * W))
-    return "🌅 " + "▰" * n + "☀️" + "▱" * (W - n - 1) + " 🌇"
-
-
+# each section: its value and the scale of its bar (0..100%) are code; everything you see is the design
+# variables: {bar} the bar · {now} {min} {max} {value} {mm} {uv} {hours} {rise} {set} {kpa} {km} · day title: {day} {cond}
+DESIGN = {
+    "place": {"name": "ארגמן", "lat": 32.09, "lon": 35.43, "elevation": -200},
+    "days": 3, "width": 7,
+    "header": "🌤️ *תחזית ארגמן · בקעת הירדן*\n✦━━━━━━━━━━━━━━✦",
+    "day_title": "📅 *{day}* · {cond}",
+    "footer": "_מקור: Open-Meteo (נתוני תחזית ישירים, לחץ מותאם לגובה ארגמן)._",
+    "sections": [
+        {"id": "temp", "on": True, "bar": "br_temp", "title": "🌡️ *טמפרטורה*", "line_today": "{bar} {now}° עכשיו · {min}°–{max}°", "line": "{bar} {min}°–{max}°"},
+        {"id": "feels", "on": True, "bar": "br_temp", "title": "🥵 *טמפרטורה מורגשת*", "line_today": "{bar} {now}° עכשיו · {min}°–{max}°", "line": "{bar} {min}°–{max}°"},
+        {"id": "cloud", "on": True, "bar": "br_shade", "title": "☁️ *כיסוי עננים*", "line": "{bar} {value}%"},
+        {"id": "rain", "on": True, "bar": "sq_blue", "title": "🌧️ *סיכוי לגשם*", "line": "{bar} {value}%"},
+        {"id": "mm", "on": True, "bar": "sq_blue", "title": "💦 *כמות משקעים*", "line": "{bar} {mm} מ\"מ"},
+        {"id": "uv", "on": True, "bar": "br_uv", "title": "☀️ *מדד UV ושעות שמש*", "line": "{bar} UV {uv}"},
+        {"id": "sunhours", "on": True, "bar": "sq_yellow", "title": "", "line": "{bar} {hours} שעות שמש"},
+        {"id": "sun", "on": True, "bar": "sun_arc", "title": "🌅 *זריחה ושקיעה*", "line": "{bar}\n{rise} זריחה · {set} שקיעה"},
+        {"id": "pressure", "on": True, "bar": "pressure_dot", "title": "🧭 *לחץ אוויר (מוחלט, מקומי)*", "line": "{bar} {kpa} kPa"},
+        {"id": "visibility", "on": True, "bar": "br_thin", "title": "👁️ *ראות*", "line": "{bar} {km} ק\"מ"},
+        {"id": "wind", "on": False, "bar": "wind_dot", "title": "💨 *רוח*", "line": "{bar} {value} קמ\"ש"},
+        {"id": "humidity", "on": False, "bar": "drops", "title": "💧 *לחות*", "line": "{bar} {value}%"},
+    ],
+}
 CODES = {0: "בהיר", 1: "בהיר ברובו", 2: "מעונן חלקית", 3: "מעונן", 45: "ערפל", 48: "ערפל", 51: "טפטוף", 53: "טפטוף",
          55: "טפטוף", 61: "גשם קל", 63: "גשם", 65: "גשם חזק", 80: "ממטרים", 81: "ממטרים", 82: "ממטרים חזקים",
          95: "סופת רעמים", 96: "סופת רעמים וברד", 99: "סופת רעמים וברד"}
 
 
-def fetch():
+def design(saved=None):
+    """The default design with the saved one over it (sections by id; a section only in the default stays, off or on as it is)."""
+    if saved is None:
+        try:
+            saved = (json.load(open(SETTINGS, encoding="utf-8")).get("weather") or {}).get("design") or {}
+        except (OSError, ValueError):
+            saved = {}
+    d = copy.deepcopy(DESIGN)
+    for k, v in (saved or {}).items():
+        if k == "sections":
+            continue
+        if isinstance(v, dict) and isinstance(d.get(k), dict):
+            d[k].update(v)
+        else:
+            d[k] = v
+    if saved and saved.get("sections"):
+        base = {s["id"]: s for s in d["sections"]}
+        order = []
+        for s in saved["sections"]:
+            merged = dict(base.pop(s.get("id"), {}), **s)
+            order.append(merged)
+        d["sections"] = order + list(base.values())
+    return d
+
+
+def fetch(D):
+    p, days = D["place"], max(1, min(int(D.get("days") or 3), 7))
     q = ("current=temperature_2m,apparent_temperature,cloud_cover,surface_pressure,wind_speed_10m,relative_humidity_2m"
          "&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,"
-         "precipitation_probability_max,precipitation_sum,uv_index_max,sunshine_duration,sunrise,sunset,cloud_cover_mean"
-         "&hourly=visibility,surface_pressure,cloud_cover&forecast_days=3&timezone=Asia%2FJerusalem"
-         f"&latitude={LAT}&longitude={LON}&elevation={ELEVATION_M}")
+         "precipitation_probability_max,precipitation_sum,uv_index_max,sunshine_duration,sunrise,sunset,cloud_cover_mean,"
+         "wind_speed_10m_max,relative_humidity_2m_mean"
+         f"&hourly=visibility,surface_pressure,cloud_cover&forecast_days={days}&timezone=Asia%2FJerusalem"
+         f"&latitude={p['lat']}&longitude={p['lon']}&elevation={p.get('elevation', 0)}")
     return json.loads(urllib.request.urlopen("https://api.open-meteo.com/v1/forecast?" + q, timeout=40).read().decode())
 
 
 def day_avg(h, key, date):
     v = [x for t, x in zip(h["time"], h[key]) if t.startswith(date) and x is not None]
-    return sum(v) / len(v)
+    return sum(v) / len(v) if v else 0
 
 
-def day_block(data, i):
+def _values(data, i, sid):
+    """(percent of the bar, the variables of the line) for one section of one day; None = nothing to show that day."""
     d, h, cur = data["daily"], data["hourly"], data["current"] if i == 0 else None
     date = d["time"][i]
-    dt = datetime.strptime(date, "%Y-%m-%d")
-    name = ("היום, " if cur else "") + f"יום {DAYS_HE[dt.weekday()]} {dt.day}.{dt.month}"
-    tmax, tmin = d["temperature_2m_max"][i], d["temperature_2m_min"][i]
-    out = [f"📅 *{name}* · {CODES.get(d['weather_code'][i], '')}", "🌡️ *טמפרטורה*"]
-    mid = (tmax + tmin) / 2
-    if cur:
-        out.append(f"{bar_temp(cur['temperature_2m'])} {cur['temperature_2m']:.0f}° עכשיו · {tmin:.0f}°–{tmax:.0f}°")
-    else:
-        out.append(f"{bar_temp(mid)} {tmin:.0f}°–{tmax:.0f}°")
-    out.append("🥵 *טמפרטורה מורגשת*")
-    fmax, fmin = d["apparent_temperature_max"][i], d["apparent_temperature_min"][i]
-    if cur:
-        out.append(f"{bar_temp(cur['apparent_temperature'])} {cur['apparent_temperature']:.0f}° עכשיו · {fmin:.0f}°–{fmax:.0f}°")
-    else:
-        out.append(f"{bar_temp((fmax + fmin) / 2)} {fmin:.0f}°–{fmax:.0f}°")
-    cloud = cur["cloud_cover"] if cur else d["cloud_cover_mean"][i]
-    out += ["☁️ *כיסוי עננים*", f"{pb.render('br_shade', cloud, W)} {cloud:.0f}%"]
-    rain = d["precipitation_probability_max"][i] or 0
-    out += ["🌧️ *סיכוי לגשם*", f"{pb.render('sq_blue', rain, W)} {rain:.0f}%"]
-    mm = d["precipitation_sum"][i] or 0
-    if mm > 0:
-        out += ["💦 *כמות משקעים*", f"{pb.render('sq_blue', min(100, mm / 20 * 100), W)} {mm:.1f} מ\"מ"]
-    uv, sun = d["uv_index_max"][i], d["sunshine_duration"][i] / 3600
-    out += ["☀️ *מדד UV ושעות שמש*", f"{bar_uv(uv)} UV {uv:.0f}",
-            f"{pb.render('sq_yellow', sun / 12 * 100, W)} {sun:.1f} שעות שמש"]
-    rise, sett = d["sunrise"][i], d["sunset"][i]
-    out += ["🌅 *זריחה ושקיעה*", sun_arc(rise, sett, datetime.now() if cur else None),
-            f"{rise[11:16]} זריחה · {sett[11:16]} שקיעה"]
-    kpa = (cur["surface_pressure"] if cur else day_avg(h, "surface_pressure", date)) / 10
-    out += ["🧭 *לחץ אוויר (מוחלט, מקומי)*", f"{bar_pressure(kpa)} {kpa:.1f} kPa"]
-    vis = day_avg(h, "visibility", date) / 1000
-    out += ["👁️ *ראות*", f"{pb.render('br_thin', min(100, vis / 10 * 100), W)} {vis:.0f} ק\"מ"]
+    g = lambda k: (d.get(k) or [None] * (i + 1))[i]
+    if sid in ("temp", "feels"):
+        mx, mn = (g("temperature_2m_max"), g("temperature_2m_min")) if sid == "temp" else (g("apparent_temperature_max"), g("apparent_temperature_min"))
+        now = cur and cur["temperature_2m" if sid == "temp" else "apparent_temperature"]
+        v = now if now is not None else (mx + mn) / 2
+        return v / 45 * 100, {"now": f"{now:.0f}" if now is not None else "", "min": f"{mn:.0f}", "max": f"{mx:.0f}"}
+    if sid == "cloud":
+        v = cur["cloud_cover"] if cur else g("cloud_cover_mean")
+        return v, {"value": f"{v:.0f}"}
+    if sid == "rain":
+        v = g("precipitation_probability_max") or 0
+        return v, {"value": f"{v:.0f}"}
+    if sid == "mm":
+        v = g("precipitation_sum") or 0
+        return (min(100, v / 20 * 100), {"mm": f"{v:.1f}"}) if v > 0 else None
+    if sid == "uv":
+        v = g("uv_index_max") or 0
+        return v / 11 * 100, {"uv": f"{v:.0f}"}
+    if sid == "sunhours":
+        v = (g("sunshine_duration") or 0) / 3600
+        return v / 12 * 100, {"hours": f"{v:.1f}"}
+    if sid == "sun":
+        rise, sett = datetime.fromisoformat(g("sunrise")), datetime.fromisoformat(g("sunset"))
+        pct = 100.0
+        if cur:
+            now = datetime.now()
+            pct = 0.0 if now < rise else 100.0 if now > sett else max(1.0, min(99.0, (now - rise) / (sett - rise) * 100))
+        return pct, {"rise": g("sunrise")[11:16], "set": g("sunset")[11:16]}
+    if sid == "pressure":
+        kpa = (cur["surface_pressure"] if cur else day_avg(h, "surface_pressure", date)) / 10
+        return (kpa - 95) / 15 * 100, {"kpa": f"{kpa:.1f}"}
+    if sid == "visibility":
+        km = day_avg(h, "visibility", date) / 1000
+        return min(100, km / 10 * 100), {"km": f"{km:.0f}"}
+    if sid == "wind":
+        v = cur["wind_speed_10m"] if cur else (g("wind_speed_10m_max") or 0)
+        return min(100, v / 60 * 100), {"value": f"{v:.0f}"}
+    if sid == "humidity":
+        v = cur["relative_humidity_2m"] if cur else (g("relative_humidity_2m_mean") or 0)
+        return v, {"value": f"{v:.0f}"}
+    return None
+
+
+def _fill(t, kw):
+    for k, v in kw.items():
+        t = t.replace("{" + k + "}", str(v))
+    return t
+
+
+def day_block(data, i, D):
+    d = data["daily"]
+    dt = datetime.strptime(d["time"][i], "%Y-%m-%d")
+    name = ("היום, " if i == 0 else "") + f"יום {DAYS_HE[dt.weekday()]} {dt.day}.{dt.month}"
+    out = [_fill(D["day_title"], {"day": name, "cond": CODES.get(d["weather_code"][i], "")})]
+    for s in D["sections"]:
+        if not s.get("on", True):
+            continue
+        got = _values(data, i, s["id"])
+        if got is None:
+            continue
+        pct, kw = got
+        line = (s.get("line_today") if i == 0 and s.get("line_today") else s.get("line")) or "{bar}"
+        kw["bar"] = pb.render(s.get("bar") or "blocks", pct, int(D.get("width") or 7))
+        if s.get("title"):
+            out.append(s["title"])
+        out.append(_fill(line, kw))
     return "\n".join(out)
 
 
-def build(data=None):
-    data = data or fetch()
-    head = "🌤️ *תחזית ארגמן · בקעת הירדן*\n✦━━━━━━━━━━━━━━✦"
-    blocks = [day_block(data, i) for i in range(3)]
-    return head + "\n" + "\n\n".join(blocks) + "\n\n_מקור: Open-Meteo (נתוני תחזית ישירים, לחץ מותאם לגובה ארגמן)._"
+def build(data=None, design_override=None):
+    D = design(design_override)
+    data = data or fetch(D)
+    n = min(int(D.get("days") or 3), len(data["daily"]["time"]))
+    blocks = [day_block(data, i, D) for i in range(n)]
+    return D["header"] + "\n" + "\n\n".join(blocks) + ("\n\n" + D["footer"] if D.get("footer") else "")
 
 
 if __name__ == "__main__":

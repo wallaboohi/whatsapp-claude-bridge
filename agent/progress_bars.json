@@ -964,6 +964,257 @@
     "התקדמות חזותית בולטת",
     "מכסה"
    ]
+  },
+  {
+   "id": "temp",
+   "name": "מדרג טמפרטורה",
+   "kind": "gradient",
+   "fill": "🟦🟩🟨🟨🟧🟥🟥",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "מכחול קר עד אדום חם, לפי הסקאלה 0–45°.",
+   "contexts": [
+    "טמפרטורה",
+    "חום",
+    "קור",
+    "מזג אוויר",
+    "מורגשת"
+   ]
+  },
+  {
+   "id": "br_temp",
+   "name": "מדרג טמפרטורה בסוגריים",
+   "kind": "gradient",
+   "fill": "🟦🟩🟨🟨🟧🟥🟥",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "[🟦🟩🟨🟧⬜⬜⬜] כמו בתחזית ארגמן.",
+   "contexts": [
+    "טמפרטורה",
+    "חום",
+    "קור",
+    "מזג אוויר"
+   ]
+  },
+  {
+   "id": "uv",
+   "name": "מדרג UV",
+   "kind": "gradient",
+   "fill": "🟩🟩🟨🟧🟧🟥🟪",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "סולם ארגון הבריאות העולמי: ירוק עד סגול.",
+   "contexts": [
+    "UV",
+    "קרינה",
+    "שמש",
+    "מזג אוויר"
+   ]
+  },
+  {
+   "id": "br_uv",
+   "name": "מדרג UV בסוגריים",
+   "kind": "gradient",
+   "fill": "🟩🟩🟨🟧🟧🟥🟪",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "[🟩🟩🟨⬜⬜⬜⬜] כמו בתחזית ארגמן.",
+   "contexts": [
+    "UV",
+    "קרינה",
+    "שמש"
+   ]
+  },
+  {
+   "id": "heat",
+   "name": "מדרג חום אש",
+   "kind": "gradient",
+   "fill": "🟨🟧🟧🟥🟥🟥🟥",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "צהוב עד אדום — עומס חום.",
+   "contexts": [
+    "עומס חום",
+    "שרב",
+    "חום כבד",
+    "אזהרה"
+   ]
+  },
+  {
+   "id": "cold",
+   "name": "מדרג קור",
+   "kind": "gradient",
+   "fill": "🟦🟦🟦🟪🟪🟪🟪",
+   "empty": "⬜",
+   "steps": null,
+   "explanation": "כחול שמעמיק — קור.",
+   "contexts": [
+    "קור",
+    "כפור",
+    "לילה קר",
+    "חורף"
+   ]
+  },
+  {
+   "id": "pressure_dot",
+   "name": "לחץ — נקודה על ציר",
+   "kind": "dot",
+   "fill": "🔘",
+   "empty": "▫️",
+   "steps": null,
+   "explanation": "▫️▫️🔘▫️▫️ — איפה הערך על הסקאלה.",
+   "contexts": [
+    "לחץ אוויר",
+    "מיקום על סקאלה",
+    "ברומטר"
+   ]
+  },
+  {
+   "id": "wind_dot",
+   "name": "רוח — עלה על ציר",
+   "kind": "dot",
+   "fill": "🍃",
+   "empty": "▫️",
+   "steps": null,
+   "explanation": "▫️▫️🍃▫️▫️ — עוצמת רוח על סקאלה.",
+   "contexts": [
+    "רוח",
+    "משב",
+    "מהירות רוח"
+   ]
+  },
+  {
+   "id": "sun_arc",
+   "name": "קשת השמש",
+   "kind": "arc",
+   "fill": "☀️",
+   "empty": "▰▱",
+   "steps": null,
+   "explanation": "🌅 ▰▰☀️▱▱ 🌇 — כמה מהיום עבר בין הזריחה לשקיעה.",
+   "contexts": [
+    "זריחה",
+    "שקיעה",
+    "שעות אור",
+    "יום"
+   ]
+  },
+  {
+   "id": "drops",
+   "name": "טיפות גשם",
+   "kind": "bar",
+   "fill": "💧",
+   "empty": "▫️",
+   "steps": null,
+   "explanation": "💧💧▫️▫️ — גשם או לחות.",
+   "contexts": [
+    "גשם",
+    "משקעים",
+    "לחות",
+    "מים"
+   ]
+  },
+  {
+   "id": "wind",
+   "name": "רוח",
+   "kind": "bar",
+   "fill": "💨",
+   "empty": "▫️",
+   "steps": null,
+   "explanation": "💨💨▫️▫️ — רוח.",
+   "contexts": [
+    "רוח",
+    "משב",
+    "סערה"
+   ]
+  },
+  {
+   "id": "waves",
+   "name": "גלי ים",
+   "kind": "bar",
+   "fill": "🌊",
+   "empty": "▫️",
+   "steps": null,
+   "explanation": "🌊🌊▫️▫️ — גובה גלים או זרימה.",
+   "contexts": [
+    "ים",
+    "גלים",
+    "הצפה",
+    "זרימה"
+   ]
+  },
+  {
+   "id": "sky",
+   "name": "שמיים — מבהיר למעונן",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "☀️🌤️⛅🌥️☁️",
+   "explanation": "השמיים לפי אחוז העננים.",
+   "contexts": [
+    "עננות",
+    "כיסוי עננים",
+    "שמיים",
+    "מזג אוויר"
+   ]
+  },
+  {
+   "id": "rain_steps",
+   "name": "גשם מדורג",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🌤️🌦️🌧️⛈️",
+   "explanation": "מבהיר עד סופה, לפי סיכוי הגשם.",
+   "contexts": [
+    "סיכוי לגשם",
+    "גשם",
+    "סופה",
+    "משקעים"
+   ]
+  },
+  {
+   "id": "wind_steps",
+   "name": "רוח מדורגת",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🍃🌬️💨🌪️",
+   "explanation": "משב קל עד סערה.",
+   "contexts": [
+    "רוח",
+    "סערה",
+    "משב"
+   ]
+  },
+  {
+   "id": "heat_steps",
+   "name": "חום מדורג",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🧊❄️🌤️☀️🔥",
+   "explanation": "מקפיא עד לוהט.",
+   "contexts": [
+    "טמפרטורה",
+    "חום",
+    "קור",
+    "מזג אוויר"
+   ]
+  },
+  {
+   "id": "fog_steps",
+   "name": "ראות מדורגת",
+   "kind": "steps",
+   "fill": null,
+   "empty": null,
+   "steps": "🌫️🌁👁️🔭",
+   "explanation": "ערפל עד ראות מלאה.",
+   "contexts": [
+    "ראות",
+    "ערפל",
+    "אובך",
+    "אבק"
+   ]
   }
  ]
 }

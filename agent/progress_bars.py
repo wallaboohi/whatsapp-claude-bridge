@@ -37,6 +37,19 @@ def render(style, pct, width=10):
         return "[" + b["fill"] * max(0, n - len(head)) + head + b["empty"] * (width - n) + "]"
     if b["kind"] == "bracket":
         return "[" + b["fill"] * n + b["empty"] * (width - n) + "]"
+    if b["kind"] == "gradient":  # owner 24.11: the colour changes along the bar (the weather's temperature / UV); br_ = in brackets
+        cols = _symbols(b["fill"])
+        cells = "".join(cols[min(len(cols) - 1, i * len(cols) // width)] for i in range(n)) + b["empty"] * (width - n)
+        return "[" + cells + "]" if style.startswith("br_") else cells
+    if b["kind"] == "dot":  # one marker on a track
+        i = max(0, min(width - 1, int(pct / 100 * width)))
+        return "".join(b["fill"] if k == i else b["empty"] for k in range(width))
+    if b["kind"] == "arc":  # the sun between sunrise and sunset: 0 = not risen, 100 = set
+        full, empty = _symbols(b["empty"])[:2]
+        if pct <= 0 or pct >= 100:
+            return "🌅 " + (full if pct >= 100 else empty) * width + " 🌇"
+        i = min(width - 1, int(pct / 100 * width))
+        return "🌅 " + full * i + b["fill"] + empty * (width - i - 1) + " 🌇"
     if b["kind"] == "race":
         track = [b["empty"]] * width
         track[min(width - 1, n)] = b["fill"]
