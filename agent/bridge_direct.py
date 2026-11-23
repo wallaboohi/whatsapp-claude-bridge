@@ -451,11 +451,23 @@ def tool_index_search(kind, q=""):
     return context_index.search(kind, q)
 
 
+def tool_capabilities(q=""):
+    """Owner 24.11: the legend of capabilities as a tool — what the bridge can do and with which tool, its mechanisms, automations,
+    commands and what was added lately (rebuilt by itself from the code)."""
+    import context_index  # the file is rebuilt by the agent with every context (bridge_map_text), when a source or a commit is newer
+    return context_index.search("capabilities", q)
+
+
 BRIDGE_TOOLS = {
+    "capabilities": (tool_capabilities, "The bridge's legend of capabilities — BEFORE answering 'I have no access' or 'I can't': what the "
+                     "bridge can do and with which tool (weather, calendar, SMS, mail, reminders, files...), its mechanisms, the "
+                     "automations of every group, the WhatsApp commands, and what was added lately. A few words (Hebrew is fine); "
+                     "no words = its sections.", _schema({"q": S})),
     "index_search": (tool_index_search, "The tables of contents by kind — tools (how to do something), code (where something is "
                      "implemented or kept), groups (each group's purpose, rules, automations, data folders), personal (the owner, "
-                     "people, preferences, memory). Give the kind and a few words; no words = its sections. Open one kind, then only "
-                     "the file it points to.", _schema({"kind": {"type": "string", "enum": ["tools", "code", "groups", "personal"]}, "q": S}, ["kind"])),
+                     "people, preferences, memory), capabilities (the legend: what the bridge can do). Give the kind and a few words; "
+                     "no words = its sections. Open one kind, then only the file it points to.",
+                     _schema({"kind": {"type": "string", "enum": ["tools", "code", "groups", "personal", "capabilities"]}, "q": S}, ["kind"])),
     "recent_messages": (tool_recent_messages, "This conversation's earlier messages: the 15 before the ones in your context (the 30-message "
                         "pool); older ones are in history_search.", _schema({"skip": {"type": "integer"}, "count": {"type": "integer"}})),
     "history_search": (tool_history_search, "Your long-term memory (drive Y): every message of the owner and every answer of yours, "

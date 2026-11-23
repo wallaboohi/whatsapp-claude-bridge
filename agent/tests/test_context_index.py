@@ -56,6 +56,23 @@ def test_every_provider_gets_the_legend_of_capabilities(agent, monkeypatch, tmp_
     assert "get_weather" in ci.search("tools", "מזג אוויר")
 
 
+def test_the_legend_of_capabilities_is_a_tool_with_mechanisms_automations_and_recent_stages(agent, monkeypatch, tmp_path):
+    """Owner 24.11: the legend as a tool, updated with the development stages, with the mechanisms."""
+    mod, _ = agent
+    bd, ci = _typed(mod, monkeypatch, tmp_path)
+    g = "120363431750792742@g.us"
+    open(mod.GROUPS_FILE, "w", encoding="utf-8").write(json.dumps({g: {"name": "אוטומציה 4M-D", "automations": ["segment_d"]}}))
+    monkeypatch.setattr(ci, "_git_recent", lambda repo, days=7, limit=25: [("24.11", "מקרא יכולות ככלי")] if repo == ci.ROOT else [])
+    ci.build(mod, bd, force=True)
+    assert "capabilities" in bd.BRIDGE_TOOLS
+    heads = bd.tool_capabilities()
+    assert all(h in heads for h in ("מנגנונים", "אוטומציות", "נוסף לאחרונה")), heads
+    assert "get_weather" in bd.tool_capabilities("מזג אוויר")
+    assert "segment_d" in bd.tool_capabilities("אוטומציה 4M-D")
+    assert "draft_mirror_watch" in bd.tool_capabilities("מראה")
+    assert "מקרא יכולות ככלי" in bd.tool_capabilities("מקרא")
+
+
 def test_our_rename_goes_into_groups_json_at_once(agent):
     """Owner 23.11 22:30: WhatsApp renamed at 21:35:18, groups.json (the AI's context) followed only at 21:36:09."""
     mod, _ = agent
@@ -106,4 +123,5 @@ def test_compress_text_falls_back_to_the_original(agent, monkeypatch):
 def test_index_search_is_a_bridge_tool():
     import bridge_direct as bd
     assert "index_search" in bd.BRIDGE_TOOLS
-    assert bd.BRIDGE_TOOLS["index_search"][2]["properties"]["kind"]["enum"] == ["tools", "code", "groups", "personal"]
+    import context_index as ci
+    assert bd.BRIDGE_TOOLS["index_search"][2]["properties"]["kind"]["enum"] == list(ci.KINDS) == ["tools", "code", "groups", "personal", "capabilities"]

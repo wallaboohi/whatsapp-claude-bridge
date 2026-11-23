@@ -24,6 +24,7 @@ KINDS = {
     "code": ("מידע הקוד", "קבצי הגשר והתוספים: נתיב מלא, שם ותיאור — איפה משהו ממומש או נשמר"),
     "groups": ("מידע קבוצות", "כל קבוצה: מטרה, כללים, תקציר, אוטומציות ותיקיות התוסף — מה קורה בקבוצה ומאיפה הנתונים שלה"),
     "personal": ("מידע אישי", "יקיר, אנשים וכינויים, העדפות, מילון, זיכרון ארוך — מי זה ומה יקיר ביקש"),
+    "capabilities": ("מקרא יכולות", "מה הגשר יודע לעשות ובאיזה כלי, המנגנונים, האוטומציות, הפקודות ומה נוסף לאחרונה — לפני 'אין לי גישה'"),
 }
 MAX_AGE = 3600
 
@@ -123,8 +124,86 @@ def caps_lines():
 
 def caps_map_line():
     """The legend inside every provider's map (not only the typed one): OpenCode never opened a file before saying 'no access'."""
-    return ("• מקרא יכולות הגשר (מה יש ובאיזה כלי; המלא: agent/home/index/tools.md, פרק 'מקרא יכולות'): " + CAPS_RULE + "\n"
+    return ("• מקרא יכולות הגשר (מה יש ובאיזה כלי; המלא, עם המנגנונים, האוטומציות, הפקודות ומה נוסף לאחרונה: "
+            "bridge_call capabilities {\"q\": \"<מילים>\"} או agent/home/index/capabilities.md): " + CAPS_RULE + "\n"
             + "\n".join(f"  – {k} ← {v}" for k, v in CAPS))
+
+
+# Owner 24.11: "the legend of capabilities as a TOOL, updated with the development stages; add the mechanisms and more". The kind
+# "capabilities" — written by hand: what a request asks (CAPS) and the bridge's mechanisms (MECHANISMS, each with where it lives);
+# built by itself on every rebuild: the automations of every group, the WhatsApp commands, and what was added to the code in the
+# last 7 days (git) — so a new stage of development shows up without anyone editing the legend.
+MECHANISMS = [
+    ("טיוטה לאישור", "כל הודעה לאדם אחר או לקבוצה אחרת יוצאת כטיוטה לאישור יקיר (send_policy); אוטומציה מוחרגת יוצאת לבד", "whatsapp-bridge/store/send_policy.json · bridge_call draft_message"),
+    ("מראה בקבוצת הלוג", "כל הודעה מוחרגת וכל טיוטה מאושרת שיצאה — הודעה נלווית בקבוצת לוג הגשר (כלל ברזל)", "agent/agent.py draft_mirror_watch · C:/Users/walla/ppe-tracker/segment_d_auto.py mirror_note"),
+    ("נושאים פתוחים", "כל בקשה של יקיר נשמרת עד שיש לה מענה; קומיט רק נרשם עליה", "agent/asks.py · /פתוחים · tools/asks.py done|not"),
+    ("זיכרון ארוך", "כל הודעה וכל תשובה נשמרות בכונן Y, חיפוש לפי מילים, נושא ותאריכים", "bridge_call history_search · Y:/YB-bridge-memory"),
+    ("תקציר סשן", "הגשר מתקצר את השיחה לזיכרון לפני איפוס הסשן אצל הספק", "agent/home/handoff_*.md (handoff_path)"),
+    ("מנגנון ניסוח ההקשר", "תוכני עניינים לפי סוג, נפתחים לפי צורך (כולל המקרא הזה)", "agent/context_index.py · bridge_call index_search · bridge_call capabilities"),
+    ("כיווץ תשובות קודמות", "LLMLingua-2 מכווץ את תשובות הבינה בהקשר (ניסוי, Groq בלבד); מילים של יקיר ונתיבים לא מתכווצים", "tools/compress_server.py (פורט 8797)"),
+    ("בחירת ספק", "מעבר ספק רק בפקודה של יקיר; שם הקבוצה מתעדכן לפי הספק; מכסה יומית נעצרת ב-90%", "/ספק · /מודל · agent/providers.json"),
+    ("לוג תקלות מרכזי", "כל תקלה של כל ספק ושל הגשר, עם תיקון ואימות", "whatsapp-bridge/store/faults.jsonl · tools/fault_log.py"),
+    ("סנכרון בין המחשבים", "כל שעה עגולה: קוד דרך hub, קבצים דרך peer_sync בלי דריסה", "tools/sync_job.py · agent/home/SYNC-LOG.md"),
+    ("שומר המסד", "מסד הסוכן ב-WAL; נעילה ארוכה מתגלה ומדווחת", "agent/agent.py db_lock_watch"),
+    ("פיקוח", "מה נשלח לספק, מה הוא פתח ומה נשכח", "/פיקוח · agent/supervision.log"),
+    ("פרומט קבוע של יקיר", "מי הוא ומה הוא מצפה — לכל בינה", "/פרומט · agent/home/OWNER-PROMPT.md"),
+    ("מאגר זהויות", "איש קשר בטלפון, שם בווצאפ, שם עסק וכינוי של יקיר — בלי מיזוג ובלי דריסה", "tools/people.py who|nick · agent.db people"),
+    ("תמלול והקראה", "הודעה קולית מתומללת לבד; 🛞 מקריא; 🔥 להבה — תוכנה, בלי בינה", "list_transcripts · /🛞"),
+    ("עורך האוטומציות", "כל נוסח, שעה ופרט של אוטומציה — עריכה בתצוגת ווצאפ, בלי בינה", "C:/Users/walla/ppe-tracker/automation_editor.py (http://127.0.0.1:8796)"),
+]
+
+
+def _git_recent(repo, days=7, limit=25):
+    import subprocess
+    try:
+        out = subprocess.run(["git", "-C", repo, "log", f"--since={days}.days", "--date=format:%d.%m", "--format=%ad\x1f%s"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20).stdout
+    except Exception:
+        return []
+    rows = [l.split("\x1f", 1) for l in out.splitlines() if "\x1f" in l]
+    return [(d, s) for d, s in rows if re.search(r"[֐-׿]", s)][:limit]  # the Hebrew subjects (the owner's stages); merges/English skipped
+
+
+def _segment_areas(plugin_dirs):
+    for d in plugin_dirs:
+        f = os.path.join(d, "segment_d_auto.py")
+        try:
+            src = open(f, encoding="utf-8").read()
+        except OSError:
+            continue
+        m = re.search(r"AREA_HE\s*=\s*\((.*?)\)\s*\n\S", src, re.S)
+        if m:
+            return re.findall(r'\("([^"]+)",\s*"([^"]+)"\)', m.group(1))
+    return []
+
+
+def build_capabilities(a, bd):
+    L = _head("capabilities")
+    L += ["## איך משתמשים", f"- {CAPS_RULE}", "- בקשה שאין לה שורה כאן: חפש גם ב-index_search tools; עדיין אין — בנה כלי (save_tool) ודווח ליקיר.", ""]
+    L += ["## יכולות לפי בקשה (מה מבקשים ← באיזה כלי)"] + [f"- {k} ← {v}" for k, v in CAPS] + [""]
+    L += ["## מנגנונים (מה הגשר עושה לבד, ואיפה)"] + [f"- {n} — {w} · {where}" for n, w, where in MECHANISMS] + [""]
+    plug = _plugin_dirs(a)
+    L.append("## אוטומציות (נבנה לבד מקובץ הקבוצות ומהתוספים)")
+    try:
+        for jid, g in a.load_groups().items():
+            if isinstance(g, dict) and g.get("automations") and re.search(r"@g\.us$|^local", str(jid)):
+                L.append(f"- {g.get('name') or jid}: " + ", ".join(g["automations"]))
+    except Exception:
+        pass
+    areas = _segment_areas(plug)
+    if areas:
+        L.append("- מקטע D — התהליכים: " + " · ".join(he for _, he in areas) + " (עריכה: עורך האוטומציות)")
+    L.append("")
+    try:
+        cmds = [l.strip() for l in a.commands_index().splitlines() if l.strip().startswith("*") and "/" in l]
+        L += ["## פקודות ווצאפ (נבנה לבד מ-/תוכן)"] + [f"- {re.sub(r'[*]', '', c)}" for c in cmds] + [""]
+    except Exception:
+        pass
+    recent = [(d, s, "גשר") for d, s in _git_recent(ROOT)] + [(d, s, "מקטע D") for p in plug for d, s in _git_recent(p)]
+    if recent:
+        L += ["## נוסף לאחרונה (7 ימים, מהקוד עצמו — שלבי הפיתוח)"]
+        L += [f"- {d} · {where} · {s[:220]}" for d, s, where in sorted(recent, key=lambda x: (x[0][3:], x[0][:2]), reverse=True)[:30]] + [""]
+    return L
 
 
 def _tool_line(name, desc):
@@ -245,13 +324,14 @@ def build_personal(a, bd):
     return L
 
 
-BUILDERS = {"tools": build_tools, "code": build_code, "groups": build_groups, "personal": build_personal}
+BUILDERS = {"tools": build_tools, "code": build_code, "groups": build_groups, "personal": build_personal, "capabilities": build_capabilities}
 
 
 def _sources(a):
-    out = [FILES_INDEX, os.path.join(HERE, "groups.json")]
+    out = [FILES_INDEX, os.path.join(HERE, "groups.json"), os.path.join(ROOT, ".git", "logs", "HEAD")]  # a new commit = a new stage
     try:
         out.append(a.GROUPS_FILE)
+        out += [os.path.join(d, ".git", "logs", "HEAD") for d in _plugin_dirs(a)]
     except Exception:
         pass
     return [p for p in out if os.path.exists(p)]

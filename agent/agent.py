@@ -4685,7 +4685,8 @@ def group_prompt(chat):
         out = "\n\n".join(x for x in (common, identity, f"כללי בסיס לשיחה הזו ({rules_rel(PRIMARY)}):\n{own}" if own else "") if x)
         return out or None
     g = load_groups().get(chat) or {}
-    parts = ([common] if common else []) + ([identity] if identity else []) + [f"שיחה: {g.get('name', chat)} (מטרה: {g.get('purpose', '')}). זו שיחה נפרדת — לכל שיחה סשן, הוראות ומודל משלה."]
+    # owner 24.11 ("the group-name glitch"): one name — the live WhatsApp name (chat_title), never a groups.json name a minute behind
+    parts = ([common] if common else []) + ([identity] if identity else []) + [f"שיחה: {chat_title(chat)} (מטרה: {g.get('purpose', '')}). זו שיחה נפרדת — לכל שיחה סשן, הוראות ומודל משלה."]
     try:
         parts.append(open(os.path.join(HOME, rules_rel(chat, g)), encoding="utf-8").read().strip())
     except OSError:
@@ -5717,10 +5718,13 @@ def bridge_map_text(name, chat):
     rel = lambda pth: os.path.relpath(pth, ROOT).replace("\\", "/")
     mem = provider_has_memory(name) if name else False
     owner = owner_prompt()
-    if name and typed_context(name):  # owner 23.11 evening (מנגנון ניסוח ההקשר): Groq first — tables of contents by kind, opened on demand
-        import bridge_direct as bd
-        import context_index
+    import bridge_direct as bd
+    import context_index
+    try:  # owner 24.11: the tables (and the legend of capabilities) are kept fresh for every provider, not only the typed trial
         context_index.build(sys.modules[__name__], bd)
+    except Exception as e:
+        log("context index build failed", e)
+    if name and typed_context(name):  # owner 23.11 evening (מנגנון ניסוח ההקשר): Groq first — tables of contents by kind, opened on demand
         return context_index.map_text(owner, rel(handoff_path(chat)), rel(bd.toolbox_dir(name)), rel(memory_file(name, chat)))
     lines = ([f"מי אני (יקיר, הפרומט הקבוע שלו):\n{owner}", ""] if owner else []) + [
              "מפת הגשר (מנגנון ההקשר המתמשך) — כל מה שתצטרך, עם נתיבים; אל תחפש בעצמך ואל תנחש:",
@@ -6169,7 +6173,9 @@ def npm_direct(exe):
     if not exe.lower().endswith((".cmd", ".bat")):
         return [exe]
     try:
-        m = re.search(r'"%dp0%\\([^"]+\.(?:js|mjs|cjs))"', open(exe, encoding="utf-8", errors="replace").read())
+        shim = open(exe, encoding="utf-8", errors="replace").read()
+        m = re.search(r'"%dp0%\\([^"]+\.(?:js|mjs|cjs))"', shim) \
+            or re.search(r'"%dp0%\\(node_modules\\[^".]+)"', shim)  # owner 23.11: Cline's script has no extension (node_modules\cline\bin\cline)
         node = shutil.which("node")
         if m and node:
             js = os.path.join(os.path.dirname(exe), m.group(1))
@@ -6225,7 +6231,7 @@ def _run_cli_core(name, p, prompt, model, append, chat, on_stage, timeout, sess=
     if remote and how.startswith("arg:"):
         raise RuntimeError(f"{name}: a remote CLI takes the prompt on stdin only (no Hebrew through the remote shell)")
     if how.startswith("arg:"):
-        cmd += [how[4:], full[:28000]]  # Windows command line limit
+        cmd += ([how[4:]] if how[4:] else []) + [full[:28000]]  # Windows command line limit; "arg:" alone = a positional prompt (Cline)
     else:
         stdin_text = full
         if how.startswith("stdin:"):
@@ -6238,6 +6244,7 @@ def _run_cli_core(name, p, prompt, model, append, chat, on_stage, timeout, sess=
             k = provider_key({"key_file": f})
             if k:
                 env[var] = k
+    env.update({k: str(v) for k, v in (c.get("env") or {}).items()})  # owner 23.11: Aider needs PYTHONUTF8 (it crashed on Hebrew in cp1255)
     if on_stage:
         on_stage(f"🧠 {AI_HE.get(name) or p.get('short') or name} חושב", "")
     t0 = time.time()
@@ -6371,6 +6378,18 @@ def _run_cli_core(name, p, prompt, model, append, chat, on_stage, timeout, sess=
         text = str(d.get(o[5:]) or "").strip()
         if d.get("error"):
             err += "\n" + json.dumps(d["error"], ensure_ascii=False)
+    elif o.startswith("jsonl:"):  # owner 23.11: one JSON event per line (Cline --json): the field of the last event of that type
+        typ, _, field = o[6:].partition(".")
+        for ln in reversed((r.stdout or "").splitlines()):
+            try:
+                d = json.loads(ln) if ln.lstrip().startswith("{") else {}
+            except ValueError:
+                continue
+            if d.get("type") == "error" and d.get("message"):
+                err += "\n" + str(d["message"])
+            if d.get("type") == typ:
+                text = str(d.get(field) or "").strip()
+                break
     elif out_file:
         try:
             text = open(out_file, encoding="utf-8", errors="replace").read().strip()
@@ -6379,6 +6398,11 @@ def _run_cli_core(name, p, prompt, model, append, chat, on_stage, timeout, sess=
             text = ""
     else:
         text = (r.stdout or "").strip()
+    for rx in ([c["answer_re"]] if isinstance(c.get("answer_re"), str) else (c.get("answer_re") or [])):  # owner 23.11: cut the CLI's banner and token lines (Aider)
+        hit = re.search(rx, text, re.S)
+        if hit:
+            text = hit.group(1).strip()
+            break
     if codex_stream and not text:
         text = next((str((e.get("item") or {}).get("text") or "").strip()
                      for e in reversed(codex_events)
