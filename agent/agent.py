@@ -4653,6 +4653,43 @@ def guest_home(g):
     return g["home"]
 
 
+def guest_context(chat, g):
+    """Owner 24.11 ("Rita's group has no memory, no tools"): a guest group's Claude runs isolated, so each message used to arrive alone.
+    This gives it ONLY this group's own data: its memory file (memory.md in its folder; it may read and write it) and the last messages of
+    this same chat. Never another chat, never the owner's files."""
+    parts = []
+    try:
+        mem = open(os.path.join(guest_home(g), "memory.md"), encoding="utf-8").read().strip()[-3000:]
+        if mem:
+            parts.append("הזיכרון שלך על " + (g.get("speaker") or "המשתמשת") + " (קובץ memory.md בתיקיית העבודה):\n" + mem)
+    except OSError:
+        pass
+    guests = {str(x) for x in g.get("guests") or []}
+    try:
+        with mdb() as db:
+            rows = db.execute("SELECT timestamp, sender, is_from_me, content FROM messages WHERE chat_jid = ? AND coalesce(content, '') != '' "
+                              "ORDER BY timestamp DESC LIMIT 40", (chat,)).fetchall()
+    except Exception:
+        rows = []
+    lines = []
+    for ts, sender, mine, text in reversed(rows):
+        hhmm = str(ts)[11:16]
+        who = (g.get("speaker") or "המשתמשת") if (sender or "").split("@")[0].split(":")[0] in guests else OWNER
+        ex = split_exchange(text) if mine else None
+        if ex:
+            q, a = ex
+            q, a = tidy(q), tidy(clean_answer(a, q))
+            if q and q not in ("?", ".", "??"):
+                lines.append(f"[{hhmm}] {who}: {q[:600]}")
+            if a:
+                lines.append(f"[{hhmm}] הבינה: {a[:900]}")
+        elif "━━━" not in (text or ""):
+            lines.append(f"[{hhmm}] {who}: {tidy(text)[:900]}")
+    if lines:
+        parts.append("ההודעות האחרונות בקבוצה הזו (מהישנה לחדשה):\n" + "\n".join(lines[-14:]))
+    return "\n\n".join(parts)
+
+
 def handoff_path(chat):
     if guest_cfg(chat):
         return os.path.join(guest_home(guest_cfg(chat)), "handoff.md")
@@ -9916,6 +9953,14 @@ def run_command(row):
         head, _, reply_rules = full.rpartition("\n\n")  # owner 20.11 11:30: the fixed instructions, once per AI session
         prompt = full if guest or not head else head
         qctx = quoted_context(chat, mid) if src == "wa" else ""
+        if guest:  # owner 24.11: the guest group's own memory file and its last messages (this chat only)
+            try:
+                gc = guest_context(chat, guest)
+            except Exception as e:
+                gc = ""
+                log("guest_context failed", chat, e)
+            if gc:
+                prompt = gc + "\n\n---\n" + prompt
         if qctx:
             prompt += "\n\n" + qctx
         hints = None if guest else dictionary_hints(body)
