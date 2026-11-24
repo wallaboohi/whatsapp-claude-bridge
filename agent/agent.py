@@ -411,10 +411,44 @@ def rtl(text):
     return "\n".join([lines[0]] + [l if not l.strip() or "\u200f" in l[:3] or l.startswith("```") else "\u200f" + l for l in lines[1:]])
 
 
+_mirror_marks = {}
+
+
+def mirror_mark(recipient, text):
+    """An explicit mirror note (segment_d mirror_note...) tells send() not to post the generic one for the same message."""
+    _mirror_marks[(recipient, (text or "").strip())] = time.time()
+
+
+def _mirror_generic(recipient, text, media):
+    """Owner 24.11 (iron rule of the whole bridge, also for tools that come later): EVERY message the code sends to another person or
+    group leaves a companion in the bridge-log group. send() is the one road, so a new tool cannot forget it. Skipped for the owner's
+    own chats (control / automation / log groups, the owner's phones) and when an explicit mirror (mirror_mark) covers the message."""
+    def run():
+        try:
+            group = CFG.get("log_group")
+            if not group or recipient == group or recipient in load_groups() or recipient == PRIMARY:
+                return
+            time.sleep(8)  # the explicit mirror of an exempt send is posted right after send() returns
+            for k in [k for k, t in _mirror_marks.items() if time.time() - t > 600]:
+                _mirror_marks.pop(k, None)
+            if (recipient, (text or "").strip()) in _mirror_marks:
+                return
+            pol = bridge("/policy") or {}
+            if any(str(o).split("@")[0].split(":")[0] == recipient.split("@")[0] for o in pol.get("owner") or []):
+                return
+            quote = "\n".join(f"> {l}" for l in (text or "").replace("🤖", "", 1).strip().splitlines()[:6] if l.strip())
+            send(group, "🤖 🪞 *מראה · הודעה יצאה מהגשר*\n📍 נשלחה אל: *" + chat_title(recipient) + "*" + (" · 📎 קובץ" if media else "")
+                 + ("\n" + quote if quote else ""))
+        except Exception as e:
+            log("generic mirror failed", e)
+    threading.Thread(target=run, daemon=True, name="mirror-generic").start()
+
+
 def send(recipient, text, media=None, quoted=None, read_aloud_of=None, card_chat=None, want_id=False):
     """Send through the bridge (send policy + pacing apply there). Never retried: a retry could double-send.
     read_aloud_of = the message the owner reacted 🛞 on: the bridge lets that one voice note skip the draft.
     want_id=True returns the real WhatsApp message id from /api/send (used by the status message to edit itself)."""
+    raw_text = text
     text = rtl(owner_texts.apply(text))
     body = {"recipient": recipient, "message": text}
     if media:
@@ -444,6 +478,8 @@ def send(recipient, text, media=None, quoted=None, read_aloud_of=None, card_chat
     with adb() as db:
         db.execute("INSERT INTO sent VALUES (?, ?, ?, ?, ?)", (dt.datetime.now().isoformat(), recipient, text[:500], ok, detail))
     log("send", recipient, ok, detail[:120])
+    if ok and "draft" not in json.dumps(res, ensure_ascii=False).lower() and "טיוטה" not in (detail or ""):
+        _mirror_generic(recipient, raw_text, media)
     if want_id:
         return (res.get("id") or "") if ok else ""  # owner 19.11: the exact message id, never a guess from the echo
     return ok
