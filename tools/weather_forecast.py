@@ -24,7 +24,7 @@ DESIGN = {
               "d_temp": 6, "d_pressure": 0.6, "d_wind": 20, "d_hum": 30},
     "header": "🌤️ *תחזית ארגמן · בקעת הירדן*\n✦━━━━━━━━━━━━━━✦",
     "day_title": "📅 *{day}* · {cond}",
-    "footer": "_מקור: Open-Meteo (נתוני תחזית ישירים, לחץ מותאם לגובה ארגמן)._",
+    "footer": "_מקור: Open-Meteo (נתוני תחזית ישירים)._",
     "sections": [
         {"id": "temp", "on": True, "bar": "br_temp", "title": "🌡️ *טמפרטורה*", "line_today": "{bar} {now}° עכשיו · {min}° עד {max}°", "line": "{bar} {min}° עד {max}°"},
         {"id": "feels", "on": True, "bar": "br_temp", "title": "🥵 *טמפרטורה מורגשת*", "line_today": "{bar} {now}° עכשיו · {min}° עד {max}°", "line": "{bar} {min}° עד {max}°"},
@@ -193,9 +193,7 @@ def notable(data, i, T):
         out.append(("לחץ", f"🧭 *שינוי חד בלחץ האוויר:* {'ירידה' if m['kpa'] < prev['kpa'] else 'עלייה'} של {abs(m['kpa'] - prev['kpa']) * 10:.0f} הקטו-פסקל"))
     if m["vis"] and m["vis"] < T["vis_km"]:
         out.append(("ראות", f"🌫️ *ראות נמוכה:* {m['vis']:.0f} ק\"מ"))
-    if m["hum"] is not None and (m["hum"] <= T["hum_low"] or m["hum"] >= T["hum_high"] or (prev and prev["hum"] is not None and abs(m["hum"] - prev["hum"]) >= T["d_hum"])):
-        out.append(("לחות", f"💧 *לחות {'נמוכה מאוד' if m['hum'] <= T['hum_low'] else 'גבוהה' if m['hum'] >= T['hum_high'] else 'משתנה בחדות'}:* {m['hum']:.0f}%"))
-    return out
+    return out  # humidity is always shown on the temperature line (owner 24.11)
 
 
 def build_smart(data, D):
@@ -210,6 +208,9 @@ def build_smart(data, D):
         t = f"🌡️ {mn:.0f}° עד {mx:.0f}°"
         if i == 0 and data.get("current"):
             t += f" · עכשיו {data['current']['temperature_2m']:.0f}°"
+        hum = d.get("relative_humidity_2m_mean", [None] * (i + 1))[i]
+        if hum is not None:
+            t += f" · 💧 לחות {hum:.0f}%"
         lines = [f"📅 *{name}* · {CODES.get(d['weather_code'][i], '')}", t]
         for tag, ln in notable(data, i, T):
             lines.append(ln)
