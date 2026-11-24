@@ -184,7 +184,7 @@ func registerExtras2API(client *whatsmeow.Client) {
 		return true, nil, sendPacer.wait(client, to, len(describe))
 	}
 
-	// {"jid","question","options":[...],"max":1}
+	// {"jid","question","options":[...],"max":1,"end":<unix seconds, optional>}
 	adminHandler("/api/send_poll", func(ctx context.Context, b map[string]any) (map[string]any, error) {
 		to, err := types.ParseJID(str(b, "jid"))
 		if err != nil {
@@ -207,6 +207,13 @@ func registerExtras2API(client *whatsmeow.Client) {
 			max = int(m)
 		}
 		sp := specialPayload{Question: q, Options: opts, Max: max}
+		if e, ok := b["end"].(float64); ok && e > 0 {
+			// closing time of the vote (unix seconds, must be in the future); WhatsApp closes the poll itself (owner 24.11)
+			if int64(e) <= time.Now().Unix() {
+				return nil, errString("poll end time must be in the future")
+			}
+			sp.End = int64(e)
+		}
 		msg, desc, _ := buildSpecial(client, "poll", sp)
 		ok, res, err := gate(to, desc, "poll", sp)
 		if !ok {
@@ -383,7 +390,13 @@ func buildSpecial(client *whatsmeow.Client, kind string, sp specialPayload) (*wa
 		for _, o := range sp.Options {
 			desc += "\n▫️ " + o
 		}
-		return client.BuildPollCreation(sp.Question, sp.Options, max), desc, nil
+		pm := client.BuildPollCreation(sp.Question, sp.Options, max)
+		if sp.End > 0 && pm.PollCreationMessage != nil {
+			// שעת סיום הצבעה (unix שניות); ווצאפ סוגר את הסקר לבד (יקיר 24.11)
+			pm.PollCreationMessage.EndTime = proto.Int64(sp.End)
+			desc += "\n⏰ ההצבעה נסגרת: " + time.Unix(sp.End, 0).Format("02.01 15:04")
+		}
+		return pm, desc, nil
 	case "contact":
 		if sp.Name == "" || sp.Phone == "" {
 			return nil, "", errString("contact needs name and phone")
