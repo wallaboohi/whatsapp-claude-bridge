@@ -6,6 +6,7 @@ look of 22.11); a saved design is merged over it, so a missing key never breaks 
     uv run --no-project python -X utf8 tools/weather_forecast.py   (prints the message with the saved design)"""
 import copy, json, os, sys, urllib.request
 from datetime import datetime
+NL, RLM = chr(10), chr(0x200F)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "agent"))
 import progress_bars as pb  # noqa: E402
@@ -17,7 +18,10 @@ DAYS_HE = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שב
 # variables: {bar} the bar · {now} {min} {max} {value} {mm} {uv} {hours} {rise} {set} {kpa} {km} · day title: {day} {cond}
 DESIGN = {
     "place": {"name": "ארגמן", "lat": 32.09, "lon": 35.43, "elevation": -200},
-    "days": 3, "width": 7,
+    "days": 3, "width": 7, "mode": "smart",
+    # owner 24.11 23:06: show only what is unusual — an absolute extreme OR a sharp change vs the previous day; nothing for "zero/normal"
+    "smart": {"rain_pct": 30, "uv": 8, "wind": 35, "hot": 38, "cold": 6, "feels_gap": 4, "vis_km": 5, "hum_low": 20, "hum_high": 85,
+              "d_temp": 6, "d_pressure": 0.6, "d_wind": 20, "d_hum": 30},
     "header": "🌤️ *תחזית ארגמן · בקעת הירדן*\n✦━━━━━━━━━━━━━━✦",
     "day_title": "📅 *{day}* · {cond}",
     "footer": "_מקור: Open-Meteo (נתוני תחזית ישירים, לחץ מותאם לגובה ארגמן)._",
@@ -155,9 +159,79 @@ def day_block(data, i, D):
     return "\n".join(out)
 
 
+def _metrics(data, i):
+    d, h = data["daily"], data["hourly"]
+    g = lambda k: (d.get(k) or [None] * (i + 1))[i]
+    date = d["time"][i]
+    return {"max": g("temperature_2m_max"), "min": g("temperature_2m_min"), "fmax": g("apparent_temperature_max"),
+            "rain": g("precipitation_probability_max") or 0, "mm": g("precipitation_sum") or 0, "uv": g("uv_index_max") or 0,
+            "wind": g("wind_speed_10m_max") or 0, "hum": g("relative_humidity_2m_mean"),
+            "kpa": day_avg(h, "surface_pressure", date) / 10, "vis": day_avg(h, "visibility", date) / 1000}
+
+
+def notable(data, i, T):
+    """[(short tag for the summary, line)] — only extremes or sharp changes vs the previous day; nothing when normal."""
+    m, prev = _metrics(data, i), (_metrics(data, i - 1) if i else None)
+    W, out = int(7), []
+    if m["rain"] >= T["rain_pct"] or m["mm"] >= 0.5:
+        mm = f" · {m['mm']:.1f} מ\"מ" if m["mm"] >= 0.5 else ""
+        out.append(("גשם", f"🌧️ *גשם:* {pb.render('sq_blue', m['rain'], W)} {m['rain']:.0f}%{mm}"))
+    if m["uv"] >= T["uv"]:
+        out.append(("קרינה", f"☀️ *קרינה חזקה:* UV {m['uv']:.0f}"))
+    if m["wind"] >= T["wind"] or (prev and m["wind"] - prev["wind"] >= T["d_wind"]):
+        out.append(("רוח", f"💨 *רוח חזקה:* עד {m['wind']:.0f} קמ\"ש"))
+    if m["max"] >= T["hot"]:
+        out.append(("חום", f"🔥 *חם מאוד:* עד {m['max']:.0f}°"))
+    elif m["min"] <= T["cold"]:
+        out.append(("קור", f"🥶 *קר:* עד {m['min']:.0f}°"))
+    elif m["fmax"] is not None and abs(m["fmax"] - m["max"]) >= T["feels_gap"]:
+        out.append(("מורגשת", f"🥵 *מורגש כמו {m['fmax']:.0f}°* (בפועל {m['max']:.0f}°)"))
+    if prev and abs(m["max"] - prev["max"]) >= T["d_temp"]:
+        out.append(("שינוי טמפרטורה", f"{'📈' if m['max'] > prev['max'] else '📉'} *{'התחממות' if m['max'] > prev['max'] else 'התקררות'}:* "
+                    f"{abs(m['max'] - prev['max']):.0f}° {'יותר' if m['max'] > prev['max'] else 'פחות'} מהיום הקודם"))
+    if prev and abs(m["kpa"] - prev["kpa"]) >= T["d_pressure"]:
+        out.append(("לחץ", f"🧭 *שינוי חד בלחץ האוויר:* {'ירידה' if m['kpa'] < prev['kpa'] else 'עלייה'} של {abs(m['kpa'] - prev['kpa']) * 10:.0f} הקטו-פסקל"))
+    if m["vis"] and m["vis"] < T["vis_km"]:
+        out.append(("ראות", f"🌫️ *ראות נמוכה:* {m['vis']:.0f} ק\"מ"))
+    if m["hum"] is not None and (m["hum"] <= T["hum_low"] or m["hum"] >= T["hum_high"] or (prev and prev["hum"] is not None and abs(m["hum"] - prev["hum"]) >= T["d_hum"])):
+        out.append(("לחות", f"💧 *לחות {'נמוכה מאוד' if m['hum'] <= T['hum_low'] else 'גבוהה' if m['hum'] >= T['hum_high'] else 'משתנה בחדות'}:* {m['hum']:.0f}%"))
+    return out
+
+
+def build_smart(data, D):
+    d, T = data["daily"], D["smart"]
+    n = min(int(D.get("days") or 3), len(d["time"]))
+    blocks, tags = [], []
+    for i in range(n):
+        dt = datetime.strptime(d["time"][i], "%Y-%m-%d")
+        dn = f"יום {DAYS_HE[dt.weekday()]}"
+        name = ("היום, " if i == 0 else "") + f"{dn} {dt.day}.{dt.month}"
+        mx, mn = d["temperature_2m_max"][i], d["temperature_2m_min"][i]
+        t = f"🌡️ {mn:.0f}° עד {mx:.0f}°"
+        if i == 0 and data.get("current"):
+            t += f" · עכשיו {data['current']['temperature_2m']:.0f}°"
+        lines = [f"📅 *{name}* · {CODES.get(d['weather_code'][i], '')}", t]
+        for tag, ln in notable(data, i, T):
+            lines.append(ln)
+            tags.append((tag, dn if i else "היום"))
+        blocks.append(NL.join(lines))
+    if tags:
+        by = {}
+        for tag, day in tags:
+            by.setdefault(tag, []).append(day)
+        summary = "⚠️ *שימו לב:* " + " · ".join(f"{k} ({' ו'.join(v)})" for k, v in by.items())
+    else:
+        summary = "🙂 *ימים רגועים, בלי חריגות*"
+    sun = f"🌅 זריחה {d['sunrise'][0][11:16]} · שקיעה {d['sunset'][0][11:16]}"
+    return D["header"] + NL + summary + NL + NL + (NL + NL).join(blocks) + NL + NL + sun + (NL + D["footer"] if D.get("footer") else "")
+
+
 def build(data=None, design_override=None):
     D = design(design_override)
     data = data or fetch(D)
+    if D.get("mode", "smart") == "smart":
+        text = build_smart(data, D)
+        return NL.join((RLM + ln if ln.strip() else ln) for ln in text.split(NL))
     n = min(int(D.get("days") or 3), len(data["daily"]["time"]))
     blocks = [day_block(data, i, D) for i in range(n)]
     text = D["header"] + "\n" + "\n\n".join(blocks) + ("\n\n" + D["footer"] if D.get("footer") else "")
