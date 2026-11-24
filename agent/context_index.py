@@ -160,6 +160,24 @@ MECHANISMS = [
 ]
 
 
+_MOJIBAKE_RE = re.compile(r"[\uFFFD\u2500-\u259F]")  # replacement char / box-drawing = broken encoding, never real Hebrew commit text
+
+
+def _readable_subject(s):
+    """Owner 24.11 (M-003/A-001): git history can hold mojibake subjects; showing them pollutes the legend. Skip unreadable subjects
+    instead of inventing text. Keep the filter narrow so real Hebrew subjects are not dropped."""
+    s = " ".join(str(s or "").split())
+    if not s or not re.search(r"[֐-׿]", s):
+        return ""
+    if _MOJIBAKE_RE.search(s):
+        return ""
+    # Another signal: many C1/Latin-1 control-like chars mixed with Hebrew often means mis-decoded bytes.
+    weird = sum(1 for c in s if "\u00C0" <= c <= "\u00FF" or "\u0100" <= c <= "\u024F")
+    if weird >= 3 and weird * 3 >= max(1, len(s)):
+        return ""
+    return s
+
+
 def _git_recent(repo, days=7, limit=25):
     import subprocess
     try:
@@ -168,7 +186,14 @@ def _git_recent(repo, days=7, limit=25):
     except Exception:
         return []
     rows = [l.split("\x1f", 1) for l in out.splitlines() if "\x1f" in l]
-    return [(d, s) for d, s in rows if re.search(r"[֐-׿]", s)][:limit]  # the Hebrew subjects (the owner's stages); merges/English skipped
+    clean = []
+    for d, s in rows:
+        s = _readable_subject(s)
+        if s:
+            clean.append((d, s))
+        if len(clean) >= limit:
+            break
+    return clean  # Hebrew subjects only; mojibake/merges/English skipped
 
 
 def _segment_areas(plugin_dirs):
@@ -220,6 +245,7 @@ def _tool_line(name, desc):
 
 def build_tools(a, bd):
     L = _head("tools") + caps_lines()
+    L.insert(len(_head("tools")) + 2, "- מקור אמת לרשימת היכולות לפי בקשה: `agent/home/index/capabilities.md`; הרשימה כאן לשם גילוי מהיר (M-002, יקיר 24.11).")
     try:
         mcp_tools = [t for t in bd.MCP.tools() if t["name"] not in bd.BRIDGE_TOOLS]
     except Exception:
@@ -438,6 +464,27 @@ def _sources(a):
     return [p for p in out if os.path.exists(p)]
 
 
+def cleanliness_issues(dir_path=None):
+    """M-004/A-001: scan built index files for mojibake/replacement chars. Returns ['file:line: ...']."""
+    base = dir_path or DIR
+    pat = re.compile(r"[\uFFFD\u2500-\u259F]")
+    issues = []
+    try:
+        names = sorted(f for f in os.listdir(base) if f.endswith(".md"))
+    except OSError:
+        return [f"index dir missing: {base}"]
+    for name in names:
+        p = os.path.join(base, name)
+        try:
+            lines = open(p, encoding="utf-8", errors="replace").read().splitlines()
+        except OSError:
+            continue
+        for i, line in enumerate(lines, 1):
+            if pat.search(line):
+                issues.append(f"{name}:{i}: {line[:160]}")
+    return issues
+
+
 def build(a, bd, force=False):
     """Writes the four files when missing, older than an hour, or older than a source. Returns {kind: path}."""
     os.makedirs(DIR, exist_ok=True)
@@ -454,6 +501,12 @@ def build(a, bd, force=False):
             continue
         with open(p, "w", encoding="utf-8") as f:
             f.write(text)
+    issues = cleanliness_issues()
+    if issues:
+        try:
+            a.log("context index cleanliness issues", len(issues), issues[:5])
+        except Exception:
+            pass
     return {k: path(k) for k in KINDS}
 
 
