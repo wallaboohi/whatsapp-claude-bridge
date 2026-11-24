@@ -176,6 +176,27 @@ def fault_digest_loop():
         fault_digest()
 
 
+def sync_job_loop():
+    """Owner 24.11 12:36: tools/sync_job.py (code via hub + files via peer_sync, nothing overwritten) runs once right after the
+    bridge is up following a restart, and then on every full hour. It was never scheduled before (SYNC-LOG showed only manual runs).
+    Never raises; a run that fails is logged by sync_job itself in SYNC-LOG.md."""
+    def run_once(why):
+        try:
+            r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(ROOT, "tools", "sync_job.py")], cwd=ROOT,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
+            log(f"sync_job ({why}): exit {r.returncode}", (r.stdout or "")[-200:].replace("\n", " | "))
+        except Exception as e:  # noqa: BLE001
+            log("sync_job failed to start:", type(e).__name__, str(e)[:150])
+    wait_bridge(300)
+    time.sleep(60)  # let the start-up settle (the restart note, the first answers)
+    run_once("after restart")
+    while True:
+        now = dt.datetime.now()
+        nxt = now.replace(minute=0, second=0, microsecond=0) + dt.timedelta(hours=1)
+        time.sleep(max(30, (nxt - now).total_seconds()))
+        run_once("hourly")
+
+
 def db_lock_watch(every=20, after=30):
     """Owner 23.11 (the 24-hour recording: learn from getting stuck): agent.db was held for writing ~3.5 minutes (01:05-01:09) by a thread
     of the agent itself — every other thread failed ("database is locked"), the heartbeat stopped. Every `every` s: can a write start
@@ -15793,6 +15814,7 @@ if __name__ == "__main__":
     threading.Thread(target=report_auto_update, daemon=True).start()
     threading.Thread(target=lambda: (wait_bridge(300), report_watchdog_notice()), daemon=True).start()  # owner 18.11 23:58
     threading.Thread(target=fault_digest_loop, daemon=True, name="fault-digest").start()  # owner 22.11: faults to the log group hourly
+    threading.Thread(target=sync_job_loop, daemon=True, name="sync-job").start()  # owner 24.11 12:36: mirror sync after restart + hourly
     threading.Thread(target=db_lock_watch, daemon=True, name="db-lock-watch").start()  # owner 23.11: who holds agent.db
     threading.Thread(target=draft_mirror_watch, daemon=True, name="draft-mirror").start()  # owner 23.11 evening: iron rule, mirrors
     try:
