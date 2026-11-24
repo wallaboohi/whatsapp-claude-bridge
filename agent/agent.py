@@ -197,6 +197,24 @@ def sync_job_loop():
         run_once("hourly")
 
 
+def docs_check_loop():
+    """Owner 24.11: after every restart the tables of contents and the legend are checked against the code that really exists
+    (tools/docs_check.py --fix: rebuilds the machine-built file index, then lists what is still undocumented in DOCS-GAPS.md).
+    Gaps go to the bridge-log group once per restart; nothing is blocked and nothing is edited by hand."""
+    wait_bridge(300)
+    time.sleep(120)
+    try:
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(ROOT, "tools", "docs_check.py"), "--fix"], cwd=ROOT,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
+        out = (r.stdout or "").strip()
+        log("docs_check:", out[-300:])
+        gaps = re.search(r"docs_check: (\d+) gaps", out)
+        if CFG.get("log_group") and gaps and int(gaps.group(1)):
+            send(CFG["log_group"], "🤖 📚 *בדיקת תוכן עניינים ומקרא מול הקוד (אחרי הפעלה מחדש)*\n" + out + "\nהפירוט: agent/home/DOCS-GAPS.md")
+    except Exception as e:  # noqa: BLE001
+        log("docs_check failed:", type(e).__name__, str(e)[:150])
+
+
 def db_lock_watch(every=20, after=30):
     """Owner 23.11 (the 24-hour recording: learn from getting stuck): agent.db was held for writing ~3.5 minutes (01:05-01:09) by a thread
     of the agent itself — every other thread failed ("database is locked"), the heartbeat stopped. Every `every` s: can a write start
@@ -15850,6 +15868,7 @@ if __name__ == "__main__":
     threading.Thread(target=report_auto_update, daemon=True).start()
     threading.Thread(target=lambda: (wait_bridge(300), report_watchdog_notice()), daemon=True).start()  # owner 18.11 23:58
     threading.Thread(target=fault_digest_loop, daemon=True, name="fault-digest").start()  # owner 22.11: faults to the log group hourly
+    threading.Thread(target=docs_check_loop, daemon=True, name="docs-check").start()  # owner 24.11: docs vs code after each restart
     threading.Thread(target=sync_job_loop, daemon=True, name="sync-job").start()  # owner 24.11 12:36: mirror sync after restart + hourly
     threading.Thread(target=db_lock_watch, daemon=True, name="db-lock-watch").start()  # owner 23.11: who holds agent.db
     threading.Thread(target=draft_mirror_watch, daemon=True, name="draft-mirror").start()  # owner 23.11 evening: iron rule, mirrors
