@@ -263,8 +263,19 @@ def build_tools(a, bd):
         sec = {}
     try:
         reg = json.loads(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "toolbox.json"), encoding="utf-8").read())["tools"]
-        L += ["## ארגז הכלים החיצוניים (tools/toolbox.py list|search|check|add; ✅ מותקן, 💡 מוצע — הורדה רק באישור יקיר)"]
-        L += [f"- {'✅' if t['status'] == 'installed' else '💡'} {t['id']} — {t['he']} · {t['why']}" + (f" · {t['use']}" if t.get("use") else "") for t in reg] + [""]
+        L += ["## ארגז הכלים החיצוניים (tools/toolbox.py list|search|check|add)",
+              "- כלל: ✅ מותקן = יכולת קיימת. 💡 מוצע = לא מותקן במחשב; לא מציגים כיכולת קיימת, ומציעים ליקיר להוריד רק באישורו.",
+              ""]
+        installed = [t for t in reg if t.get("status") == "installed"]
+        proposed = [t for t in reg if t.get("status") != "installed"]
+        if installed:
+            L += ["### מותקנים (יכולות קיימות)"]
+            L += [f"- ✅ [מותקן] {t['id']} — {t['he']} · {t['why']}" + (f" · {t['use']}" if t.get("use") else "") for t in installed] + [""]
+        if proposed:
+            L += ["### מוצעים (לא מותקנים — דורשים אישור יקיר לפני התקנה)"]
+            L += [f"- 💡 [מוצע - לא מותקן] {t['id']} — {t['he']} · {t['why']}" + (f" · {t.get('install', '')}" if t.get("install") else "") for t in proposed] + [""]
+        if not reg:
+            L += ["- (הרישום ריק)", ""]
     except Exception:
         pass
     tools = next((v for k, v in sec.items() if k.startswith("כלים")), [])

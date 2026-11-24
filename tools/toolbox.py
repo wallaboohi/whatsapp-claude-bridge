@@ -36,12 +36,20 @@ def present(t):
     return any(Path(x).exists() for x in t.get("paths", []))
 
 
+def status_he(t):
+    return "מותקן" if t["status"] == "installed" else "מוצע - לא מותקן"
+
+
 def line(t):
-    s = f"{'✅' if t['status'] == 'installed' else '💡'} {t['id']} — {t['he']} · {t['why']}"
+    st = status_he(t)
+    icon = "✅" if t["status"] == "installed" else "💡"
+    s = f"{icon} [{st}] {t['id']} — {t['he']} · {t['why']}"
     if t.get("use"):
         s += f" · הפעלה: {t['use']}"
-    if t.get("install") and t["status"] != "installed":
-        s += f" · התקנה (באישור יקיר): {t['install']}"
+    if t["status"] != "installed":
+        s += " · מצב: לא מותקן במחשב; לא מציגים כיכולת קיימת"
+        if t.get("install"):
+            s += f" · התקנה אפשרית רק באישור יקיר: {t['install']}"
     return s
 
 
@@ -59,22 +67,36 @@ def main():
     d = load()
     T = d["tools"]
     if a.cmd == "list":
-        for t in T:
-            if not a.status or t["status"] == a.status:
-                print(line(t))
+        shown = [t for t in T if not a.status or t["status"] == a.status]
+        for t in shown:
+            print(line(t))
+        if not shown:
+            print("לא נמצאו כלים.")
+        else:
+            inst = sum(1 for t in shown if t["status"] == "installed")
+            prop = len(shown) - inst
+            print(f"--- סה\"כ: {len(shown)} (מותקנים: {inst}, מוצעים/לא מותקנים: {prop})")
     elif a.cmd == "search":
         qs = [w.lower() for w in a.args]
+        hits = []
         for t in T:
             blob = " ".join(str(t.get(k, "")) for k in ("id", "he", "why", "kw", "use")).lower()
             if all(q in blob for q in qs):
+                hits.append(t)
                 print(line(t))
+        if not hits:
+            print("לא נמצא כלי תואם בארגז הכלים. אם הכלי חסר — אפשר להציע ליקיר להוסיף/להוריד (רק באישורו).")
+        elif any(t["status"] != "installed" for t in hits):
+            print("הערה: כלי 💡 [מוצע - לא מותקן] אינו יכולת קיימת; אפשר להציע ליקיר התקנה, ורק באישורו.")
     elif a.cmd == "check":
         for t in T:
             r = present(t)
             if r is None:
                 continue
-            flag = "" if r == (t["status"] == "installed") else "  ⚠️ הרישום לא תואם"
-            print(f"{t['id']}: {'מותקן' if r else 'חסר'} (רשום: {t['status']}){flag}")
+            actual = "מותקן בפועל" if r else "חסר בפועל"
+            rec = status_he(t)
+            flag = "" if r == (t["status"] == "installed") else "  ⚠️ הרישום לא תואם את המצב בפועל"
+            print(f"{t['id']}: {actual} (רשום: {rec}){flag}")
     elif a.cmd == "add":
         i, he, why = (a.args + ["", "", ""])[:3]
         if not (i and he and why) or any(t["id"] == i for t in T):
