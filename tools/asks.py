@@ -6,14 +6,40 @@
     uv run -q --no-project python -I -X utf8 tools/asks.py open <id>
     uv run -q --no-project python -I -X utf8 tools/asks.py sync        (close what commits cite)
 """
+import json
 import os
+import socket
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent"))
 import asks  # noqa: E402
 
 
+PEER_PY = "C:/Users/walla/AppData/Local/Python/bin/python.exe"  # not uv: uv fails over ssh (error 448)
+PEER_TOOL = "C:/Users/walla/whatsapp-mcp/tools/asks.py"
+
+
+def _on_laptop():
+    return socket.gethostname().lower() in ("lap-yakir", "4-mine") and not os.environ.get("WA_ASKS_LOCAL")
+
+
+def _forward(argv):
+    """Owner 24.11 22:40 (#561): the live agent.db is on the desktop; the laptop's copy is a stale mirror, so 'done #557' said
+    'not found'. On the laptop the command runs on the desktop (ssh ybhw); the arguments travel as JSON on stdin (Hebrew-safe)."""
+    r = subprocess.run(["ssh", "-o", "ConnectTimeout=15", "ybhw", f'"{PEER_PY}" -I -X utf8 {PEER_TOOL} --stdin'],
+                       input=json.dumps(argv, ensure_ascii=False).encode("utf-8"), capture_output=True, timeout=120)
+    sys.stdout.buffer.write(r.stdout)
+    if r.returncode not in (0, 1):
+        sys.stderr.write("asks: failed to reach the desktop (ssh ybhw): " + r.stderr.decode("utf-8", "replace")[-300:] + "\n")
+    return r.returncode
+
+
 def main(argv):
+    if argv and argv[0] == "--stdin":
+        argv = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+    elif _on_laptop():
+        return _forward(argv)
     if not argv or argv[0] == "list":
         print(asks.report(argv[1] if len(argv) > 1 else None))
         return 0
@@ -29,4 +55,6 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(main(sys.argv[1:]))
