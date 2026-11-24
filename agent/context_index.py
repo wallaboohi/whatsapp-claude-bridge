@@ -114,6 +114,7 @@ CAPS = [
     ("שם קבוצה / פרטי קבוצה", "bridge_call get_group_info · set_group_name (רק בבקשה מפורשת של יקיר)"),
     ("תקלה / לוג", "tools/fault_log.py add|list"),
     ("קובץ PDF — לקרוא / לראות / לחלץ תמונות או טקסט", "tools/pdf_read.py info|text|render|images <pdf> (הרצה: python -X utf8, pymupdf מותקן בנייח; עמוד בלי טקסט = סרוק: render ל-PNG וקריאה בעין). פירוט: AI-KNOWLEDGE.md סעיף 12"),
+    ("ארגז הכלים החיצוניים (ספריות ותוכנות: PDF, OCR, אופיס...) — מה מותקן, מה מוצע, איך מוסיפים", "tools/toolbox.py list|search <מילים>|check|add (הרישום: tools/toolbox.json). כלי מסומן 💡 הוא רק מוצע: אין אומרים 'אין לי יכולת' — מציעים ליקיר להוריד, והורדה רק באישורו. פירוט: AI-KNOWLEDGE.md סעיף 14"),
     ("טפסי החתמת ציוד חתומים / חבילת טפסים לבר נוי / חתימת יקיר על טופס", "tools/forms_bundle.py --list|--add|--rename|--stamp|--build|--sync · tools/sign_form_link.py (קישור לטופס עם כל פרטי העובד). שמות בכל עמוד: ppe-tracker/signed_forms_bundle/names.json. פירוט: AI-KNOWLEDGE.md סעיף 12"),
     ("מחשב אחר: נייח (ybhw) / לפטופ (4-MINE), ssh, מה בכל מחשב", "AI-KNOWLEDGE.md סעיף 13 — פקודות מוכנות, מלכודות של cmd.exe, מה משותף ומה לא"),
     ("ספק בינה חדש", "/הוספת ספק חדש — אשף בשלבים בכל קבוצה, בלי בינה: שם, כתובת, מפתח (נשמר רק ב-secrets), בדיקת מודלים ותשובה אמיתית, ואז /N"),
@@ -233,6 +234,12 @@ def build_tools(a, bd):
         sec = _sections(open(FILES_INDEX, encoding="utf-8").read())
     except OSError:
         sec = {}
+    try:
+        reg = json.loads(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "toolbox.json"), encoding="utf-8").read())["tools"]
+        L += ["## ארגז הכלים החיצוניים (tools/toolbox.py list|search|check|add; ✅ מותקן, 💡 מוצע — הורדה רק באישור יקיר)"]
+        L += [f"- {'✅' if t['status'] == 'installed' else '💡'} {t['id']} — {t['he']} · {t['why']}" + (f" · {t['use']}" if t.get("use") else "") for t in reg] + [""]
+    except Exception:
+        pass
     tools = next((v for k, v in sec.items() if k.startswith("כלים")), [])
     if tools:
         L += ["## סקריפטים של הגשר (run_command: uv run -q --no-project python -I -X utf8 <נתיב> ...)"] + tools
