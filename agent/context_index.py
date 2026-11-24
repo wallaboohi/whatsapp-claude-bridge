@@ -113,6 +113,9 @@ CAPS = [
     ("זיכרון / מה אמרתי / שכחת", "bridge_call history_search · recent_messages"),
     ("שם קבוצה / פרטי קבוצה", "bridge_call get_group_info · set_group_name (רק בבקשה מפורשת של יקיר)"),
     ("תקלה / לוג", "tools/fault_log.py add|list"),
+    ("קובץ PDF — לקרוא / לראות / לחלץ תמונות או טקסט", "tools/pdf_read.py info|text|render|images <pdf> (הרצה: python -X utf8, pymupdf מותקן בנייח; עמוד בלי טקסט = סרוק: render ל-PNG וקריאה בעין). פירוט: AI-KNOWLEDGE.md סעיף 12"),
+    ("טפסי החתמת ציוד חתומים / חבילת טפסים לבר נוי / חתימת יקיר על טופס", "tools/forms_bundle.py --list|--add|--rename|--stamp|--build|--sync · tools/sign_form_link.py (קישור לטופס עם כל פרטי העובד). שמות בכל עמוד: ppe-tracker/signed_forms_bundle/names.json. פירוט: AI-KNOWLEDGE.md סעיף 12"),
+    ("מחשב אחר: נייח (ybhw) / לפטופ (4-MINE), ssh, מה בכל מחשב", "AI-KNOWLEDGE.md סעיף 13 — פקודות מוכנות, מלכודות של cmd.exe, מה משותף ומה לא"),
     ("ספק בינה חדש", "/הוספת ספק חדש — אשף בשלבים בכל קבוצה, בלי בינה: שם, כתובת, מפתח (נשמר רק ב-secrets), בדיקת מודלים ותשובה אמיתית, ואז /N"),
     ("כלי שאין בגשר", "בנה אותו לתוך הגשר: save_tool (ארגז הכלים שלך; shared=true לכולם), כדי שיעבוד גם בלי בינה"),
 ]

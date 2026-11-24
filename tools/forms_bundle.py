@@ -4,10 +4,15 @@
   --seed <pdf>            : פעם אחת — מחלץ את התמונות (JPEG) מ-PDF קודם לתיקייה, לפי סדר העמודים.
   --add <תמונה> --name X  : מוסיף טופס חתום חדש (או מחליף טופס קיים עם אותו --name) בסוף החבילה.
   --build <pdf>           : בונה את ה-PDF (עמוד לכל טופס, ללא שינוי באיכות). קובץ להצמדה בטיוטה: agent/home/draft_files/.
-  --list                  : מציג את החבילה.
+  --list                  : מציג את החבילה ומזהיר על טופס בלי שם (חובה שם לכל טופס; נרשם ב-names.json בתיקייה).
+  --rename NN "שם"        : נותן/מתקן שם לטופס מס' NN (שם הקובץ + names.json). --note "..." מוסיף הערה (למשל "קריאת כתב יד לא ודאית").
+  --stamp NN              : מוסיף את חתימת האחראי הלוגיסטי (יקיר) לטופס דיגיטלי שחסרה בו ("ממתין לחתימה"), על העותק בחבילה בלבד,
+                            עם כיתוב "נוסף בחבילה <תאריך>" (הוראת יקיר 24.11.2026). תבנית החתימה: _sig_template.png (נחתכת מטופס חתום).
+  --make-sig NN           : חותך את תבנית החתימה מטופס דיגיטלי חתום מס' NN (פעם אחת).
 JPEG בלבד (בלי ספריות חיצוניות). הסדר: לפי המספר בשם הקובץ.
 """
 import argparse
+import json
 import re
 import shutil
 import struct
@@ -51,6 +56,94 @@ def items():
     return sorted(DIR.glob("*.jpg"))
 
 
+NAMES = DIR / "names.json"
+
+
+def load_names():
+    return json.loads(NAMES.read_text(encoding="utf-8")) if NAMES.exists() else {}
+
+
+def save_names(d):
+    NAMES.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def find(nn):
+    for p in items():
+        if p.stem.split("_")[0] == f"{int(nn):02d}":
+            return p
+    raise SystemExit(f"אין טופס {nn}")
+
+
+def rename(nn, name, note=None):
+    p = find(nn)
+    safe = re.sub(r"[^\w֐-׿-]+", "_", name).strip("_")
+    dst = p.with_name(f"{p.stem.split('_')[0]}_{safe}.jpg")
+    if dst != p:
+        p.rename(dst)
+    d = load_names()
+    d[f"{int(nn):02d}"] = {"name": name, "note": note or d.get(f"{int(nn):02d}", {}).get("note", "")}
+    save_names(d)
+    print("שם נרשם:", dst.name)
+
+
+def _fz():
+    try:
+        import pymupdf as fz
+    except ImportError:
+        import fitz as fz
+    return fz
+
+
+SIG = DIR / "_sig_template.png"
+# מיקום תיבת "חתימת האחראי הלוגיסטי" בטופס הדיגיטלי, כשבר ממדי העמוד (רוחב/גובה), נמדד על הטפסים החתומים
+SIG_BOX = (0.19, 0.640, 0.35, 0.690)      # הקווים עצמם
+CAP_BOX = (0.15, 0.688, 0.47, 0.705)      # שורת הכיתוב מתחתיה
+
+
+def make_sig(nn):
+    fz = _fz()
+    pm = fz.Pixmap(str(find(nn)))
+    w, h = pm.width, pm.height
+    r = fz.IRect(int(SIG_BOX[0] * w), int(SIG_BOX[1] * h), int(SIG_BOX[2] * w), int(SIG_BOX[3] * h))
+    pm2 = fz.Pixmap(pm.colorspace, r, pm.alpha)
+    pm2.copy(pm, r)
+    pm2.save(str(SIG))
+    print("תבנית חתימה נשמרה:", SIG, pm2.width, "x", pm2.height)
+
+
+def visual_rtl(text):
+    """pymupdf לא מבצע bidi: הופך סדר מילים ואותיות עבריות, משאיר מספרים/לטינית כמות שהם."""
+    out = []
+    for w in text.split(" "):
+        out.append(w[::-1] if re.search(r"[֐-׿]", w) else w)
+    return " ".join(reversed(out))
+
+
+def stamp(nn):
+    import datetime
+    fz = _fz()
+    p = find(nn)
+    bak = DIR / "_orig"
+    bak.mkdir(exist_ok=True)
+    if not (bak / p.name).exists():
+        shutil.copyfile(p, bak / p.name)   # המקור נשמר פעם אחת, לפני החתימה
+    pm = fz.Pixmap(str(bak / p.name))
+    w, h = pm.width, pm.height
+    doc = fz.open()
+    page = doc.new_page(width=w, height=h)
+    page.insert_image(page.rect, filename=str(bak / p.name))
+    box = fz.Rect(SIG_BOX[0] * w, SIG_BOX[1] * h, SIG_BOX[2] * w, SIG_BOX[3] * h)
+    page.insert_image(box, filename=str(SIG))
+    cap = fz.Rect(CAP_BOX[0] * w, CAP_BOX[1] * h, CAP_BOX[2] * w, CAP_BOX[3] * h)
+    page.draw_rect(cap, color=None, fill=(1, 1, 1))
+    txt = visual_rtl(f"יקיר בוחבוט · {datetime.date.today():%d/%m/%Y} · נוסף בחבילה")
+    page.insert_font(fontname="heb", fontfile="C:/Windows/Fonts/arial.ttf")
+    page.insert_textbox(cap, txt, fontname="heb", fontsize=h * 0.0085, color=(0.35, 0.4, 0.5), align=1)
+    out = page.get_pixmap(matrix=fz.Matrix(1, 1))
+    out.save(str(p), jpg_quality=95)
+    print("נוספה חתימת האחראי הלוגיסטי:", p.name)
+
+
 def add(img: Path, name: str) -> None:
     DIR.mkdir(exist_ok=True)
     safe = re.sub(r"[^\w\u0590-\u05ff-]+", "_", name)
@@ -60,6 +153,9 @@ def add(img: Path, name: str) -> None:
     else:
         nxt = max([int(p.stem.split("_")[0]) for p in items()] + [0]) + 1
         dst = DIR / f"{nxt:02d}_{safe}.jpg"
+        d = load_names()
+        d[f"{nxt:02d}"] = {"name": name, "note": ""}
+        save_names(d)
     if img.suffix.lower() not in (".jpg", ".jpeg"):
         raise SystemExit("רק JPEG")
     shutil.copyfile(img, dst)
@@ -82,6 +178,9 @@ def jpeg_size(data: bytes):
 
 def build(out: Path) -> None:
     files = items()
+    nameless = [f.name for f in files if f.stem.endswith("_seed")]
+    if nameless:
+        print("אזהרה: טפסים בלי שם:", len(nameless), "- לתת שם עם --rename לפני שליחה")
     objs = []  # bytes per object, 1-based
 
     def new(b):
@@ -115,6 +214,18 @@ def build(out: Path) -> None:
     print("נבנה:", out, len(files), "עמודים,", round(len(out_b) / 1e6, 2), "MB")
 
 
+def sync_peer():
+    """מראה את תיקיית החבילה ללפטופ (ssh 4-MINE), כדי שבשני המחשבים יהיה אותו מידע (יקיר 24.11.2026). נכשל = אזהרה, לא עוצר."""
+    import subprocess
+    d = "C:/Users/walla/ppe-tracker/signed_forms_bundle"
+    try:
+        subprocess.run(["ssh", "-o", "ConnectTimeout=10", "4-MINE", f'cmd /c if not exist "{d}" mkdir "{d}"'], capture_output=True, timeout=40)
+        r = subprocess.run(["scp", "-q", "-r", str(DIR) + "/.", f"4-MINE:{d}/"], capture_output=True, text=True, timeout=300)
+        print("סנכרון ללפטופ:", "הצליח" if r.returncode == 0 else "נכשל: " + r.stderr.strip()[:200])
+    except Exception as e:
+        print("סנכרון ללפטופ נכשל:", e)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed")
@@ -122,6 +233,11 @@ def main():
     ap.add_argument("--name")
     ap.add_argument("--build")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--sync", action="store_true", help="מראה את החבילה ללפטופ")
+    ap.add_argument("--rename", nargs=2, metavar=("NN", "שם"))
+    ap.add_argument("--note")
+    ap.add_argument("--stamp", metavar="NN")
+    ap.add_argument("--make-sig", metavar="NN")
     a = ap.parse_args()
     if a.seed:
         seed(Path(a.seed))
@@ -129,9 +245,18 @@ def main():
         add(Path(a.add), a.name or Path(a.add).stem)
     if a.build:
         build(Path(a.build))
+    if a.rename:
+        rename(a.rename[0], a.rename[1], a.note)
+    if a.make_sig:
+        make_sig(a.make_sig)
+    if a.stamp:
+        stamp(a.stamp)
+    if a.sync or a.rename or a.stamp or a.add or a.make_sig:
+        sync_peer()
     if a.list:
         for p in items():
-            print(p.name)
+            nm = p.stem.split("_", 1)[1] if "_" in p.stem else ""
+            print(p.name, "  <-- אין שם! --rename" if nm == "seed" else "")
 
 
 if __name__ == "__main__":
