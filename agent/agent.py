@@ -4653,6 +4653,25 @@ def guest_home(g):
     return g["home"]
 
 
+def guest_who(chat, g, mid):
+    """Owner 24.11 22:13 ("the bridge must always know who is talking, me or Rita"): who wrote ONE message of a guest group, from the stored message
+    itself — the owner's own message (is_from_me) = the owner; a sender in groups.json "guests" = the guest; anyone else = unidentified (never
+    assumed to be either). The prompt used to call every message of a guest group by the guest's name, the owner's too."""
+    try:
+        with mdb() as db:
+            r = db.execute("SELECT sender, is_from_me FROM messages WHERE id = ? AND chat_jid = ?", (mid, chat)).fetchone()
+    except Exception:
+        r = None
+    if not r:
+        return "לא זוהה"
+    sender, mine = r
+    if mine:
+        return OWNER
+    if (sender or "").split("@")[0].split(":")[0] in {str(x) for x in g.get("guests") or []}:
+        return g.get("speaker") or "המשתמשת"
+    return "משתתף לא מזוהה"
+
+
 def guest_context(chat, g):
     """Owner 24.11 ("Rita's group has no memory, no tools"): a guest group's Claude runs isolated, so each message used to arrive alone.
     This gives it ONLY this group's own data: its memory file (memory.md in its folder; it may read and write it) and the last messages of
@@ -4674,7 +4693,8 @@ def guest_context(chat, g):
     lines = []
     for ts, sender, mine, text in reversed(rows):
         hhmm = str(ts)[11:16]
-        who = (g.get("speaker") or "המשתמשת") if (sender or "").split("@")[0].split(":")[0] in guests else OWNER
+        s0 = (sender or "").split("@")[0].split(":")[0]
+        who = OWNER if mine else (g.get("speaker") or "המשתמשת") if s0 in guests else "משתתף לא מזוהה"
         ex = split_exchange(text) if mine else None
         if ex:
             q, a = ex
@@ -9949,7 +9969,8 @@ def run_command(row):
             fixed = dictionary_autofix(chat, mid, text)  # owner 17.11: fix the message itself, then answer by the fixed text
             if fixed:
                 body = fixed.lstrip("!").strip()
-        full = T["prompt"].format(owner=(guest or {}).get("speaker") or OWNER, when=when, text=body, where=where, dest=dest)
+        who_now = guest_who(chat, guest, mid) if guest else OWNER
+        full = T["prompt"].format(owner=who_now, when=when, text=body, where=where, dest=dest)
         head, _, reply_rules = full.rpartition("\n\n")  # owner 20.11 11:30: the fixed instructions, once per AI session
         prompt = full if guest or not head else head
         qctx = quoted_context(chat, mid) if src == "wa" else ""

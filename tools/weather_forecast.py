@@ -22,8 +22,8 @@ DESIGN = {
     "day_title": "📅 *{day}* · {cond}",
     "footer": "_מקור: Open-Meteo (נתוני תחזית ישירים, לחץ מותאם לגובה ארגמן)._",
     "sections": [
-        {"id": "temp", "on": True, "bar": "br_temp", "title": "🌡️ *טמפרטורה*", "line_today": "{bar} {now}° עכשיו · {min}°–{max}°", "line": "{bar} {min}°–{max}°"},
-        {"id": "feels", "on": True, "bar": "br_temp", "title": "🥵 *טמפרטורה מורגשת*", "line_today": "{bar} {now}° עכשיו · {min}°–{max}°", "line": "{bar} {min}°–{max}°"},
+        {"id": "temp", "on": True, "bar": "br_temp", "title": "🌡️ *טמפרטורה*", "line_today": "{bar} {now}° עכשיו · {min}° עד {max}°", "line": "{bar} {min}° עד {max}°"},
+        {"id": "feels", "on": True, "bar": "br_temp", "title": "🥵 *טמפרטורה מורגשת*", "line_today": "{bar} {now}° עכשיו · {min}° עד {max}°", "line": "{bar} {min}° עד {max}°"},
         {"id": "cloud", "on": True, "bar": "br_shade", "title": "☁️ *כיסוי עננים*", "line": "{bar} {value}%"},
         {"id": "rain", "on": True, "bar": "sq_blue", "title": "🌧️ *סיכוי לגשם*", "line": "{bar} {value}%"},
         {"id": "mm", "on": True, "bar": "sq_blue", "title": "💦 *כמות משקעים*", "line": "{bar} {mm} מ\"מ"},
@@ -160,7 +160,11 @@ def build(data=None, design_override=None):
     data = data or fetch(D)
     n = min(int(D.get("days") or 3), len(data["daily"]["time"]))
     blocks = [day_block(data, i, D) for i in range(n)]
-    return D["header"] + "\n" + "\n\n".join(blocks) + ("\n\n" + D["footer"] if D.get("footer") else "")
+    text = D["header"] + "\n" + "\n\n".join(blocks) + ("\n\n" + D["footer"] if D.get("footer") else "")
+    # owner 24.11: every line starts with RLM so the whole message is one right-to-left paragraph (a line whose first strong
+    # letter was Latin, like "UV 4" / "kPa", rendered left-aligned with the bar reversed); ranges use a Hebrew word, not a dash
+    # (a dash between numbers flips them in RTL: "19°–27°" showed as 27–19)
+    return "\n".join(("‏" + ln if ln.strip() else ln) for ln in text.split("\n"))
 
 
 if __name__ == "__main__":
