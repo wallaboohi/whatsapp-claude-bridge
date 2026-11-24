@@ -8582,6 +8582,7 @@ class StatusMsg:
 
     def set_stage(self, st, detail=""):
         note_progress(self.chat)
+        st = self._dynamic_icon(st)
         text = f"{st} · {detail}" if detail else st
         self.stage = text
         self.refresh_ai()
@@ -8589,6 +8590,30 @@ class StatusMsg:
         if not self.steps or self.steps[-1]["text"] != text:
             self.steps.append({"at": dt.datetime.now().isoformat(timespec="seconds"), "ts": time.time(), "text": text})
             self._save(False)
+
+    def _dynamic_icon(self, st):
+        """Owner 24.11: the stage's leading icon is picked from the icon legend by the stage's Hebrew description
+        (state_he.icon_for -> emoji_icons.by_description), not repeated; never the same icon twice in a row. Any failure keeps
+        the original icon. Off: config status_dynamic_icons=false."""
+        try:
+            if not CFG.get("status_dynamic_icons", True):
+                return st
+            import state_he
+            head = stage_icon(st)
+            if head in ("✅", "❌", "⚠️", "🚫", "⏳", "📤", "🛑", "🔴", "🟢"):  # meaning icons (done / failed / warning / sent) stay
+                return st
+            rest = st[len(head):].strip() if head else (st or "").strip()
+            if not rest:
+                return st
+            used = set(getattr(self, "_used_icons", ())[-4:])
+            new = state_he.icon_for(rest, used=used)
+            if not new:
+                return st
+            self._used_icons = (list(getattr(self, "_used_icons", [])) + [new])[-8:]
+            return f"{new} {rest}"
+        except Exception as e:
+            log("dynamic icon failed", e)
+            return st
 
     def refresh_ai(self):
         """Keep the route row aligned with the provider that actually handled the current run."""

@@ -114,6 +114,7 @@ CAPS = [
     ("שם קבוצה / פרטי קבוצה", "bridge_call get_group_info · set_group_name (רק בבקשה מפורשת של יקיר)"),
     ("תקלה / לוג", "tools/fault_log.py add|list"),
     ("קובץ PDF — לקרוא / לראות / לחלץ תמונות או טקסט", "tools/pdf_read.py info|text|render|images <pdf> (הרצה: python -X utf8, pymupdf מותקן בנייח; עמוד בלי טקסט = סרוק: render ל-PNG וקריאה בעין). פירוט: AI-KNOWLEDGE.md סעיף 12"),
+    ("הקשרי אייקונים — איזה אייקון מתאים להקשר, הקשרים של אייקון, הוספת הקשר (אותו מנגנון של הודעת המצב)", "tools/emoji_contexts.py for <תיאור>|show <אייקון>|word <מילה>|add <אייקון> <מילים>|stats; המקור agent/emoji_legend.json + emoji_contexts_extra.json"),
     ("ארגז הכלים החיצוניים (ספריות ותוכנות: PDF, OCR, אופיס...) — מה מותקן, מה מוצע, איך מוסיפים", "tools/toolbox.py list|search <מילים>|check|add (הרישום: tools/toolbox.json). כלי מסומן 💡 הוא רק מוצע: אין אומרים 'אין לי יכולת' — מציעים ליקיר להוריד, והורדה רק באישורו. פירוט: AI-KNOWLEDGE.md סעיף 14"),
     ("טפסי החתמת ציוד חתומים / חבילת טפסים לבר נוי / חתימת יקיר על טופס", "tools/forms_bundle.py --list|--add|--rename|--stamp|--build|--sync · tools/sign_form_link.py (קישור לטופס עם כל פרטי העובד). שמות בכל עמוד: ppe-tracker/signed_forms_bundle/names.json. פירוט: AI-KNOWLEDGE.md סעיף 12"),
     ("מחשב אחר: נייח (ybhw) / לפטופ (4-MINE), ssh, מה בכל מחשב", "AI-KNOWLEDGE.md סעיף 13 — פקודות מוכנות, מלכודות של cmd.exe, מה משותף ומה לא"),

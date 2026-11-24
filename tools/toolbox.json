@@ -1,25 +1,222 @@
 {
  "_about": "ארגז הכלים של הגשר (יקיר 24.11.2026): רישום אחד לכל כלי חיצוני (ספרייה / תוכנה) שהגשר והבינות מסתמכים עליו. כלי חדש = tools/toolbox.py add, ואחריו tools/toolbox.py check. הורדה של כלי proposed רק באישור יקיר.",
  "tools": [
-  {"id":"pymupdf","he":"קריאת PDF ותמונות עמודים","kind":"py","probe":"pymupdf","status":"installed","use":"tools/pdf_read.py info|text|render|images","why":"לראות כמה טקסט בכל עמוד, להפוך עמוד לתמונה, לחלץ תמונות מוטמעות","kw":"pdf קריאה עמוד תמונה render סרוק"},
-  {"id":"pypdf","he":"מיזוג, פיצול וסיבוב PDF","kind":"py","probe":"pypdf","status":"installed","use":"python: from pypdf import PdfReader, PdfWriter","why":"לחבר טפסים לחבילה אחת, לחתוך עמודים, לסובב, להצפין","kw":"pdf מיזוג פיצול חיבור חבילה סיבוב"},
-  {"id":"pdfplumber","he":"חילוץ טבלאות וטקסט עם מיקום מ-PDF","kind":"py","probe":"pdfplumber","status":"installed","use":"python: import pdfplumber","why":"הוצאת טבלאות מדוחות PDF לשורות ועמודות","kw":"pdf טבלה טבלאות חילוץ דוח"},
-  {"id":"pikepdf","he":"תיקון ושינוי מבנה PDF","kind":"py","probe":"pikepdf","status":"installed","use":"python: import pikepdf (תלות של ocrmypdf)","why":"תיקון PDF פגום, הסרת סיסמה, דחיסה","kw":"pdf תיקון דחיסה פגום"},
-  {"id":"ocrmypdf","he":"הפיכת PDF סרוק לחיפושי (OCR בעברית)","kind":"py","probe":"ocrmypdf","status":"installed","use":"python -m ocrmypdf -l heb+eng --force-ocr in.pdf out.pdf (PATH חייב לכלול C:/Program Files/Tesseract-OCR)","why":"טפסים סרוקים נעשים בני חיפוש והעתקה. נבדק 24.11: עובד בלי Ghostscript; איכות העברית נמוכה על כתב יד וחותמות","kw":"ocr סרוק עברית חיפוש טופס"},
-  {"id":"tesseract","he":"מנוע OCR (עברית + אנגלית)","kind":"exe","probe":"tesseract","paths":["C:/Program Files/Tesseract-OCR/tesseract.exe"],"status":"installed","use":"tesseract <תמונה> out -l heb+eng; נתוני שפה גם ב-C:/Users/walla/tools/tessdata","why":"קריאת טקסט מתמונה. נתוני עברית ו-osd הועתקו לתוכנה בנייח ב-24.11","kw":"ocr תמונה עברית טקסט"},
-  {"id":"poppler","he":"כלי PDF בשורת פקודה (pdftotext, pdftoppm, pdfimages)","kind":"exe","probe":"pdftotext","paths":["C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-26.09.0/Library/bin/pdftotext.exe"],"status":"installed","use":"pdftotext -layout in.pdf out.txt ; pdftoppm -r 150 -png in.pdf pre","why":"טקסט עם שמירת פריסה והמרה מהירה של עמודים לתמונות","kw":"pdf טקסט המרה תמונה"},
-  {"id":"pillow","he":"עיבוד תמונות","kind":"py","probe":"PIL","status":"installed","use":"python: from PIL import Image","why":"שינוי גודל, חיתוך, הדבקת חתימה, המרת פורמטים","kw":"תמונה חתימה חיתוך גודל"},
-  {"id":"ghostscript","he":"דחיסת PDF והמרות","kind":"exe","probe":"gswin64c","status":"proposed","install":"התקנה ידנית מ-ghostscript.com (winget לא מצא)","why":"להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו","kw":"pdf דחיסה גודל"},
-  {"id":"hebrew-font","he":"גופן עברית Noto Sans Hebrew","kind":"data","status":"proposed","install":"הורדה מ-fonts.google.com/noto","why":"ocrmypdf מזהיר שבלעדיו שכבת הטקסט העברית נסתרת (נשארת חיפושית)","kw":"גופן עברית ocr"},
-  {"id":"tessdata-best-heb","he":"מודל עברית מדויק יותר ל-Tesseract","kind":"data","status":"proposed","install":"heb.traineddata מ-github.com/tesseract-ocr/tessdata_best","why":"האיכות הנוכחית על טפסי החתמה נמוכה; המודל הכבד קורא דפוס טוב יותר","kw":"ocr עברית דיוק"},
-  {"id":"office-libs","he":"קריאה וכתיבה של וורד, אקסל ופאוורפוינט","kind":"py","probe":"openpyxl","status":"proposed","install":"pip install --user python-docx openpyxl python-pptx","why":"דוחות ואקסלים בלי לפתוח תוכנה; הקובץ המשלים של מקטע D","kw":"וורד אקסל מצגת דוח"},
-  {"id":"libreoffice","he":"המרת וורד/אקסל/מצגת ל-PDF בלי ממשק","kind":"exe","probe":"soffice","status":"proposed","install":"winget install TheDocumentFoundation.LibreOffice","use":"soffice --headless --convert-to pdf","why":"כל מסמך משרדי הופך ל-PDF אחד לשליחה","kw":"המרה pdf וורד אקסל"},
-  {"id":"pandoc","he":"המרת מסמכי טקסט בין פורמטים","kind":"exe","probe":"pandoc","status":"proposed","install":"winget install JohnMacFarlane.Pandoc","why":"Markdown / HTML / וורד","kw":"המרה מסמך"},
-  {"id":"rapidfuzz","he":"השוואת שמות מטושטשת","kind":"py","probe":"rapidfuzz","status":"proposed","install":"pip install --user rapidfuzz","why":"הצעת התאמה בין שם מתומלל/מכתב יד לאיש קשר, תמיד באישור יקיר ולא ניחוש","kw":"שם התאמה איש קשר"},
-  {"id":"playwright","he":"דפדפן אוטומטי וצילום מסך של אתרים","kind":"py","probe":"playwright","status":"proposed","install":"pip install --user playwright ; playwright install chromium","why":"אתרים שדורשים דפדפן אמיתי, בדיקת טופס החתימה באתר","kw":"דפדפן אתר צילום"},
-  {"id":"pyzbar","he":"קריאת ברקוד ו-QR","kind":"py","probe":"pyzbar","status":"proposed","install":"pip install --user pyzbar","why":"ברקודים בתעודות משלוח ובתמונות","kw":"ברקוד qr משלוח"},
-  {"id":"exiftool","he":"נתוני צילום (זמן, מיקום) מתמונה","kind":"exe","probe":"exiftool","status":"proposed","install":"winget install OliverBetz.ExifTool","why":"מתי ואיפה צולמה תמונה שנשלחה","kw":"תמונה מיקום זמן"},
-  {"id":"7zip","he":"ארכיונים (zip/7z/rar)","kind":"exe","probe":"7z","paths":["C:/Program Files/7-Zip/7z.exe"],"status":"proposed","install":"winget install 7zip.7zip","why":"פתיחת קבצים דחוסים שמגיעים בווצאפ","kw":"zip rar ארכיון"},
-  {"id":"ripgrep","he":"חיפוש מהיר בקבצים ויומנים","kind":"exe","probe":"rg","status":"proposed","install":"winget install BurntSushi.ripgrep.MSVC","why":"חיפוש בקוד וביומנים גדולים (כלל קריאה חסכונית)","kw":"חיפוש grep"}
+  {
+   "id": "pymupdf",
+   "he": "קריאת PDF ותמונות עמודים",
+   "kind": "py",
+   "probe": "pymupdf",
+   "status": "installed",
+   "use": "tools/pdf_read.py info|text|render|images",
+   "why": "לראות כמה טקסט בכל עמוד, להפוך עמוד לתמונה, לחלץ תמונות מוטמעות",
+   "kw": "pdf קריאה עמוד תמונה render סרוק"
+  },
+  {
+   "id": "pypdf",
+   "he": "מיזוג, פיצול וסיבוב PDF",
+   "kind": "py",
+   "probe": "pypdf",
+   "status": "installed",
+   "use": "python: from pypdf import PdfReader, PdfWriter",
+   "why": "לחבר טפסים לחבילה אחת, לחתוך עמודים, לסובב, להצפין",
+   "kw": "pdf מיזוג פיצול חיבור חבילה סיבוב"
+  },
+  {
+   "id": "pdfplumber",
+   "he": "חילוץ טבלאות וטקסט עם מיקום מ-PDF",
+   "kind": "py",
+   "probe": "pdfplumber",
+   "status": "installed",
+   "use": "python: import pdfplumber",
+   "why": "הוצאת טבלאות מדוחות PDF לשורות ועמודות",
+   "kw": "pdf טבלה טבלאות חילוץ דוח"
+  },
+  {
+   "id": "pikepdf",
+   "he": "תיקון ושינוי מבנה PDF",
+   "kind": "py",
+   "probe": "pikepdf",
+   "status": "installed",
+   "use": "python: import pikepdf (תלות של ocrmypdf)",
+   "why": "תיקון PDF פגום, הסרת סיסמה, דחיסה",
+   "kw": "pdf תיקון דחיסה פגום"
+  },
+  {
+   "id": "ocrmypdf",
+   "he": "הפיכת PDF סרוק לחיפושי (OCR בעברית)",
+   "kind": "py",
+   "probe": "ocrmypdf",
+   "status": "installed",
+   "use": "python -m ocrmypdf -l heb+eng --force-ocr in.pdf out.pdf (PATH חייב לכלול C:/Program Files/Tesseract-OCR)",
+   "why": "טפסים סרוקים נעשים בני חיפוש והעתקה. נבדק 24.11: עובד בלי Ghostscript; איכות העברית נמוכה על כתב יד וחותמות",
+   "kw": "ocr סרוק עברית חיפוש טופס"
+  },
+  {
+   "id": "tesseract",
+   "he": "מנוע OCR (עברית + אנגלית)",
+   "kind": "exe",
+   "probe": "tesseract",
+   "paths": [
+    "C:/Program Files/Tesseract-OCR/tesseract.exe"
+   ],
+   "status": "installed",
+   "use": "tesseract <תמונה> out -l heb+eng; נתוני שפה גם ב-C:/Users/walla/tools/tessdata",
+   "why": "קריאת טקסט מתמונה. נתוני עברית ו-osd הועתקו לתוכנה בנייח ב-24.11",
+   "kw": "ocr תמונה עברית טקסט"
+  },
+  {
+   "id": "poppler",
+   "he": "כלי PDF בשורת פקודה (pdftotext, pdftoppm, pdfimages)",
+   "kind": "exe",
+   "probe": "pdftotext",
+   "paths": [
+    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-26.09.0/Library/bin/pdftotext.exe"
+   ],
+   "status": "installed",
+   "use": "pdftotext -layout in.pdf out.txt ; pdftoppm -r 150 -png in.pdf pre",
+   "why": "טקסט עם שמירת פריסה והמרה מהירה של עמודים לתמונות",
+   "kw": "pdf טקסט המרה תמונה"
+  },
+  {
+   "id": "pillow",
+   "he": "עיבוד תמונות",
+   "kind": "py",
+   "probe": "PIL",
+   "status": "installed",
+   "use": "python: from PIL import Image",
+   "why": "שינוי גודל, חיתוך, הדבקת חתימה, המרת פורמטים",
+   "kw": "תמונה חתימה חיתוך גודל"
+  },
+  {
+   "id": "ghostscript",
+   "he": "דחיסת PDF והמרות",
+   "kind": "exe",
+   "probe": "gswin64c",
+   "status": "proposed",
+   "install": "התקנה ידנית מ-ghostscript.com (winget לא מצא)",
+   "why": "להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו",
+   "kw": "pdf דחיסה גודל"
+  },
+  {
+   "id": "hebrew-font",
+   "he": "גופן עברית Noto Sans Hebrew",
+   "kind": "data",
+   "status": "proposed",
+   "install": "הורדה מ-fonts.google.com/noto",
+   "why": "ocrmypdf מזהיר שבלעדיו שכבת הטקסט העברית נסתרת (נשארת חיפושית)",
+   "kw": "גופן עברית ocr"
+  },
+  {
+   "id": "tessdata-best-heb",
+   "he": "מודל עברית מדויק יותר ל-Tesseract",
+   "kind": "data",
+   "status": "proposed",
+   "install": "heb.traineddata מ-github.com/tesseract-ocr/tessdata_best",
+   "why": "האיכות הנוכחית על טפסי החתמה נמוכה; המודל הכבד קורא דפוס טוב יותר",
+   "kw": "ocr עברית דיוק"
+  },
+  {
+   "id": "office-libs",
+   "he": "קריאה וכתיבה של וורד, אקסל ופאוורפוינט",
+   "kind": "py",
+   "probe": "openpyxl",
+   "status": "proposed",
+   "install": "pip install --user python-docx openpyxl python-pptx",
+   "why": "דוחות ואקסלים בלי לפתוח תוכנה; הקובץ המשלים של מקטע D",
+   "kw": "וורד אקסל מצגת דוח"
+  },
+  {
+   "id": "libreoffice",
+   "he": "המרת וורד/אקסל/מצגת ל-PDF בלי ממשק",
+   "kind": "exe",
+   "probe": "soffice",
+   "status": "proposed",
+   "install": "winget install TheDocumentFoundation.LibreOffice",
+   "use": "soffice --headless --convert-to pdf",
+   "why": "כל מסמך משרדי הופך ל-PDF אחד לשליחה",
+   "kw": "המרה pdf וורד אקסל"
+  },
+  {
+   "id": "pandoc",
+   "he": "המרת מסמכי טקסט בין פורמטים",
+   "kind": "exe",
+   "probe": "pandoc",
+   "status": "proposed",
+   "install": "winget install JohnMacFarlane.Pandoc",
+   "why": "Markdown / HTML / וורד",
+   "kw": "המרה מסמך"
+  },
+  {
+   "id": "rapidfuzz",
+   "he": "השוואת שמות מטושטשת",
+   "kind": "py",
+   "probe": "rapidfuzz",
+   "status": "proposed",
+   "install": "pip install --user rapidfuzz",
+   "why": "הצעת התאמה בין שם מתומלל/מכתב יד לאיש קשר, תמיד באישור יקיר ולא ניחוש",
+   "kw": "שם התאמה איש קשר"
+  },
+  {
+   "id": "playwright",
+   "he": "דפדפן אוטומטי וצילום מסך של אתרים",
+   "kind": "py",
+   "probe": "playwright",
+   "status": "proposed",
+   "install": "pip install --user playwright ; playwright install chromium",
+   "why": "אתרים שדורשים דפדפן אמיתי, בדיקת טופס החתימה באתר",
+   "kw": "דפדפן אתר צילום"
+  },
+  {
+   "id": "pyzbar",
+   "he": "קריאת ברקוד ו-QR",
+   "kind": "py",
+   "probe": "pyzbar",
+   "status": "proposed",
+   "install": "pip install --user pyzbar",
+   "why": "ברקודים בתעודות משלוח ובתמונות",
+   "kw": "ברקוד qr משלוח"
+  },
+  {
+   "id": "exiftool",
+   "he": "נתוני צילום (זמן, מיקום) מתמונה",
+   "kind": "exe",
+   "probe": "exiftool",
+   "status": "proposed",
+   "install": "winget install OliverBetz.ExifTool",
+   "why": "מתי ואיפה צולמה תמונה שנשלחה",
+   "kw": "תמונה מיקום זמן"
+  },
+  {
+   "id": "7zip",
+   "he": "ארכיונים (zip/7z/rar)",
+   "kind": "exe",
+   "probe": "7z",
+   "paths": [
+    "C:/Program Files/7-Zip/7z.exe"
+   ],
+   "status": "proposed",
+   "install": "winget install 7zip.7zip",
+   "why": "פתיחת קבצים דחוסים שמגיעים בווצאפ",
+   "kw": "zip rar ארכיון"
+  },
+  {
+   "id": "ripgrep",
+   "he": "חיפוש מהיר בקבצים ויומנים",
+   "kind": "exe",
+   "probe": "rg",
+   "status": "proposed",
+   "install": "winget install BurntSushi.ripgrep.MSVC",
+   "why": "חיפוש בקוד וביומנים גדולים (כלל קריאה חסכונית)",
+   "kw": "חיפוש grep"
+  },
+  {
+   "id": "emoji_contexts",
+   "he": "הקשרי אייקונים — איזה אייקון מתאים להקשר",
+   "kind": "data",
+   "status": "installed",
+   "use": "tools/emoji_contexts.py for|show|word|add|stats",
+   "why": "למצוא אייקון לפי תיאור או מילה, לראות את ההקשרים של אייקון, ולהוסיף הקשר חדש (emoji_contexts_extra.json); אותו מנגנון שבוחר אייקונים בהודעת המצב",
+   "kw": "אייקון אייקונים אימוג'י emoji הקשר הקשרים מצב הודעת מצב legend"
+  }
  ]
 }
