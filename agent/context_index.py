@@ -122,7 +122,8 @@ CAPS = [
     ("כלי שאין בגשר", "בנה אותו לתוך הגשר: save_tool (ארגז הכלים שלך; shared=true לכולם), כדי שיעבוד גם בלי בינה"),
 ]
 CAPS_RULE = ("לפני שאתה עונה 'אין לי גישה' או 'אני לא יכול' — חפש כאן. יש כלי: השתמש בו. אין כלי בגשר: השלם בכלים שלך "
-             "(חיפוש ברשת, fetch_url) וכתוב שזה לא מכלי של הגשר. לעולם לא 'אין לי גישה' בלי לבדוק את המקרא.")
+             "(חיפוש ברשת, fetch_url) וכתוב שזה לא מכלי של הגשר. לעולם לא 'אין לי גישה' בלי לבדוק את המקרא. "
+             "לפני תשובה שלילית על יכולת: הרץ `toolbox.py search <מילים>` או `bridge_call index_search {\"kind\":\"capabilities\",\"q\":\"<מילים>\"}` וציין מה בדקת; כלי מוצע אינו יכולת קיימת.")
 
 
 def caps_lines():
@@ -496,6 +497,86 @@ def cleanliness_issues(dir_path=None):
     return issues
 
 
+# M-007: soft gate — detect "I have no capability/access" answers that skipped the legend/toolbox check.
+CAPABILITY_DENIAL_RE = re.compile(
+    r"(אין לי (גישה|יכולת|אפשרות)|אין ביכולתי|אני לא (יכול|מסוגל) (לגשת|לעשות|לקרוא|לבדוק|להשתמש)?|"
+    r"לא ניתן לי (לגשת|לעשות|לקרוא)|I (can't|cannot|do not have) (access|the ability|permission))",
+    re.IGNORECASE,
+)
+CAPABILITY_CHECK_EVIDENCE_RE = re.compile(
+    r"(toolbox\.py search|index_search|capabilities\.md|bridge_call capabilities|מקרא יכולות|בדקתי במקרא|חיפשתי במקרא|חיפשתי ב(?:מקרא|ארגז הכלים))",
+    re.IGNORECASE,
+)
+
+
+def detect_capability_denial(text):
+    """M-007: return the matched denial phrase, or '' if the answer does not deny capability."""
+    t = str(text or "")
+    m = CAPABILITY_DENIAL_RE.search(t)
+    return " ".join(m.group(0).split()) if m else ""
+
+
+def capability_gate_report(text, evidence_text=""):
+    """M-007: soft gate report. ok=True when no denial, or when legend/toolbox check evidence is visible.
+    evidence_text may include tool trace/context; empty means check the answer text only. Log-only by design."""
+    denial = detect_capability_denial(text)
+    if not denial:
+        return {"denial": "", "checked": False, "ok": True}
+    hay = "\n".join([str(text or ""), str(evidence_text or "")])
+    checked = bool(CAPABILITY_CHECK_EVIDENCE_RE.search(hay))
+    return {"denial": denial, "checked": checked, "ok": checked}
+
+
+def coverage_report(root=None):
+    """M-008: lightweight source-of-truth/coverage check for capabilities, mechanisms, toolbox and index files.
+    Returns a list of issue strings; empty list means no obvious gaps found."""
+    base = root or ROOT
+    issues = []
+    # CAPS: referenced local paths should exist (skip bridge_call/commands/prose refs)
+    for k, v in CAPS:
+        for ref in re.findall(r"`([^`]+)`", v):
+            if ref.startswith("bridge_call ") or ref.startswith("/"):
+                continue
+            cand = ref.split()[0].replace("\\", "/")
+            if cand.startswith(("tools/", "agent/", "whatsapp-bridge/")):
+                p = os.path.join(base, cand.replace("/", os.sep))
+                if not os.path.exists(p):
+                    issues.append(f"CAPS ref missing: {k} -> {cand}")
+    # MECHANISMS: path-like refs should exist
+    for name, _w, where in MECHANISMS:
+        for part in re.split(r"\s*·\s*", where):
+            part = part.strip()
+            if not part or part.startswith(("bridge_call", "http", "/")):
+                continue
+            cand = part.split()[0].replace("\\", "/")
+            if "*" in cand or "?" in cand:
+                continue
+            if "/" in cand or cand.endswith((".json", ".py", ".md")):
+                p = cand.replace("/", os.sep)
+                if not os.path.exists(p) and not os.path.exists(os.path.join(base, p)):
+                    issues.append(f"MECHANISM path missing: {name} -> {cand}")
+    # toolbox consistency
+    try:
+        tbox = json.load(open(os.path.join(base, "tools", "toolbox.json"), encoding="utf-8"))
+        for t in tbox.get("tools", []):
+            st = t.get("status")
+            if st not in ("installed", "proposed"):
+                issues.append(f"toolbox bad status: {t.get('id')} -> {st}")
+            probe = (t.get("probe") or "").strip()
+            if st == "installed" and probe and (probe.endswith(".py") or probe.endswith(".exe") or "/" in probe or "\\" in probe):
+                pp = os.path.join(base, probe.replace("/", os.sep))
+                if not os.path.exists(pp) and not os.path.exists(probe):
+                    issues.append(f"toolbox installed probe missing: {t.get('id')} -> {probe}")
+    except Exception as e:
+        issues.append(f"toolbox read failed: {e}")
+    # index kinds present
+    for kind in KINDS:
+        pth = os.path.join(base, "agent", "home", "index", f"{kind}.md")
+        if not os.path.exists(pth):
+            issues.append(f"index missing: {kind}")
+    return issues
+
+
 def build(a, bd, force=False):
     """Writes the four files when missing, older than an hour, or older than a source. Returns {kind: path}."""
     os.makedirs(DIR, exist_ok=True)
@@ -516,6 +597,15 @@ def build(a, bd, force=False):
     if issues:
         try:
             a.log("context index cleanliness issues", len(issues), issues[:5])
+        except Exception:
+            pass
+    try:
+        cov = coverage_report()
+        if cov:
+            a.log("context index coverage issues", len(cov), cov[:5])
+    except Exception as e:
+        try:
+            a.log("context index coverage check failed", e)
         except Exception:
             pass
     return {k: path(k) for k in KINDS}

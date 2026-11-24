@@ -10095,6 +10095,14 @@ def run_command(row):
         if not merged:
             reply(shown, quoted=mid if (CFG.get("quote_replies", True) and src == "wa") else None)
         send_outbox(started)
+        if answer and not stopped:
+            try:
+                import context_index as _ci
+                _cg = _ci.capability_gate_report(out)
+                if _cg.get("denial") and not _cg.get("ok"):
+                    log("capability gate: denial without legend/toolbox evidence", _cg.get("denial"), "chat", chat)
+            except Exception as _e:
+                log("capability gate failed", _e)
         if answer and not stopped and not guest and time.time() - started >= float(CFG.get("push_long_minutes", 5)) * 60:
             with adb() as db:  # Claude may already have queued its own push (a question waiting for the owner)
                 own = db.execute("SELECT 1 FROM push_queue WHERE created >= ? AND (chat IS NULL OR chat = ?)",

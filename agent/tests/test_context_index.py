@@ -143,3 +143,45 @@ def test_index_search_is_a_bridge_tool():
     assert "index_search" in bd.BRIDGE_TOOLS
     import context_index as ci
     assert bd.BRIDGE_TOOLS["index_search"][2]["properties"]["kind"]["enum"] == list(ci.KINDS) == ["tools", "code", "groups", "personal", "capabilities", "now"]
+
+
+def test_capability_denial_gate_detects_and_requires_evidence(agent, monkeypatch, tmp_path):
+    """M-007: soft gate detects capability denial and marks ok only with legend/toolbox evidence."""
+    mod, _ = agent
+    _typed(mod, monkeypatch, tmp_path)
+    import context_index as ci
+    assert ci.detect_capability_denial("אין לי גישה למזג אוויר")
+    r = ci.capability_gate_report("אין לי גישה למזג אוויר")
+    assert r["ok"] is False and r["denial"]
+    ok = ci.capability_gate_report("אין לי גישה למזג אוויר, בדקתי במקרא: bridge_call get_weather")
+    assert ok["ok"] is True and ok["checked"] is True
+    assert ci.capability_gate_report("הנה התשובה")["ok"] is True
+
+
+def test_coverage_report_flags_missing_refs_and_bad_toolbox_status(agent, monkeypatch, tmp_path):
+    """M-008: coverage report catches obvious gaps in CAPS/MECHANISMS/toolbox/index."""
+    mod, _ = agent
+    _typed(mod, monkeypatch, tmp_path)
+    import context_index as ci
+    monkeypatch.setattr(ci, "ROOT", str(tmp_path))
+    (tmp_path / "tools").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "agent" / "home" / "index").mkdir(parents=True, exist_ok=True)
+    for k in ci.KINDS:
+        (tmp_path / "agent" / "home" / "index" / f"{k}.md").write_text("# x\n", encoding="utf-8")
+    (tmp_path / "tools" / "toolbox.json").write_text(json.dumps({"tools": [
+        {"id": "ok", "status": "installed", "probe": ""},
+        {"id": "bad", "status": "weird", "probe": ""},
+        {"id": "missing", "status": "installed", "probe": "tools/nope.py"},
+    ]}), encoding="utf-8")
+    issues = ci.coverage_report()
+    assert any("toolbox bad status: bad" in i for i in issues)
+    assert any("toolbox installed probe missing: missing" in i for i in issues)
+    assert not any("index missing" in i for i in issues)
+
+
+def test_caps_rule_requires_toolbox_or_index_search_before_denial():
+    """M-006: the rule text explicitly requires toolbox/index search before a negative capability answer."""
+    import context_index as ci
+    assert "toolbox.py search" in ci.CAPS_RULE
+    assert "index_search" in ci.CAPS_RULE
+    assert "כלי מוצע אינו יכולת קיימת" in ci.CAPS_RULE
