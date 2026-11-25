@@ -43,6 +43,11 @@ def _py_present(mod):
             return True
     except Exception:
         pass
+    import glob
+    import os
+    b = os.environ.get("LOCALAPPDATA", "").replace("\\", "/")
+    if b and glob.glob(b + "/Packages/PythonSoftwareFoundation.Python.*/LocalCache/local-packages/Python*/site-packages/" + mod):
+        return True  # פייתון מחנות מיקרוסופט (pip --user)
     import subprocess
     code = "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec(%r) else 1)" % mod
     for exe in _pythons():

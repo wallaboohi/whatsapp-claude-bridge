@@ -280,6 +280,53 @@
    "use": "yt-dlp -f 136 <url> (וידאו בלבד); yt-dlp -x <url> (שמע)",
    "why": "להוריד סרטון להדרכה/מחקר ואז לנתח אותו עם video_frames; כתוביות: --write-auto-subs",
    "kw": "יוטיוב youtube סרטון וידאו הורדה כתוביות"
+  },
+  {
+   "id": "ffmpeg",
+   "he": "ffmpeg — חיתוך והמרת וידאו ושמע",
+   "kind": "tool",
+   "probe": "ffmpeg",
+   "paths": [
+    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe"
+   ],
+   "status": "installed",
+   "install": "",
+   "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe -i in.mp4 -vn out.mp3",
+   "why": "חילוץ שמע, חיתוך והמרת סרטונים (winget Gyan.FFmpeg, נבדק 25.11)",
+   "kw": "וידאו שמע המרה חיתוך mp4 mp3"
+  },
+  {
+   "id": "faster-whisper",
+   "he": "תמלול שמע ווידאו (Whisper)",
+   "kind": "py",
+   "probe": "faster_whisper",
+   "status": "installed",
+   "install": "",
+   "use": "python: from faster_whisper import WhisperModel; WhisperModel(\"small\",device=\"cpu\",compute_type=\"int8\").transcribe(file,language=\"he\")",
+   "why": "תמלול אופליין בעברית ואנגלית. נטען ופועל 25.11 (הסרטון שנבדק בלי שמע). דורש av==16.1.0 (גרסה 19 שוברת)",
+   "kw": "תמלול שמע ווידאו (Whisper)"
+  },
+  {
+   "id": "trafilatura",
+   "he": "חילוץ טקסט נקי מדפי אינטרנט",
+   "kind": "py",
+   "probe": "trafilatura",
+   "status": "installed",
+   "install": "",
+   "use": "python: import trafilatura; trafilatura.extract(trafilatura.fetch_url(url))",
+   "why": "טקסט ללא פרסומות ותפריטים; נבדק 25.11 על example.com",
+   "kw": "חילוץ טקסט נקי מדפי אינטרנט"
+  },
+  {
+   "id": "rembg",
+   "he": "הסרת רקע מתמונות",
+   "kind": "py",
+   "probe": "rembg",
+   "status": "installed",
+   "install": "",
+   "use": "python: from rembg import remove",
+   "why": "איורים בלי רקע לקורס; הותקן 25.11, המודל יורד בשימוש ראשון",
+   "kw": "הסרת רקע מתמונות"
   }
  ]
 }
