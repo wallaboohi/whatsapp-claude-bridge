@@ -11,6 +11,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DRAFT_FILES = os.path.join(ROOT, "agent", "home", "draft_files")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif")
+HTML_EXT = (".html", ".htm")
 REPORT_RE = re.compile(r"(דוח|דו\"ח|דו״ח|סיכום יומי|מצגת|report)", re.I)
 
 
@@ -38,4 +39,8 @@ def problem(path, text=""):
     if path.lower().endswith(IMAGE_EXT) and REPORT_RE.search(f"{text} {os.path.basename(path)}"):
         return ("דוח או מסמך נשלח כקובץ אחד בסוג האמיתי שלו — PDF אחד (כלל יקיר 11.11), לא תמונה. "
                 "צור PDF מהדוח ושלח אותו.")
+    if path.lower().endswith(HTML_EXT):
+        return ("קובץ HTML לא נשלח כקובץ מצורף בווצאפ — בנייד הוא לרוב נפתח ריק/לא תקין. "
+                "המר ל-PDF לפני שליחה (למשל LibreOffice headless: soffice --headless --convert-to pdf --outdir <תיקייה> <קובץ>), "
+                "בדוק שה-PDF נפתח ושהתוכן נראה, ואז צרף את ה-PDF.")
     return ""

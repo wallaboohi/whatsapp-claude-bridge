@@ -1,0 +1,89 @@
+[
+  {
+    "n": "mine_pmn2.jpg",
+    "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/PMN-2_mine.jpg/960px-PMN-2_mine.jpg",
+    "title": "File:PMN-2 mine.jpg",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:PMN-2_mine.jpg",
+    "author": "Wikimedia Commons",
+    "bytes": 154040,
+    "status": "ok"
+  },
+  {
+    "n": "mine_vs50.jpg",
+    "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/MAG_deminer_disarms_VS-50_landmine_in_Dohuk_governorate.jpg/960px-MAG_deminer_disarms_VS-50_landmine_in_Dohuk_governorate.jpg",
+    "title": "File:MAG deminer disarms VS-50 landmine in Dohuk governorate.jpg",
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:MAG_deminer_disarms_VS-50_landmine_in_Dohuk_governorate.jpg",
+    "author": "Sean Sutton/MAG",
+    "bytes": 285807,
+    "status": "ok"
+  },
+  {
+    "n": "mine_m15_diagram.jpg",
+    "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/M15_mine_diagram.jpg/960px-M15_mine_diagram.jpg",
+    "title": "File:M15 mine diagram.jpg",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:M15_mine_diagram.jpg",
+    "author": "US Army (PD)",
+    "bytes": 185998,
+    "status": "ok"
+  },
+  {
+    "n": "mortar_81mm_action.jpg",
+    "u": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Mortar_team_of_the_92nd_Division_lobbing_81_mm_mortar_shells_at_German_positions_across_the_Arno_River._30_August%2C_1944._%2849786329707%29.jpg/960px-Mortar_team_of_the_92nd_Division_lobbing_81_mm_mortar_shells_at_German_positions_across_the_Arno_River._30_August%2C_1944._%2849786329707%29.jpg",
+    "title": "File:81mm mortar team 1944",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Mortar_team_of_the_92nd_Division_lobbing_81_mm_mortar_shells_at_German_positions_across_the_Arno_River._30_August,_1944._(49786329707).jpg",
+    "author": "US Army Signal Corps (PD)",
+    "bytes": 191943,
+    "status": "ok"
+  },
+  {
+    "n": "mine_pfm1.jpg",
+    "title": "File:PFM-1 in cluster dispenser.jpg",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:PFM-1_in_cluster_dispenser.jpg",
+    "author": "Wikimedia Commons",
+    "status": "ok",
+    "bytes": 180477
+  },
+  {
+    "n": "eod_suit_1.jpg",
+    "title": "File:US Navy 100623-N-0363B-091... EOD 9 bomb suit",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:US_Navy_100623-N-0363B-091_Explosive_Ordnance_Disposal_Technician_2nd_Class_Maikara_Lyman_from_Explosive_Ordnance_Disposal_Mobile_Unit_(EODMU)_11,_briefs_Imperial_Beach_members_on_the_EOD_9_bomb_suit_worn_while_rendering_explos.jpg",
+    "author": "US Navy (PD)",
+    "status": "ok",
+    "bytes": 190405
+  },
+  {
+    "n": "mine_tm62_1.jpg",
+    "title": "File:Kontraŭtankaj minoj TM62M... Zaporizhzhia",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kontra%C5%ADtankaj_minoj_TM62M_%C4%89e_militkontrolejo_en_Zaporo%C4%B5a_provinco_01.jpg",
+    "author": "Mil.gov.ua (CC BY 4.0)",
+    "status": "ok",
+    "bytes": 167662
+  },
+  {
+    "n": "mortar_60mm.jpg",
+    "u": "https://commons.wikimedia.org/wiki/Special:FilePath/M224%2060mm%20Mortar.jpg?width=900",
+    "title": "File:M224 60mm Mortar.jpg",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:M224_60mm_Mortar.jpg",
+    "author": "Wikimedia Commons",
+    "bytes": 45304,
+    "status": "ok"
+  },
+  {
+    "n": "mortar_120mm.jpg",
+    "u": "https://commons.wikimedia.org/wiki/Special:FilePath/120mm%20mortar%20M120-12.jpg?width=900",
+    "title": "File:120mm mortar M120-12.jpg",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:120mm_mortar_M120-12.jpg",
+    "author": "Wikimedia Commons",
+    "bytes": 0,
+    "status": "err"
+  }
+]

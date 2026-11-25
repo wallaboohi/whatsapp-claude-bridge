@@ -25,17 +25,19 @@
 - **נתונים אישיים:** לא נשלפים ממסדי עבודה לתוך הקורס; זיהוי/תוצאות מנוהלים לפי הנחיית יקיר. מיפוי uid↔אדם בקובץ מקומי מאושר.
 - **שמות קבצים:** `eod-1-2-3-segment-d__<area>__v<semver>__<YYYY-MM-DD>.<ext>`
 
-## סטטוס נוכחי (נבדק בקבצים)
-- גרסת קורס פעילה: `course/data/course-data.json` — `version: 1.0-beta`.
-- שלד הפצה: `course/index.html` — בטא 1.0, לימוד לפני מבחן, ציון לכל שלב+ממוצע, עמידה בתקן, שמירה/ייצוא/הגשה, הערות מפתח.
+## סטטוס נוכחי (נבדק בקבצים, 25.11.2026)
+- גרסת קורס פעילה: `course/data/course-data.json` — `version: 1.4-beta`, `status: beta-distribution-rich-eod1-eod2-eod3-v1.3`.
+- קורס: `course/index.html` — בטא 1.3. כל שלב כולל חומר לימוד עשיר לפני מבחן ומבחן ארוך: EOD1 13 מודולים/25 שאלות, EOD2 12/25, EOD3 12/25. ציון לכל שלב+ממוצע, עובר 70.
+- שחזור/עדכון: `course/patch_eod1_rich.py`, `course/patch_eod23_rich.py`.
 - פרסום/איסוף: `publish/publish_exam.py`, `publish/collect_exam.py`.
 - מקורות: `downloads/IMAS_09.30_Ed2_Am6_EOD.pdf`, `downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf`.
+- חילוץ מקומי לעבודה: `notes/imas-09-30-full.txt`, `notes/tep-eod2-eod3-extract.txt`, `notes/annex-b-matrix-clean.*`.
 - נתיב נוכחות חברה (נסרק): `tools/gsheet.py` (read-only SA), `tools/gsheet_write.py` (write only --approved), `secrets/google-sa.json`, `agent/config.json` gsheet_id, `C:/Users/walla/ppe-tracker/segment_d.json`.
 
 ## פערים ידועים
-- QA ידני מלא מול PDF המקורות ונספח B עדיין נדרש לפני שימוש מחייב.
-- הרצת publish/collect בפועל בסביבת יעד (GitHub Pages + endpoint סודי) טרם נבדקה מקצה לקצה בסשן זה.
-- מיפוי uid↔עובד מקטע D: נדרש קובץ מקומי מאושר על ידי יקיר (לא נשלף אוטומטית).
+- **QA ידני מלא מול PDF המקורות:** IMAS 09.30 חולץ טקסט מלא מקומית (`notes/imas-09-30-full.txt`) ושימש לעיגון התוכן; T&EP 09.30/01 חולץ חלקית (`notes/tep-eod2-eod3-extract.txt`). עדיין נדרש QA ידני שורה-שורה מול שני ה-PDF המלאים, ובעיקר Annex B של T&EP, לפני שימוש כמבחן מחייב.
+- **הרצת publish/collect בפועל:** הסקריפטים קיימים; הרצה מקצה לקצה בסביבת יעד (GitHub Pages + endpoint סודי) טרם נבדקה בסשן זה.
+- **מיפוי uid↔עובד מקטע D:** נדרש קובץ מקומי מאושר על ידי יקיר (לא נשלף אוטומטית).
 
 ## מקור החלטות
-- הודעות יקיר 25.11.2026: 07:36, 07:58, 08:09, 08:30, 08:44, 08:50.
+- הודעות יקיר 25.11.2026: 07:36, 07:58, 08:09, 08:30, 08:44, 08:50, 09:20, 09:48, 10:05, 10:14, 10:41.

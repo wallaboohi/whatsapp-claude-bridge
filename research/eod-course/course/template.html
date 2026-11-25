@@ -236,7 +236,7 @@ $('figs').innerHTML=(typeof GALLERY!=='undefined'?GALLERY:[]).map(figHtml).join(
 const G={};
 function stageStatus(id){const r=res[id];return r?(r.passed?`✅ ${r.score}`:`❌ ${r.score}`):'טרם נבחן'}
 function examHome(){
-  const p=person;$('f_name').value=p.name||urlp.get('name')||'';$('f_role').value=p.role||'';$('f_phone').value=p.phone||'';$('f_tz').value=p.tz||'';
+  const p=person;$('f_name').value=p.name||urlp.get('name')||'';$('f_role').value=p.role||urlp.get('role')||'';$('f_phone').value=p.phone||urlp.get('phone')||'';$('f_tz').value=p.tz||'';
   $('ident').classList.remove('hidden');
   $('examBody').innerHTML=`<div class="muted" style="margin:10px 0">שאלה אחת בכל מסך, משוב מיידי עם הסבר ומקור, בלי שעון ובלי לחץ. צוברים נקודות ורצפים 🔥. בסיום כל שלב התוצאה נשלחת למערכת.</div>
   <div class="stages">${STAGES.map((s,i)=>`<button type="button" data-i="${i}" class="${res[s.id]?(res[s.id].passed?'good':'warn'):''}">▶ ${esc(s.label)}<small>${s.questions.length} שאלות · ${stageStatus(s.id)}</small></button>`).join('')}</div>
