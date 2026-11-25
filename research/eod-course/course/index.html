@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EOD 1+2+3 מקטע D</title>
+  <style>
+    :root{--bg:#0f1720;--card:#182433;--card2:#1f2f42;--text:#eef4fb;--muted:#b7c7d8;--accent:#7dd3fc;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--line:#294056}
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#0b141d,#132233);color:var(--text)}
+    .wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
+    .card{background:rgba(24,36,51,.96);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+    h1{font-size:1.5rem;margin:0 0 6px} h2{font-size:1.15rem;margin:0 0 10px} h3{font-size:1rem;margin:14px 0 8px}
+    p,li,label,small{line-height:1.5} .muted{color:var(--muted)} .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:#22364b;color:var(--accent);font-size:.85rem;margin:2px 6px 2px 0}
+    .grid{display:grid;gap:10px} .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    input,select,button,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#101b27;color:var(--text);font-size:1rem}
+    button{cursor:pointer;background:#1d4ed8;border-color:#2b63f3;font-weight:700} button.secondary{background:#22364b;border-color:#35506f} button.good{background:#166534;border-color:#1f8a43}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .q{padding:12px;border-radius:12px;background:var(--card2);margin:10px 0;border:1px solid #32506d}
+    .q .opts label{display:block;padding:8px 10px;margin:6px 0;border-radius:10px;background:#142235;border:1px solid transparent}
+    .q .opts input{width:auto;margin-left:8px} .q .opts label:has(input:checked){border-color:var(--accent);background:#18314a}
+    .status-ok{color:var(--ok);font-weight:700} .status-bad{color:var(--bad);font-weight:700} .status-warn{color:var(--warn);font-weight:700}
+    table{width:100%;border-collapse:collapse} th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;font-size:.95rem}
+    .toc a{color:var(--accent);text-decoration:none} .footer{font-size:.85rem;color:var(--muted)}
+    .hidden{display:none} .banner{padding:10px 12px;border-radius:12px;background:#2a2210;border:1px solid #6b5618;color:#fde68a}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="pill">טיוטה v0.1</div><div class="pill">מותאם לנייד</div><div class="pill">ציון עובר 70</div>
+      <h1>EOD 1+2+3 מקטע D</h1>
+      <p class="muted">המבחן כולל שלושה שלבים. הנבחן עושה את שלושתם, והממשק נותן ציון לכל שלב בנפרד: <b>EOD 1</b>, <b>EOD 2</b>, <b>EOD 3</b>, ועוד <b>ממוצע 1+2+3</b>.</p>
+      <div class="banner">⚠️ שאלות הלימוד/מבחן כאן הן <b>דוגמת שלד (DRAFT)</b> בלבד. לפני שימוש כמבחן מחייב יש להשלים ולבצע QA מול IMAS 09.30 ו-T&amp;EP 09.30/01 נספח B.</div>
+    </div>
+
+    <div class="card" id="identify">
+      <h2>זיהוי נבחן</h2>
+      <p class="muted">הזיהוי מבוסס על מאגר העובדים של מקטע D (קובץ מקומי). מומלץ קישור אישי עם <code>?uid=...</code>.</p>
+      <div class="grid2">
+        <div>
+          <label for="uid">מזהה uid (מקישור)</label>
+          <input id="uid" placeholder="יוזן אוטומטית מהקישור">
+        </div>
+        <div>
+          <label for="personSelect">או בחירה ידנית (מקומי)</label>
+          <select id="personSelect"><option value="">טוען מאגר...</option></select>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div><label for="displayName">שם לתצוגה</label><input id="displayName" placeholder="שם הנבחן"></div>
+        <div><label for="phone">טלפון (אופציונלי, מקומי)</label><input id="phone" placeholder="לא חובה"></div>
+      </div>
+      <small class="muted">מדיניות: רק יקיר מוסמך לראות דוח מנהל מרוכז. בדף סטטי זה תצוגת מנהל היא מקומית/מוגבלת.</small>
+    </div>
+
+    <div class="card toc">
+      <h2>תוכן עניינים וציונים</h2>
+      <table>
+        <thead><tr><th>שלב</th><th>ציון</th><th>סטטוס</th><th>קישור</th></tr></thead>
+        <tbody id="tocBody"></tbody>
+      </table>
+      <div id="overallBox" style="margin-top:12px"></div>
+    </div>
+
+    <div id="stages"></div>
+
+    <div class="card">
+      <h2>שמירה ושליפה</h2>
+      <p class="muted">התוצאות נשמרות בדפדפן (localStorage) וניתן להוריד קובץ JSON למחשב. לשמירה מרכזית במחשב/גשר יש להעביר את קבצי ה-JSON לתיקיית <code>course/results/</code> ולעדכן את <code>data/toc-results.json</code>.</p>
+      <div class="grid2">
+        <button class="good" id="saveBtn">שמור תוצאה מקומית</button>
+        <button class="secondary" id="exportBtn">הורד JSON</button>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="secondary" id="loadBtn">טען תוצאה אחרונה לנבחן</button>
+        <button class="secondary" id="managerBtn">תצוגת מנהל (מקומי)</button>
+      </div>
+      <pre id="saveMsg" class="muted" style="white-space:pre-wrap;margin-top:10px"></pre>
+      <div id="managerArea" class="hidden">
+        <h3>דוח מנהל מקומי</h3>
+        <p class="muted">מציג תוצאות שנשמרו בדפדפן זה. דוח מרכזי לכל הנבחנים נשמר במחשב אצל יקיר בתיקיית results/toc.</p>
+        <pre id="managerReport" style="white-space:pre-wrap;background:#101b27;padding:12px;border-radius:12px;overflow:auto"></pre>
+      </div>
+    </div>
+
+    <div class="card footer">
+      <div><b>מקורות:</b> IMAS 09.30 Ed.2 Am.6; T&amp;EP 09.30/01/2022 Ed.2 נספח B; מטריצת ניקוי מקומית <code>notes/annex-b-matrix-clean.*</code>.</div>
+      <div><b>פער ידוע:</b> תוכן שאלות מלא דורש QA ידני מול ה-PDF. קבצי השלד נשמרים מקומית ב-<code>research/eod-course/course/</code>.</div>
+    </div>
+  </div>
+
+<script>
+const PASS = 70;
+const STAGES = [
+  {id:'EOD1', label:'EOD רמה 1', questions:[
+    {id:'1q1', q:'[DRAFT] מה העיקרון הראשון בפעולת EOD בטוחה?', opts:['להתחיל בפירוק מיד','זיהוי, הערכת סיכון ובחירת RSP מתאימה','להעביר את הפריט לפני זיהוי','להסתמך על זיכרון בלבד'], a:1, src:'IMAS 09.30 / עקרון בטיחות כללי - דוגמה בלבד'},
+    {id:'1q2', q:'[DRAFT] מי רשאי לאשר חריגה מהליך כשאין הליך מכסה?', opts:['כל נבחן','רק בעל סמכות מתאימה לפי נהלים','אף אחד לעולם','כל עובד בשטח'], a:1, src:'IMAS 09.30 / ניהול - דוגמה בלבד'},
+    {id:'1q3', q:'[DRAFT] לפני טיפול בפריט, מה נדרש לתעד?', opts:['לא נדרש תיעוד','זיהוי/מיקום/מצב/סיכון לפי נהלי דיווח','רק שם הנבחן','רק שעה'], a:1, src:'T&EP 09.30/01 Reporting - דוגמה בלבד'},
+    {id:'1q4', q:'[DRAFT] ציוד מגן אישי (PPE) נבחר לפי:', opts:['נוחות בלבד','הערכת סיכון ומשימה','צבע הציוד','העדפה אישית בלבד'], a:1, src:'IMAS 10.10 / בטיחות - דוגמה בלבד'},
+    {id:'1q5', q:'[DRAFT] ציון עובר בקורס זה הוא:', opts:['60','65','70','80'], a:2, src:'הגדרת יקיר 25.11.2026'}
+  ]},
+  {id:'EOD2', label:'EOD רמה 2', questions:[
+    {id:'2q1', q:'[DRAFT] כאשר מזהים מנגנון השהיה/השפעה אפשרי, הפעולה הנכונה היא:', opts:['לגע כדי לבדוק','להכליל בהערכת הסיכון ולבחור RSP מתאים','להתעלם אם נראה ישן','להאיץ את הטיפול'], a:1, src:'T&EP Annex B / Theory & Knowledge - דוגמה בלבד'},
+    {id:'2q2', q:'[DRAFT] תיעוד RSP צריך לכלול:', opts:['רק תוצאה סופית','שיקולים, סיכונים, פעולות ואישור לפי נהלים','רק תמונה','אין צורך'], a:1, src:'IMAS 09.30 / RSP - דוגמה בלבד'},
+    {id:'2q3', q:'[DRAFT] העברת/אחסון חנ"מ נעשים לפי:', opts:['שיקול אישי','נהלים מאושרים ודרישות IMAS 10.50/נהלים מקומיים','כלי רכב פנוי','קיצור דרך'], a:1, src:'IMAS 10.50 - דוגמה בלבד'},
+    {id:'2q4', q:'[DRAFT] מיומנות מעשית נבחנת best practice על ידי:', opts:['ניחוש','הדגמה/הערכה מעשית לפי קריטריון','שיחה כללית בלבד','אין הערכה'], a:1, src:'IMAS 06.10 / T&EP - דוגמה בלבד'},
+    {id:'2q5', q:'[DRAFT] אם אין ודאות בזיהוי, יש:', opts:['להניח הנחה ולהמשיך','לעצור, להגדיל מרחק/שליטה, ולהתייעץ לפי סמכות','לפרק בכל מחיר','להתעלם'], a:1, src:'IMAS 09.30 - דוגמה בלבד'}
+  ]},
+  {id:'EOD3', label:'EOD רמה 3', questions:[
+    {id:'3q1', q:'[DRAFT] ברמת 3 מצופה יכולת:', opts:['ביצוע בסיסי בלבד','ניהול/החלטה מורכבת ב-RSP במסגרת הסמכה ונהלים','לעקוף נהלים','לפעול ללא תיעוד'], a:1, src:'IMAS 09.30 Level 3 - דוגמה בלבד'},
+    {id:'3q2', q:'[DRAFT] בעת תכנון פעולה מורכבת, יש לכלול:', opts:['רק זמן','סיכון, משאבים, סמכויות, תיאום, RSP ותיעוד','רק כוח אדם','רק ציוד'], a:1, src:'T&EP 09.30/01 - דוגמה בלבד'},
+    {id:'3q3', q:'[DRAFT] ניהול אירוע חריג דורש:', opts:['הסתרה','דיווח, עצירה/שליטה, והפעלת סמכות לפי נהלים','המשך רגיל','מחיקת תיעוד'], a:1, src:'IMAS 06.10/09.30 - דוגמה בלבד'},
+    {id:'3q4', q:'[DRAFT] החלטת RSP במצב מורכב מבוססת על:', opts:['לחץ זמן בלבד','מידע, זיהוי, סיכון, יכולת, סמכות ונהלים','ניחוש','מהירות'], a:1, src:'IMAS 09.30 - דוגמה בלבד'},
+    {id:'3q5', q:'[DRAFT] ממוצע 1+2+3 מחושב כ:', opts:['ציון אחרון בלבד','(EOD1+EOD2+EOD3)/3','מקסימום מבין השלבים','סכום ללא חלוקה'], a:1, src:'הגדרת יקיר 25.11.2026'}
+  ]}
+];
+
+let people = [];
+const $ = (id)=>document.getElementById(id);
+const params = new URLSearchParams(location.search);
+
+function normPhone(p){return String(p||'').replace(/\D/g,'').replace(/^0/,'972').replace(/^972(?=972)/,'972');}
+function uidFromPerson(p){return p.uid || '';}
+function loadLocal(){try{return JSON.parse(localStorage.getItem('eod_course_results_v1')||'[]')}catch{return []}}
+function saveLocal(arr){localStorage.setItem('eod_course_results_v1', JSON.stringify(arr));}
+
+function stageScore(stageId){
+  const st = STAGES.find(s=>s.id===stageId);
+  let correct=0, answered=0;
+  st.questions.forEach(q=>{
+    const el = document.querySelector(`input[name="${q.id}"]:checked`);
+    if(el){answered++; if(Number(el.value)===q.a) correct++;}
+  });
+  const score = Math.round((correct / st.questions.length) * 100);
+  return {stageId, score, correct, total: st.questions.length, answered};
+}
+
+function allScores(){
+  const scores = STAGES.map(s=>stageScore(s.id));
+  const avg = Math.round(scores.reduce((a,b)=>a+b.score,0)/scores.length);
+  const overallPass = scores.every(s=>s.score>=PASS);
+  return {scores, avg, overallPass};
+}
+
+function renderStages(){
+  const root = $('stages'); root.innerHTML='';
+  STAGES.forEach((st, idx)=>{
+    const card = document.createElement('div'); card.className='card'; card.id=st.id;
+    card.innerHTML = `<h2>${idx+1}. ${st.label}</h2><p class="muted">ציון עובר לשלב: ${PASS}. שאלות מסומנות [DRAFT] — דוגמה בלבד.</p>`;
+    st.questions.forEach((q,qi)=>{
+      const qd=document.createElement('div'); qd.className='q';
+      qd.innerHTML=`<div><b>שאלה ${qi+1}.</b> ${q.q}</div><div class="opts">${q.opts.map((o,oi)=>`<label><input type="radio" name="${q.id}" value="${oi}"> ${o}</label>`).join('')}</div><small class="muted">מקור/הערה: ${q.src}</small>`;
+      card.appendChild(qd);
+    });
+    const btn=document.createElement('button'); btn.textContent=`חשב ציון ${st.label}`; btn.style.marginTop='10px';
+    btn.onclick=()=>{updateToc(); const sc=stageScore(st.id); $('saveMsg').textContent=`${st.label}: ${sc.score} (${sc.correct}/${sc.total}) — ${sc.score>=PASS?'עבר':'לא עבר'}`;};
+    card.appendChild(btn);
+    root.appendChild(card);
+  });
+}
+
+function updateToc(){
+  const {scores, avg, overallPass} = allScores();
+  $('tocBody').innerHTML = scores.map(s=>`<tr><td>${s.stageId}</td><td>${s.score}</td><td class="${s.score>=PASS?'status-ok':'status-bad'}">${s.score>=PASS?'עבר':'לא עבר'}</td><td><a href="#${s.stageId}">לשלב</a></td></tr>`).join('') +
+    `<tr><td><b>ממוצע 1+2+3</b></td><td><b>${avg}</b></td><td class="${avg>=PASS?'status-ok':'status-bad'}">${avg>=PASS?'מעל 70':'מתחת 70'}</td><td>-</td></tr>`;
+  $('overallBox').innerHTML = `<div class="pill">ממוצע: ${avg}</div> <div class="pill">סטטוס כללי: <span class="${overallPass?'status-ok':'status-bad'}">${overallPass?'עבר':'לא עבר'}</span></div> <div class="muted" style="margin-top:8px">כללי: כל שלב בנפרד + ממוצע 1+2+3. עובר שלב: ${PASS}.</div>`;
+  return {scores, avg, overallPass};
+}
+
+function currentPerson(){
+  const uid = $('uid').value.trim();
+  const sel = $('personSelect').value;
+  const p = people.find(x=>x.uid===uid) || people.find(x=>x.uid===sel) || null;
+  return {
+    uid: uid || sel || (p? p.uid:''),
+    name: $('displayName').value.trim() || (p? (p.contact_name||p.sheet_name||p.nickname||'') : ''),
+    phone: $('phone').value.trim() || (p? p.phone : ''),
+    role: p? p.role : ''
+  };
+}
+
+function buildResult(){
+  const person = currentPerson();
+  const {scores, avg, overallPass} = updateToc();
+  return {
+    course_name:'EOD 1+2+3 מקטע D',
+    timestamp: new Date().toISOString(),
+    person,
+    pass_score: PASS,
+    stages: scores.map(s=>({id:s.stageId, score:s.score, correct:s.correct, total:s.total, pass:s.score>=PASS})),
+    average_123: avg,
+    average_pass: avg>=PASS,
+    overall_pass: overallPass,
+    draft_notice:'שאלות דוגמה בלבד - דורש QA מול מקורות לפני מבחן מחייב'
+  };
+}
+
+function download(name, text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));
+  a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+async function loadPeople(){
+  try{
+    const res = await fetch('data/people-segment-d.json', {cache:'no-store'});
+    if(!res.ok) throw new Error('no people file');
+    const data = await res.json();
+    people = data.rows || [];
+    const sel=$('personSelect');
+    sel.innerHTML='<option value="">בחר נבחן...</option>' + people.map(p=>`<option value="${p.uid}">${(p.contact_name||p.sheet_name||'ללא שם')} ${p.role?'- '+p.role:''}</option>`).join('');
+    const uidParam = params.get('uid') || params.get('puid') || '';
+    if(uidParam){ $('uid').value = uidParam; const p=people.find(x=>x.uid===uidParam); if(p){$('displayName').value=p.contact_name||p.sheet_name||''; $('phone').value=p.phone||''; sel.value=p.uid;} }
+  }catch(e){
+    $('personSelect').innerHTML='<option value="">לא נטען מאגר מקומי (פתח מקובץ/שרת מקומי)</option>';
+  }
+}
+
+$('personSelect').addEventListener('change', e=>{const p=people.find(x=>x.uid===e.target.value); if(p){$('uid').value=p.uid; $('displayName').value=p.contact_name||p.sheet_name||''; $('phone').value=p.phone||'';}});
+
+$('saveBtn').onclick=()=>{const r=buildResult(); const arr=loadLocal(); arr.push(r); saveLocal(arr); $('saveMsg').textContent='נשמר מקומית.\n'+JSON.stringify(r,null,2);};
+$('exportBtn').onclick=()=>{const r=buildResult(); const safe=(r.person.name||r.person.uid||'anonymous').replace(/[^\w\u0590-\u05FF -]/g,'_'); download(`EOD-1-2-3-${safe}-${Date.now()}.json`, JSON.stringify(r,null,2)); $('saveMsg').textContent='הורד קובץ JSON. שמור אותו בתיקיית course/results/ במחשב.';};
+$('loadBtn').onclick=()=>{const person=currentPerson(); const arr=loadLocal().filter(r=>r.person && (r.person.uid===person.uid || r.person.name===person.name)); if(!arr.length){$('saveMsg').textContent='לא נמצאה תוצאה שמורה לנבחן זה בדפדפן.'; return;} $('saveMsg').textContent='תוצאה אחרונה:\n'+JSON.stringify(arr[arr.length-1],null,2);};
+$('managerBtn').onclick=()=>{ $('managerArea').classList.toggle('hidden'); const arr=loadLocal(); $('managerReport').textContent = arr.length? JSON.stringify(arr,null,2): 'אין תוצאות בדפדפן זה.'; };
+
+renderStages(); updateToc(); loadPeople();
+</script>
+</body>
+</html>

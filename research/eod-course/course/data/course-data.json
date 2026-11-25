@@ -1,0 +1,48 @@
+{
+  "course_name": "EOD 1+2+3 מקטע D",
+  "course_id": "eod-1-2-3-segment-d",
+  "version": "0.1-draft",
+  "language": "he",
+  "pass_score": 70,
+  "score_policy": {
+    "per_stage": true,
+    "stages": ["EOD1", "EOD2", "EOD3"],
+    "average": true,
+    "overall_pass_rule": "all_stages_gte_pass_score",
+    "note": "מדיניות מאושרת על ידי יקיר: ציון לכל שלב בנפרד + ממוצע 1-2-3, ציון עובר 70."
+  },
+  "sources": [
+    "research/eod-course/downloads/IMAS_09.30_Ed2_Am6_EOD.pdf",
+    "research/eod-course/downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf",
+    "research/eod-course/notes/annex-b-matrix-clean.csv",
+    "research/eod-course/notes/annex-b-matrix-clean.json"
+  ],
+  "stages": [
+    {
+      "id": "EOD1",
+      "label": "EOD רמה 1",
+      "description": "שלב 1 — בסיס. תוכן מלא דורש QA מול IMAS 09.30 / T&EP 09.30/01 נספח B.",
+      "source_categories": ["Theory & Knowledge", "Practical EOD Skills", "Management & Leadership", "Deployment & Post Task", "Equipment Skills", "Reporting & Data", "Storage & Transport"],
+      "source_counts_from_clean_matrix": {"total": 87, "Theory & Knowledge": 27, "Practical EOD Skills": 23, "Management & Leadership": 16, "Deployment & Post Task": 6, "Equipment Skills": 5, "Reporting & Data": 5, "Storage & Transport": 5}
+    },
+    {
+      "id": "EOD2",
+      "label": "EOD רמה 2",
+      "description": "שלב 2 — ביניים. תוכן מלא דורש QA מול המקורות.",
+      "source_categories": ["Theory & Knowledge", "Practical EOD Skills", "Management & Leadership", "Storage & Transport", "Deployment & Post Task", "Equipment Skills", "Reporting & Data"],
+      "source_counts_from_clean_matrix": {"total": 89, "Theory & Knowledge": 36, "Practical EOD Skills": 22, "Management & Leadership": 11, "Storage & Transport": 8, "Deployment & Post Task": 6, "Equipment Skills": 5, "Reporting & Data": 1}
+    },
+    {
+      "id": "EOD3",
+      "label": "EOD רמה 3",
+      "description": "שלב 3 — מתקדם. כולל תחומי ידע/ניהול/מעשיות לפי נספח B; 3+ אינו נכלל כברירת מחדל במבחן זה אלא אם יקיר יגדיר.",
+      "source_categories": ["Theory & Knowledge", "Practical EOD Skills", "Management & Leadership", "Storage & Transport", "Equipment Skills", "Reporting & Data", "Deployment & Post Task"],
+      "source_counts_from_clean_matrix": {"total": 155, "Theory & Knowledge": 48, "Practical EOD Skills": 35, "Management & Leadership": 35, "Storage & Transport": 16, "Equipment Skills": 8, "Reporting & Data": 8, "Deployment & Post Task": 5}
+    }
+  ],
+  "notes": [
+    "שאלות בסkeleton מסומנות כ-DRAFT_SAMPLE ואינן מבחן מחייב.",
+    "יש להשלים ניסוח שאלות מה-PDF/נספח B לאחר QA ידני.",
+    "תיקיית 'מנקהתתכנן תבנה תפיק' לא נמצאה בחיפוש; יש לקבל נתיב מדויק מיקיר."
+  ]
+}
