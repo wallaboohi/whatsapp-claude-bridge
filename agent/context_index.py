@@ -39,9 +39,26 @@ def _fwd(p):
 
 
 def _rel(p):
-    """Inside the bridge folder: relative (read_file / run_command start there). Outside: the full path."""
-    full = os.path.abspath(p)
-    return _fwd(os.path.relpath(full, ROOT)) if full.lower().startswith(ROOT.lower() + os.sep) else _fwd(full)
+    """Owner 25.11.2026 (30+ requests): every path in every index is FULL, never relative."""
+    return _fwd(os.path.abspath(p))
+
+
+_REL_TOP = r"(?:tools|agent|whatsapp-bridge|research|secrets|outbox|ppe-tracker)"
+
+
+def absolutize(text):
+    """Owner 25.11.2026 (30+ requests: "full paths, never relative"): rewrites every relative path of the bridge folder in a text
+    (tools/x.py, agent/home/x.md, research/..., root *.md files) to the full path. Already-full paths are left as they are."""
+    root = _fwd(ROOT)
+    try:
+        top_md = [n[:-3] for n in os.listdir(ROOT) if n.endswith(".md") and os.path.isfile(os.path.join(ROOT, n))]
+    except OSError:
+        top_md = []
+    pre = r"(?<![\w/.:\\])"
+    text = re.sub(pre + r"(" + _REL_TOP + r"/[\w./\-]*[\w/])", lambda m: root + "/" + m.group(1), str(text or ""))
+    if top_md:
+        text = re.sub(pre + "(" + "|".join(re.escape(n) for n in sorted(top_md, key=len, reverse=True)) + r"\.md)", lambda m: root + "/" + m.group(1), text)
+    return text
 
 
 def _sections(md):
@@ -60,7 +77,7 @@ def _head(kind):
     he, what = KINDS[kind]
     return [f"# תוכן עניינים — {he}", "",
             f"{what}. נבנה אוטומטית ב-agent/context_index.py (אל תערוך ידנית).",
-            f"נתיב יחסי = יחסי לתיקיית הגשר {_fwd(ROOT)} (שם רצים read_file ו-run_command). נתיב מלא = מחוץ לתיקיית הגשר — כתוב אותו כמו שהוא.",
+            f"כל הנתיבים מלאים (מוחלטים), בתוך תיקיית הגשר {_fwd(ROOT)} ומחוצה לה — כתוב אותם כמו שהם. אין נתיבים יחסיים.",
             "חיפוש: bridge_call index_search {\"kind\": \"" + kind + "\", \"q\": \"מילים\"}", ""]
 
 

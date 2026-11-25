@@ -5941,9 +5941,15 @@ def typed_context(name):
 
 
 def bridge_map_text(name, chat):
+    """Owner 25.11: every path in the map is full (context_index.absolutize), never relative."""
+    import context_index
+    return context_index.absolutize(_bridge_map_text_raw(name, chat))
+
+
+def _bridge_map_text_raw(name, chat):
     """Owner 22.11 (מנגנון ההקשר המתמשך): the routing at the end of every context — the bridge's fixed base, this AI's kind of memory,
     the 30-message pool (15 here, 15 by recent_messages, older in the Y history), and the path of every file it may need."""
-    rel = lambda pth: os.path.relpath(pth, ROOT).replace("\\", "/")
+    rel = lambda pth: os.path.abspath(pth).replace("\\", "/")
     mem = provider_has_memory(name) if name else False
     owner = owner_prompt()
     import bridge_direct as bd

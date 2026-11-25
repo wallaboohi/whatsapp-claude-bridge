@@ -7,6 +7,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ABS = ROOT.replace("\\", "/")
 OUT = os.path.join(ROOT, "agent", "home", "FILES-INDEX.md")
 
 HE = {
@@ -191,7 +192,7 @@ def main():
     files = candidates()
     missing = [k for k in HE if not os.path.exists(os.path.join(ROOT, k))]
     lines = ["# תוכן עניינים של קבצי הגשר — נתיב · שם בעברית · מה זה",
-             "", "נבנה אוטומטית ב-`tools/build_file_index.py` (אל תערוך ידנית; הוסף שורה לטבלה בסקריפט). נתיבים יחסיים ל-`C:/Users/walla/whatsapp-mcp`.",
+             "", "נבנה אוטומטית ב-`tools/build_file_index.py` (אל תערוך ידנית; הוסף שורה לטבלה בסקריפט). כל הנתיבים מלאים (מוחלטים); אין נתיבים יחסיים.",
              "קובץ שמסומן *(ללא תרגום עדיין)* מוצג עם השורה הראשונה שלו כפי שהיא; לא הומצא לו תיאור.", ""]
     groups = (("שורש הפרויקט (מסמכים)", lambda f: "/" not in f), ("כלים — tools/", lambda f: f.startswith("tools/")),
               ("הסוכן — agent/", lambda f: f.startswith("agent/") and not f.startswith("agent/home/")),
@@ -201,11 +202,24 @@ def main():
         lines += [f"## {title}", ""]
         for f in filter(pred, files):
             he = HE.get(f)
+            full = ABS + "/" + f  # owner 25.11: full absolute paths only, never relative
             if he:
-                lines.append(f"- `{f}` · *{he[0]}* — {he[1]}")
+                lines.append(f"- `{full}` · *{he[0]}* — {he[1]}")
             else:
                 untranslated += 1
-                lines.append(f"- `{f}` · *(ללא תרגום עדיין)* — {first_line(os.path.join(ROOT, f))}")
+                lines.append(f"- `{full}` · *(ללא תרגום עדיין)* — {first_line(os.path.join(ROOT, f))}")
+        lines.append("")
+    # research projects (owner 25.11: the EOD course was unreachable because the index did not list research/)
+    lines += ["## מחקר ופרויקטים — research/", ""]
+    rroot = os.path.join(ROOT, "research")
+    if os.path.isdir(rroot):
+        for dp, dn, fn in os.walk(rroot):
+            dn[:] = sorted(d for d in dn if d not in ("__pycache__", ".git", "node_modules"))
+            for n in sorted(fn):
+                if n.endswith((".md", ".py", ".html", ".json", ".pdf", ".txt", ".jpg", ".png", ".zip")):
+                    full = (dp.replace("\\", "/") + "/" + n)
+                    sz = os.path.getsize(os.path.join(dp, n)) // 1024
+                    lines.append(f"- `{full}` · {sz}KB · {first_line(os.path.join(dp, n)) if n.endswith(('.md', '.py')) else ''}")
         lines.append("")
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines))

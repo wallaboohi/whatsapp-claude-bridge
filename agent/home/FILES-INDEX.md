@@ -1,169 +1,223 @@
 # תוכן עניינים של קבצי הגשר — נתיב · שם בעברית · מה זה
 
-נבנה אוטומטית ב-`tools/build_file_index.py` (אל תערוך ידנית; הוסף שורה לטבלה בסקריפט). נתיבים יחסיים ל-`C:/Users/walla/whatsapp-mcp`.
+נבנה אוטומטית ב-`tools/build_file_index.py` (אל תערוך ידנית; הוסף שורה לטבלה בסקריפט). כל הנתיבים מלאים (מוחלטים); אין נתיבים יחסיים.
 קובץ שמסומן *(ללא תרגום עדיין)* מוצג עם השורה הראשונה שלו כפי שהיא; לא הומצא לו תיאור.
 
 ## שורש הפרויקט (מסמכים)
 
-- `.aider.chat.history.md` · *יומן שיחות Aider* — היסטוריית השיחות של כלי הקוד Aider בתיקיית הגשר
-- `4M-MAP.md` · *מפת 4M / מקטע D* — מפת עבודה לבינות לאוטומציית 4M / מקטע D
-- `ACTION-PLAN.md` · *תוכנית פעולה* — תוכנית הפעולה של הגשר (נפתחה 22.11)
-- `AGENTS.md` · *כניסה לבינה* — נקודת כניסה לכל בינה שמארחת בגשר
-- `AI_HOSTING.md` · *אירוח בינות* — אירוח בינה נוספת בגשר
-- `ARCHITECTURE.md` · *ארכיטקטורה* — ארכיטקטורת הגשר ותפקידי המחשבים
-- `CHANGELOG.md` · *יומן שינויים* — יומן גרסאות
-- `CONTINUITY-SPEC.md` · *אפיון ההקשר המתמשך* — אפיון מנגנון ההקשר המתמשך וההיסטוריה בכונן Y
-- `COST-CHANGES.md` · *שינויי עלות* — יומן שינויי תצורה ועלות וכיצד מחזירים
-- `DEEP_CHANGES.md` · *הוראות לשינויי עומק* — הוראות לבינה שמבצעת שינויי עומק בגשר (14.11)
-- `HANDOFF-24-11.md` · *(ללא תרגום עדיין)* — המשך עבודה — הסשן הארוך 23–24.11.2026 (בינות קוד חינמיות, מפתחות, שרת הסלון, עריכת הודעות הגשר)
-- `MAINTAINING.md` · *תחזוקה* — תחזוקת הכלי למתחזק
-- `MORNING-TEST.md` · *ניסוי כלים בוקר 23.11* — ניסוי כלים של בוקר 23.11.2026
-- `OWNER-SPEC.md` · *אפיון ודרישות יקיר* — אפיון ודרישות של יקיר לגשר מסשן 20–21.11
-- `PHONE-HELPER-PLAN.md` · *תוכנית גשר עזר בטלפון* — אפיון ותוכנית לגשר עזר בטלפון (22.11, לאישור)
-- `README.he.md` · *קרא-אותי בעברית* — תיאור הגשר בעברית
-- `README.md` · *קרא-אותי באנגלית* — תיאור הגשר באנגלית
-- `RULES-TO-CODE.md` · *סקר כללים ← קוד* — כללי הגשר שקיימים רק כמלל וצריכים להפוך לקוד (ACTION-PLAN 7.3)
-- `SECURITY.md` · *אבטחה* — הערות אבטחה
-- `TODO.md` · *משימות* — מצב ומשימות הכלי, ודרישות יקיר הפתוחות
+- `C:/Users/walla/whatsapp-mcp/.aider.chat.history.md` · *יומן שיחות Aider* — היסטוריית השיחות של כלי הקוד Aider בתיקיית הגשר
+- `C:/Users/walla/whatsapp-mcp/4M-MAP.md` · *מפת 4M / מקטע D* — מפת עבודה לבינות לאוטומציית 4M / מקטע D
+- `C:/Users/walla/whatsapp-mcp/ACTION-PLAN.md` · *תוכנית פעולה* — תוכנית הפעולה של הגשר (נפתחה 22.11)
+- `C:/Users/walla/whatsapp-mcp/AGENTS.md` · *כניסה לבינה* — נקודת כניסה לכל בינה שמארחת בגשר
+- `C:/Users/walla/whatsapp-mcp/AI_HOSTING.md` · *אירוח בינות* — אירוח בינה נוספת בגשר
+- `C:/Users/walla/whatsapp-mcp/ARCHITECTURE.md` · *ארכיטקטורה* — ארכיטקטורת הגשר ותפקידי המחשבים
+- `C:/Users/walla/whatsapp-mcp/CHANGELOG.md` · *יומן שינויים* — יומן גרסאות
+- `C:/Users/walla/whatsapp-mcp/CONTINUITY-SPEC.md` · *אפיון ההקשר המתמשך* — אפיון מנגנון ההקשר המתמשך וההיסטוריה בכונן Y
+- `C:/Users/walla/whatsapp-mcp/COST-CHANGES.md` · *שינויי עלות* — יומן שינויי תצורה ועלות וכיצד מחזירים
+- `C:/Users/walla/whatsapp-mcp/DEEP_CHANGES.md` · *הוראות לשינויי עומק* — הוראות לבינה שמבצעת שינויי עומק בגשר (14.11)
+- `C:/Users/walla/whatsapp-mcp/HANDOFF-24-11.md` · *(ללא תרגום עדיין)* — המשך עבודה — הסשן הארוך 23–24.11.2026 (בינות קוד חינמיות, מפתחות, שרת הסלון, עריכת הודעות הגשר)
+- `C:/Users/walla/whatsapp-mcp/MAINTAINING.md` · *תחזוקה* — תחזוקת הכלי למתחזק
+- `C:/Users/walla/whatsapp-mcp/MORNING-TEST.md` · *ניסוי כלים בוקר 23.11* — ניסוי כלים של בוקר 23.11.2026
+- `C:/Users/walla/whatsapp-mcp/OWNER-SPEC.md` · *אפיון ודרישות יקיר* — אפיון ודרישות של יקיר לגשר מסשן 20–21.11
+- `C:/Users/walla/whatsapp-mcp/PHONE-HELPER-PLAN.md` · *תוכנית גשר עזר בטלפון* — אפיון ותוכנית לגשר עזר בטלפון (22.11, לאישור)
+- `C:/Users/walla/whatsapp-mcp/README.he.md` · *קרא-אותי בעברית* — תיאור הגשר בעברית
+- `C:/Users/walla/whatsapp-mcp/README.md` · *קרא-אותי באנגלית* — תיאור הגשר באנגלית
+- `C:/Users/walla/whatsapp-mcp/RULES-TO-CODE.md` · *סקר כללים ← קוד* — כללי הגשר שקיימים רק כמלל וצריכים להפוך לקוד (ACTION-PLAN 7.3)
+- `C:/Users/walla/whatsapp-mcp/SECURITY.md` · *אבטחה* — הערות אבטחה
+- `C:/Users/walla/whatsapp-mcp/TODO.md` · *משימות* — מצב ומשימות הכלי, ודרישות יקיר הפתוחות
 
 ## כלים — tools/
 
-- `tools/adb_keeper.py` · *שומר ADB* — שומר שקישור adb לטלפון יישאר למעלה (יקיר 11.11)
-- `tools/add_emoji_contexts_243.py` · *הקשרים ל-243 אייקונים* — הקשרים בעברית ל-243 האייקונים הבסיסיים האחרונים שהיו בלי הקשר ידני (23.11)
-- `tools/add_emoji_contexts_rest.py` · *הקשרים לשאר האייקונים* — הקשר בעברית לכל שאר האייקונים (גווני עור, דגלים, רצפי ZWJ) (23.11)
-- `tools/asks.py` · *נושאים פתוחים (שורת פקודה)* — מנגנון הנושאים הפתוחים של יקיר משורת הפקודה, לכל בינה שעובדת בגשר
-- `tools/bridge_recording.py` · *הקלטת הגשר* — 24 שעות של התנהגות הגשר: תקלות ופעולות (23.11)
-- `tools/build_emoji_he.py` · *בניית שמות עבריים לאייקונים* — טבלת הקשרים אפשריים לכל האייקונים, גם שעוד לא בשימוש (19.11)
-- `tools/build_emoji_legend.py` · *בניית מקרא האייקונים* — בונה את emoji_legend.json ו-emoji_legend.md (19.11)
-- `tools/build_file_index.py` · *בניית תוכן העניינים של הקבצים* — בונה את FILES-INDEX.md: כל קובץ בגשר עם שם ותיאור בעברית
-- `tools/build_progress_bars.py` · *בניית קטלוג פסי התקדמות* — שכבת קטלוג של פסי התקדמות/טעינה לצד מקרא האייקונים (22.11)
-- `tools/build_unicode_layer.py` · *שכבת יוניקוד רשמית* — השכבה הרשמית של יוניקוד למקרא האייקונים (22.11)
-- `tools/chain_config.py` · *הגדרות שרשרת המחשבים* — שרשרת הגיבוי של 4 המחשבים במקום אחד (18.11; הסוויצ'ר כבוי מ-21.11)
-- `tools/chain_relay.py` · *העברת הפעלה לאורך השרשרת* — העברת הפעלה מחדש לאורך שרשרת 4 המחשבים, כל מחשב שיכול להחזיק את הגשר (20.11)
-- `tools/chain_update.py` · *עדכון מתגלגל בשרשרת* — הפעלה מחדש לפי סדר השרשרת, מחשב אחרי מחשב (18.11)
-- `tools/compress_server.py` · *שרת הכיווץ* — LLMLingua-2 בכונן Y: מכווץ תשובות קודמות של הבינה בהקשר (ניסוי, Groq), נתיבים ותאריכים לא מתכווצים; פורט 8797
-- `tools/desktop_ai.py` · *בינות בשולחן העבודה* — שיחה עם אפליקציות הבינה בשולחן העבודה (Claude, ChatGPT, Copilot, Grok ועוד)
-- `tools/docs_check.py` · *(ללא תרגום עדיין)* — Docs-vs-code check (owner Yakir, 24.11.2026): the tables of contents and the legend must match the code that r
-- `tools/emoji_contexts.py` · *הקשרי אייקונים* — כלי: איזה אייקון מתאים להקשר, הקשרים של אייקון, הוספת הקשר
-- `tools/emoji_legend_xlsx.py` · *מקרא אייקונים באקסל* — המקרא לאקסל עם עמודה ריקה להקשרים נוספים של יקיר (20.11)
-- `tools/fault_log.py` · *לוג תקלות מרכזי* — רישום תקלות הגשר: add / list / fix / verify (23.11)
-- `tools/forms_bundle.py` · *(ללא תרגום עדיין)* — חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).
-- `tools/gmail.py` · *ג'ימייל* — קריאה, חיפוש וטיוטות בתיבות של יקיר (10.11)
-- `tools/gsheet.py` · *גיליון מקטע D (קריאה)* — קריאה בלבד מהגיליון של מקטע D
-- `tools/gsheet_write.py` · *גיליון מקטע D (כתיבה)* — כתיבה לתאים רק אחרי אישור יקיר על הנוסח הממוספר המדויק
-- `tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון
-- `tools/nas_backup.py` · *גיבוי ל-NAS* — הגיבוי היומי המלא של הגשר ל-TrueNAS (21.11)
-- `tools/oai_proxy.py` · *מתרגם Anthropic ל-OpenAI* — ממיר בקשות Anthropic Messages לפורמט OpenAI Chat Completions (13.11)
-- `tools/pdf_read.py` · *(ללא תרגום עדיין)* — כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.
-- `tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
-- `tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
-- `tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
-- `tools/phone_db.py` · *קטלוג נתוני הטלפון* — מקום אחד שבו כל בינה מוצאת אנשי קשר ונתוני טלפון (19.11)
-- `tools/phone_net.py` · *רשת הטלפון לפי דרישה* — הגשר מדליק את Tailscale בטלפון לפי צורך (18.11)
-- `tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
-- `tools/provider_check_all.py` · *בדיקת ספקים בכל המחשבים* — צ'ק-ליסט חי של ספקי הבינה בכל מחשב (18.11)
-- `tools/provider_inventory.py` · *מצאי ספקים וחשבונות* — רישום אחד של הספקים והחשבונות בכל מחשב (18.11)
-- `tools/release.py` · *שחרור גרסה* — בונה ומפרסם גרסה חדשה של הגשר (למתחזק)
-- `tools/release_dash.py` · *שחרור לוח הבקרה* — בונה ומפרסם גרסה חדשה של WhatsAppDash.exe
-- `tools/restore_emoji_translations.py` · *שחזור תרגומי אייקונים* — מילים אנגליות בהקשרי אייקונים הוחזרו ותורגמו לעברית (23.11 13:55)
-- `tools/routing_test.py` · *בדיקת ניתוב ספקים* — שאלות אמיתיות לספקים בלי זיכרון סשן (22.11–23.11)
-- `tools/selftest.py` · *בדיקה עצמית מלאה* — דוח בעברית (✔/✖) לכל שלב בגשר
-- `tools/setup.py` · *אשף התקנה* — אשף ההתקנה של הגשר ב-Windows (setup.cmd)
-- `tools/sign_form_link.py` · *(ללא תרגום עדיין)* — קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).
-- `tools/sms_send.py` · *שליחת SMS* — שליחת SMS מהטלפון רק דרך טיוטה ואישור יקיר (17.11)
-- `tools/sms_sync.py` · *גשר SMS* — קורא את תיבת ה-SMS בטלפון דרך adb (קריאה בלבד) ושומר מטא-דאטה (17.11)
-- `tools/suit_form.py` · *(ללא תרגום עדיין)* — טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.
-- `tools/sync_job.py` · *משימת סנכרון שעתית* — סנכרון דו-כיווני בין שני המחשבים בכל שעה עגולה (23.11 13:55)
-- `tools/toolbox.py` · *(ללא תרגום עדיין)* — ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
-- `tools/update.py` · *עדכון גרסה* — מעדכן גשר מותקן לגרסה האחרונה עם חזרה אוטומטית אחורה
-- `tools/versioning.py` · *חוק מספור הגרסאות* — חוק מספור הגרסאות של הגשר במקום אחד (14.11)
-- `tools/wa_admin.py` · *קריאה לנקודת ניהול בגשר* — קריאה בטוחה ל-endpoint ניהולי; JSON ב-UTF-8 מקובץ
-- `tools/wa_draft_cancel.py` · *ביטול טיוטות* — ביטול טיוטות ממתינות בהוראת יקיר, למשל 24 25 30-42
-- `tools/wa_draft_card.py` · *פרסום מחדש של כרטיס טיוטה* — מפרסם שוב את כרטיס האישור של טיוטה ממתינה (נוסח מלא וקובץ)
-- `tools/wa_history.py` · *טעינת היסטוריה מהטלפון* — טוען היסטוריה ישנה של שיחה מהטלפון עמוד אחרי עמוד עד שהיא שלמה
-- `tools/wa_learn.py` · *העדפות נלמדות* — העדפות של יקיר שנלמדו מתיקוני התנהגות בטקסט חופשי (17.11)
-- `tools/wa_push.py` · *התראת פוש לטלפון* — מכניס לתור התראה לטלפון של יקיר
-- `tools/wa_remind.py` · *תזכורות* — תזכורת ליקיר: add / list / done / cancel / snooze
-- `tools/wa_rich.py` · *הודעות עשירות* — אירוע, אזכור ומיקום (event / mention / location)
-- `tools/wa_send.py` · *שליחה לאחרים* — שליחה לאדם אחר; במצב טיוטה נוצר כרטיס אישור
-- `tools/watchdog.py` · *כלב שמירה עם חזרה אחורה* — אם הגשר לא עולה אחרי שינוי, חוזר לגרסה הקודמת (18.11)
-- `tools/weather_forecast.py` · *תחזית יומית* — תחזית לארגמן (בקעת הירדן), 3 ימים (22.11)
-- `tools/y_remote.py` · *כונן Y מהלפטופ* — גישה לקריאה בלבד לכונן Y של הנייח מהלפטופ דרך ssh ybhw: רשימה, קריאה, הורדה
+- `C:/Users/walla/whatsapp-mcp/tools/adb_keeper.py` · *שומר ADB* — שומר שקישור adb לטלפון יישאר למעלה (יקיר 11.11)
+- `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_243.py` · *הקשרים ל-243 אייקונים* — הקשרים בעברית ל-243 האייקונים הבסיסיים האחרונים שהיו בלי הקשר ידני (23.11)
+- `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_rest.py` · *הקשרים לשאר האייקונים* — הקשר בעברית לכל שאר האייקונים (גווני עור, דגלים, רצפי ZWJ) (23.11)
+- `C:/Users/walla/whatsapp-mcp/tools/asks.py` · *נושאים פתוחים (שורת פקודה)* — מנגנון הנושאים הפתוחים של יקיר משורת הפקודה, לכל בינה שעובדת בגשר
+- `C:/Users/walla/whatsapp-mcp/tools/bridge_read.py` · *(ללא תרגום עדיין)* — Runs on the desktop (where the live bridge is). Reads a JSON request from stdin, calls the local bridge API an
+- `C:/Users/walla/whatsapp-mcp/tools/bridge_recording.py` · *הקלטת הגשר* — 24 שעות של התנהגות הגשר: תקלות ופעולות (23.11)
+- `C:/Users/walla/whatsapp-mcp/tools/build_emoji_he.py` · *בניית שמות עבריים לאייקונים* — טבלת הקשרים אפשריים לכל האייקונים, גם שעוד לא בשימוש (19.11)
+- `C:/Users/walla/whatsapp-mcp/tools/build_emoji_legend.py` · *בניית מקרא האייקונים* — בונה את emoji_legend.json ו-emoji_legend.md (19.11)
+- `C:/Users/walla/whatsapp-mcp/tools/build_file_index.py` · *בניית תוכן העניינים של הקבצים* — בונה את FILES-INDEX.md: כל קובץ בגשר עם שם ותיאור בעברית
+- `C:/Users/walla/whatsapp-mcp/tools/build_progress_bars.py` · *בניית קטלוג פסי התקדמות* — שכבת קטלוג של פסי התקדמות/טעינה לצד מקרא האייקונים (22.11)
+- `C:/Users/walla/whatsapp-mcp/tools/build_unicode_layer.py` · *שכבת יוניקוד רשמית* — השכבה הרשמית של יוניקוד למקרא האייקונים (22.11)
+- `C:/Users/walla/whatsapp-mcp/tools/chain_config.py` · *הגדרות שרשרת המחשבים* — שרשרת הגיבוי של 4 המחשבים במקום אחד (18.11; הסוויצ'ר כבוי מ-21.11)
+- `C:/Users/walla/whatsapp-mcp/tools/chain_relay.py` · *העברת הפעלה לאורך השרשרת* — העברת הפעלה מחדש לאורך שרשרת 4 המחשבים, כל מחשב שיכול להחזיק את הגשר (20.11)
+- `C:/Users/walla/whatsapp-mcp/tools/chain_update.py` · *עדכון מתגלגל בשרשרת* — הפעלה מחדש לפי סדר השרשרת, מחשב אחרי מחשב (18.11)
+- `C:/Users/walla/whatsapp-mcp/tools/compress_server.py` · *שרת הכיווץ* — LLMLingua-2 בכונן Y: מכווץ תשובות קודמות של הבינה בהקשר (ניסוי, Groq), נתיבים ותאריכים לא מתכווצים; פורט 8797
+- `C:/Users/walla/whatsapp-mcp/tools/desktop_ai.py` · *בינות בשולחן העבודה* — שיחה עם אפליקציות הבינה בשולחן העבודה (Claude, ChatGPT, Copilot, Grok ועוד)
+- `C:/Users/walla/whatsapp-mcp/tools/docs_check.py` · *(ללא תרגום עדיין)* — Docs-vs-code check (owner Yakir, 24.11.2026): the tables of contents and the legend must match the code that r
+- `C:/Users/walla/whatsapp-mcp/tools/emoji_contexts.py` · *הקשרי אייקונים* — כלי: איזה אייקון מתאים להקשר, הקשרים של אייקון, הוספת הקשר
+- `C:/Users/walla/whatsapp-mcp/tools/emoji_legend_xlsx.py` · *מקרא אייקונים באקסל* — המקרא לאקסל עם עמודה ריקה להקשרים נוספים של יקיר (20.11)
+- `C:/Users/walla/whatsapp-mcp/tools/fault_log.py` · *לוג תקלות מרכזי* — רישום תקלות הגשר: add / list / fix / verify (23.11)
+- `C:/Users/walla/whatsapp-mcp/tools/forms_bundle.py` · *(ללא תרגום עדיין)* — חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).
+- `C:/Users/walla/whatsapp-mcp/tools/gmail.py` · *ג'ימייל* — קריאה, חיפוש וטיוטות בתיבות של יקיר (10.11)
+- `C:/Users/walla/whatsapp-mcp/tools/gsheet.py` · *גיליון מקטע D (קריאה)* — קריאה בלבד מהגיליון של מקטע D
+- `C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py` · *גיליון מקטע D (כתיבה)* — כתיבה לתאים רק אחרי אישור יקיר על הנוסח הממוספר המדויק
+- `C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון
+- `C:/Users/walla/whatsapp-mcp/tools/nas_backup.py` · *גיבוי ל-NAS* — הגיבוי היומי המלא של הגשר ל-TrueNAS (21.11)
+- `C:/Users/walla/whatsapp-mcp/tools/oai_proxy.py` · *מתרגם Anthropic ל-OpenAI* — ממיר בקשות Anthropic Messages לפורמט OpenAI Chat Completions (13.11)
+- `C:/Users/walla/whatsapp-mcp/tools/pdf_read.py` · *(ללא תרגום עדיין)* — כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.
+- `C:/Users/walla/whatsapp-mcp/tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
+- `C:/Users/walla/whatsapp-mcp/tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
+- `C:/Users/walla/whatsapp-mcp/tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
+- `C:/Users/walla/whatsapp-mcp/tools/phone_db.py` · *קטלוג נתוני הטלפון* — מקום אחד שבו כל בינה מוצאת אנשי קשר ונתוני טלפון (19.11)
+- `C:/Users/walla/whatsapp-mcp/tools/phone_net.py` · *רשת הטלפון לפי דרישה* — הגשר מדליק את Tailscale בטלפון לפי צורך (18.11)
+- `C:/Users/walla/whatsapp-mcp/tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
+- `C:/Users/walla/whatsapp-mcp/tools/provider_check_all.py` · *בדיקת ספקים בכל המחשבים* — צ'ק-ליסט חי של ספקי הבינה בכל מחשב (18.11)
+- `C:/Users/walla/whatsapp-mcp/tools/provider_inventory.py` · *מצאי ספקים וחשבונות* — רישום אחד של הספקים והחשבונות בכל מחשב (18.11)
+- `C:/Users/walla/whatsapp-mcp/tools/release.py` · *שחרור גרסה* — בונה ומפרסם גרסה חדשה של הגשר (למתחזק)
+- `C:/Users/walla/whatsapp-mcp/tools/release_dash.py` · *שחרור לוח הבקרה* — בונה ומפרסם גרסה חדשה של WhatsAppDash.exe
+- `C:/Users/walla/whatsapp-mcp/tools/restore_emoji_translations.py` · *שחזור תרגומי אייקונים* — מילים אנגליות בהקשרי אייקונים הוחזרו ותורגמו לעברית (23.11 13:55)
+- `C:/Users/walla/whatsapp-mcp/tools/routing_test.py` · *בדיקת ניתוב ספקים* — שאלות אמיתיות לספקים בלי זיכרון סשן (22.11–23.11)
+- `C:/Users/walla/whatsapp-mcp/tools/selftest.py` · *בדיקה עצמית מלאה* — דוח בעברית (✔/✖) לכל שלב בגשר
+- `C:/Users/walla/whatsapp-mcp/tools/setup.py` · *אשף התקנה* — אשף ההתקנה של הגשר ב-Windows (setup.cmd)
+- `C:/Users/walla/whatsapp-mcp/tools/sign_form_link.py` · *(ללא תרגום עדיין)* — קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).
+- `C:/Users/walla/whatsapp-mcp/tools/sms_send.py` · *שליחת SMS* — שליחת SMS מהטלפון רק דרך טיוטה ואישור יקיר (17.11)
+- `C:/Users/walla/whatsapp-mcp/tools/sms_sync.py` · *גשר SMS* — קורא את תיבת ה-SMS בטלפון דרך adb (קריאה בלבד) ושומר מטא-דאטה (17.11)
+- `C:/Users/walla/whatsapp-mcp/tools/suit_form.py` · *(ללא תרגום עדיין)* — טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.
+- `C:/Users/walla/whatsapp-mcp/tools/sync_job.py` · *משימת סנכרון שעתית* — סנכרון דו-כיווני בין שני המחשבים בכל שעה עגולה (23.11 13:55)
+- `C:/Users/walla/whatsapp-mcp/tools/toolbox.py` · *(ללא תרגום עדיין)* — ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
+- `C:/Users/walla/whatsapp-mcp/tools/update.py` · *עדכון גרסה* — מעדכן גשר מותקן לגרסה האחרונה עם חזרה אוטומטית אחורה
+- `C:/Users/walla/whatsapp-mcp/tools/versioning.py` · *חוק מספור הגרסאות* — חוק מספור הגרסאות של הגשר במקום אחד (14.11)
+- `C:/Users/walla/whatsapp-mcp/tools/wa_admin.py` · *קריאה לנקודת ניהול בגשר* — קריאה בטוחה ל-endpoint ניהולי; JSON ב-UTF-8 מקובץ
+- `C:/Users/walla/whatsapp-mcp/tools/wa_draft_cancel.py` · *ביטול טיוטות* — ביטול טיוטות ממתינות בהוראת יקיר, למשל 24 25 30-42
+- `C:/Users/walla/whatsapp-mcp/tools/wa_draft_card.py` · *פרסום מחדש של כרטיס טיוטה* — מפרסם שוב את כרטיס האישור של טיוטה ממתינה (נוסח מלא וקובץ)
+- `C:/Users/walla/whatsapp-mcp/tools/wa_history.py` · *טעינת היסטוריה מהטלפון* — טוען היסטוריה ישנה של שיחה מהטלפון עמוד אחרי עמוד עד שהיא שלמה
+- `C:/Users/walla/whatsapp-mcp/tools/wa_learn.py` · *העדפות נלמדות* — העדפות של יקיר שנלמדו מתיקוני התנהגות בטקסט חופשי (17.11)
+- `C:/Users/walla/whatsapp-mcp/tools/wa_push.py` · *התראת פוש לטלפון* — מכניס לתור התראה לטלפון של יקיר
+- `C:/Users/walla/whatsapp-mcp/tools/wa_remind.py` · *תזכורות* — תזכורת ליקיר: add / list / done / cancel / snooze
+- `C:/Users/walla/whatsapp-mcp/tools/wa_rich.py` · *הודעות עשירות* — אירוע, אזכור ומיקום (event / mention / location)
+- `C:/Users/walla/whatsapp-mcp/tools/wa_send.py` · *שליחה לאחרים* — שליחה לאדם אחר; במצב טיוטה נוצר כרטיס אישור
+- `C:/Users/walla/whatsapp-mcp/tools/watchdog.py` · *כלב שמירה עם חזרה אחורה* — אם הגשר לא עולה אחרי שינוי, חוזר לגרסה הקודמת (18.11)
+- `C:/Users/walla/whatsapp-mcp/tools/weather_forecast.py` · *תחזית יומית* — תחזית לארגמן (בקעת הירדן), 3 ימים (22.11)
+- `C:/Users/walla/whatsapp-mcp/tools/y_remote.py` · *כונן Y מהלפטופ* — גישה לקריאה בלבד לכונן Y של הנייח מהלפטופ דרך ssh ybhw: רשימה, קריאה, הורדה
 
 ## הסוכן — agent/
 
-- `agent/COST-CHANGES.md` · *יומן שינויי עלות ותצוגה* — שינויים שהשפיעו על עלות הריצות ועל הודעת המצב, לפי תאריך
-- `agent/agent.py` · *הסוכן הראשי* — הסוכן שרץ תמיד לצד גשר הווצאפ: מקבל הודעות, מפעיל בינות ומשיב
-- `agent/asks.py` · *נושאים פתוחים* — מנגנון לנושאים שיקיר מעלה ולא מתממשים בקוד מכל סיבה (19.11)
-- `agent/attach.py` · *קבצים מצורפים* — קובץ מצורף להודעה או לטיוטה (16.11, בקוד מ-23.11)
-- `agent/bridge_direct.py` · *הגשר מדבר ישירות עם ספק* — הגשר מדבר בעצמו עם ספק בינה (21.11, OWNER-SPEC 1-5, 14)
-- `agent/config.example.json` · *דוגמת הגדרות* — תבנית config.json להתקנה חדשה, בלי סודות
-- `agent/config.json` · *הגדרות הסוכן* — הגדרות הסוכן (שינוי נכנס לתוקף אחרי הפעלה מחדש)
-- `agent/context_index.py` · *מנגנון ניסוח ההקשר* — תוכני העניינים לפי סוג (כלים, קוד, קבוצות, מידע אישי, מקרא יכולות, מה רץ עכשיו) והחיפוש בהם
-- `agent/dictlearn.py` · *למידת מילון הקלדה* — למידה מתיקוני יקיר בהקלדה/הכתבה (10.11, 14.11)
-- `agent/emoji_contexts_extra.json` · *הקשרים לאייקונים* — הקשר עברי לכל 4,255 האייקונים
-- `agent/emoji_groups.json` · *קבוצות הקשר לאייקונים* — לכל אחד מ-4,255 האייקונים חמש קבוצות הקשר בעברית: מילולי, פעולה, רגש, מצב, ביטוי (23.11 16:47)
-- `agent/emoji_he.json` · *שמות עבריים לאייקונים* — שם עברי לכל אייקון
-- `agent/emoji_icons.py` · *אייקונים בהודעות (🔥)* — 🔥 על הודעה של יקיר מוסיף אייקונים מתאימים אחרי המילים שלהם; שכבות: טבלה ידנית, CLDR, הקשרים וקבוצות הקשר
-- `agent/emoji_legend.json` · *מקרא האייקונים* — אייקון ← מילים עבריות שמתארות אותו
-- `agent/emoji_legend.md` · *מקרא האייקונים לקריאה* — המקרא בעברית לקריאה
-- `agent/emoji_translate_en.json` · *תרגומי מילים אנגליות* — 5,084 תרגומים של מילים אנגליות בהקשרי האייקונים
-- `agent/emoji_unicode.json` · *שכבת יוניקוד* — הנתונים הרשמיים של יוניקוד לאייקונים
-- `agent/engine.json` · *המנוע שנבחר* — מנוע הבינה שנבחר במחשב הזה, עם שעה
-- `agent/groups.json` · *קבוצות שהסוכן מאזין להן* — לכל קבוצה סשן, הוראות, מודל ותקרה משלה
-- `agent/history.py` · *זיכרון ארוך טווח בכונן Y* — הזיכרון ארוך הטווח של כל בינה בכונן Y (22.11, CONTINUITY-SPEC חלק ב')
-- `agent/model_catalog.json` · *קטלוג המודלים החי* — רשימת המודלים שכל ספק החזיר בבדיקה האחרונה, עם שעה
-- `agent/model_limits.json` · *גודל הקשר ותשובה לכל מודל* — כמה טוקנים כל מודל מקבל ומחזיר, כפי שהספק פרסם
-- `agent/model_override.json` · *המודל שנקבע* — המודל שנבחר בפקודה (/מודל) — כללי ולכל קבוצה, עם תוקף
-- `agent/models.json` · *מדריך מודלים* — מדריך בחירת מודל
-- `agent/models_live.json` · *רשימות מודלים במחשב הזה* — רשימות מודלים חיות לכל ספק במחשב הזה (לא בגיט); גוברות על providers.json
-- `agent/nas_backup_status.json` · *מצב הגיבוי ל-NAS* — הגיבוי האחרון ל-NAS: מתי, לאן ומה עבר בכל שלב
-- `agent/owner_texts.json` · *(ללא תרגום עדיין)* — {
-- `agent/owner_texts.py` · *(ללא תרגום עדיין)* — The owner's own wording for every text the bridge writes (owner 24.11: "open all the system messages, the prog
-- `agent/peers.json` · *המחשבים השכנים* — המחשבים שהגשר מתאם איתם (סודי: מכיל אסימון)
-- `agent/pending.json` · *שינויים שממתינים להפעלה* — שינויי קוד שנכנסים לתוקף רק בהפעלה מחדש של הסוכן (tools/pending.py)
-- `agent/progress_bars.json` · *קטלוג פסי התקדמות* — נתוני פסי ההתקדמות
-- `agent/progress_bars.md` · *קטלוג פסי ההתקדמות (קריא)* — כל פסי ההתקדמות עם הסבר, הקשרים ודוגמאות; נבנה ב-tools/build_progress_bars.py
-- `agent/progress_bars.py` · *פסי התקדמות* — קטלוג פסי התקדמות/טעינה (22.11)
-- `agent/provider.json` · *הספק שנבחר* — הספק שנבחר בפקודה (/ספק) — כללי ולכל קבוצה
-- `agent/provider_names.json` · *שמות וסדר הספקים* — הטבלה של יקיר: מילים לכל ספק ומספרי הפקודות (/1, /2 ...)
-- `agent/provider_wizard.py` · *אשף הוספת ספק* — /הוספת ספק חדש — שם, כתובת, מפתח, בדיקת מודלים ותשובה, ושמירה; תוכנה בלי בינה
-- `agent/providers.json` · *ספקי בינה* — הגדרות ספקי הבינה
-- `agent/providers_removed.json` · *ספקים שהוסרו* — רשומות ספקים שהוצאו מ-providers.json, שמורות להחזרה
-- `agent/selftest.json` · *תוצאות הבדיקה העצמית* — התוצאה האחרונה של tools/selftest.py, בדיקה בדיקה
-- `agent/state_he.py` · *תרגום מצבים לעברית* — טבלה אחת שמתרגמת כל מצב (סיבות ספק, סוגי ספק) לעברית (19.11)
-- `agent/translate.py` · *כלי תרגום של הגשר* — תרגום אנגלית ← עברית ככלי של הגשר (22.11, ACTION-PLAN 2.3)
-- `agent/update_check.json` · *בדיקת עדכון* — הגרסה הנוכחית והאחרונה שפורסמה, עם הערות הגרסה
-- `agent/wa_format.py` · *עיצוב טקסט בווצאפ* — עיצוב טקסט ווצאפ ככלים של הגשר (17.11)
-- `agent/watchdog.json` · *מצב כלב השמירה* — הקומיט התקין האחרון שאליו חוזרים אם הסוכן נופל אחרי עדכון
+- `C:/Users/walla/whatsapp-mcp/agent/COST-CHANGES.md` · *יומן שינויי עלות ותצוגה* — שינויים שהשפיעו על עלות הריצות ועל הודעת המצב, לפי תאריך
+- `C:/Users/walla/whatsapp-mcp/agent/agent.py` · *הסוכן הראשי* — הסוכן שרץ תמיד לצד גשר הווצאפ: מקבל הודעות, מפעיל בינות ומשיב
+- `C:/Users/walla/whatsapp-mcp/agent/asks.py` · *נושאים פתוחים* — מנגנון לנושאים שיקיר מעלה ולא מתממשים בקוד מכל סיבה (19.11)
+- `C:/Users/walla/whatsapp-mcp/agent/attach.py` · *קבצים מצורפים* — קובץ מצורף להודעה או לטיוטה (16.11, בקוד מ-23.11)
+- `C:/Users/walla/whatsapp-mcp/agent/bridge_direct.py` · *הגשר מדבר ישירות עם ספק* — הגשר מדבר בעצמו עם ספק בינה (21.11, OWNER-SPEC 1-5, 14)
+- `C:/Users/walla/whatsapp-mcp/agent/config.example.json` · *דוגמת הגדרות* — תבנית config.json להתקנה חדשה, בלי סודות
+- `C:/Users/walla/whatsapp-mcp/agent/config.json` · *הגדרות הסוכן* — הגדרות הסוכן (שינוי נכנס לתוקף אחרי הפעלה מחדש)
+- `C:/Users/walla/whatsapp-mcp/agent/context_index.py` · *מנגנון ניסוח ההקשר* — תוכני העניינים לפי סוג (כלים, קוד, קבוצות, מידע אישי, מקרא יכולות, מה רץ עכשיו) והחיפוש בהם
+- `C:/Users/walla/whatsapp-mcp/agent/dictlearn.py` · *למידת מילון הקלדה* — למידה מתיקוני יקיר בהקלדה/הכתבה (10.11, 14.11)
+- `C:/Users/walla/whatsapp-mcp/agent/emoji_contexts_extra.json` · *הקשרים לאייקונים* — הקשר עברי לכל 4,255 האייקונים
+- `C:/Users/walla/whatsapp-mcp/agent/emoji_groups.json` · *קבוצות הקשר לאייקונים* — לכל אחד מ-4,255 האייקונים חמש קבוצות הקשר בעברית: מילולי, פעולה, רגש, מצב, ביטוי (23.11 16:47)
+- `C:/Users/walla/whatsapp-mcp/agent/emoji_he.json` · *שמות עבריים לאייקונים* — שם עברי לכל אייקון
+- `C:/Users/walla/whatsapp-mcp/agent/emoji_icons.py` · *אייקונים בהודעות (🔥)* — 🔥 על הודעה של יקיר מוסיף אייקונים מתאימים אחרי המילים שלהם; שכבות: טבלה ידנית, CLDR, הקשרים וקבוצות הקשר
+- `C:/Users/walla/whatsapp-mcp/agent/emoji_legend.json` · *מקרא האייקונים* — אייקון ← מילים עבריות שמתארות אותו
+- `C:/Users/walla/whatsapp-mcp/agent/emoji_legend.md` · *מקרא האייקונים לקריאה* — המקרא בעברית לקריאה
+- `C:/Users/walla/whatsapp-mcp/agent/emoji_translate_en.json` · *תרגומי מילים אנגליות* — 5,084 תרגומים של מילים אנגליות בהקשרי האייקונים
+- `C:/Users/walla/whatsapp-mcp/agent/emoji_unicode.json` · *שכבת יוניקוד* — הנתונים הרשמיים של יוניקוד לאייקונים
+- `C:/Users/walla/whatsapp-mcp/agent/engine.json` · *המנוע שנבחר* — מנוע הבינה שנבחר במחשב הזה, עם שעה
+- `C:/Users/walla/whatsapp-mcp/agent/groups.json` · *קבוצות שהסוכן מאזין להן* — לכל קבוצה סשן, הוראות, מודל ותקרה משלה
+- `C:/Users/walla/whatsapp-mcp/agent/history.py` · *זיכרון ארוך טווח בכונן Y* — הזיכרון ארוך הטווח של כל בינה בכונן Y (22.11, CONTINUITY-SPEC חלק ב')
+- `C:/Users/walla/whatsapp-mcp/agent/model_catalog.json` · *קטלוג המודלים החי* — רשימת המודלים שכל ספק החזיר בבדיקה האחרונה, עם שעה
+- `C:/Users/walla/whatsapp-mcp/agent/model_limits.json` · *גודל הקשר ותשובה לכל מודל* — כמה טוקנים כל מודל מקבל ומחזיר, כפי שהספק פרסם
+- `C:/Users/walla/whatsapp-mcp/agent/model_override.json` · *המודל שנקבע* — המודל שנבחר בפקודה (/מודל) — כללי ולכל קבוצה, עם תוקף
+- `C:/Users/walla/whatsapp-mcp/agent/models.json` · *מדריך מודלים* — מדריך בחירת מודל
+- `C:/Users/walla/whatsapp-mcp/agent/models_live.json` · *רשימות מודלים במחשב הזה* — רשימות מודלים חיות לכל ספק במחשב הזה (לא בגיט); גוברות על providers.json
+- `C:/Users/walla/whatsapp-mcp/agent/nas_backup_status.json` · *מצב הגיבוי ל-NAS* — הגיבוי האחרון ל-NAS: מתי, לאן ומה עבר בכל שלב
+- `C:/Users/walla/whatsapp-mcp/agent/owner_texts.json` · *(ללא תרגום עדיין)* — {
+- `C:/Users/walla/whatsapp-mcp/agent/owner_texts.py` · *(ללא תרגום עדיין)* — The owner's own wording for every text the bridge writes (owner 24.11: "open all the system messages, the prog
+- `C:/Users/walla/whatsapp-mcp/agent/peers.json` · *המחשבים השכנים* — המחשבים שהגשר מתאם איתם (סודי: מכיל אסימון)
+- `C:/Users/walla/whatsapp-mcp/agent/pending.json` · *שינויים שממתינים להפעלה* — שינויי קוד שנכנסים לתוקף רק בהפעלה מחדש של הסוכן (tools/pending.py)
+- `C:/Users/walla/whatsapp-mcp/agent/progress_bars.json` · *קטלוג פסי התקדמות* — נתוני פסי ההתקדמות
+- `C:/Users/walla/whatsapp-mcp/agent/progress_bars.md` · *קטלוג פסי ההתקדמות (קריא)* — כל פסי ההתקדמות עם הסבר, הקשרים ודוגמאות; נבנה ב-tools/build_progress_bars.py
+- `C:/Users/walla/whatsapp-mcp/agent/progress_bars.py` · *פסי התקדמות* — קטלוג פסי התקדמות/טעינה (22.11)
+- `C:/Users/walla/whatsapp-mcp/agent/provider.json` · *הספק שנבחר* — הספק שנבחר בפקודה (/ספק) — כללי ולכל קבוצה
+- `C:/Users/walla/whatsapp-mcp/agent/provider_names.json` · *שמות וסדר הספקים* — הטבלה של יקיר: מילים לכל ספק ומספרי הפקודות (/1, /2 ...)
+- `C:/Users/walla/whatsapp-mcp/agent/provider_wizard.py` · *אשף הוספת ספק* — /הוספת ספק חדש — שם, כתובת, מפתח, בדיקת מודלים ותשובה, ושמירה; תוכנה בלי בינה
+- `C:/Users/walla/whatsapp-mcp/agent/providers.json` · *ספקי בינה* — הגדרות ספקי הבינה
+- `C:/Users/walla/whatsapp-mcp/agent/providers_removed.json` · *ספקים שהוסרו* — רשומות ספקים שהוצאו מ-providers.json, שמורות להחזרה
+- `C:/Users/walla/whatsapp-mcp/agent/selftest.json` · *תוצאות הבדיקה העצמית* — התוצאה האחרונה של tools/selftest.py, בדיקה בדיקה
+- `C:/Users/walla/whatsapp-mcp/agent/state_he.py` · *תרגום מצבים לעברית* — טבלה אחת שמתרגמת כל מצב (סיבות ספק, סוגי ספק) לעברית (19.11)
+- `C:/Users/walla/whatsapp-mcp/agent/translate.py` · *כלי תרגום של הגשר* — תרגום אנגלית ← עברית ככלי של הגשר (22.11, ACTION-PLAN 2.3)
+- `C:/Users/walla/whatsapp-mcp/agent/update_check.json` · *בדיקת עדכון* — הגרסה הנוכחית והאחרונה שפורסמה, עם הערות הגרסה
+- `C:/Users/walla/whatsapp-mcp/agent/wa_format.py` · *עיצוב טקסט בווצאפ* — עיצוב טקסט ווצאפ ככלים של הגשר (17.11)
+- `C:/Users/walla/whatsapp-mcp/agent/watchdog.json` · *מצב כלב השמירה* — הקומיט התקין האחרון שאליו חוזרים אם הסוכן נופל אחרי עדכון
 
 ## בית הבינה — agent/home/
 
-- `agent/home/AI-KNOWLEDGE.md` · *ידע משותף לכל בינה* — ידע שעד 15.11 ידע רק Claude: טיוטות, טפסים, כללי פיתוח, שני המחשבים
-- `agent/home/CLAUDE.md` · *הוראות Claude* — הוראות העוזר שרץ ברקע (עותק מקומי, לא בגיט)
-- `agent/home/DEAD-FEATURES.md` · *פיצ'רים שהושבתו* — פיצ'רים שהושבתו או בוטלו ולמה (תיעוד בלבד, לא להחיות)
-- `agent/home/DOCS-GAPS.md` · *(ללא תרגום עדיין)* — פערים בין תוכן העניינים והמקרא לבין הקוד
-- `agent/home/FILES-INDEX.md` · *תוכן עניינים של הקבצים* — הקובץ הזה; נבנה ב-tools/build_file_index.py
-- `agent/home/LUNCH-RULES.md` · *כללי הזמנת האוכל* — הכללים של יקיר לבדיקת הזמנת ארוחת הצהריים של מקטע D
-- `agent/home/MACHINES.md` · *מחשבי הגשר* — טבלת מכונות וסנכרון (17.11)
-- `agent/home/OWNER-PROMPT.md` · *הפרומט הקבוע של יקיר* — מי הוא, מה הוא בונה ומה הוא מצפה — לכל בינה (/פרומט)
-- `agent/home/PROVIDERS-CHECK-20261120.md` · *צ'ק-ליסט ספקים 20.11* — בדיקת ספקי הבינה במחשבים ב-20.11
-- `agent/home/PROVIDERS-STATUS.md` · *מצב ספקים* — צ'ק-ליסט ספקי בינה בכל המחשבים
-- `agent/home/SESSION-TASKS.md` · *משימות הסשן* — זיכרון ארוך טווח של משימות לפי נושא (נוצר 23.11)
-- `agent/home/SYNC-LOG.md` · *יומן סנכרון* — כל סנכרון וכל שינוי קוד, עם הצלחה/כשלון וסיבה
-- `agent/home/SYSTEM-MAP.md` · *מפת המערכת* — מזהים, נתיבים ותצורה אישית של יקיר; סעיף "מפת נתונים וקבצי עזר"
-- `agent/home/audit_2026-11-09.md` · *בדיקת דרישות 09.11* — בדיקת דרישות יקיר מ-09.11
-- `agent/home/bridge_rules.md` · *כללי הגשר* — כללי הבסיס של כל הגשר (לא בגיט)
-- `agent/home/day_tasks_2026-11-11.md` · *משימות יום 11.11* — רשימת משימות מ-11.11 (ארכיון)
-- `agent/home/dictionary.md` · *מילון תמלול* — טעויות מוכרות בהקלדה הקולית של יקיר: טעות ← נכון
-- `agent/home/handoff-120363431750.md` · *תקציר סשן קבוצה* — סיכום משיחה קודמת של קבוצה אחת
-- `agent/home/handoff-dev.md` · *תקציר סשן פיתוח* — סיכום משיחת הפיתוח הקודמת
-- `agent/home/handoff-log.md` · *יומן התקצירים* — התקצירים הקודמים של הסשן, לפי תאריך וספק
-- `agent/home/handoff.md` · *תקציר סשן* — סיכום מהשיחה הקודמת
-- `agent/home/handoff_from_laptop_4MD.md` · *העברה מהלפטופ 4M-D* — העברה מהלפטופ מקבוצת אוטומציה 4M-D (10.11)
-- `agent/home/learned.md` · *מה נלמד* — העדפות והבהרות שנלמדו
-- `agent/home/night_plans_2026-11-11.md` · *תוכניות לילה 11.11* — תוכניות עבודת לילה מ-11.11 (ארכיון)
-- `agent/home/night_tasks_2026-11-11.md` · *משימות לילה 11.11* — משימות לילה מ-11.11 (ארכיון)
-- `agent/home/shared-sync.md` · *קובץ סנכרון משותף* — קובץ סנכרון משותף לשני סשנים של Claude
-- `agent/home/tzipora_billing.md` · *חשבון חודשי לציפורה* — חשבון חודשי לציפורה (10.11)
-- `agent/home/whatsapp-capabilities.md` · *יכולות ווצאפ מול הגשר* — מה ווצאפ מאפשר ומה הגשר מממש (08.11), עם מקורות
+- `C:/Users/walla/whatsapp-mcp/agent/home/AI-KNOWLEDGE.md` · *ידע משותף לכל בינה* — ידע שעד 15.11 ידע רק Claude: טיוטות, טפסים, כללי פיתוח, שני המחשבים
+- `C:/Users/walla/whatsapp-mcp/agent/home/CLAUDE.md` · *הוראות Claude* — הוראות העוזר שרץ ברקע (עותק מקומי, לא בגיט)
+- `C:/Users/walla/whatsapp-mcp/agent/home/DEAD-FEATURES.md` · *פיצ'רים שהושבתו* — פיצ'רים שהושבתו או בוטלו ולמה (תיעוד בלבד, לא להחיות)
+- `C:/Users/walla/whatsapp-mcp/agent/home/DOCS-GAPS.md` · *(ללא תרגום עדיין)* — פערים בין תוכן העניינים והמקרא לבין הקוד
+- `C:/Users/walla/whatsapp-mcp/agent/home/FILES-INDEX.md` · *תוכן עניינים של הקבצים* — הקובץ הזה; נבנה ב-tools/build_file_index.py
+- `C:/Users/walla/whatsapp-mcp/agent/home/LUNCH-RULES.md` · *כללי הזמנת האוכל* — הכללים של יקיר לבדיקת הזמנת ארוחת הצהריים של מקטע D
+- `C:/Users/walla/whatsapp-mcp/agent/home/MACHINES.md` · *מחשבי הגשר* — טבלת מכונות וסנכרון (17.11)
+- `C:/Users/walla/whatsapp-mcp/agent/home/OWNER-PROMPT.md` · *הפרומט הקבוע של יקיר* — מי הוא, מה הוא בונה ומה הוא מצפה — לכל בינה (/פרומט)
+- `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-CHECK-20261120.md` · *צ'ק-ליסט ספקים 20.11* — בדיקת ספקי הבינה במחשבים ב-20.11
+- `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-STATUS.md` · *מצב ספקים* — צ'ק-ליסט ספקי בינה בכל המחשבים
+- `C:/Users/walla/whatsapp-mcp/agent/home/SESSION-TASKS.md` · *משימות הסשן* — זיכרון ארוך טווח של משימות לפי נושא (נוצר 23.11)
+- `C:/Users/walla/whatsapp-mcp/agent/home/SYNC-LOG.md` · *יומן סנכרון* — כל סנכרון וכל שינוי קוד, עם הצלחה/כשלון וסיבה
+- `C:/Users/walla/whatsapp-mcp/agent/home/SYSTEM-MAP.md` · *מפת המערכת* — מזהים, נתיבים ותצורה אישית של יקיר; סעיף "מפת נתונים וקבצי עזר"
+- `C:/Users/walla/whatsapp-mcp/agent/home/audit_2026-11-09.md` · *בדיקת דרישות 09.11* — בדיקת דרישות יקיר מ-09.11
+- `C:/Users/walla/whatsapp-mcp/agent/home/bridge_rules.md` · *כללי הגשר* — כללי הבסיס של כל הגשר (לא בגיט)
+- `C:/Users/walla/whatsapp-mcp/agent/home/day_tasks_2026-11-11.md` · *משימות יום 11.11* — רשימת משימות מ-11.11 (ארכיון)
+- `C:/Users/walla/whatsapp-mcp/agent/home/dictionary.md` · *מילון תמלול* — טעויות מוכרות בהקלדה הקולית של יקיר: טעות ← נכון
+- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-120363431750.md` · *תקציר סשן קבוצה* — סיכום משיחה קודמת של קבוצה אחת
+- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-dev.md` · *תקציר סשן פיתוח* — סיכום משיחת הפיתוח הקודמת
+- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-log.md` · *יומן התקצירים* — התקצירים הקודמים של הסשן, לפי תאריך וספק
+- `C:/Users/walla/whatsapp-mcp/agent/home/handoff.md` · *תקציר סשן* — סיכום מהשיחה הקודמת
+- `C:/Users/walla/whatsapp-mcp/agent/home/handoff_from_laptop_4MD.md` · *העברה מהלפטופ 4M-D* — העברה מהלפטופ מקבוצת אוטומציה 4M-D (10.11)
+- `C:/Users/walla/whatsapp-mcp/agent/home/learned.md` · *מה נלמד* — העדפות והבהרות שנלמדו
+- `C:/Users/walla/whatsapp-mcp/agent/home/night_plans_2026-11-11.md` · *תוכניות לילה 11.11* — תוכניות עבודת לילה מ-11.11 (ארכיון)
+- `C:/Users/walla/whatsapp-mcp/agent/home/night_tasks_2026-11-11.md` · *משימות לילה 11.11* — משימות לילה מ-11.11 (ארכיון)
+- `C:/Users/walla/whatsapp-mcp/agent/home/shared-sync.md` · *קובץ סנכרון משותף* — קובץ סנכרון משותף לשני סשנים של Claude
+- `C:/Users/walla/whatsapp-mcp/agent/home/tzipora_billing.md` · *חשבון חודשי לציפורה* — חשבון חודשי לציפורה (10.11)
+- `C:/Users/walla/whatsapp-mcp/agent/home/whatsapp-capabilities.md` · *יכולות ווצאפ מול הגשר* — מה ווצאפ מאפשר ומה הגשר מממש (08.11), עם מקורות
+
+## מחקר ופרויקטים — research/
+
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/PROJECT-INDEX.md` · 4KB · נתיב ייעודי — קורס EOD 1+2+3 מקטע D
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/README.md` · 4KB · EOD 1+2+3 מקטע D — בטא 1.3 להפצה
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/TOC.md` · 1KB · תוכן עניינים — EOD 1+2+3 מקטע D (בטא 1.2)
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/index.html` · 140KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_eod1_rich.py` · 43KB · בונה פרק EOD 1 עשיר בקורס ומחליף את ה-STAGES/EOD1 ב-index.html.
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_eod23_rich.py` · 63KB · בונה פרקי EOD 2 ו-EOD 3 עשירים בקורס ומחליף את הבלוקים ב-index.html.
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/update_toc.py` · 1KB · Merge exported EOD course result JSON files into data/toc-results.json.
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/eod_suit_1.jpg` · 185KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/manifest.json` · 3KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_m15_diagram.jpg` · 181KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_pfm1.jpg` · 176KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_pmn2.jpg` · 150KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_tm62_1.jpg` · 163KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_vs50.jpg` · 279KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mortar_120mm.jpg` · 39KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mortar_60mm.jpg` · 44KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mortar_81mm_action.jpg` · 187KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/data/course-data.json` · 16KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/data/toc-results.json` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/GICHD_Training_Catalogue_2025_2026.pdf` · 6072KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_06.10_Ed2_Management_of_Training.pdf` · 362KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_09.30_Ed2_Am6_EOD.pdf` · 217KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_10.10_Ed2_OHS_General_Requirements.pdf` · 208KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_10.50_Ed4_Storage_Transport_Handling_Explosives.pdf` · 458KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf` · 1574KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/README.md` · 0KB · פורמט ותבניות
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/course-schema-notes.md` · 1KB · הערות סכמת קורס (course-data.json)
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/dev-notes-template.md` · 0KB · תבנית הערות למפתח — Beta
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/page-template.html` · 1KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/README.md` · 0KB · קורסים מלאים
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.0-beta__2026-11-25.zip` · 7978KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.3-beta__2026-11-25.zip` · 43KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.4-beta__2026-11-25.zip` · 1453KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/_annex_stats.py` · 2KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix-clean.json` · 288KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix-clean.md` · 1KB · נספח B - מטריצה נקייה (מומלצת לעבודה) מתוך T&EP 09.30/01/2022 Ed.2
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix.json` · 353KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix.md` · 1KB · נספח B - מטריצת כשירויות (חילוץ טקסטואלי מ-T&EP 09.30/01/2022 Ed.2)
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-raw.txt` · 188KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/clean_annex_b_v2.py` · 5KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/clean_annex_b_v3.py` · 5KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/extract_annex_b.py` · 7KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/imas-09-30-full.txt` · 31KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/research-log.md` · 9KB · מחקר קורס EOD רמות 1-2-3 (IMAS/רלפ"ם) - יומן מחקר
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/tep-eod2-eod3-extract.txt` · 196KB · 
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/publish/README.md` · 2KB · פרסום ואיסוף — EOD 1+2+3 מקטע D (בטא 1.0)
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/publish/collect_exam.py` · 5KB · Collect submitted EOD exam results into local repo and optionally close the cloud link.
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/publish/publish_exam.py` · 4KB · Publish an EOD exam as a temporary cloud link and collect results locally.
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/sources-index.md` · 5KB · מקורות - קורס EOD רמות 1-3
+- `C:/Users/walla/whatsapp-mcp/research/eod-course/versions/CHANGELOG.md` · 5KB · יומן גרסאות — EOD 1+2+3 מקטע D
