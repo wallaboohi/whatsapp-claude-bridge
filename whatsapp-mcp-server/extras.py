@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
-from whatsapp import TOOL_ROOT, WHATSAPP_API_BASE_URL, _auth, _bridge_read
+from whatsapp import TOOL_ROOT, WHATSAPP_API_BASE_URL, _auth, _bridge_read, _on_laptop, _remote_call
 
 ROOT = TOOL_ROOT
 AGENT_DB = os.path.join(ROOT, "agent", "agent.db")
@@ -28,6 +28,8 @@ def _agent_rows(sql: str, args=()) -> List[Dict[str, Any]]:
 
 def status() -> Dict[str, Any]:
     try:
+        if _on_laptop():
+            return _remote_call("status", {})
         return requests.get(f"{WHATSAPP_API_BASE_URL}/status", headers=_auth(), timeout=10).json()
     except Exception as e:
         return {"error": str(e)}

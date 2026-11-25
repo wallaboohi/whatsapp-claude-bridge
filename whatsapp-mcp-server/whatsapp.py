@@ -5,6 +5,8 @@ import os.path
 import requests
 import json
 import audio
+import socket
+import subprocess
 
 # Where the bridge is installed: WA_TOOL_ROOT (set by the Claude Code plugin) or the checkout this file lives in
 TOOL_ROOT = os.environ.get("WA_TOOL_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,10 +58,33 @@ class MessageContext:
     before: List[Message]
     after: List[Message]
 
+# Owner 25.11.2026 (#596): the live bridge runs only on the desktop; on the laptop the read tools ran against nothing.
+PEER_PY = "C:/Users/walla/AppData/Local/Python/bin/python.exe"  # not uv: uv fails over ssh (error 448)
+PEER_HELPER = "C:/Users/walla/whatsapp-mcp/tools/bridge_read.py"
+
+
+def _on_laptop() -> bool:
+    return socket.gethostname().lower() in ("lap-yakir", "4-mine") and not os.environ.get("WA_BRIDGE_LOCAL")
+
+
+def _remote_call(endpoint: str, payload: dict):
+    """Runs the read on the desktop (ssh ybhw); the request travels as JSON on stdin (Hebrew-safe). Returns the parsed bridge answer."""
+    r = subprocess.run(["ssh", "-o", "ConnectTimeout=15", "ybhw", f'"{PEER_PY}" -I -X utf8 {PEER_HELPER}'],
+                       input=json.dumps({"endpoint": endpoint, "payload": payload}, ensure_ascii=False).encode("utf-8"),
+                       capture_output=True, timeout=60)
+    try:
+        return json.loads(r.stdout.decode("utf-8"))
+    except ValueError:
+        raise RuntimeError("Could not read from the desktop bridge (ssh ybhw): " + r.stderr.decode("utf-8", "replace")[-300:])
+
+
 def _bridge_read(kind: str, **params):
-    response = requests.post(f"{WHATSAPP_API_BASE_URL}/read", json={"kind": kind, **params}, headers=_auth(), timeout=30)
-    response.raise_for_status()
-    body = response.json()
+    if _on_laptop():
+        body = _remote_call("read", {"kind": kind, **params})
+    else:
+        response = requests.post(f"{WHATSAPP_API_BASE_URL}/read", json={"kind": kind, **params}, headers=_auth(), timeout=30)
+        response.raise_for_status()
+        body = response.json()
     if not body.get("success"):
         raise RuntimeError("Bridge read failed")
     return body.get("rows", [])
