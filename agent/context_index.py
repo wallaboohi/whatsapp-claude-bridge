@@ -99,7 +99,7 @@ HE_TOOLS = {
 CAPS = [
     ("מזג אוויר / תחזית / טמפרטורה / גשם", "ארגמן ובקעת הירדן: run_command `uv run -q --no-project python -I -X utf8 tools/weather_forecast.py` (Open-Meteo, 3 ימים, הודעה מעוצבת) · כל מקום (גם ארגמן; עכשיו ותחזית עד 7 ימים): bridge_call get_weather {\"location\": \"<מקום בעברית או באנגלית>\", \"days\": 3}, או בפקודה: `uv run -q --no-project python -I -X utf8 agent/providers/shared/tools/get_weather/main.py \"<מקום>\" 3` (Open-Meteo)"),
     ("דף אינטרנט / קישור / מידע עדכני מהרשת", "bridge_call fetch_url · אין בגשר מנוע חיפוש — חיפוש ברשת רק בכלי שלך (אם יש לך), וכתוב שזה מהרשת"),
-    ("מי זה / טלפון / איש קשר / כינוי", "bridge_call phone_who · tools/people.py who <שם|טלפון>"),
+    ("מי זה / טלפון / איש קשר / כינוי", "חובה לפני זיהוי אדם, פנייה אליו או טיוטה בשמו: בדיקה במאגר הזהויות — מסד התרגום והכינויים של כל אדם (טבלת people ב-agent.db). כלים: bridge_call phone_who · tools/people.py who <שם|טלפון|LID>. לא ברור — שואלים את יקיר, לא מנחשים."),
     ("יומן / פגישות / אירועים", "bridge_call phone_events · phone_search"),
     ("שיחות טלפון", "bridge_call phone_calls"),
     ("SMS", "קריאה: sms_search / sms_show / sms_index · שליחה: tools/sms_send.py (טיוטה לאישור יקיר)"),
@@ -155,7 +155,7 @@ MECHANISMS = [
     ("שומר המסד", "מסד הסוכן ב-WAL; נעילה ארוכה מתגלה ומדווחת", "agent/agent.py db_lock_watch"),
     ("פיקוח", "מה נשלח לספק, מה הוא פתח ומה נשכח", "/פיקוח · agent/supervision.log"),
     ("פרומט קבוע של יקיר", "מי הוא ומה הוא מצפה — לכל בינה", "/פרומט · agent/home/OWNER-PROMPT.md"),
-    ("מאגר זהויות", "איש קשר בטלפון, שם בווצאפ, שם עסק וכינוי של יקיר — בלי מיזוג ובלי דריסה", "tools/people.py who|nick · agent.db people"),
+    ("מאגר זהויות", "מסד התרגום והכינויים של כל אדם: איש קשר בטלפון, שם בווצאפ, שם עסק וכינוי של יקיר — בלי מיזוג ובלי דריסה. חובה לבדוק לפני פנייה/טיוטה לאדם", "tools/people.py who|nick · phone_who · agent.db people"),
     ("תמלול והקראה", "הודעה קולית מתומללת לבד; 🛞 מקריא; 🔥 להבה — תוכנה, בלי בינה", "list_transcripts · /🛞"),
     ("עורך האוטומציות", "כל נוסח, שעה ופרט של אוטומציה — עריכה בתצוגת ווצאפ, בלי בינה", "C:/Users/walla/ppe-tracker/automation_editor.py (http://127.0.0.1:8796)"),
 ]
