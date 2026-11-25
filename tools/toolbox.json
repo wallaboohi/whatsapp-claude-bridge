@@ -93,7 +93,7 @@
    "kind": "exe",
    "probe": "gswin64c",
    "status": "proposed",
-   "install": "לא הותקן 25.11: המתקין דורש הרשאת מנהל (נתקע בלי חלון אישור) ו-winget חסום מהסוכן. התקנה ידנית של יקיר מ-ghostscript.com, או הפעלה כמנהל",
+   "install": "לא הותקן 25.11: מתקין gs10080w64.exe (חתום Artifex, ב-Downloads/gs_dl_1125 בלפטופ) נתקע בהרצה שקטה גם כמנהל, בלי חלון. להריץ אותו ידנית בלחיצה כפולה, או למצוא התקנה בלי ממשק",
    "why": "להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו",
    "kw": "pdf דחיסה גודל"
   },
@@ -182,8 +182,8 @@
    "he": "קריאת ברקוד ו-QR",
    "kind": "py",
    "probe": "pyzbar",
-   "status": "proposed",
-   "install": "ספריית pip הותקנה 25.11 אבל libzbar-64.dll חסר את סביבת VC++ 2013 (msvcr120.dll; דורש הרשאת מנהל). עד התקנתה הכלי לא עובד",
+   "status": "installed",
+   "install": "הותקן 25.11 בשני המחשבים: pip install pyzbar + מקבץ Visual C++ 2013 x64 (חתום מיקרוסופט, vcredist_x64). נבדק: from pyzbar import pyzbar",
    "why": "ברקודים בתעודות משלוח ובתמונות",
    "kw": "ברקוד qr משלוח"
   },
