@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2233">
+<title>EOD 1+2+3 מקטע D — בטא 1.7</title>
+<style>
+:root{--text:#f3f8fc;--muted:#c3d3e0;--accent:#7dd3fc;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--line:rgba(125,211,252,.28);--glass:rgba(9,24,36,.80);--glass2:rgba(18,40,58,.88)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:var(--text);line-height:1.6;background:#0b2233;min-height:100vh;position:relative}
+/* ---- Jordan Valley backdrop + moving sky ---- */
+.bg{position:fixed;inset:0;z-index:-3;background:#0b2233 url(assets/jordan_valley_bg.jpg) center bottom/cover no-repeat;transform:scale(1.04);animation:drift 38s ease-in-out infinite alternate}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,18,30,.55),rgba(6,18,30,.72) 55%,rgba(6,18,30,.86))}
+@keyframes drift{from{transform:scale(1.04) translateX(-1.2%)}to{transform:scale(1.04) translateX(1.2%)}}
+.sky{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.cloud{position:absolute;top:8%;width:210px;height:64px;border-radius:64px;background:rgba(255,255,255,.17);filter:blur(7px);animation:cl 70s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:90px;height:90px;top:-40px;left:30px}.cloud::after{width:70px;height:70px;top:-26px;left:100px}
+.cloud.c2{top:22%;width:150px;animation-duration:95s;animation-delay:-40s;opacity:.7}
+.cloud.c3{top:40%;animation-duration:120s;animation-delay:-80s;opacity:.5}
+@keyframes cl{from{transform:translateX(-260px)}to{transform:translateX(115vw)}}
+.sun{position:absolute;top:5%;inset-inline-start:7%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0,#ffd966 45%,rgba(255,200,60,0) 70%);animation:sun 5s ease-in-out infinite}
+@keyframes sun{50%{transform:scale(1.18);opacity:.82}}
+.bird{position:absolute;top:16%;font-size:1.3rem;animation:fly 46s linear infinite;opacity:.8}
+@keyframes fly{from{transform:translate(-80px,0)}50%{transform:translate(55vw,-30px)}to{transform:translate(115vw,10px)}}
+/* ---- layout ---- */
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 60px;overflow-wrap:anywhere}
+.card{background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:up .5s ease both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-size:1.7rem;margin:6px 0}h2{font-size:1.25rem;margin:0 0 10px}h3{font-size:1.05rem;margin:14px 0 8px}
+.muted{color:var(--muted)}.hidden{display:none!important}
+.pill{display:inline-block;padding:3px 11px;border-radius:99px;background:rgba(125,211,252,.16);border:1px solid var(--line);color:var(--accent);font-size:.82rem;margin:2px 0 2px 6px}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hero .txt{flex:1 1 260px}
+.radar{width:110px;height:110px;flex:none;border-radius:50%;background:radial-gradient(circle,rgba(52,211,153,.18) 0 30%,transparent 31%),repeating-radial-gradient(circle,rgba(52,211,153,.35) 0 1px,transparent 2px 22px);border:2px solid rgba(52,211,153,.55);position:relative;overflow:hidden;margin-inline:auto}
+.radar::before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(52,211,153,.55),transparent 28%);animation:spin 3.2s linear infinite;border-radius:50%}
+.radar::after{content:"💣";position:absolute;top:50%;left:50%;font-size:1.5rem;transform:translate(-50%,-50%);animation:bob 2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translate(-50%,-62%)}}
+.chrome{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);color:#fde68a;font-size:.93rem}
+.stepper{display:flex;gap:8px;margin:0 0 4px}
+.stepper button{flex:1 1 0;padding:10px 6px;font-size:.95rem}
+/* ---- buttons: always look like buttons ---- */
+button,.btn{font:inherit;font-weight:700;color:#fff;cursor:pointer;border:1px solid #3b82f6;border-bottom-width:4px;border-radius:14px;padding:12px 16px;
+ background:linear-gradient(180deg,#3b82f6,#1d4ed8);box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s,box-shadow .12s,filter .12s;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;-webkit-tap-highlight-color:transparent}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 10px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+button:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px;margin-top:3px;margin-bottom:-3px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sec{background:linear-gradient(180deg,#4b6a87,#2b445c);border-color:#6a8bab}
+button.good{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#4ade80}
+button.warn{background:linear-gradient(180deg,#f59e0b,#b45309);border-color:#fbbf24}
+button.big{padding:16px 18px;font-size:1.08rem;width:100%}
+button.on{background:linear-gradient(180deg,#0ea5e9,#0369a1);border-color:#7dd3fc;box-shadow:0 0 0 3px rgba(125,211,252,.35),0 6px 14px rgba(0,0,0,.35)}
+button.pulse{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 6px 14px rgba(0,0,0,.35),0 0 0 0 rgba(52,211,153,.55)}50%{box-shadow:0 6px 14px rgba(0,0,0,.35),0 0 0 12px rgba(52,211,153,0)}}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(8,20,30,.85);color:var(--text);font:inherit}
+label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:3px}
+/* ---- learn ---- */
+.bar{height:12px;border-radius:99px;background:rgba(0,0,0,.4);overflow:hidden;margin:8px 0 12px;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#7dd3fc,#34d399);background-size:200% 100%;animation:shine 2.5s linear infinite;transition:width .5s}
+@keyframes shine{to{background-position:-200% 0}}
+.chlist{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.chlist button{padding:7px 12px;font-size:.88rem;font-weight:600;border-bottom-width:3px}
+.chlist button.read::after{content:" ✓";color:#86efac}
+.chapter{background:var(--glass2);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:10px 0;line-height:1.75;animation:up .4s ease both}
+.chapter h3{font-size:1.2rem;color:var(--accent);margin-top:0}
+.chapter ul,.chapter ol{padding-inline-start:22px}
+.chapter table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}
+.chapter th,.chapter td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-size:.92rem}
+.chapter .src,.src{font-size:.82rem;color:var(--muted);margin-top:8px}
+.lnav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+figure.vis{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.35)}
+figure.vis .ph{aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+figure.vis img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block;animation:up .5s ease both}
+figure.vis figcaption{padding:8px 10px;font-size:.84rem;color:var(--muted)}
+figure.vis b{color:var(--text);display:block}
+details{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
+/* ---- exam ---- */
+.g-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.chip{padding:3px 12px;border-radius:99px;background:rgba(0,0,0,.4);border:1px solid var(--line);font-weight:700;font-size:.9rem}
+.chip.fire{animation:bob2 .8s ease-in-out infinite alternate}
+@keyframes bob2{to{transform:translateY(-3px)}}
+.g-q{font-size:1.15rem;font-weight:700;margin:8px 0 12px;line-height:1.55}
+.g-opt{display:flex;width:100%;text-align:right;justify-content:flex-start;margin:9px 0;padding:14px;font-weight:500;background:linear-gradient(180deg,#27506f,#1b3a54);border-color:#4f86b0}
+.g-opt::before{content:"◯";color:var(--accent);flex:none}
+.g-opt.ok{background:linear-gradient(180deg,#16a34a,#14532d);border-color:#4ade80;animation:pop .45s}
+.g-opt.ok::before{content:"✔"}
+.g-opt.no{background:linear-gradient(180deg,#b91c1c,#5b1d1d);border-color:#f87171;animation:shake .4s}
+.g-opt.no::before{content:"✖"}
+@keyframes pop{50%{transform:scale(1.04)}}@keyframes shake{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+.fb{margin:10px 0;padding:12px;border-radius:12px;background:rgba(0,0,0,.4);border:1px solid var(--line);animation:up .3s ease both}
+.tag{display:inline-block;font-size:.76rem;padding:1px 9px;border-radius:99px;margin-inline-start:6px}
+.tag.s{background:rgba(52,211,153,.18);color:#86efac;border:1px solid rgba(52,211,153,.5)}.tag.x{background:rgba(251,191,36,.15);color:#fde68a;border:1px solid rgba(251,191,36,.5)}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
+.stages button{flex-direction:column;padding:16px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.kpi .b{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.kpi .n{font-size:1.5rem;font-weight:800}
+.medal{font-size:3.4rem;text-align:center;animation:bob2 .9s ease-in-out infinite alternate}
+.n.ok{color:var(--ok)}.n.bad{color:var(--bad)}.tw{overflow-x:auto;max-width:100%}
+.sendst{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.4);border:1px solid var(--line)}
+canvas#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.devbox textarea{width:100%;min-height:70px;padding:10px;border-radius:12px;border:1px dashed var(--line);background:rgba(8,20,30,.7);color:var(--text);font:inherit}
+.footer{font-size:.84rem;color:var(--muted)}
+@media (max-width:560px){h1{font-size:1.4rem}.card{padding:14px}.lnav{grid-template-columns:1fr}.hero .radar{width:84px;height:84px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="sky" aria-hidden="true"><div class="sun"></div><div class="cloud"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="bird">🦅</div></div>
+<canvas id="conf" aria-hidden="true"></canvas>
+<div class="wrap" id="main">
+
+<div class="card">
+  <div class="hero">
+    <div class="txt">
+      <span class="pill">בטא 1.7</span><span class="pill">EOD 1+2+3</span><span class="pill">עובר 70</span><span class="pill">מותאם לנייד</span>
+      <h1>EOD 1+2+3 · מקטע D</h1>
+      <div class="muted">קודם לומדים, אחר כך נבחנים. שלושה שלבים (EOD 1, EOD 2, EOD 3), ציון לכל שלב וממוצע. בסיום כל מבחן התוצאה נשלחת אוטומטית למערכת, ואפשר לשמור אותה גם בטלפון.</div>
+    </div>
+    <div class="radar" aria-hidden="true"></div>
+  </div>
+  <div class="chrome">🧭 <b>מומלץ לפתוח בגוגל כרום.</b> הקורס נבדק ועוצב עבור כרום. בדפדפנים אחרים הוא אמור לעבוד, אבל אין התחייבות שהמראה יהיה תקין.</div>
+</div>
+
+<div class="card">
+  <div class="stepper" role="tablist">
+    <button class="on" id="stp1" type="button">1 · 📚 לימוד</button>
+    <button class="sec" id="stp2" type="button">2 · 🎮 מבחן</button>
+    <button class="sec" id="stp3" type="button">3 · 🏁 תוצאות</button>
+  </div>
+</div>
+
+<!-- ============ LEARN ============ -->
+<section class="card" id="learn">
+  <h2>📚 חומר לימוד</h2>
+  <div class="muted">קוראים את הפרקים של שלושת השלבים לפי הסדר. כל פרק שנפתח מסומן ✓. בסוף עוברים למבחן.</div>
+  <div class="row" id="ltabs"></div>
+  <div class="bar" id="lprog"><i></i></div>
+  <div class="chlist" id="chlist"></div>
+  <div id="lbody"></div>
+  <div class="lnav"><button class="sec" id="lprev" type="button">➜ הפרק הקודם</button><button id="lnext" type="button">הפרק הבא ⬅</button></div>
+  <button class="good big pulse" id="toExam" type="button" style="margin-top:14px">🎮 סיימתי ללמוד — למבחן</button>
+  <details id="gallery"><summary>🖼️ גלריית תמונות (להמחשה בלבד)</summary><div class="figs" id="figs"></div></details>
+</section>
+
+<!-- ============ EXAM ============ -->
+<section class="card hidden" id="exam">
+  <h2>🎮 מבחן ההסמכה</h2>
+  <div id="ident">
+    <div class="muted">לפני שמתחילים: מי עושה את המבחן? (התוצאה נשמרת ונשלחת תחת השם הזה)</div>
+    <div class="row">
+      <div><label for="f_name">שם מלא *</label><input id="f_name" autocomplete="name" placeholder="שם ושם משפחה"></div>
+      <div><label for="f_role">תפקיד</label><input id="f_role" placeholder="תפקיד"></div>
+    </div>
+    <div class="row">
+      <div><label for="f_phone">טלפון</label><input id="f_phone" inputmode="tel" autocomplete="tel" placeholder="טלפון"></div>
+      <div><label for="f_tz">תעודת זהות</label><input id="f_tz" inputmode="numeric" placeholder="תעודת זהות"></div>
+    </div>
+  </div>
+  <div id="examBody"></div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="card hidden" id="results">
+  <h2>🏁 התוצאות שלי</h2>
+  <div id="resBody"></div>
+</section>
+
+<details class="card" id="feedback"><summary>🛠️ הערות למפתח (בטא)</summary>
+  <div class="devbox"><div class="muted">הערות על הקורס, הניסוח או התצוגה. נשמר בדפדפן שלך בלבד ולא משפיע על הציון.</div><textarea id="devnote" placeholder="מה לתקן?"></textarea></div>
+</details>
+
+<div class="card footer">
+  <div><b>מקורות:</b> IMAS 09.30 Ed.2 Am.6 (Sep 2022) · T&amp;EP 09.30/01/2022 Ed.2 (+ Annex B) · IMAS 04.10 (מילון מונחים) · IMAS 10.50 · IMAS 10.20 (הפניות).</div>
+  <div>שאלה מסומנת <span class="tag s">מקור ישיר</span> כשהתשובה מצוטטת במקור, ו-<span class="tag x">הרחבה מקצועית</span> כשהיא הסקה/עקרון עבודה שאינם כתובים כלשונם בתקן.</div>
+  <div>התמונות להמחשה בלבד (רישיונות פתוחים מ-Wikimedia Commons; רקע: מושב חמרה, בקעת הירדן, CC BY-SA 4.0). אין להסתמך עליהן במקום נוהל או הסמכה.</div>
+</div>
+</div>
+
+<script>
+/*__STAGES__*/
+const VERSION="__VERSION__", PASS=70, TOPIC="__TOPIC__", SPKI="__SPKI__";
+const COURSE_CHAPTER_IMAGES=/*__CHIMGS__*/{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const CHEER=['יפה מאוד! 🎯','בול! 💥','מקצוען! 🫡','נכון, ממשיכים! 🚀','חד כמו סכין! ⚡','אלוף! 🏆'];
+const SOFT=['כמעט! קורה לטובים ביותר 💪','לא נורא, זה בדיוק מה שלומדים ממנו 📘','אופס, שווה לזכור את זה 🧠'];
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SID=ls.get('eod17_sid',null)||('s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));ls.set('eod17_sid',SID);
+const urlp=new URLSearchParams(location.search);
+let res=ls.get('eod17_res',{});            // stage id -> {score,correct,total,passed,answers:[...]}
+let person=ls.get('eod17_person',{});
+
+/* ---------- screens ---------- */
+function show(which){
+  ['learn','exam','results'].forEach(id=>$(id).classList.toggle('hidden',id!==which));
+  [['stp1','learn'],['stp2','exam'],['stp3','results']].forEach(([b,id])=>$(b).className=(id===which?'on':'sec'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('stp1').onclick=()=>show('learn');$('stp2').onclick=()=>{show('exam');examHome()};$('stp3').onclick=()=>{show('results');drawResults()};
+$('toExam').onclick=()=>{show('exam');examHome()};
+
+/* ---------- learn ---------- */
+const shortT=s=>{s=s.replace(/^\d+[.)\s-]*/,'').split(' — ')[0].split(':')[0];if(s.length<=26)return s;const w=s.slice(0,26).split(' ');w.pop();return w.join(' ')+'…'};
+let cur=0,ch=0;
+const rd=()=>ls.get('eod17_read',{});
+function markRead(){const r=rd();r[STAGES[cur].id+':'+ch]=1;ls.set('eod17_read',r)}
+function drawLearn(){
+  markRead();const r=rd(),st=STAGES[cur],m=st.study[ch];
+  const total=STAGES.reduce((a,x)=>a+x.study.length,0),done=Object.keys(r).length;
+  $('lprog').firstElementChild.style.width=Math.min(100,done/total*100)+'%';
+  $('ltabs').innerHTML=STAGES.map((s,i)=>{const n=s.study.filter((_,k)=>r[s.id+':'+k]).length;return `<button type="button" data-i="${i}" class="${i===cur?'on':'sec'}">${esc(s.label)}<small>${n}/${s.study.length} פרקים</small></button>`}).join('');
+  $('ltabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;ch=0;drawLearn()});
+  $('chlist').innerHTML=st.study.map((x,k)=>`<button type="button" data-k="${k}" class="${k===ch?'on':'sec'} ${r[st.id+':'+k]&&k!==ch?'read':''}">${k+1}. ${esc(shortT(x.t))}</button>`).join('');
+  $('chlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{ch=+b.dataset.k;drawLearn()});
+  const imgs=(COURSE_CHAPTER_IMAGES[st.id+'.'+(ch+1)]||[]).map(i=>figHtml(i)).join('');
+  $('lbody').innerHTML=`<div class="chapter"><div class="muted">${esc(st.label)} · פרק ${ch+1} מתוך ${st.study.length}</div><h3>${esc(m.t)}</h3><div>${m.b}</div>${imgs?`<div class="figs">${imgs}</div>`:''}<div class="src">מקור: ${esc(m.s)}</div></div>`;
+  $('lprev').disabled=cur===0&&ch===0;
+  const last=cur===STAGES.length-1&&ch===st.study.length-1;$('lnext').disabled=last;
+}
+$('lprev').onclick=()=>{if(ch>0)ch--;else if(cur>0){cur--;ch=STAGES[cur].study.length-1}drawLearn();$('learn').scrollIntoView({behavior:'smooth'})};
+$('lnext').onclick=()=>{if(ch<STAGES[cur].study.length-1)ch++;else if(cur<STAGES.length-1){cur++;ch=0}drawLearn();$('learn').scrollIntoView({behavior:'smooth'})};
+function figHtml(i){return `<figure class="vis"><div class="ph"><img src="${esc(i.f)}" alt="${esc(i.alt||i.t)}" loading="lazy"></div><figcaption><b>${esc(i.t)}</b>${esc(i.d||'')}<div class="src">רישיון: ${esc(i.l||'')} · ${esc(i.s||'')}</div></figcaption></figure>`}
+$('figs').innerHTML=(typeof GALLERY!=='undefined'?GALLERY:[]).map(figHtml).join('');
+
+/* ---------- exam ---------- */
+const G={};
+function stageStatus(id){const r=res[id];return r?(r.passed?`✅ ${r.score}`:`❌ ${r.score}`):'טרם נבחן'}
+function examHome(){
+  const p=person;$('f_name').value=p.name||urlp.get('name')||'';$('f_role').value=p.role||'';$('f_phone').value=p.phone||'';$('f_tz').value=p.tz||'';
+  $('ident').classList.remove('hidden');
+  $('examBody').innerHTML=`<div class="muted" style="margin:10px 0">שאלה אחת בכל מסך, משוב מיידי עם הסבר ומקור, בלי שעון ובלי לחץ. צוברים נקודות ורצפים 🔥. בסיום כל שלב התוצאה נשלחת למערכת.</div>
+  <div class="stages">${STAGES.map((s,i)=>`<button type="button" data-i="${i}" class="${res[s.id]?(res[s.id].passed?'good':'warn'):''}">▶ ${esc(s.label)}<small>${s.questions.length} שאלות · ${stageStatus(s.id)}</small></button>`).join('')}</div>
+  <button class="sec" type="button" id="backLearn">⬅ חזרה לחומר הלימוד</button>`;
+  $('examBody').querySelectorAll('.stages button').forEach(b=>b.onclick=()=>begin(+b.dataset.i));
+  $('backLearn').onclick=()=>show('learn');
+}
+function readPerson(){person={name:$('f_name').value.trim(),role:$('f_role').value.trim(),phone:$('f_phone').value.trim(),tz:$('f_tz').value.trim(),uid:urlp.get('uid')||''};ls.set('eod17_person',person);return person}
+function begin(i){
+  if(!readPerson().name){$('f_name').focus();$('f_name').style.borderColor='#f87171';$('f_name').placeholder='נא להזין שם מלא לפני תחילת המבחן';return}
+  $('f_name').style.borderColor='';
+  G.st=STAGES[i];G.qs=shuf(G.st.questions);G.n=0;G.pts=0;G.streak=0;G.best=0;G.ok=0;G.log=[];
+  $('ident').classList.add('hidden');ask();
+}
+function ask(){
+  const q=G.qs[G.n],tot=G.qs.length,order=shuf(q.opts.map((o,i)=>i));
+  $('examBody').innerHTML=`<div class="g-top"><span class="chip">${esc(G.st.label)}</span><span class="chip">שאלה ${G.n+1}/${tot}</span><span class="chip">⭐ ${G.pts}</span><span class="chip ${G.streak>=2?'fire':''}">🔥 ${G.streak}</span></div>
+  <div class="bar"><i style="width:${G.n/tot*100}%"></i></div><div class="g-q">${esc(q.q)}</div>
+  ${q.img?figHtml({f:q.img,t:q.imgTitle||'תמונה להמחשה',alt:q.alt,d:'',l:q.imgLic,s:''}):''}
+  <div id="opts">${order.map(i=>`<button type="button" class="g-opt" data-i="${i}">${esc(q.opts[i])}</button>`).join('')}</div><div id="fb"></div>`;
+  $('examBody').querySelectorAll('.g-opt').forEach(b=>b.onclick=()=>answer(q,+b.dataset.i));
+}
+function answer(q,i){
+  const good=i===q.a;
+  $('examBody').querySelectorAll('.g-opt').forEach(b=>{b.disabled=true;const k=+b.dataset.i;if(k===q.a)b.classList.add('ok');else if(k===i)b.classList.add('no')});
+  if(good){G.ok++;G.streak++;G.best=Math.max(G.best,G.streak);G.pts+=10+Math.min(G.streak-1,5)*2}else G.streak=0;
+  G.log.push({id:q.id,ok:good,chosen:q.opts[i],correct:q.opts[q.a],q:q.q,src:q.src,kind:q.kind});
+  const last=G.n===G.qs.length-1;
+  $('fb').innerHTML=`<div class="fb"><b>${good?pick(CHEER)+(G.streak>=3?' רצף של '+G.streak+' 🔥':''):pick(SOFT)}</b><br>${good?'':'התשובה הנכונה: <b>'+esc(q.opts[q.a])+'</b><br>'}<span class="src">מקור: ${esc(q.src)} ${q.kind==='x'?'<span class="tag x">הרחבה מקצועית</span>':'<span class="tag s">מקור ישיר</span>'}</span></div>
+  <button type="button" class="big ${good?'good':''}" id="nxt">${last?'🏁 לסיום ולציון':'השאלה הבאה ⬅'}</button>`;
+  $('nxt').onclick=()=>{G.n++;last?finish():ask()};$('nxt').focus();
+}
+function finish(){
+  const tot=G.qs.length,score=Math.round(G.ok/tot*100),passed=score>=PASS;
+  res[G.st.id]={id:G.st.id,label:G.st.label,score,correct:G.ok,total:tot,passed,best:G.best,pts:G.pts,answers:G.log,at:new Date().toISOString()};ls.set('eod17_res',res);
+  if(passed)confetti();
+  const payload=buildPayload(G.st.id);
+  $('examBody').innerHTML=`<div class="medal">${score>=90?'🥇':score>=80?'🥈':passed?'🥉':'💪'}</div><h2 style="text-align:center">${passed?'עברת את '+esc(G.st.label)+'!':'כמעט ב-'+esc(G.st.label)+' — עוד סיבוב ותעבור'}</h2>
+  <div class="kpi"><div class="b"><div class="muted">ציון</div><div class="n ${passed?'ok':'bad'}">${score}</div></div><div class="b"><div class="muted">נכונות</div><div class="n">${G.ok}/${tot}</div></div><div class="b"><div class="muted">רצף שיא</div><div class="n">🔥 ${G.best}</div></div><div class="b"><div class="muted">נקודות</div><div class="n">⭐ ${G.pts}</div></div></div>
+  <div class="sendst" id="sendst">⏳ שולח את התוצאה למערכת…</div>
+  <div class="row"><button type="button" class="good" id="saveBtn">💾 שמור את המבחן שלי בטלפון</button><button type="button" class="sec" id="shareBtn">📲 שלח לעצמי</button></div>
+  <div class="row"><button type="button" id="againBtn">🔁 עוד סיבוב בשלב הזה</button><button type="button" class="sec" id="homeBtn">🏠 לבחירת שלב</button></div>
+  <button type="button" class="sec big" id="resBtn" style="margin-top:6px">🏁 לכל התוצאות והממוצע</button>`;
+  $('saveBtn').onclick=()=>saveFile();$('shareBtn').onclick=()=>shareFile();
+  if(!navigator.canShare){$('shareBtn').classList.add('hidden')}
+  $('againBtn').onclick=()=>begin(STAGES.indexOf(G.st));$('homeBtn').onclick=()=>{examHome()};$('resBtn').onclick=()=>{show('results');drawResults()};
+  send(payload);
+}
+
+/* ---------- results ---------- */
+function summary(){
+  const st=STAGES.map(s=>({id:s.id,label:s.label,score:res[s.id]?res[s.id].score:null,passed:res[s.id]?res[s.id].passed:null}));
+  const done=st.filter(s=>s.score!==null),complete=done.length===STAGES.length;
+  const avg=done.length?Math.round(done.reduce((a,b)=>a+b.score,0)/done.length):null;
+  const overall=complete?(st.every(s=>s.passed)?'עבר':'לא עבר'):'טרם הושלם';
+  return {stages:st,avg,complete,overall};
+}
+function drawResults(){
+  const sm=summary();
+  $('resBody').innerHTML=`<div class="kpi">${sm.stages.map(s=>`<div class="b"><div class="muted">${esc(s.label)}</div><div class="n ${s.score===null?'':s.passed?'ok':'bad'}">${s.score===null?'—':s.score}</div></div>`).join('')}<div class="b"><div class="muted">ממוצע</div><div class="n">${sm.avg===null?'—':sm.avg}</div></div></div>
+  <div class="fb"><b>סטטוס כולל: ${sm.overall==='עבר'?'✅ עבר':sm.overall==='לא עבר'?'❌ לא עבר':'⏳ טרם הושלם'}</b><br><span class="muted">עובר = 70 ומעלה בכל אחד משלושת השלבים.</span></div>
+  <div class="row"><button type="button" class="good" id="saveBtn2">💾 שמור את המבחן שלי בטלפון</button><button type="button" class="sec" id="shareBtn2">📲 שלח לעצמי</button></div>
+  <button type="button" id="goExam2" class="big">${sm.complete?'🔁 לבחירת שלב':'🎮 להמשך המבחן'}</button>`;
+  $('saveBtn2').onclick=()=>saveFile();$('shareBtn2').onclick=()=>shareFile();if(!navigator.canShare)$('shareBtn2').classList.add('hidden');
+  $('goExam2').onclick=()=>{show('exam');examHome()};
+}
+
+/* ---------- save to phone / share ---------- */
+function buildPayload(stageId){
+  const r=res[stageId]||{};
+  return {v:1,version:VERSION,sid:SID,at:new Date().toISOString(),test:urlp.get('test')==='1',person:readPersonSafe(),stage:{id:stageId,label:r.label,score:r.score,correct:r.correct,total:r.total,passed:r.passed,best:r.best,answers:(r.answers||[]).map(a=>({id:a.id,ok:a.ok,chosen:a.chosen,correct:a.correct,src:a.src}))},summary:summary(),ua:navigator.userAgent.slice(0,120)};
+}
+function readPersonSafe(){return {name:person.name||'',role:person.role||'',phone:person.phone||'',tz:person.tz||'',uid:person.uid||urlp.get('uid')||''}}
+function fullReportHtml(){
+  const sm=summary(),sec=Object.values(res);
+  const body=sec.map(r=>`<h2>${esc(r.label)} — ציון ${r.score} (${r.correct}/${r.total}) ${r.passed?'✅ עבר':'❌ לא עבר'}</h2>`+r.answers.map((a,i)=>`<div class="q ${a.ok?'ok':'no'}"><b>${i+1}. ${esc(a.q)}</b><br>התשובה שלך: ${esc(a.chosen)} ${a.ok?'✔':'✖'}${a.ok?'':'<br>הנכונה: '+esc(a.correct)}<br><small>מקור: ${esc(a.src)}</small></div>`).join('')).join('');
+  const data=JSON.stringify({version:VERSION,sid:SID,person:readPersonSafe(),summary:sm,results:res}).replace(/</g,'\\u003c');
+  return `<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>תוצאות מבחן EOD</title><style>body{font-family:Arial;max-width:800px;margin:0 auto;padding:14px;line-height:1.6;background:#f6f9fc;color:#102030}.q{padding:10px;margin:8px 0;border-radius:10px;border:1px solid #ccd}.ok{background:#e9f9ef}.no{background:#fdecec}h1,h2{margin:12px 0 6px}</style><h1>EOD 1+2+3 מקטע D — תוצאות מבחן</h1><p><b>${esc(person.name||'')}</b> ${esc(person.role||'')}<br>גרסת קורס ${VERSION} · ${new Date().toLocaleString('he-IL')}<br>ממוצע: ${sm.avg===null?'—':sm.avg} · סטטוס: ${esc(sm.overall)}</p>${body}<script type="application/json" id="data">${data}<\/script></html>`;
+}
+function fileName(){return 'EOD-תוצאות-'+((person.name||'נבחן').replace(/[^\w֐-׿ -]/g,'_'))+'-'+new Date().toISOString().slice(0,10)+'.html'}
+function saveFile(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fullReportHtml()],{type:'text/html;charset=utf-8'}));a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function shareFile(){
+  const f=new File([fullReportHtml()],fileName(),{type:'text/html'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'תוצאות מבחן EOD'});else saveFile()}catch(e){if(e&&e.name!=='AbortError')saveFile()}
+}
+
+/* ---------- send to the 4M-D system (encrypted, private topic) ---------- */
+const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+async function encryptFor(obj){
+  const body=new TextEncoder().encode(JSON.stringify(obj));
+  const pub=await crypto.subtle.importKey("spki",Uint8Array.from(atob(SPKI),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+  const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt"]);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,body));
+  const wrapped=new Uint8Array(await crypto.subtle.encrypt({name:"RSA-OAEP"},pub,await crypto.subtle.exportKey("raw",key)));
+  const env=new Uint8Array(wrapped.length+iv.length+ct.length);env.set(wrapped);env.set(iv,wrapped.length);env.set(ct,wrapped.length+iv.length);return env;
+}
+async function send(payload){
+  const st=$('sendst');const set=(h)=>{const e=$('sendst');if(e)e.innerHTML=h};
+  try{
+    const env=await encryptFor(payload);
+    const r=await fetch("https://ntfy.sh/"+TOPIC,{method:"PUT",body:env,headers:{"Filename":"exam.bin"}});
+    if(!r.ok)throw new Error(r.status);
+    set('✅ <b>התוצאה נשלחה למערכת.</b> אפשר לשמור עותק בטלפון.');
+  }catch(e){
+    set('⚠️ השליחה למערכת לא הצליחה. <button type="button" class="warn" id="retry">נסה שוב</button> או שמור את הקובץ והעבר אותו.');
+    const b=$('retry');if(b)b.onclick=()=>{set('⏳ שולח שוב…');send(payload)};
+  }
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=$('conf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const P=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:4+Math.random()*6,v:2+Math.random()*4,s:Math.random()*2-1,h:Math.random()*360}));
+  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=p.s*2;x.fillStyle='hsl('+p.h+',90%,60%)';x.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++t<170)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+/* ---------- dev note ---------- */
+$('devnote').value=ls.get('eod17_dev','');$('devnote').addEventListener('input',()=>ls.set('eod17_dev',$('devnote').value));
+drawLearn();
+</script>
+</body>
+</html>
