@@ -93,7 +93,7 @@
    "kind": "exe",
    "probe": "gswin64c",
    "status": "proposed",
-   "install": "התקנה ידנית מ-ghostscript.com (winget לא מצא)",
+   "install": "לא הותקן 25.11: המתקין דורש הרשאת מנהל (נתקע בלי חלון אישור) ו-winget חסום מהסוכן. התקנה ידנית של יקיר מ-ghostscript.com, או הפעלה כמנהל",
    "why": "להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו",
    "kw": "pdf דחיסה גודל"
   },
@@ -101,70 +101,81 @@
    "id": "hebrew-font",
    "he": "גופן עברית Noto Sans Hebrew",
    "kind": "data",
-   "status": "proposed",
-   "install": "הורדה מ-fonts.google.com/noto",
+   "status": "installed",
    "why": "ocrmypdf מזהיר שבלעדיו שכבת הטקסט העברית נסתרת (נשארת חיפושית)",
-   "kw": "גופן עברית ocr"
+   "kw": "גופן עברית ocr",
+   "paths": [
+    "C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
+   ],
+   "use": "מותקן למשתמש (HKCU Fonts) מ-C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
   },
   {
    "id": "tessdata-best-heb",
    "he": "מודל עברית מדויק יותר ל-Tesseract",
    "kind": "data",
-   "status": "proposed",
-   "install": "heb.traineddata מ-github.com/tesseract-ocr/tessdata_best",
+   "status": "installed",
    "why": "האיכות הנוכחית על טפסי החתמה נמוכה; המודל הכבד קורא דפוס טוב יותר",
-   "kw": "ocr עברית דיוק"
+   "kw": "ocr עברית דיוק",
+   "paths": [
+    "C:/Users/walla/tools/tessdata/heb.traineddata"
+   ],
+   "use": "הקובץ C:/Users/walla/tools/tessdata/heb.traineddata זהה בבייטים לגרסת tessdata_best (נבדק 25.11 מול GitHub); אין מודל כבד יותר לעברית"
   },
   {
    "id": "office-libs",
    "he": "קריאה וכתיבה של וורד, אקסל ופאוורפוינט",
    "kind": "py",
    "probe": "openpyxl",
-   "status": "proposed",
-   "install": "pip install --user python-docx openpyxl python-pptx",
+   "status": "installed",
    "why": "דוחות ואקסלים בלי לפתוח תוכנה; הקובץ המשלים של מקטע D",
-   "kw": "וורד אקסל מצגת דוח"
+   "kw": "וורד אקסל מצגת דוח",
+   "use": "python: import docx, openpyxl, pptx (python-docx, openpyxl, python-pptx; נבדק 25.11)"
   },
   {
    "id": "libreoffice",
    "he": "המרת וורד/אקסל/מצגת ל-PDF בלי ממשק",
    "kind": "exe",
    "probe": "soffice",
-   "status": "proposed",
-   "install": "winget install TheDocumentFoundation.LibreOffice",
-   "use": "soffice --headless --convert-to pdf",
+   "status": "installed",
+   "use": "C:/Users/walla/tools/libreoffice/program/soffice.exe --headless --convert-to pdf --outdir <תיקייה> <קובץ> (גרסה 26.8.2, חולץ בלי הרשאת מנהל; נבדק 25.11 המרת HTML ל-PDF)",
    "why": "כל מסמך משרדי הופך ל-PDF אחד לשליחה",
-   "kw": "המרה pdf וורד אקסל"
+   "kw": "המרה pdf וורד אקסל",
+   "paths": [
+    "C:/Users/walla/tools/libreoffice/program/soffice.exe"
+   ]
   },
   {
    "id": "pandoc",
    "he": "המרת מסמכי טקסט בין פורמטים",
    "kind": "exe",
    "probe": "pandoc",
-   "status": "proposed",
-   "install": "winget install JohnMacFarlane.Pandoc",
+   "status": "installed",
    "why": "Markdown / HTML / וורד",
-   "kw": "המרה מסמך"
+   "kw": "המרה מסמך",
+   "paths": [
+    "C:/Users/walla/tools/bin/pandoc.exe"
+   ],
+   "use": "C:/Users/walla/tools/bin/pandoc.exe in.md -o out.docx (גרסה 3.14)"
   },
   {
    "id": "rapidfuzz",
    "he": "השוואת שמות מטושטשת",
    "kind": "py",
    "probe": "rapidfuzz",
-   "status": "proposed",
-   "install": "pip install --user rapidfuzz",
+   "status": "installed",
    "why": "הצעת התאמה בין שם מתומלל/מכתב יד לאיש קשר, תמיד באישור יקיר ולא ניחוש",
-   "kw": "שם התאמה איש קשר"
+   "kw": "שם התאמה איש קשר",
+   "use": "python: from rapidfuzz import process, fuzz (תמיד באישור יקיר, לא ניחוש)"
   },
   {
    "id": "playwright",
    "he": "דפדפן אוטומטי וצילום מסך של אתרים",
    "kind": "py",
    "probe": "playwright",
-   "status": "proposed",
-   "install": "pip install --user playwright ; playwright install chromium",
+   "status": "installed",
    "why": "אתרים שדורשים דפדפן אמיתי, בדיקת טופס החתימה באתר",
-   "kw": "דפדפן אתר צילום"
+   "kw": "דפדפן אתר צילום",
+   "use": "python: from playwright.sync_api import sync_playwright ; chromium מותקן ב-%LOCALAPPDATA%/ms-playwright (נבדק 25.11: טעינת דף והחזרת טקסט)"
   },
   {
    "id": "pyzbar",
@@ -172,7 +183,7 @@
    "kind": "py",
    "probe": "pyzbar",
    "status": "proposed",
-   "install": "pip install --user pyzbar",
+   "install": "ספריית pip הותקנה 25.11 אבל libzbar-64.dll חסר את סביבת VC++ 2013 (msvcr120.dll; דורש הרשאת מנהל). עד התקנתה הכלי לא עובד",
    "why": "ברקודים בתעודות משלוח ובתמונות",
    "kw": "ברקוד qr משלוח"
   },
@@ -181,33 +192,39 @@
    "he": "נתוני צילום (זמן, מיקום) מתמונה",
    "kind": "exe",
    "probe": "exiftool",
-   "status": "proposed",
-   "install": "winget install OliverBetz.ExifTool",
+   "status": "installed",
    "why": "מתי ואיפה צולמה תמונה שנשלחה",
-   "kw": "תמונה מיקום זמן"
+   "kw": "תמונה מיקום זמן",
+   "paths": [
+    "C:/Users/walla/tools/bin/exiftool.exe"
+   ],
+   "use": "C:/Users/walla/tools/bin/exiftool.exe <תמונה> (גרסה 13.64; התיקייה exiftool_files חייבת להישאר לידו)"
   },
   {
    "id": "7zip",
    "he": "ארכיונים (zip/7z/rar)",
    "kind": "exe",
-   "probe": "7z",
+   "probe": "7za",
    "paths": [
-    "C:/Program Files/7-Zip/7z.exe"
+    "C:/Users/walla/tools/bin/7za.exe"
    ],
-   "status": "proposed",
-   "install": "winget install 7zip.7zip",
+   "status": "installed",
    "why": "פתיחת קבצים דחוסים שמגיעים בווצאפ",
-   "kw": "zip rar ארכיון"
+   "kw": "zip rar ארכיון",
+   "use": "C:/Users/walla/tools/bin/7za.exe x <ארכיון> -o<תיקייה> (7-Zip 26.06; zip/7z/rar ועוד)"
   },
   {
    "id": "ripgrep",
    "he": "חיפוש מהיר בקבצים ויומנים",
    "kind": "exe",
    "probe": "rg",
-   "status": "proposed",
-   "install": "winget install BurntSushi.ripgrep.MSVC",
+   "status": "installed",
    "why": "חיפוש בקוד וביומנים גדולים (כלל קריאה חסכונית)",
-   "kw": "חיפוש grep"
+   "kw": "חיפוש grep",
+   "paths": [
+    "C:/Users/walla/tools/bin/rg.exe"
+   ],
+   "use": "C:/Users/walla/tools/bin/rg.exe -n \"<מילה>\" <תיקייה> (גרסה 16.0.0)"
   },
   {
    "id": "emoji_contexts",

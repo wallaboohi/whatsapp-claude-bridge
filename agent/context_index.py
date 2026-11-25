@@ -467,7 +467,7 @@ BUILDERS = {"tools": build_tools, "code": build_code, "groups": build_groups, "p
 
 
 def _sources(a):
-    out = [FILES_INDEX, os.path.join(HERE, "groups.json"), os.path.join(ROOT, ".git", "logs", "HEAD")]  # a new commit = a new stage
+    out = [FILES_INDEX, os.path.join(ROOT, "tools", "toolbox.json"), os.path.join(HERE, "groups.json"), os.path.join(ROOT, ".git", "logs", "HEAD")]  # a new commit = a new stage
     try:
         out.append(a.GROUPS_FILE)
         out += [os.path.join(d, ".git", "logs", "HEAD") for d in _plugin_dirs(a)]
