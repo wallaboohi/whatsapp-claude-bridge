@@ -6,12 +6,17 @@ from test_agent import agent  # noqa: F401
 
 
 def _fake_messages(mod, monkeypatch, rows):
-    db = sqlite3.connect(":memory:", check_same_thread=False)
-    db.execute("CREATE TABLE messages (id TEXT, chat_jid TEXT, sender TEXT, content TEXT, timestamp TEXT, is_from_me INTEGER)")
-    db.execute("CREATE TABLE chats (jid TEXT, name TEXT)")
-    db.executemany("INSERT INTO messages VALUES (?, ?, ?, ?, ?, ?)", rows)
-    db.executemany("INSERT INTO chats VALUES (?, ?)", [(chat, "קבוצת בדיקה") for chat in {r[1] for r in rows if r[1].endswith("@g.us")}])
-    monkeypatch.setattr(mod, "mdb", lambda: db)
+    # a shared-cache memory DB, a NEW connection per mdb() call: a background thread of the agent that closes "its" connection
+    # (owner 25.11: the test failed ~1 run in 6, "Cannot operate on a closed database") must not close the test's data
+    uri = f"file:ctx_{id(rows)}?mode=memory&cache=shared"
+    keeper = sqlite3.connect(uri, uri=True, check_same_thread=False)
+    keeper.execute("CREATE TABLE messages (id TEXT, chat_jid TEXT, sender TEXT, content TEXT, timestamp TEXT, is_from_me INTEGER)")
+    keeper.execute("CREATE TABLE chats (jid TEXT, name TEXT)")
+    keeper.executemany("INSERT INTO messages VALUES (?, ?, ?, ?, ?, ?)", rows)
+    keeper.executemany("INSERT INTO chats VALUES (?, ?)", [(chat, "קבוצת בדיקה") for chat in {r[1] for r in rows if r[1].endswith("@g.us")}])
+    keeper.commit()
+    monkeypatch.setattr(mod, "mdb", lambda: sqlite3.connect(uri, uri=True, check_same_thread=False))
+    monkeypatch.setattr(mod, "_ctx_test_keeper", keeper, raising=False)  # keeps the in-memory DB alive for the test
 
 
 def test_a_fresh_session_gets_the_conversation_and_the_way_to_read_more(agent, monkeypatch, tmp_path):

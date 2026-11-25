@@ -489,6 +489,69 @@ _TABLE = {
         ברברי ברברים ברבריות ברבריים פראי פראית : 🧔‍♂️ 🪓
         טרזן ג'ונגל ג'ונגלים יער יערות : 🌴 🦍
     """,
+    # owner 25.11 21:47: whole families of icons that were never used: directions, media controls, colours, moon phases (numbers and clocks: _special)
+    ("dir", 2): """
+        ימינה ימין ימנית ימני : ➡️ ↪️
+        שמאלה שמאל שמאלית שמאלי : ⬅️ ↩️
+        צפון צפונה צפוני צפונית : ⬆️ 🧭
+        דרום דרומה דרומי דרומית : ⬇️ 🧭
+        מזרח מזרחה מזרחי מזרחית : ➡️ 🧭
+        מערב מערבה מערבי מערבית : ⬅️ 🧭
+        צפון-מזרח צפון־מזרח צפון_מזרח : ↗️ 🧭
+        צפון-מערב צפון־מערב צפון_מערב : ↖️ 🧭
+        דרום-מזרח דרום־מזרח דרום_מזרח : ↘️ 🧭
+        דרום-מערב דרום־מערב דרום_מערב : ↙️ 🧭
+        אחורה לאחור : ⏪ 🔙
+        הלוך_ושוב הלוך-ושוב : ↔️ 🔄
+        מעלה_ומטה למעלה_ולמטה : ↕️ 🔃
+        סבב סבבים סיבוב סיבובים : 🔄 🔁
+        חזרה_אחורה : ↩️ 🔙
+    """,
+    ("media", 2): """
+        נגן לנגן הפעל להפעיל : ▶️ 🎵
+        השהה להשהות השהיה : ⏸️ ⏳
+        עצור תעצור לעצור עצירה : 🛑 ⏹️
+        הקלט הקלטה מקליט להקליט : ⏺️ 🎙️
+        הבא הבאה : ⏭️ ➡️
+        הקודם הקודמת : ⏮️ ⬅️
+    """,
+    ("color", 2): """
+        אדום אדומה אדומים אדומות : 🔴 🟥
+        כתום כתומה כתומים כתומות : 🟠 🟧
+        צהוב צהובה צהובים צהובות : 🟡 🟨
+        ירוק ירוקה ירוקים ירוקות : 🟢 🟩
+        כחול כחולה כחולים כחולות : 🔵 🟦
+        סגול סגולה סגולים סגולות : 🟣 🟪
+        חום חומה חומים חומות : 🟤 🟫
+        שחור שחורה שחורים שחורות : ⚫ ⬛
+        לבן לבנה לבנים לבנות : ⚪ ⬜
+        ורוד ורודה : 🩷 🌸
+        אפור אפורה : 🩶 ⚪
+        תכלת : 🩵 🔵
+    """,
+    ("symbol", 2): """
+        פלוס : ➕ ➕
+        מינוס : ➖ 🔻
+        חילוק : ➗ ➖
+        כפל : ✖️ ❌
+        אינסוף : ♾️ ♾️
+        משולש : 🔺 🔻
+        יהלום : 💠 🔷
+        עיגול : ⭕ 🔘
+        חינם בחינם חופשי : 🆓 🎁
+        משתיק השתק להשתיק השתקה : 🔇 🤫
+        עוצמת_קול : 🔊 🔉
+        סיגריה סיגריות סיגריה_אלקטרונית : 🚬 🚭
+        אסור_לעשן : 🚭 🚬
+        אנטנה אנטנות : 📡 📶
+    """,
+    ("moon", 2): """
+        ירח_חדש : 🌑 🌙
+        חצי_ירח : 🌓 🌗
+        ירח_גדל : 🌔 🌒
+        ירח_הולך_וקטן ירח_קטן : 🌖 🌘
+        סהר : 🌙 🌛
+    """,
 }
 
 _FINAL = {"כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ"}
@@ -520,6 +583,19 @@ def _build():
 WORDS, PHRASES = _build()
 
 
+def _plain_emoji_ok(e):
+    """True for a real emoji (the RGI list of emoji_unicode.json); text-style glyphs (arrows, shapes, music) and hair components are not."""
+    try:
+        return e.replace("️", "") in _plain_emoji_ok.known
+    except AttributeError:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_unicode.json"), encoding="utf-8") as f:
+                _plain_emoji_ok.known = {k.replace("️", "") for k in json.load(f)}
+        except (OSError, ValueError):
+            _plain_emoji_ok.known = set()
+        return e.replace("️", "") in _plain_emoji_ok.known or not _plain_emoji_ok.known
+
+
 def _load_cldr():
     """Owner 19.11 11:23: a context table for ALL the icons, not only the ~500 of the hand table. emoji_he.json (built by
     tools/build_emoji_he.py from the Unicode CLDR Hebrew keywords) reaches ~1,950 emoji; it is the second layer: it answers
@@ -529,7 +605,19 @@ def _load_cldr():
             d = json.load(f)
     except (OSError, ValueError):
         return {}, {}
-    words = {w: (tuple(e), "cldr", 1) for w, e in (d.get("words") or {}).items() if e}
+    try:  # owner 25.11 21:47: the keywords of a CLDR icon are loose ("להוסיף" ← 🤺, "אור" ← 🕯): a word reaches an icon only when it is the icon's own name or a keyword of at most two icons
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_unicode.json"), encoding="utf-8") as f:
+            names = {e: (v.get("he") or [""])[0] for e, v in json.load(f).items()}
+    except (OSError, ValueError):
+        names = {}
+    words = {}
+    for w, e in (d.get("words") or {}).items():
+        keep = [x for x in e if names.get(x) == w] if names else list(e)
+        if not keep and len(e) <= 2:
+            keep = list(e)
+        keep = [x for x in keep if _plain_emoji_ok(x)]
+        if keep:
+            words[w] = (tuple(keep), "cldr", 1)
     phrases = {tuple(p.split()): (tuple(e), "cldr", 1) for p, e in (d.get("phrases") or {}).items() if e and '"' not in p}
     return words, phrases
 
@@ -537,6 +625,19 @@ def _load_cldr():
 CLDR_WORDS, _CLDR_PHRASES = _load_cldr()
 # CLDR keywords that are mostly another word in a message (בקר = "visited / control" far more than "cattle")
 CLDR_SKIP = set("בקר מקום רגיל סוף שם ראש גוף צד".split())
+
+
+def _load_noise():
+    """Owner 25.11 21:47: agent/noise_words.txt — words the CLDR / legend layers must not turn into an icon."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "noise_words.txt"), encoding="utf-8") as f:
+            return {w for ln in f if not ln.lstrip().startswith("#") for w in ln.split()}
+    except OSError:
+        return set()
+
+
+NOISE = _load_noise()
+CLDR_SKIP |= NOISE
 for _k, _v in _CLDR_PHRASES.items():
     PHRASES.setdefault(_k, _v)
 MAX_PHRASE = max((len(p) for p in PHRASES), default=1)
@@ -548,7 +649,7 @@ _HAS_PICTO = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿⌀-⏿←-⇿‼�
                         "▪-◾⤴⤵〰〽㊗㊙©®Ⓜ⃣]")
 _LETTERS = re.compile(r"[A-Za-zא-ת]")
 _CORE = re.compile(r"^([\"'(\[*_~„“«]*)(.*?)([\"')\].,!?:;*_~…״”»]*)$", re.S)
-_TIME = re.compile(r"^(?:[בל]-?|ב?שעה-?)?\d{1,2}(?::\d{2})?$")
+_TIME = re.compile(r"^(?:ו?[בל]-?|ב?שעה-?)?\d{1,2}(?::\d{2})?$")
 _CLOCK = re.compile(r"^(?:[בל]-?)?\d{1,2}:\d{2}$")
 _DATE = re.compile(r"^(?:[בלמ]-?)?\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?$")
 _MONEY = re.compile(r"^\d[\d,.]*₪$|^₪\d|^\$\d|^\d[\d,.]*\$$")
@@ -600,6 +701,27 @@ def candidates(word):
     return out
 
 
+def _strict(word):
+    """Owner 25.11 21:47: the loose layers (CLDR / legend) take the word itself or with ONE prefix letter, in its plural / singular form: no possessive or construct
+    stripping, no stacked prefixes ("שכיוון" ← "כיוון" 🇬🇷, "בסביבות" ← "סביבה" ♻, "הרגלים" ← "רגל" 🦵)."""
+    w = word.replace("״", '"').replace("׳", "'")
+    stems = [w] + ([w[1:]] if len(w) >= 4 and w[0] in PREFIXES else [])
+    out = []
+    for st in stems:
+        forms = [st]
+        if len(st) >= 5 and st.endswith("ים"):
+            forms += [st[:-2], _final(st[:-2]), st[:-2] + "ה"]
+        if len(st) >= 5 and st.endswith("ות"):
+            forms += [st[:-2] + "ה", st[:-2] + "ת"]
+        out += [f for f in forms if len(f) >= 3 and f not in out]
+    return out
+
+
+def _noisy(word):
+    w = word.replace("״", '"').replace("׳", "'")
+    return any(w[i:] in NOISE for i in range(0, 4) if all(ch in PREFIXES for ch in w[:i]))
+
+
 def lookup(word):
     """(emojis, category, priority) for a word, or None."""
     cands = candidates(word)
@@ -608,10 +730,13 @@ def lookup(word):
             return None
         if c in WORDS:
             return WORDS[c]
-    for c in cands:  # second layer: the CLDR keywords of every emoji (only what the hand table does not know)
+    if _noisy(word):  # owner 25.11 21:47: a generic / function word, or a stem of one ("אותי" ← "אות" 🎖️): no icon from the loose layers
+        return None
+    strict = _strict(word)
+    for c in strict:  # second layer: the CLDR keywords of every emoji (only what the hand table does not know)
         if c in CLDR_WORDS and c not in STOP and c not in CLDR_SKIP:
             return CLDR_WORDS[c]
-    for c in cands:  # third layer (owner 23.11 15:19): the contexts of ALL the legend icons (LEGEND_WORDS, built below)
+    for c in strict:  # third layer (owner 23.11 15:19): the contexts of ALL the legend icons (LEGEND_WORDS, built below)
         if c in LEGEND_WORDS and c not in STOP and c not in CLDR_SKIP:
             return LEGEND_WORDS[c]
     return None
@@ -634,15 +759,46 @@ def _is_verb_use(toks, k, text):
     return text[toks[k][1] - 1:toks[k][1]] == "?" or text[toks[k][3]:toks[k][1]].strip("*_~").startswith("?")
 
 
-def _special(core):
-    if _CLOCK.match(core) or (_TIME.match(core) and not core[:1].isdigit()):
-        return (("⏰", "🕗", "⌚"), "time", 3)
+_CLOCK_FACES = "🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛"
+_HALF_FACES = "🕜🕝🕞🕟🕠🕡🕢🕣🕤🕥🕦🕧"
+_NUMWORDS = {"אפס": 0, "אחד": 1, "אחת": 1, "שניים": 2, "שתיים": 2, "שלושה": 3, "שלוש": 3, "ארבעה": 4, "ארבע": 4, "חמישה": 5, "חמש": 5,
+             "שישה": 6, "שש": 6, "שבע": 7, "שמונה": 8, "תשעה": 9, "תשע": 9, "עשרה": 10, "עשר": 10}
+_KEYCAPS = ["0️⃣", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"]
+_HOUR_WORDS = {"שעה", "בשעה", "לשעה", "השעה", "משעה", "עד", "ב", "בסביבות"}
+
+
+def clock_face(hour, minute=0):
+    """Owner 25.11 21:47: the clock icon whose hands show the time ("ב-8" → 🕗, 14:30 → 🕝); minutes snap to the nearest half hour.
+    None for a time that does not exist."""
+    if not (0 <= hour <= 24 and 0 <= minute <= 59) or (hour == 24 and minute):
+        return None
+    if minute >= 45:
+        hour, minute = hour + 1, 0
+    half = 15 <= minute < 45
+    h = hour % 12 or 12
+    return (_HALF_FACES if half else _CLOCK_FACES)[h - 1]
+
+
+def _special(core, prev=""):
+    m = re.match(r"^(?:ו?[בל]-?)?(\d{1,2}):(\d{2})$", core)
+    if m:
+        face = clock_face(int(m.group(1)), int(m.group(2)))
+        return ((face, "⏰", "⌚") if face else ("⏰", "⌚"), "time", 3)
+    if _TIME.match(core) and not core[:1].isdigit():
+        face = clock_face(int(re.search(r"\d+", core).group(0)))
+        if face is None:
+            return None
+        return ((face, "⏰", "⌚"), "time", 3)
+    if core.isdigit() and prev.replace("-", "") in _HOUR_WORDS - {"ב", "עד"} and 1 <= int(core) <= 24:  # "שעה 5", "בשעה 14"
+        return ((clock_face(int(core)), "⏰", "⌚"), "time", 3)
+    if core in _NUMWORDS:
+        return ((_KEYCAPS[_NUMWORDS[core]],), "num", 1)
     if _DATE.match(core):
         return (("📅", "🗓️"), "time", 3)
     if _MONEY.match(core):
         return (("💰", "💵"), "money", 2)
     if _PERCENT.match(core):
-        return (("📊", "💯"), "misc", 1)
+        return (("💯", "📊"), "misc", 1) if core.startswith("100%") else (("📊", "💯"), "misc", 1)
     return None
 
 
@@ -739,7 +895,7 @@ def plan(text):
                 break
         if done:
             continue
-        hit = _special(core) or (lookup(core) if _LETTERS.search(core) else None)
+        hit = _special(core, toks[i - 1][2] if i else "") or (lookup(core) if _LETTERS.search(core) else None)
         if hit:
             hits[i] = hit
         i += 1
@@ -761,7 +917,8 @@ def plan(text):
     picks = {}
     for k in sorted(hits):
         cand = _ctx_rank(hits[k][0], toks, k) if hits[k][1] == "legend" else hits[k][0]
-        e = next((x for x in cand if x not in used), None)
+        cand = [c for c in (canon(x) for x in cand) if c]  # real emoji only, fully qualified (owner 25.11 21:47)
+        e = next((x for x in cand if x not in used and x.replace("️", "") not in {u.replace("️", "") for u in used}), None)
         if e:
             picks[k] = e
             used.add(e)
@@ -935,7 +1092,7 @@ _TONES = set("🏻🏼🏽🏾🏿")
 # owner 25.11 20:56: column weights of the legend layer. "literal" (מילולי) and the base legend say what the icon IS;
 # "action" is a verb of it; feeling / situation / idiom are only context and enter the index as multi-word phrases,
 # never as single words (a single word like "אישור" or "חבילה" inside a situation list stole words from the icon that names them).
-_COL_WEIGHT = {"מילולי": 1.0, "פעולה": 0.8}
+_COL_WEIGHT = {"מילולי": 1.0, "פעולה": 0}  # owner 25.11 21:47: an action verb alone ("לתת", "להשתמש", "לבצע") names no icon; only the literal column is a single word
 _BASE_WEIGHT = 1.0
 
 
@@ -961,6 +1118,8 @@ def _build_legend_index(legend, groups=None, base=None):
         toks = w.replace("_", " ").split()
         if not toks or len(toks) > 3:
             return
+        if any(c in _TONES for c in emo):
+            return  # owner 25.11 21:47: a skin-tone icon never stands in for a plain word ("ממתין 🧍🏻"); the plain icon does
         wt = col_w * _variant_factor(emo) / (1 + i * 0.05)
         if len(toks) == 1:
             if col_w:
@@ -971,6 +1130,8 @@ def _build_legend_index(legend, groups=None, base=None):
             d[emo] = max(wt or 0.05, d.get(emo, 0))
 
     for emo, ws in base.items():
+        if groups.get(emo) and groups[emo].get("מילולי"):  # owner 25.11 21:47: the merged base list also holds the feeling / situation / idiom words ("רוצה" → 🤤): when the icon has its columns only its literal and action words are single words
+            ws = [w for w in ws if " " in w.replace("_", " ")]  # the merged base list and the extras (AI-made, 22.11) give phrases only
         for i, w in enumerate(ws):
             add(emo, w, i, _BASE_WEIGHT)
     for emo, gs in groups.items():
@@ -983,7 +1144,8 @@ def _build_legend_index(legend, groups=None, base=None):
                 add(emo, w, i, _BASE_WEIGHT)
 
     def pack(d):
-        ranked = sorted(d, key=lambda e: -d[e])
+        ranked = [canon(e) for e in sorted(d, key=lambda e: -d[e])]
+        ranked = [e for e in dict.fromkeys(ranked) if e]
         return (tuple(ranked[:12]), "legend", 0)
     words = {}
     for w, d in scores.items():
@@ -991,8 +1153,37 @@ def _build_legend_index(legend, groups=None, base=None):
             continue
         if sum(1 for e in d if _variant_factor(e) == 1.0) > LEGEND_MAX_ICONS:
             continue
-        words[w] = pack(d)
-    return words, {p: pack(d) for p, d in phrases.items()}
+        v = pack(d)
+        if v[0]:
+            words[w] = v
+    return words, {p: v for p, v in ((p, pack(d)) for p, d in phrases.items()) if v[0]}
+
+
+def _load_canon():
+    """Owner 25.11 21:47: only REAL emoji are picked (the legend also held arrows / geometric shapes / music glyphs that WhatsApp draws as
+    plain text: "ימינה ↹", "צפון מזרח ⇗"). {icon without variation selectors and tones: its fully-qualified spelling}."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_unicode.json"), encoding="utf-8") as f:
+            return {e.replace("️", ""): e for e in json.load(f)}
+    except (OSError, ValueError):
+        return {}
+
+
+_CANON = _load_canon()
+
+
+def canon(e):
+    """The fully-qualified spelling of an icon (tone kept), or None when it is not a real emoji."""
+    if not _CANON:
+        return e
+    tone = "".join(c for c in e if c in _TONES)
+    base = "".join(c for c in e if c not in _TONES).replace("️", "")
+    q = _CANON.get(base)
+    if not q:
+        return None
+    if tone:  # the tone goes after the first code point of the qualified base
+        return q[0] + tone + q[1:]
+    return q
 
 
 def _fill_missing_icons():

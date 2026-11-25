@@ -17,9 +17,9 @@ def strip_added(text):
 
 
 def test_owner_example_exactly():
-    assert ei.iconize("מחר ב-8 פגישה עם הספק על המשאית", bold=False) == "מחר ב-8 ⏰ פגישה 🤝 עם הספק 🏭 על המשאית 🚚"
+    assert ei.iconize("מחר ב-8 פגישה עם הספק על המשאית", bold=False) == "מחר ב-8 🕗 פגישה 🤝 עם הספק 🏭 על המשאית 🚚"
     # owner 19.11: the important word (the time) is also bold
-    assert ei.iconize("מחר ב-8 פגישה עם הספק על המשאית") == "מחר *ב-8* ⏰ פגישה 🤝 עם הספק 🏭 על המשאית 🚚"
+    assert ei.iconize("מחר ב-8 פגישה עם הספק על המשאית") == "מחר *ב-8* 🕗 פגישה 🤝 עם הספק 🏭 על המשאית 🚚"
 
 
 def test_cldr_layer_reaches_almost_every_emoji():
@@ -75,7 +75,7 @@ def test_twice_adds_nothing_twice():
 
 def test_phrases_and_times():
     assert "ארוחת בוקר 🍳" in ei.iconize("ארוחת בוקר בשעה 7:30")
-    assert "*7:30* ⏰" in ei.iconize("ארוחת בוקר בשעה 7:30")
+    assert "*7:30* 🕢" in ei.iconize("ארוחת בוקר בשעה 7:30")
     assert "ב-18.11 📅" in ei.iconize("ב-18.11 נסיעה")
 
 
@@ -111,7 +111,7 @@ def test_fire_edits_a_fresh_own_message(agent, monkeypatch):
     chat = "972500000001@s.whatsapp.net"
     _own(db, "F1", chat, "מחר ב-8 פגישה עם הספק על המשאית", 2)
     mod.fire_icons(chat, "F1")
-    assert calls == [("/edit_message", {"jid": chat, "id": "F1", "text": "מחר *ב-8* ⏰ פגישה 🤝 עם הספק 🏭 על המשאית 🚚"})]
+    assert calls == [("/edit_message", {"jid": chat, "id": "F1", "text": "מחר *ב-8* 🕗 פגישה 🤝 עם הספק 🏭 על המשאית 🚚"})]
     assert not sent
     assert mod.fire_is_ours(chat, "F1")
 
@@ -195,3 +195,35 @@ def test_a_silent_meter_never_blocks_entering_claude(agent, monkeypatch):
     monkeypatch.setattr(mod, "claude_usage", lambda max_age=120: reads.append(max_age))
     c = mod.provider_check("claude")
     assert c["ok"] and "לא חוסם" in c["detail"] and reads == [0], "read once, on entering, and never blocking"
+
+
+def test_clock_icons_show_the_real_time():
+    """Owner 25.11 21:47: a time gets the clock whose hands show it (half hours too), not a generic ⏰."""
+    assert ei.iconize("נפגש ב-8", bold=False) == "נפגש ב-8 🕗"
+    assert ei.iconize("הישיבה בשעה 14:30", bold=False).endswith("14:30 🕝")
+    assert ei.iconize("שעה 5", bold=False).endswith("5 🕔")
+    assert ei.clock_face(0, 0) == "🕛" and ei.clock_face(11, 50) == "🕛" and ei.clock_face(13, 14) == "🕐" and ei.clock_face(13, 15) == "🕜"
+    assert ei.clock_face(25, 0) is None and ei.clock_face(7, 61) is None
+    assert "🕗" not in ei.iconize("ב-30 ק\"מ", bold=False)  # not an hour
+
+
+def test_families_directions_media_colors_numbers():
+    out = lambda t: ei.iconize(t, bold=False)
+    assert out("לך ימינה").endswith("ימינה ➡️") and out("צפון-מזרח").endswith("↗️")
+    assert out("תעצור").endswith("🛑") and out("אדום").endswith("🔴") and out("שבע").endswith("7️⃣")
+
+
+def test_only_real_emoji_are_picked():
+    """Owner 25.11 21:47: arrows / shapes / music glyphs that WhatsApp draws as plain text ("ימינה ↹") are never picked."""
+    for glyph in ("↹", "⇗", "◊", "♪", "▮"):
+        assert ei.canon(glyph) is None
+    assert ei.canon("▶") == "▶️" and ei.canon("👍🏽")
+    for words in (ei.LEGEND_WORDS, ei.CLDR_WORDS):
+        assert all(ei.canon(e) for es, _, _ in words.values() for e in es)
+
+
+def test_generic_words_get_no_loose_icon():
+    """Owner 25.11 21:47: "אותי 🎖️", "בעצם 🦴", "רוצה 🤤" were the biggest noise of the legend / CLDR layers."""
+    for w in ("אותי", "בעצם", "רוצה", "ואני", "להשתמש", "בשביל", "לבצע", "כאילו"):
+        assert ei.lookup(w) is None, w
+    assert ei.lookup("הגשר")[0][0] == "🌉" and ei.lookup("טיוטה")[0][0] == "📝"
