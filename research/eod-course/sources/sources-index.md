@@ -39,3 +39,10 @@
 - האם רלפ"ם מאמץ IMAS 09.30/T&EP 09.30/01 כפי שהם או עם התאמות ישראליות - לא אומת.
 - GICHD Training Catalogue הורד, אך לא חולץ/נותח לעומק בתשובה זו; צריך לקרוא אותו אם רוצים להשתמש בו לתכנון פדגוגי.
 - נספח B של T&EP 09.30/01 עדיין לא עובד למטריצת לימוד מלאה לפי כשירות/שיעור/שאלה.
+
+## מקורות שנוספו 25.11.2026 (מחקר 1.8)
+- GICHD Training Platform: https://training.gichd.org/ — קורסי EORE Essentials / Advanced / Understanding IMAS (דפי קטלוג נבדקו; תוכן הקורסים מאחורי התחברות). סיכום: `notes/RESEARCH-1.8-similar-courses.md`.
+- טריילרים (הורדו, `sources/youtube/`): 7Fx29_Agk64 (EORE Essentials), v-8Ytfm4qGo (Advanced EORE), 95xThk9582A (Understanding IMAS). נצפו בפריימים.
+- UNICEF אוקראינה, קורס "איך ללמד ילדים בטיחות מוקשים": מפורסם ב-bezpeka.info (לא נפתח עדיין).
+- CAT-UXO TalentLMS: קטלוג קורסי EOD Level 1/2 (מבנה: שיעור לנושא + מבחן איחוד לרמה).
+- EORE Advisory Group, "EORE Hour: Exploring new resources for Digital EORE" (סרטון, 59 דק') — מומלץ ביוטיוב לצד הטריילר; טרם נלמד.
