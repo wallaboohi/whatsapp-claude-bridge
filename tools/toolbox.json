@@ -238,6 +238,26 @@
    "use": "tools/emoji_contexts.py for|show|word|add|stats",
    "why": "למצוא אייקון לפי תיאור או מילה, לראות את ההקשרים של אייקון, ולהוסיף הקשר חדש (emoji_contexts_extra.json); אותו מנגנון שבוחר אייקונים בהודעת המצב",
    "kw": "אייקון אייקונים אימוג'י emoji הקשר הקשרים מצב הודעת מצב legend"
+  },
+  {
+   "id": "web_view",
+   "he": "צפייה באתר דרך Chrome",
+   "kind": "tool",
+   "probe": "tools/web_view.py",
+   "status": "proposed",
+   "install": "",
+   "why": "צילום מסך מלא וטקסט של כל אתר: tools/web_view.py <url> <outdir>",
+   "kw": "chrome,אתר,צילום מסך,screenshot,עיצוב"
+  },
+  {
+   "id": "video_frames",
+   "he": "פריימים מסרטון",
+   "kind": "tool",
+   "probe": "tools/video_frames.py",
+   "status": "proposed",
+   "install": "",
+   "why": "פריימים מ-mp4 דרך Chrome בלי ffmpeg; הורדה: yt-dlp -f 136 <url>. tools/video_frames.py <mp4> <outdir>",
+   "kw": "וידאו,יוטיוב,youtube,פריימים,video"
   }
  ]
 }
