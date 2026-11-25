@@ -7,6 +7,7 @@ look of 22.11); a saved design is merged over it, so a missing key never breaks 
 import copy, json, os, sys, urllib.request
 from datetime import datetime
 NL, RLM = chr(10), chr(0x200F)
+SEP = "━━━━━━━━━━━━━━"  # owner 25.11: a line above each day, between days, and after the last day
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "agent"))
 import progress_bars as pb  # noqa: E402
@@ -224,7 +225,7 @@ def build_smart(data, D):
     else:
         summary = "🙂 *ימים רגועים, בלי חריגות*"
     sun = f"🌅 זריחה {d['sunrise'][0][11:16]} · שקיעה {d['sunset'][0][11:16]}"
-    return D["header"] + NL + summary + NL + NL + (NL + NL).join(blocks) + NL + NL + sun + (NL + D["footer"] if D.get("footer") else "")
+    return D["header"] + NL + summary + NL + NL + SEP + NL + (NL + SEP + NL).join(blocks) + NL + SEP + NL + NL + sun + (NL + D["footer"] if D.get("footer") else "")
 
 
 def build(data=None, design_override=None):
