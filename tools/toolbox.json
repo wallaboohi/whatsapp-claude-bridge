@@ -327,6 +327,130 @@
    "use": "python: from rembg import remove",
    "why": "איורים בלי רקע לקורס; הותקן 25.11, המודל יורד בשימוש ראשון",
    "kw": "הסרת רקע מתמונות"
+  },
+  {
+   "id": "av",
+   "he": "av — ספריית קריאת שמע ווידאו (PyAV)",
+   "kind": "py",
+   "probe": "av",
+   "status": "installed",
+   "install": "pip install \"av==16.1.0\"",
+   "use": "תלות של faster-whisper; לא מפעילים ישירות",
+   "why": "faster-whisper 1.2.1 נשבר עם av 19 (שגיאת metadata_errors). חייבים להצמיד av==16.1.0; נבדק 25.11",
+   "kw": "av pyav שמע וידאו תלות גרסה"
+  },
+  {
+   "id": "onnxruntime",
+   "he": "onnxruntime — מנוע מודלים",
+   "kind": "py",
+   "probe": "onnxruntime",
+   "status": "installed",
+   "install": "pip install onnxruntime",
+   "use": "תלות של rembg",
+   "why": "מריץ את מודל הסרת הרקע ואחרים",
+   "kw": "onnx מודל תלות"
+  },
+  {
+   "id": "markitdown",
+   "he": "המרת מסמכים ל-Markdown",
+   "kind": "py",
+   "probe": "markitdown",
+   "status": "installed",
+   "install": "",
+   "use": "python: from markitdown import MarkItDown; MarkItDown().convert(path).text_content",
+   "why": "PDF, וורד, אקסל ומצגת לטקסט נקי וקצר לקריאה חסכונית בטוקנים. נבדק 25.11 על PDF",
+   "kw": "המרת מסמכים ל-Markdown markitdown"
+  },
+  {
+   "id": "docling",
+   "he": "פענוח מסמכים מורכבים (IBM Docling)",
+   "kind": "py",
+   "probe": "docling",
+   "status": "installed",
+   "install": "",
+   "use": "python: from docling.document_converter import DocumentConverter",
+   "why": "טבלאות ופריסה מורכבת ב-PDF, איטי ומדויק יותר מ-markitdown. הותקן 25.11, המודלים יורדים בשימוש ראשון",
+   "kw": "פענוח מסמכים מורכבים (IBM Docling) docling"
+  },
+  {
+   "id": "piper",
+   "he": "Piper — הקראה אופליין",
+   "kind": "py",
+   "probe": "piper",
+   "status": "installed",
+   "install": "",
+   "use": "python -m piper",
+   "why": "הקראה מקומית. הערה: לא אומת קול עברי; הקראת עברית נשארת במנגנון הגלגל הקיים",
+   "kw": "Piper — הקראה אופליין piper"
+  },
+  {
+   "id": "sqlite-utils",
+   "he": "sqlite-utils — עבודה עם SQLite",
+   "kind": "py",
+   "probe": "sqlite_utils",
+   "status": "installed",
+   "install": "",
+   "use": "python: import sqlite_utils",
+   "why": "שאילתות ויצוא של בסיסי הנתונים של הגשר",
+   "kw": "sqlite-utils — עבודה עם SQLite sqlite-utils"
+  },
+  {
+   "id": "datasette",
+   "he": "Datasette — דפדפן לבסיסי נתונים",
+   "kind": "py",
+   "probe": "datasette",
+   "status": "installed",
+   "install": "",
+   "use": "python -m datasette <db> --port 8001",
+   "why": "צפייה בבסיסי הנתונים בדפדפן, קריאה בלבד: datasette -i",
+   "kw": "Datasette — דפדפן לבסיסי נתונים datasette"
+  },
+  {
+   "id": "axe-playwright",
+   "he": "בדיקת נגישות בדפדפן (axe)",
+   "kind": "py",
+   "probe": "axe_playwright_python",
+   "status": "installed",
+   "install": "",
+   "use": "python: from axe_playwright_python.sync_playwright import Axe",
+   "why": "בדיקת נגישות וקריאות של טפסי הקורס והחתמה",
+   "kw": "בדיקת נגישות בדפדפן (axe) axe-playwright"
+  },
+  {
+   "id": "pdf2image",
+   "he": "pdf2image — עמוד PDF לתמונה",
+   "kind": "py",
+   "probe": "pdf2image",
+   "status": "installed",
+   "install": "",
+   "use": "python: from pdf2image import convert_from_path",
+   "why": "בדיקה חזותית של דוחות PDF (משתמש ב-poppler)",
+   "kw": "pdf2image — עמוד PDF לתמונה pdf2image"
+  },
+  {
+   "id": "argostranslate",
+   "he": "תרגום אופליין",
+   "kind": "py",
+   "probe": "argostranslate",
+   "status": "installed",
+   "install": "",
+   "use": "python: import argostranslate.translate",
+   "why": "תרגום אנגלית-עברית לחומרי מחקר; חבילות שפה יורדות בשימוש ראשון",
+   "kw": "תרגום אופליין argostranslate"
+  },
+  {
+   "id": "betterleaks",
+   "he": "Betterleaks — סריקת סודות",
+   "kind": "tool",
+   "probe": "betterleaks",
+   "status": "installed",
+   "install": "",
+   "use": "/c/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe git .",
+   "why": "סריקת סודות לפני פרסום. Gitleaks הוקפא (security patches בלבד), Betterleaks הוא ממשיכו מאותו מחבר; גרסה 1.10.1 (winget). נבדק 25.11",
+   "kw": "Betterleaks — סריקת סודות betterleaks",
+   "paths": [
+    "/c/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
+   ]
   }
  ]
 }
