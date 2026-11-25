@@ -445,11 +445,11 @@
    "probe": "betterleaks",
    "status": "installed",
    "install": "",
-   "use": "/c/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe git .",
+   "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe git .",
    "why": "סריקת סודות לפני פרסום. Gitleaks הוקפא (security patches בלבד), Betterleaks הוא ממשיכו מאותו מחבר; גרסה 1.10.1 (winget). נבדק 25.11",
    "kw": "Betterleaks — סריקת סודות betterleaks",
    "paths": [
-    "/c/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
+    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
    ]
   }
  ]
