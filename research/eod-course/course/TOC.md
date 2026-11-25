@@ -5,18 +5,24 @@
 ## מבנה הקורס
 | שלב | תיאור | ציון עובר | ציון אחרון | סטטוס |
 |---|---|---:|---:|---|
-| EOD 1 | רמה 1 — בסיס (DRAFT, דורש QA) | 70 | - | טרם נבחן |
-| EOD 2 | רמה 2 — ביניים (DRAFT, דורש QA) | 70 | - | טרם נבחן |
-| EOD 3 | רמה 3 — מתקדם (DRAFT, דורש QA) | 70 | - | טרם נבחן |
-| ממוצע 1+2+3 | ממוצע שלושת השלבים | 70 | - | טרם חושב |
+| EOD 1 | שלב 1 — בסיס (DRAFT, דורש QA) | 70 | - | טרם נבחן |
+| EOD 2 | שלב 2 — ביניים (DRAFT, דורש QA) | 70 | - | טרם נבחן |
+| EOD 3 | שלב 3 — מתקדם (DRAFT, דורש QA) | 70 | - | טרם נבחן |
+| ממוצע 1+2+3 | `(EOD1+EOD2+EOD3)/3` | 70 | - | טרם חושב |
+
+## נתיב ייעודי (חלוקה)
+- אינדקס: `research/eod-course/PROJECT-INDEX.md`
+- קורסים מלאים: `research/eod-course/full-courses/`
+- פורמט/תבניות: `research/eod-course/format/` (כולל `page-template.html`, `dev-notes-template.md`)
+- מקורות: `research/eod-course/sources/` + `research/eod-course/downloads/`
+- גרסאות: `research/eod-course/versions/CHANGELOG.md`
 
 ## קבצים רלוונטיים
-- ממשק: `research/eod-course/course/index.html`
+- ממשק: `research/eod-course/course/index.html` (כולל הערות למפתח Beta בכל דף/שלב)
 - מטא-דאטה: `research/eod-course/course/data/course-data.json`
-- מאגר עובדים (מקומי): `research/eod-course/course/data/people-segment-d.json` (מקור: `C:\Users\walla\ppe-tracker\segment_d_state\segment_d.db`, טבלת `people`)
-- תוצאות: `research/eod-course/course/data/toc-results.json` + `research/eod-course/course/results/*.json`
+- תוצאות מקומיות: `research/eod-course/course/data/toc-results.json` + `research/eod-course/course/results/*.json` (gitignored)
 - מטריצת נספח B נקייה: `research/eod-course/notes/annex-b-matrix-clean.csv/json/md`
 - מקורות: `research/eod-course/sources/sources-index.md`
 
 ## הערת אבטחה
-דוח מנהל מרוכז — **יקיר בלבד** (הוראת יקיר 07:36). אין לחשוף תוצאות/מאגר טלפונים בקישור ציבורי.
+דוח מנהל מרוכז — **יקיר בלבד**. אין לחשוף תוצאות או נתוני זיהוי בקישור ציבורי. זיהוי משתמש אושר עקרונית; לא נשלפים נתונים ממסד מקטע D בקורס זה.

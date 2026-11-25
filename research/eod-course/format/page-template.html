@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{COURSE_NAME}} — {{PAGE_TITLE}}</title>
+  <style>
+    body{margin:0;font-family:Arial,sans-serif;background:#0f1720;color:#eef4fb}
+    .wrap{max-width:860px;margin:0 auto;padding:16px}
+    .card{background:#182433;border:1px solid #294056;border-radius:16px;padding:16px;margin:12px 0}
+    .devnote{margin-top:12px;padding:12px;border-radius:12px;background:#1a2433;border:1px dashed #4b6a88}
+    .devnote h3{margin:0 0 6px;font-size:.95rem;color:#93c5fd}
+    .devnote textarea{width:100%;min-height:72px;margin-top:6px;background:#0f1926;color:#eef4fb;border:1px solid #294056;border-radius:12px;padding:12px}
+    .meta{font-size:.8rem;color:#b7c7d8}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>{{PAGE_TITLE}}</h1>
+      <p>{{PAGE_CONTENT}}</p>
+
+      <!-- חובה בכל דף: הערות למפתח (Beta) -->
+      <div class="devnote">
+        <h3>🛠️ הערות למפתח (Beta — הרצת ניסיון)</h3>
+        <div class="meta">הערות פנימיות למשוב פיתוח/הרצה. לא משפיע על ציון. לשמור מקומית או להעביר ליקיר.</div>
+        <textarea placeholder="מה לתקן/לשפר בדף זה?"></textarea>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
