@@ -92,10 +92,14 @@
    "he": "דחיסת PDF והמרות",
    "kind": "exe",
    "probe": "gswin64c",
-   "status": "proposed",
-   "install": "לא הותקן 25.11: מתקין gs10080w64.exe (חתום Artifex, ב-Downloads/gs_dl_1125 בלפטופ) נתקע בהרצה שקטה גם כמנהל, בלי חלון. להריץ אותו ידנית בלחיצה כפולה, או למצוא התקנה בלי ממשק",
+   "status": "installed",
+   "install": "הותקן 25.11 בלי מתקין ובלי ממשק: פתיחת gs10080w64.exe עם 7z.exe המלא (C:/Program Files (x86)/EasyVMS/7z.exe x ... -oC:/Users/walla/tools/gs10080) והוספת ...\\gs10080\bin ל-PATH של המשתמש. ההרצה השקטה /S של המתקין נתקעת בלי חלון (NSIS) - לא להשתמש בה",
    "why": "להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו",
-   "kw": "pdf דחיסה גודל"
+   "kw": "pdf דחיסה גודל",
+   "paths": [
+    "C:/Users/walla/tools/gs10080/bin/gswin64c.exe"
+   ],
+   "use": "gswin64c -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -o out.pdf in.pdf"
   },
   {
    "id": "hebrew-font",
