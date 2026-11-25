@@ -437,6 +437,88 @@ def mirror_mark(recipient, text):
     _mirror_marks[(recipient, (text or "").strip())] = time.time()
 
 
+# ---- owner 25.11.2026 13:34 (base rule): every automation, in every group, ends with ONE summary message in the bridge-log group,
+# which also shows every send and every draft the run made. send() records into the running scope; the scope posts on exit.
+_auto_tl = threading.local()
+
+
+def auto_record(kind, recipient, text="", media=False):
+    """kind: sent / draft / failed / poll. Only messages to others count (the owner's own groups are not reported)."""
+    rec = getattr(_auto_tl, "rec", None)
+    if rec is None:
+        return
+    try:
+        if recipient == PRIMARY or recipient == CFG.get("log_group") or recipient in load_groups():
+            return
+    except Exception:
+        pass
+    rec["events"].append((kind, recipient, (text or "").strip(), bool(media)))
+
+
+def auto_explicit():
+    """The automation posts its own detailed summary: the scope does not post a second one."""
+    rec = getattr(_auto_tl, "rec", None)
+    if rec is not None:
+        rec["explicit"] = True
+
+
+def _auto_lines(events):
+    icon = {"sent": "📤 נשלח אל", "draft": "📝 טיוטה (ממתינה לאישור) אל", "failed": "❌ נכשל אל", "poll": "📊 סקר אל"}
+    out = []
+    for kind, rcpt, text, media in events[:20]:
+        try:
+            to = chat_title(rcpt)
+        except Exception:
+            to = "יעד לא מזוהה"
+        first = next((l.strip() for l in text.replace("🤖", "", 1).splitlines() if l.strip()), "")
+        out.append(f"{icon.get(kind, kind)} *{to}*" + (" · 📎 קובץ" if media else "") + (f": {first[:90]}" if first else ""))
+    if len(events) > 20:
+        out.append(f"… ועוד {len(events) - 20}")
+    return out
+
+
+def automation_summary(name, lines, group=None):
+    """ONE organised message to the bridge-log group when an automation ends: how it ran, the choices, the results, the sends / drafts."""
+    log_group = group or CFG.get("log_group")
+    if not log_group:
+        return
+    auto_explicit()
+    send(log_group, f"🤖 🧾 *סיכום אוטומציה · {name}* ({dt.datetime.now():%d.%m %H:%M})\n" + "\n".join(lines))
+
+
+class automation_scope:
+    """with automation_scope("name"): ... - when the run sent or drafted anything to others, one summary goes to the bridge-log group."""
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        self._prev = getattr(_auto_tl, "rec", None)
+        _auto_tl.rec = {"events": [], "explicit": False}
+        return self
+
+    def __exit__(self, *exc):
+        rec, _auto_tl.rec = _auto_tl.rec, self._prev
+        try:
+            if rec["events"] and not rec["explicit"] and CFG.get("log_group"):
+                sent = sum(1 for e in rec["events"] if e[0] in ("sent", "poll"))
+                drafts = sum(1 for e in rec["events"] if e[0] == "draft")
+                failed = sum(1 for e in rec["events"] if e[0] == "failed")
+                head = f"✅ האוטומציה הסתיימה · נשלחו {sent} · טיוטות {drafts}" + (f" · נכשלו {failed}" if failed else "")
+                automation_summary(self.name, [head] + _auto_lines(rec["events"]))
+        except Exception as e:
+            log("automation summary failed", e)
+        return False
+
+
+def scoped(name, fn):
+    """A job wrapped so that its run is a scope (scheduler: daily / periodic plugin jobs)."""
+    def run(*a, **k):
+        with automation_scope(name):
+            return fn(*a, **k)
+    run.__name__ = getattr(fn, "__name__", "job")
+    return run
+
+
 def _mirror_generic(recipient, text, media):
     """Owner 24.11 (iron rule of the whole bridge, also for tools that come later): EVERY message the code sends to another person or
     group leaves a companion in the bridge-log group. send() is the one road, so a new tool cannot forget it. Skipped for the owner's
@@ -496,7 +578,9 @@ def send(recipient, text, media=None, quoted=None, read_aloud_of=None, card_chat
     with adb() as db:
         db.execute("INSERT INTO sent VALUES (?, ?, ?, ?, ?)", (dt.datetime.now().isoformat(), recipient, text[:500], ok, detail))
     log("send", recipient, ok, detail[:120])
-    if ok and "draft" not in json.dumps(res, ensure_ascii=False).lower() and "טיוטה" not in (detail or ""):
+    _is_draft = "draft" in json.dumps(res, ensure_ascii=False).lower() or "טיוטה" in (detail or "")
+    auto_record("failed" if not ok else ("draft" if _is_draft else "sent"), recipient, raw_text, media)
+    if ok and not _is_draft:
         _mirror_generic(recipient, raw_text, media)
     if want_id:
         return (res.get("id") or "") if ok else ""  # owner 19.11: the exact message id, never a guess from the echo
@@ -15839,7 +15923,7 @@ def scheduler():
                 for at, key, fn in daily + _daily:
                     if now.strftime("%H:%M") >= at and kv_get(f"day:{key}") != today:
                         kv_set(f"day:{key}", today)
-                        slow.put(fn)  # backup / checks / plugin reports never delay the owner's voice notes or reminders
+                        slow.put(scoped(key, fn))  # backup / checks / plugin reports never delay the owner's voice notes or reminders
                 if kv_get("at:reminders") != now.strftime("%Y%m%d%H%M"):
                     kv_set("at:reminders", now.strftime("%Y%m%d%H%M"))
                     work.put(reminders_check)
@@ -15868,7 +15952,7 @@ def scheduler():
                     last = kv_get(f"at:{key}")
                     if not last or now - dt.datetime.fromisoformat(last) > dt.timedelta(minutes=minutes):
                         kv_set(f"at:{key}", now.isoformat())
-                        slow.put(fn)  # plugin jobs (e.g. extracting requests with Claude) run off the owner's fast queue
+                        slow.put(scoped(key, fn))  # plugin jobs (e.g. extracting requests with Claude) run off the owner's fast queue
                 # owner 19.11 19:30: the availability check runs at 06:00 and 18:00 only (was every hour); see the daily list.
                 # Orphaned ssh / AI CLI processes are cleared every few minutes.
                 if not kv_get("at:reap_orphans") or now - dt.datetime.fromisoformat(kv_get("at:reap_orphans")) >= dt.timedelta(
