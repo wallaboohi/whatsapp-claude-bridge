@@ -64,8 +64,9 @@ def personal_data_scan(patterns):
 
 
 # owner 21.11: GitHub's secret scanning refused v1.2.2 (provider .toml files with API keys); the same patterns as the daily sync
-# (agent.py KEY_RX), checked here before anything is bumped or tagged
-KEY_RX = re.compile(r"AIza[0-9A-Za-z_\-]{30,}|gsk_[0-9A-Za-z]{30,}|nvapi-[0-9A-Za-z_\-]{30,}|sk-[0-9A-Za-z_\-]{30,}|ghp_[0-9A-Za-z]{30,}"
+# (agent.py KEY_RX), checked here before anything is bumped or tagged. "sk-" only at a word's start: "risk-education-e-learning…"
+# in a course link (25.11) is no key
+KEY_RX = re.compile(r"AIza[0-9A-Za-z_\-]{30,}|gsk_[0-9A-Za-z]{30,}|nvapi-[0-9A-Za-z_\-]{30,}|(?<![A-Za-z])sk-[0-9A-Za-z_\-]{30,}|ghp_[0-9A-Za-z]{30,}"
                     r"|(?:api_?key|token|secret|password)\s*[=:]\s*[\"'][0-9A-Za-z_\-\.]{24,}[\"']", re.I)
 
 
