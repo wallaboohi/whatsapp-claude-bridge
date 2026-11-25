@@ -61,8 +61,12 @@
       <div><label for="displayName">שם לתצוגה</label><input id="displayName" placeholder="שם הנבחן"></div>
     </div>
     <div class="grid2" style="margin-top:10px">
-      <div><label for="phone">טלפון (אופציונלי)</label><input id="phone" placeholder="לא חובה"></div>
-      <div><label for="role">תפקיד (אופציונלי)</label><input id="role" placeholder="למשל: מפנה / חבלן"></div>
+      <div><label for="phone">טלפון</label><input id="phone" placeholder="טלפון"></div>
+      <div><label for="tz">תעודת זהות</label><input id="tz" placeholder="תעודת זהות"></div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div><label for="role">תפקיד</label><input id="role" placeholder="תפקיד"></div>
+      <div><label for="address">כתובת</label><input id="address" placeholder="כתובת"></div>
     </div>
     <div class="devnote"><h3>🛠️ הערות למפתח (Beta — הרצת ניסיון)</h3><div class="meta">לא משפיע על ציון.</div><textarea id="devnote_identify" placeholder="הערות לזיהוי נבחן..."></textarea></div>
   </div>
@@ -226,7 +230,7 @@ function update(){
   $('overallBox').innerHTML=`<div class="pill">ממוצע: ${r.avg}</div><div class="pill">סטטוס כללי: <span class="${r.overallPass?'status-ok':'status-bad'}">${r.overallPass?'עבר':'לא עבר'}</span></div><div class="muted" style="margin-top:8px">כל שלב חייב להיות >= ${PASS}. הממוצע מוצג תמיד.</div>`;
   return r;
 }
-function person(){return {uid:$('uid').value.trim(), name:$('displayName').value.trim(), phone:$('phone').value.trim(), role:$('role').value.trim()};}
+function person(){return {uid:$('uid').value.trim(), name:$('displayName').value.trim(), phone:$('phone').value.trim(), tz:$('tz').value.trim(), role:$('role').value.trim(), address:$('address').value.trim()};}
 function buildResult(){
   const r=update(); const p=person();
   return {course_name:'EOD 1+2+3 מקטע D',version:'1.0-beta',timestamp:new Date().toISOString(),person:p,pass_score:PASS,
@@ -254,7 +258,17 @@ $('exportBtn').onclick=()=>{const r=buildResult(); const safe=(r.person.name||r.
 $('submitBtn').onclick=submitResult;
 $('managerBtn').onclick=()=>{$('managerArea').classList.toggle('hidden'); const arr=loadLocal(); $('managerReport').textContent=arr.length?JSON.stringify(arr,null,2):'אין תוצאות בדפדפן זה.';};
 function initDev(){['main','identify','toc','compliance','save','footer'].forEach(id=>{const ta=$('devnote_'+id); if(ta){ta.value=loadDev(id); ta.addEventListener('input',()=>saveDev(id,ta.value));}})}
-function initFromUrl(){const uid=params.get('uid')||params.get('puid')||''; if(uid) $('uid').value=uid; const n=params.get('name')||''; if(n) $('displayName').value=n;}
+function initFromUrl(){
+  const meta = (typeof EXAM_META !== 'undefined' && EXAM_META) ? EXAM_META : {};
+  const map = {uid:['uid','puid'], displayName:['name'], phone:['phone'], tz:['tz','id_number'], role:['role'], address:['address','addr']};
+  for(const [id,keys] of Object.entries(map)){
+    let v = '';
+    for(const k of keys){ if(params.get(k)) { v = params.get(k); break; } }
+    if(!v && meta[id]) v = meta[id];
+    if(!v && id==='uid' && meta.exam_id) v = meta.uid || '';
+    if(v && $(id)) $(id).value = v;
+  }
+}
 render(); update(); initFromUrl(); initDev();
 </script>
 </body>

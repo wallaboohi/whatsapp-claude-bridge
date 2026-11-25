@@ -25,7 +25,7 @@ from __future__ import annotations
 import argparse, json, os, subprocess, sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 COURSE_HTML = ROOT / "course" / "index.html"
 
 
@@ -43,6 +43,10 @@ def main():
     ap.add_argument("--exam-id", required=True, help="Unique exam id/file slug")
     ap.add_argument("--uid", default="", help="Exam uid")
     ap.add_argument("--name", default="", help="Examinee display name")
+    ap.add_argument("--tz", default="", help="ID number (optional)")
+    ap.add_argument("--phone", default="", help="Phone (optional)")
+    ap.add_argument("--role", default="", help="Role (optional)")
+    ap.add_argument("--address", default="", help="Address (optional)")
     ap.add_argument("--submit-endpoint", default=os.environ.get("EOD_SUBMIT_ENDPOINT", ""), help="POST endpoint for result JSON")
     ap.add_argument("--dest-dir", default="eod", help="Directory inside site repo")
     ap.add_argument("--no-push", action="store_true")
@@ -51,8 +55,11 @@ def main():
     site = Path(args.site_repo)
     html = COURSE_HTML.read_text(encoding="utf-8")
     html = html.replace('const SUBMIT_ENDPOINT = "";', f'const SUBMIT_ENDPOINT = {json.dumps(args.submit_endpoint)};')
-    # Inject exam metadata for traceability
-    meta = json.dumps({"exam_id": args.exam_id, "uid": args.uid, "name": args.name}, ensure_ascii=False)
+    # Inject exam metadata for traceability/prefill (personal details only in this published file)
+    meta_obj = {"exam_id": args.exam_id, "uid": args.uid, "name": args.name, "displayName": args.name,
+                "tz": args.tz, "phone": args.phone, "role": args.role, "address": args.address}
+    meta_obj = {k: v for k, v in meta_obj.items() if v}
+    meta = json.dumps(meta_obj, ensure_ascii=False)
     html = html.replace("const STAGES = [", f"const EXAM_META = {meta};\nconst STAGES = [", 1)
 
     dest_dir = site / args.dest_dir

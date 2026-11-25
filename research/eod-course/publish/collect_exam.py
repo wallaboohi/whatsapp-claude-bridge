@@ -18,7 +18,7 @@ import argparse, json, os, subprocess, sys, time, urllib.request
 from pathlib import Path
 from datetime import datetime
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 TOC = ROOT / "course" / "data" / "toc-results.json"
 
