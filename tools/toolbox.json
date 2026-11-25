@@ -451,6 +451,50 @@
    "paths": [
     "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
    ]
+  },
+  {
+   "id": "ivrit-whisper",
+   "he": "תמלול עברית משופר (ivrit-ai Whisper)",
+   "kind": "py",
+   "probe": "faster_whisper",
+   "status": "installed",
+   "install": "py -3.13 -m pip install faster-whisper",
+   "use": "WhisperModel('ivrit-ai/whisper-large-v3-turbo-ct2',device='cpu',compute_type='int8').transcribe(f,language='he')",
+   "why": "מודל מכוון לעברית; הורד ונבדק 25.11 (משפט עברי תומלל נכון, ~1.6GB, ראשון איטי בגלל הורדה)",
+   "kw": "תמלול עברית whisper ivrit הקלטה"
+  },
+  {
+   "id": "phonikud-onnx",
+   "he": "ניקוד אוטומטי להקראה (Phonikud)",
+   "kind": "py",
+   "probe": "phonikud_onnx",
+   "status": "installed",
+   "install": "py -3.13 -m pip install phonikud-onnx huggingface_hub",
+   "use": "from phonikud_onnx import Phonikud; Phonikud(hf_hub_download('thewh1teagle/phonikud-onnx','phonikud-1.0.int8.onnx')).add_diacritics(text)",
+   "why": "מנקד עברית עם סימוני הטעמה לשיפור הגייה בהקראת הגלגל; נבדק 25.11. לא חובר עדיין ל-tts_ogg (edge_tts לא תמיד מתייחס לניקוד)",
+   "kw": "ניקוד הקראה tts גלגל הגייה עברית"
+  },
+  {
+   "id": "paddleocr",
+   "he": "OCR (PaddleOCR) — אין עברית",
+   "kind": "py",
+   "probe": "paddleocr",
+   "status": "installed",
+   "install": "py -3.13 -m pip install paddlepaddle paddleocr",
+   "use": "PaddleOCR(lang='en',enable_mkldnn=False).predict(img)",
+   "why": "עובד לאנגלית/מספרים (עם enable_mkldnn=False); אין מודל עברי, לכן לעברית נשאר tools/ocr.ps1 (Tesseract)",
+   "kw": "ocr paddle טופס אנגלית"
+  },
+  {
+   "id": "h5p-server",
+   "he": "קורס אינטראקטיבי H5P (שרת @lumieducation)",
+   "kind": "node",
+   "probe": "C:/Users/walla/tools/h5p/node_modules/@lumieducation/h5p-server",
+   "status": "installed",
+   "install": "cd C:/Users/walla/tools/h5p && npm i @lumieducation/h5p-server",
+   "use": "require('@lumieducation/h5p-server') — מנוע H5P (חידונים, גרירה, וידאו אינטראקטיבי)",
+   "why": "נטען ונבדק 25.11 (v10.0.4). זו ספריית שרת בלבד; עורך Lumi הוא אפליקציית שולחן עבודה נפרדת שלא הותקנה",
+   "kw": "h5p lumi קורס מבחן אינטראקטיבי כיפי"
   }
  ]
 }
