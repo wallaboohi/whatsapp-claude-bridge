@@ -23,12 +23,13 @@ import socket
 PEER = os.environ.get("PEER_SYNC_HOST") or ("ybhw" if socket.gethostname().lower() in ("lap-yakir", "4-mine") else "4-MINE")
 HOME = os.path.expanduser("~").replace("\\", "/")  # the peer uses the same profile layout
 PEER_ROOT = f"{HOME}/whatsapp-mcp"
-MERGE = ["agent/home/bridge_rules.md", "agent/home/dictionary.md", "agent/home/learned.md", "TODO.md"]
+MERGE = ["agent/home/bridge_rules.md", "agent/home/dictionary.md", "agent/home/learned.md", "TODO.md",
+         "agent/home/AI-KNOWLEDGE.md", "agent/home/SESSION-TASKS.md"]  # 25.11: were compare-only, so the laptop mirror lacked sections 12-15
 JSON_MERGE = ["agent/config.json", "agent/groups.json"]  # only keys the other side lacks; values never replaced
 SECRET_WORDS = ("key", "token", "secret", "password", "pass")
 # owner 16.11: settings of ONE computer (its role, name, plugins, peers) — copying them made the desktop a backup of itself
 MACHINE_KEYS = {"failover", "plugins", "host_label", "name_prefix", "auto_release", "auto_release_time", "peers", "claude_group"}
-COMPARE = ["agent/home/AI-KNOWLEDGE.md", "agent/home/SESSION-TASKS.md"]
+COMPARE = []
 SSH_NOISE = ("WARNING", "vulnerable", "upgraded", "post-quantum", "store now")
 
 
