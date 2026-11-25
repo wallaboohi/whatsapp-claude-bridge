@@ -243,21 +243,43 @@
    "id": "web_view",
    "he": "צפייה באתר דרך Chrome",
    "kind": "tool",
-   "probe": "tools/web_view.py",
-   "status": "proposed",
+   "probe": "web_view",
+   "status": "installed",
    "install": "",
-   "why": "צילום מסך מלא וטקסט של כל אתר: tools/web_view.py <url> <outdir>",
-   "kw": "chrome,אתר,צילום מסך,screenshot,עיצוב"
+   "why": "צילום מסך וטקסט של כל אתר דרך Chrome אמיתי (כולל אתרים שנטענים ב-JavaScript): כותב shot.png ו-text.txt. נבדק 25.11 על example.com",
+   "kw": "chrome,אתר,צילום מסך,screenshot,עיצוב",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/web_view.py"
+   ],
+   "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/web_view.py <url> <outdir> [--wait שניות] [--full]"
   },
   {
    "id": "video_frames",
    "he": "פריימים מסרטון",
    "kind": "tool",
-   "probe": "tools/video_frames.py",
-   "status": "proposed",
+   "probe": "video_frames",
+   "status": "installed",
    "install": "",
-   "why": "פריימים מ-mp4 דרך Chrome בלי ffmpeg; הורדה: yt-dlp -f 136 <url>. tools/video_frames.py <mp4> <outdir>",
-   "kw": "וידאו,יוטיוב,youtube,פריימים,video"
+   "why": "פריימים מסרטון mp4 דרך Chrome בלי ffmpeg, כדי \"לראות\" סרטון. הורדת סרטון: yt-dlp -f 136 <url>",
+   "kw": "וידאו,יוטיוב,youtube,פריימים,video",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/video_frames.py"
+   ],
+   "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/video_frames.py <mp4> <outdir> [כל_כמה_שניות=6]"
+  },
+  {
+   "id": "yt-dlp",
+   "he": "הורדת סרטונים ושמע מיוטיוב ואתרים",
+   "kind": "tool",
+   "probe": "yt-dlp",
+   "paths": [
+    "C:/Users/walla/.local/bin/yt-dlp.EXE"
+   ],
+   "status": "installed",
+   "install": "",
+   "use": "yt-dlp -f 136 <url> (וידאו בלבד); yt-dlp -x <url> (שמע)",
+   "why": "להוריד סרטון להדרכה/מחקר ואז לנתח אותו עם video_frames; כתוביות: --write-auto-subs",
+   "kw": "יוטיוב youtube סרטון וידאו הורדה כתוביות"
   }
  ]
 }
