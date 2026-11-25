@@ -208,7 +208,9 @@ ENGINES = (("LangSearch", search_langsearch), ("Tavily", search_tavily), ("Jina"
 def web_search(query, max_results=8):
     n = max(1, min(int(max_results or 8), 20))
     tried = []
-    for name, fn in ENGINES:
+    # owner 25.11, checked live: for a Hebrew question LangSearch and Tavily bring unrelated pages; Jina brings nevo / mod.gov.il
+    engines = ENGINES[::-1] if re.search(r"[\u0590-\u05ff]", str(query)) else ENGINES
+    for name, fn in engines:
         try:
             rows = fn(query, n)
         except Exception as e:

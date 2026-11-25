@@ -16,8 +16,10 @@ def test_web_search_goes_down_the_three_tools_and_never_gets_stuck(monkeypatch):
         return lambda q, n: calls.append(name) or (_ for _ in ()).throw(RuntimeError(f"{name} down"))
     monkeypatch.setattr(br, "ENGINES", (("LangSearch", fail("a")), ("Tavily", lambda q, n: calls.append("b") or []),
                                         ("Jina", lambda q, n: calls.append("c") or [{"title": "t", "url": "u", "snippet": "s"}])))
-    r = br.web_search("שאלה", 3)
+    r = br.web_search("question", 3)
     assert r["engine"] == "Jina" and calls == ["a", "b", "c"]
+    calls.clear()
+    assert br.web_search("שאלה", 3)["engine"] == "Jina" and calls == ["c"], "a Hebrew question starts with the engine that knows Hebrew (25.11)"
     monkeypatch.setattr(br, "ENGINES", (("LangSearch", fail("a")),))
     r = br.web_search("שאלה")
     assert r["engine"] is None and r["results"] == [] and "LangSearch: a down" in r["tried"][0]

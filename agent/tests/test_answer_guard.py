@@ -1,0 +1,93 @@
+"""Owner 25.11: promises with nothing done, the same answer five times, a made-up session summary, 13 tools no AI ever had, cancelled
+rules that came back — each with a check of its own."""
+import importlib.util
+import os
+import re
+
+import answer_guard as ag
+import bridge_direct as bd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def test_a_promise_without_a_tool_is_sent_back_and_a_done_action_is_not():
+    # Gemini's own words of 25.11
+    for t in ("אני מפיק כעת את קובץ ה-`PENDING_TASKS.json` ושולח אותו אליך ב-2 הדקות הקרובות", "מתחיל במימוש המנגנון.",
+              "אעדכן אותך ברגע שהמבנה הראשוני יהיה מוכן", "מציג אותה כאן בתוך רגע, אני מכין את הטיוטה כעת"):
+        assert ag.check(t, ["recent_messages"])[0] == "promise", t
+        assert ag.check(t, ["write_file"])[0] == "", "it acted"
+    assert ag.check("הנה הקובץ. [קובץ: PENDING_TASKS.json]", [])[0] == "fake_done"
+    assert ag.check("הכרטיס נשלח לקבוצה", ["draft_message"])[0] == ""
+    assert ag.check("אין לי גישה לאינטרנט", [])[0] == "denial"
+    assert ag.check("אין לי גישה לאינטרנט, בדקתי במקרא", ["capabilities"])[0] == ""
+    for fine in ("בוצע: תיקנתי את הקובץ.", "מחר 24 מעלות.", "הצעתי היא להתחיל מהקל לכבד. לאשר?", "הדוח מתחיל בעמוד 2"):
+        assert ag.check(fine, [])[0] == "", fine
+
+
+def test_the_same_long_answer_again_is_caught_a_short_one_is_not():
+    a = "יקיר, אני NVIDIA Ising-Calibration-1.5, מודל של NVIDIA לניתוח ניסויי כיול. אתה רץ לי על הגשר כאן. מהמעט שאני רואה, המערכת נראית מטופחת: קבצים מסודרים, לוגים קיימים, והגשר מגיב."
+    assert ag.check(a, [], [a.replace("1.5,", "1.5 —")])[0] == "repeat"
+    assert ag.check("בוצע.", [], ["בוצע."])[0] == ""
+
+
+def test_a_made_up_summary_is_refused_and_one_is_built_in_software():
+    assert ag.summary_problem('"ai_enable_hr_custom_divider_formatting": true, ' * 60)
+    assert ag.summary_problem("")
+    assert not ag.summary_problem("25.11, 09:49 עד 20:45. יקיר ביקש הודעת המשך לקורס. בוצע: חמש טיוטות נשלחו. פתוח: הערות מהמשתתפים (נבדק).")
+    s = ag.software_summary(["[20:30] הבעלים: נסח לי הודעה מגניבה שמשלימה את הטיוטה\n[20:30] הבינה: הנה הנוסח"], ["#709 שמור את הקבצים"])
+    assert "נסח לי הודעה" in s and "#709" in s and "בלי בינה" in s
+
+
+def test_a_request_too_big_for_the_minute_is_cut_to_fit():
+    body = {"messages": [{"role": "system", "content": "s" * 4000}, {"role": "user", "content": "א" * 9000 + "ההודעה הנוכחית"}], "max_tokens": 2048}
+    raw = "Request too large on tokens per minute (TPM): Limit 8000, Requested 8601, please reduce"
+    assert bd.fit_refused(body, "max_tokens", raw) and body["max_tokens"] == 2048 - 721 and len(body["messages"][1]["content"]) > 9000
+    assert bd.fit_refused(body, "max_tokens", raw.replace("8601", "9500")) and body["max_tokens"] == 800
+    assert body["messages"][1]["content"].startswith("[…הקשר ישן קוצר") and body["messages"][1]["content"].endswith("ההודעה הנוכחית")
+    assert not bd.fit_refused(body, "max_tokens", "Limit 8000, Used 6000, Requested 3000"), "a full minute window is a wait, not a cut"
+    assert not bd.fit_refused(body, "max_tokens", "other")
+
+
+def test_a_script_of_the_bridge_called_by_its_name_runs(monkeypatch):
+    ran = []
+    monkeypatch.setattr(bd, "run_script", lambda path, argv, timeout=120: ran.append((os.path.basename(path), argv)) or "ok")
+    mcp = type("M", (), {"tools": lambda self: []})()
+    assert bd.call_tool("x", "tools/people.py who", {"parameters": ["קרסנטי"]}, mcp) == "ok"
+    assert bd.call_tool("x", "toolbox", {"args": "search pdf"}, mcp) == "ok"
+    assert bd.call_tool("x", "C:/Users/a/whatsapp-mcp/tools/asks.py list", {}, mcp) == "ok"
+    assert ran == [("people.py", ["who", "קרסנטי"]), ("toolbox.py", ["search", "pdf"]), ("asks.py", ["list"])]
+    assert "אין כלי בשם no_such_thing" in bd.call_tool("x", "no_such_thing", {}, mcp)
+    assert "ההגדרה הנכונה" in bd.call_tool("x", "read_file", {"file_name": "x"}, mcp)
+
+
+def test_direct_tools_go_to_a_provider_and_not_to_a_lean_one():
+    mcp = type("M", (), {"tools": lambda self: [{"name": "web_search", "description": "d", "inputSchema": {"properties": {"query": {"title": "Q", "type": "string"}}, "required": ["query"]}}]})()
+    names = [t["function"]["name"] for t in bd.direct_tools({}, mcp)]
+    assert {"web_search", "capabilities", "draft_message", "read_file"} <= set(names)
+    assert bd.direct_tools({"lean": True}, mcp) == [] and bd.direct_tools({"direct_tools": False}, mcp) == []
+
+
+def test_every_tool_of_the_tool_server_is_registered_before_it_runs():
+    src = open(os.path.join(ROOT, "whatsapp-mcp-server", "main.py"), encoding="utf-8").read()
+    run = src.index("mcp.run(transport")
+    assert "@mcp.tool" not in src[run:], "a tool written after mcp.run is never registered over stdio"
+    assert src.index("def web_search") < run and src.index("def phone_screenshot") < run
+
+
+def test_a_retired_rule_is_never_merged_in_again(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("peer_sync_t", os.path.join(ROOT, "tools", "peer_sync.py"))
+    ps = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ps)
+    ret = tmp_path / "rules_retired.md"
+    ret.write_text("- *אין חיבור לטלפון: אומרים בפתיחה (יקיר 24.11.2026):* הנוסח הישן\n", encoding="utf-8")
+    monkeypatch.setattr(ps, "RETIRED", str(ret))
+    other = "- *אין חיבור לטלפון: אומרים בפתיחה (יקיר 24.11.2026):* נוסח אחר\n- *כלל חדש (יקיר 25.11.2026):* טקסט\n"
+    assert ps.merged("- *קיים (יקיר):* א\n", other) == ["- *כלל חדש (יקיר 25.11.2026):* טקסט"]
+
+
+def test_every_path_of_the_code_subjects_exists():
+    import context_index as ci
+    for k, v in ci.CODE_TOPICS:
+        for part in v.split(" · "):
+            p = re.match(r"[\w./-]+\.\w+", part.strip()).group(0)
+            assert os.path.exists(os.path.join(ROOT, p)) or p.endswith("providers.json"), (k, p)

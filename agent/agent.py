@@ -2698,7 +2698,9 @@ def note_continuity(name, chat, question, answer, tools):
     return rec
 
 
-SUPERVISION_LOG = os.path.join(HERE, "supervision.log")
+# owner 25.11: a test run wrote its made-up providers ("G | m1 | שאלה") into the live log — under pytest it goes to the temp folder
+_LOG_DIR = os.environ.get("WA_LOG_DIR") or HERE
+SUPERVISION_LOG = os.path.join(_LOG_DIR, "supervision.log")
 
 
 def supervision_note(name, model, chat, question, r=None, error=""):
@@ -3758,23 +3760,15 @@ def anthropic_probe(p, tok, prefer=None):
             if code in (401, 402, 403) or not code or prefer:
                 break
             continue
-        body = {"model": m, "max_tokens": 1, "messages": [{"role": "user", "content": "hi"}]}
-        req = urllib.request.Request(p["base_url"].rstrip("/") + "/v1/messages", data=json.dumps(body).encode(), method="POST",
-                                     headers={"x-api-key": tok, "Authorization": "Bearer " + tok, "anthropic-version": "2023-06-01",
-                                              "content-type": "application/json"})
-        try:
-            urllib.request.urlopen(req, timeout=20).read()
+        if ROOT not in sys.path:
+            sys.path.append(ROOT)
+        from dash.server import probe_message  # owner 25.11: the same check the dashboard makes, one copy
+        ok, code, why = probe_message(p, tok, m)
+        if ok:
             return {"ok": True, "detail": f"מחובר · המפתח תקין · {len(models)} מודלים", "models": models, "working": m, "tried": tried}
-        except urllib.error.HTTPError as e:
-            why = {401: "המפתח נדחה (ודא שהעתקת את המפתח עצמו ולא את המזהה שלו)", 403: "המפתח נדחה", 402: "אין יתרה בחשבון הספק",
-                   429: "הספק מגביל קצב כרגע"}.get(e.code, f"שגיאה {e.code} מהספק")
-            tried.append((m, why))
-            if e.code in (401, 402, 403):
-                break  # the key or the account, not the model: another model will not help
-        except Exception as e:
-            why = f"לא מגיב: {str(e)[:70]}"
-            tried.append((m, why))
-            break
+        tried.append((m, why))
+        if code in (0, 401, 402, 403):
+            break  # the key or the account (or no answer at all), not the model: another model will not help
         if prefer:
             break  # the owner named this model: do not swap it for another
     return {"ok": False, "detail": why + (" בכל המודלים" if len(models) > 1 and not prefer and "מגביל" in why else ""), "models": models,
@@ -6837,10 +6831,15 @@ def note_answer_for_summary(chat, name, p, model, summarizer=None):
             except OSError:
                 pass
             summary = (summarizer(text) if summarizer else bd.summarize(name, p, provider_key(p) or p.get("token") or "", model, text))
-            if summary:
-                with open(handoff_path(chat), "w", encoding="utf-8") as f:
-                    f.write(f"{T['handoff_title']} ({dt.datetime.now():%d.%m.%Y %H:%M}, {p.get('short') or name})\n\n{summary}\n")
-                log("conversation summary written", chat, name, model, len(summary))
+            import answer_guard
+            bad = answer_guard.summary_problem(summary)
+            who = p.get("short") or name
+            if bad:  # owner 25.11: NVIDIA's "summary" was 40 lines of made-up settings, and every AI after it got them as memory
+                log("conversation summary refused", chat, name, model, bad, "-> built in software")
+                summary, who = answer_guard.software_summary(text.split("\n"), []), "הגשר"
+            with open(handoff_path(chat), "w", encoding="utf-8") as f:
+                f.write(f"{T['handoff_title']} ({dt.datetime.now():%d.%m.%Y %H:%M}, {who})\n\n{summary}\n")
+            log("conversation summary written", chat, who, model, len(summary))
         except Exception as e:
             log("conversation summary failed", chat, name, str(e)[:160])
     threading.Thread(target=write, daemon=True, name="summary").start()
@@ -7271,7 +7270,8 @@ def write_handoff(old_sid, chat=None):
             res = _run_claude(T["handoff_prompt"].format(owner=OWNER), hmodel, old_sid, 300, append=group_prompt(chat), chat=chat)
         finally:
             _ctx.force_provider, _ctx.force_engine, _ctx.force_model = saved
-        if res.get("result"):
+        import answer_guard
+        if res.get("result") and not answer_guard.summary_problem(res["result"]):
             with open(handoff_path(chat), "w", encoding="utf-8") as f:
                 f.write(f"{T['handoff_title']} ({dt.datetime.now():%d.%m.%Y %H:%M})\n\n{res['result'].strip()}\n")
             log("handoff written")
@@ -16067,6 +16067,7 @@ if __name__ == "__main__":
     threading.Thread(target=lambda: (time.sleep(20), fire_catch_up()), daemon=True).start()  # 🔥 cut off by a restart (owner 19.11)
     sys.path.insert(0, ROOT)
     from dash import server as dash_server  # control panel, also on http://127.0.0.1:8770
+    dash_server.set_provider_checker(provider_check)  # owner 25.11: one provider check, the agent's, in the dashboard too
     threading.Thread(target=dash_server.serve, args=(8770,), daemon=True).start()
     try:  # owner 13.11: Anthropic -> OpenAI translator for providers that speak only the OpenAI protocol (tools/oai_proxy.py, 127.0.0.1:8799)
         import importlib.util as _ilu

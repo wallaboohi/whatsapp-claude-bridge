@@ -10,6 +10,7 @@ Search: the bridge tool index_search (bridge_direct) — a kind and words, the m
 section headings. Every path outside the bridge folder is written in full (Gemini 23.11 14:09 ran `dir ppe-tracker/` from the
 bridge folder: the map said `ppe-tracker\\...` and the folder is C:/Users/walla/ppe-tracker)."""
 import json
+import math
 import os
 import re
 import time
@@ -43,7 +44,7 @@ def _rel(p):
     return _fwd(os.path.abspath(p))
 
 
-_REL_TOP = r"(?:tools|agent|whatsapp-bridge|research|secrets|outbox|ppe-tracker)"
+_REL_TOP = r"(?:tools|agent|dash|whatsapp-bridge|whatsapp-mcp-server|research|secrets|outbox|ppe-tracker)"
 
 
 def absolutize(text):
@@ -107,6 +108,12 @@ HE_TOOLS = {
     "run_command": "הרצת פקודת PowerShell במחשב הגשר", "read_file": "קריאת קובץ", "write_file": "כתיבת קובץ", "edit_file": "עריכת קובץ",
     "list_files": "רשימת קבצים לפי תבנית בתיקייה", "search_text": "חיפוש טקסט בתוך קבצים", "fetch_url": "קריאת דף אינטרנט",
     "index_search": "תוכני העניינים לפי סוג",
+    "web_search": "חיפוש ברשת / באינטרנט / בגוגל — מידע עדכני, מחירים, חדשות", "browser_open": "פתיחת אתר או דף בדפדפן כרום אמיתי וקריאת התוכן",
+    "browser_read": "קריאת הדף הפתוח בדפדפן", "browser_click": "לחיצה על כפתור או קישור בדפדפן", "browser_type": "הקלדה בטופס בדפדפן",
+    "browser_screenshot": "צילום מסך של הדף הפתוח בדפדפן — איך האתר נראה", "phone_status": "מצב הטלפון: מחובר, סוללה, מסך",
+    "phone_screenshot": "צילום מסך של הטלפון", "phone_notifications": "התראות שמוצגות בטלפון", "phone_call_log": "שיחות אחרונות מהטלפון (חי)",
+    "phone_apps": "אפליקציות מותקנות בטלפון", "phone_tools_index": "תוכן עניינים של כלי הטלפון והווצאפ",
+    "capabilities": "מקרא היכולות — מה הגשר יודע ובאיזה כלי",
 }
 
 
@@ -115,7 +122,14 @@ HE_TOOLS = {
 # then the AI completes it with its own means (its web search, fetch_url) and says that it did. Kept by hand: a new tool = a new line.
 CAPS = [
     ("מזג אוויר / תחזית / טמפרטורה / גשם", "ארגמן ובקעת הירדן: run_command `uv run -q --no-project python -I -X utf8 tools/weather_forecast.py` (Open-Meteo, 3 ימים, הודעה מעוצבת) · כל מקום (גם ארגמן; עכשיו ותחזית עד 7 ימים): bridge_call get_weather {\"location\": \"<מקום בעברית או באנגלית>\", \"days\": 3}, או בפקודה: `uv run -q --no-project python -I -X utf8 agent/providers/shared/tools/get_weather/main.py \"<מקום>\" 3` (Open-Meteo)"),
-    ("דף אינטרנט / קישור / מידע עדכני מהרשת", "bridge_call fetch_url · אין בגשר מנוע חיפוש — חיפוש ברשת רק בכלי שלך (אם יש לך), וכתוב שזה מהרשת"),
+    ("חיפוש ברשת / אינטרנט / גוגל / מחירים / חדשות / מידע עדכני", "web_search {\"query\": \"...\"} (3 מנועים בזה אחר זה; בעברית Jina ראשון) · קריאת דף: fetch_url"),
+    ("לפתוח אתר / לראות איך דף נראה / קובץ HTML / צילום מסך של אתר", "browser_open · browser_screenshot · browser_click · browser_type (כרום אמיתי של הגשר) · צילום מלא לקובץ: tools/web_view.py <url> <תיקייה> [--full]"),
+    ("לקרוא / לראות / לחפש הודעות ווצאפ, גם של יקיר וגם של הבינה", "list_messages (שיחה), search_all (חיפוש בכל השיחות והתמלולים), recent_messages, get_message_context — ההודעות נשמרות חי; 'לא רואה את ההודעות' נכון רק אחרי שהכלי הופעל וחזר ריק"),
+    ("להמשיך עבודה שבינה אחרת התחילה / נגמרה המכסה באמצע", "תקציר הסשן (למעלה) ← recent_messages ← history_search לפי נושא ← מה נשמר בפועל: run_command `git log --oneline -15` · נושאים של כל הבינות: Y:/YB-bridge-memory/_bridge/topics-index.md"),
+    ("טלפון של יקיר: מצב, צילום מסך, התראות, אפליקציות", "phone_status · phone_screenshot · phone_notifications · phone_apps (דרך ADB; לא מחובר — הכלי אומר). תקלת חיבור מדווחת רק לקבוצת לוג הגשר, לא בפתיחת תשובה"),
+    ("בקשות פתוחות / מה לא טופל / מה חסר", "tools/asks.py list|done|not · bridge_call index_search {\"kind\": \"now\"}"),
+    ("חישוב / מתמטיקה / אי ודאות / כיול / סטטיסטיקה", "run_command עם python (numpy, pandas מותקנים — tools/toolbox.py search) — מחשבים בקוד ומציגים את החישוב, לא מהראש"),
+    ("קורס EOD / מבחן / למידה", "C:/Users/walla/whatsapp-mcp/research (קורס EOD: מקורות, בנייה, QA) · המשך עבודה: HANDOFF בתיקיית הקורס"),
     ("מי זה / טלפון / איש קשר / כינוי", "חובה לפני זיהוי אדם, פנייה אליו או טיוטה בשמו: בדיקה במאגר הזהויות — מסד התרגום והכינויים של כל אדם (טבלת people ב-agent.db). כלים: bridge_call phone_who · tools/people.py who <שם|טלפון|LID>. לא ברור — שואלים את יקיר, לא מנחשים."),
     ("יומן / פגישות / אירועים", "bridge_call phone_events · phone_search"),
     ("שיחות טלפון", "bridge_call phone_calls"),
@@ -141,6 +155,55 @@ CAPS = [
 CAPS_RULE = ("לפני שאתה עונה 'אין לי גישה' או 'אני לא יכול' — חפש כאן. יש כלי: השתמש בו. אין כלי בגשר: השלם בכלים שלך "
              "(חיפוש ברשת, fetch_url) וכתוב שזה לא מכלי של הגשר. לעולם לא 'אין לי גישה' בלי לבדוק את המקרא. "
              "לפני תשובה שלילית על יכולת: הרץ `toolbox.py search <מילים>` או `bridge_call index_search {\"kind\":\"capabilities\",\"q\":\"<מילים>\"}` וציין מה בדקת; כלי מוצע אינו יכולת קיימת.")
+
+
+# Owner 25.11 (the careful check of the tables): the code table knew files, not subjects — "where is the code of the lunch order" found
+# nothing. By subject, then the file. Paths are checked by the test; a moved file fails it.
+CODE_TOPICS = [
+    ("הסוכן: קבלת הודעה, תור, הרצת בינה, תשובה, הודעת מצב / סטטוס / התקדמות", "agent/agent.py"),
+    ("ספקים: חיבור, כלים לספק, לולאת הכלים, מעבר ספק, מכסה", "agent/bridge_direct.py · agent/providers.json · agent/provider_wizard.py (הוספת ספק)"),
+    ("שומר תשובות: הבטחה בלי ביצוע, תשובה חוזרת, תקציר פגום", "agent/answer_guard.py"),
+    ("הקשר / תוכני עניינים / מקרא יכולות / מפת הגשר", "agent/context_index.py"),
+    ("טיוטות, כרטיס אישור, שליחה", "whatsapp-bridge/sync_extras.go · tools/wa_send.py · tools/wa_draft_card.py"),
+    ("הגשר עצמו (Go): חיבור ווצאפ, שמירת הודעות, API", "whatsapp-bridge/main.go · whatsapp-bridge/api_extra.go"),
+    ("כלי הווצאפ, הדפדפן, החיפוש והטלפון לבינות (שרת MCP)", "whatsapp-mcp-server/main.py · whatsapp-mcp-server/browser.py"),
+    ("לוח הבקרה / דשבורד / ממשק", "dash/server.py · dash/static/app.js · dash/static/index.html"),
+    ("נוסחי הודעות הגשר שיקיר ערך", "agent/owner_texts.py · agent/owner_texts.json"),
+    ("אייקונים והקשרים / להבה", "agent/emoji_icons.py · agent/emoji_legend.json · tools/emoji_contexts.py"),
+    ("פסי התקדמות", "agent/progress_bars.py · tools/build_progress_bars.py"),
+    ("תחזית / מזג אוויר", "tools/weather_forecast.py"),
+    ("בקשות פתוחות / נושאים", "agent/asks.py · tools/asks.py"),
+    ("זיכרון ארוך / היסטוריה", "agent/history.py"),
+    ("זיהוי אנשים / כינויים", "tools/people.py · tools/phone_db.py"),
+    ("סנכרון בין המחשבים / מראה ללפטופ", "tools/sync_job.py · tools/peer_sync.py"),
+    ("שחרור גרסה / עדכון", "tools/release.py · tools/update.py"),
+    ("לוג תקלות", "tools/fault_log.py"),
+]
+PLUGIN_TOPICS = [
+    ("הזמנת האוכל / ציפורה / ארוחת צהריים", "segment_d_auto.py (lunch_tick, run_lunch) · lunch_rules.py · segment_d.json"),
+    ("נוכחות / תזכורות נוכחות / אישורי קבלה", "segment_d_auto.py · segment_d.json"),
+    ("דוח יומי / PDF", "daily_report_plus.py"),
+    ("רכז לינה / קבלת חדר / מסירת חדר", "rooms/flow.py · rooms/messages.json · rooms/PROJECT.md"),
+    ("עורך האוטומציות (תצוגת ווצאפ, פורט 8796)", "automation_editor.py"),
+]
+
+
+def code_topic_lines(a):
+    full = lambda where, base: " · ".join(re.sub(r"^([\w./-]+\.\w+)", lambda m: _fwd(os.path.join(base, m.group(1))), w.strip()) for w in where.split(" · "))
+    L = ["## לפי נושא — איפה הקוד של… (חפש כאן ראשון)"] + [f"- {k} ← {full(v, ROOT)}" for k, v in CODE_TOPICS]
+    for d in _plugin_dirs(a):
+        L += [f"- {k} ← {full(v, d)}" for k, v in PLUGIN_TOPICS if os.path.exists(os.path.join(d, v.split(" ")[0]))]
+    return L + [""]
+
+
+def _doc_line(path):
+    """The first line of a file's docstring or heading: what a plugin file is (its own words)."""
+    try:
+        head = open(path, encoding="utf-8", errors="replace").read(1500)
+    except OSError:
+        return ""
+    m = re.search(r'^\s*(?:#[^\n]*\n\s*)*[rRuU]?"""\s*([^\n]+)', head) or re.match(r"#+ ([^\n]+)", head)
+    return m.group(1).strip().strip('"')[:140] if m else ""
 
 
 def caps_lines():
@@ -266,8 +329,8 @@ def build_tools(a, bd):
     L.insert(len(_head("tools")) + 2, "- מקור אמת לרשימת היכולות לפי בקשה: `agent/home/index/capabilities.md`; הרשימה כאן לשם גילוי מהיר (M-002, יקיר 24.11).")
     try:
         mcp_tools = [t for t in bd.MCP.tools() if t["name"] not in bd.BRIDGE_TOOLS]
-    except Exception:
-        mcp_tools = []
+    except Exception as e:
+        raise RuntimeError(f"the tool server did not answer, the old tools table stays: {e}") from e
     if mcp_tools:
         L += ["## כלי הווצאפ (bridge_call <שם>)"] + [_tool_line(t["name"], bd._first_line(t.get("description"))) for t in mcp_tools] + [""]
     L += ["## כלי הגשר הכלליים (bridge_call <שם>)"] + [_tool_line(n, v[1]) for n, v in bd.BRIDGE_TOOLS.items()] + [""]
@@ -303,7 +366,7 @@ def build_tools(a, bd):
 
 
 def build_code(a, bd):
-    L = _head("code")
+    L = _head("code") + code_topic_lines(a)
     try:
         sec = _sections(open(FILES_INDEX, encoding="utf-8").read())
     except OSError:
@@ -316,7 +379,7 @@ def build_code(a, bd):
             files = sorted(f for f in os.listdir(d) if f.endswith((".py", ".md")) and not f.startswith(("tmp", "_")))
         except OSError:
             continue
-        L += [f"## תוסף מחוץ לגשר — {_fwd(d)} (נתיב מלא!)"] + [f"- `{_fwd(os.path.join(d, f))}`" for f in files] + [""]
+        L += [f"## תוסף מחוץ לגשר — {_fwd(d)} (נתיב מלא!)"] + [f"- `{_fwd(os.path.join(d, f))}`" + (f" — {x}" if (x := _doc_line(os.path.join(d, f))) else "") for f in files] + [""]
     L += ["## לפי סוג קובץ", "- תוכן עניינים מלא עם תיאורים: agent/home/FILES-INDEX.md", "- מפת המערכת: agent/home/SYSTEM-MAP.md · ארכיטקטורה: ARCHITECTURE.md"]
     return L
 
@@ -628,20 +691,78 @@ def build(a, bd, force=False):
     return {k: path(k) for k in KINDS}
 
 
-STOP = {"של", "את", "על", "עם", "מה", "מי", "איך", "איפה", "למה", "כל", "גם", "או", "זה", "זו", "the", "and"}
+STOP = {"של", "את", "על", "עם", "מה", "מי", "איך", "איפה", "למה", "כל", "גם", "או", "זה", "זו", "the", "and", "אני", "לי", "לך", "יש", "אין", "לא",
+        "בקבוצה", "צריך", "רוצה", "אפשר", "תן", "תעשה"}
+# Owner 25.11 (the check: 32 of 55 real questions found in the first 5 lines): the owner's words against the table's words
+SYN = {"אינטרנט": "רשת", "גוגל": "רשת", "נט": "רשת", "תוכנית": "קוד", "דשבורד": "לוח", "ממשק": "לוח", "צהריים": "אוכל", "ציפורה": "אוכל", "לינה": "חדר",
+       "חדרים": "חדר", "וואטסאפ": "ווצאפ", "וואצאפ": "ווצאפ", "ווטסאפ": "ווצאפ", "פלאפון": "טלפון", "נייד": "טלפון", "מייל": "ג'ימייל", "סטטוס": "מצב",
+       "פתוח": "פתוחות", "תחזית": "מזג", "תזכיר": "תזכורת", "כרום": "דפדפן", "אתר": "דף", "מוקשים": "eod", "תמונה": "צילום", "בינה": "ספק", "אמרתי": "זיכרון",
+       "כינוי": "כינויים", "איש": "אנשים", "תיקונים": "העדפות"}
+
+
+def _stem(w):
+    """A Hebrew word without its one-letter prefix and its plural / article ending — "הטיוטות" and "טיוטה" meet."""
+    if re.search(r"[א-ת]", w):
+        if len(w) > 3 and w[0] in "הובלמשכ":
+            w = w[1:]
+        if len(w) > 4 and w[-2:] in ("ים", "ות", "יה"):
+            w = w[:-2]
+        elif len(w) > 3 and w[-1] in "הת":
+            w = w[:-1]
+    return w
 
 
 def _words(s):
     out = set()
     for w in re.findall(r"[֐-׿A-Za-z0-9_.-]{2,}", str(s or "").lower()):
-        out.add(w)
-        if len(w) > 3 and w[0] in "הובלמשכ":
-            out.add(w[1:])
+        w = w.strip(".-")
+        if w in STOP or not w:
+            continue
+        for x in {w, _stem(w)}:
+            out.add(x)
+            if x in SYN:
+                out.add(_stem(SYN[x]))
+        if len(w) > 3 and w[0] in "הובלמשכ" and w[1:] in SYN:
+            out.add(_stem(SYN[w[1:]]))
+        out.update(p for p in re.split(r"[_.-]", w) if len(p) > 2 and p != w)
     return out - STOP
 
 
-def search(kind, q="", limit=14):
-    """The matching lines of one kind's table with their section heading; no words = the headings (what is in it)."""
+def _rows(kind):
+    head, out = "", []
+    for i, l in enumerate(open(path(kind), encoding="utf-8").read().splitlines()):
+        if l.startswith("## "):
+            head = l[3:]
+        elif l.startswith("- "):
+            out.append((i, head, l, _words(l), _words(head)))
+    return out
+
+
+def _scored(kind, q):
+    rows = _rows(kind)
+    want = _words(q)
+    df = {w: sum(1 for r in rows if w in r[3] or w in r[4]) for w in want}
+    n = len(rows) or 1
+    out = []
+    for i, head, l, lw, hw in rows:
+        s = 0.0
+        for w in want:
+            rare = math.log(1 + n / (1 + df[w]))  # a rare word says more than a common one
+            if w in lw:
+                # the left side of "request <- tool" is what the row is about
+                s += rare * (1.6 if w in _words(l.split("←")[0].split(" — ")[0]) else 1.0)
+            elif w in hw:
+                s += rare * 0.4
+            elif len(w) > 3 and any(x.startswith(w) or (len(x) > 3 and w.startswith(x)) for x in lw):
+                s += rare * 0.5
+        if s:
+            out.append((s, i, head, l))
+    return sorted(out, key=lambda x: (-x[0], x[1]))
+
+
+def search(kind, q="", limit=8):
+    """The best matching lines of one kind's table, best first, with their section; no words = the headings (what is in it). Nothing (or
+    little) in this kind -> the best lines of the other kinds, marked with theirs: a wrong kind is not a dead end."""
     if kind not in KINDS:
         return "סוג לא מוכר. הסוגים: " + ", ".join(f"{k} ({v[0]})" for k, v in KINDS.items())
     try:
@@ -651,28 +772,30 @@ def search(kind, q="", limit=14):
     if not str(q or "").strip():
         heads = [l for l in lines if l.startswith("## ")]
         return (f"{KINDS[kind][0]} — {len(heads)} פרקים ({_rel(path(kind))}). חפש במילה כדי לקבל שורות:\n" + "\n".join(heads))
-    want, head, scored = _words(q), "", []
-    for i, l in enumerate(lines):
-        if l.startswith("## "):
-            head = l[3:]
-            continue
-        if not l.startswith("- "):
-            continue
-        hits = want & _words(l + " " + head)
-        partial = sum(1 for w in want for x in _words(l) if len(w) > 2 and w not in hits and (w in x or x in w))
-        if hits or partial:
-            scored.append((len(hits) * 2 + partial, i, head, l))
-    if not scored:
-        heads = [l[3:] for l in lines if l.startswith("## ")]
-        return (f"לא נמצאה שורה ב-{KINDS[kind][0]} עבור '{q}'. הפרקים שיש בו: " + " · ".join(heads)
-                + ". נסה מילה מפרק מתאים, או סוג אחר.")
-    top = sorted(scored, key=lambda x: (-x[0], x[1]))[:limit]
+    top = _scored(kind, q)
+    best = top[0][0] if top else 0
+    top = [x for x in top if x[0] >= best * 0.35][:limit]
     out, last = [], None
-    for _, i, head, l in sorted(top, key=lambda x: x[1]):
+    for _, i, head, l in top:
         if head != last:
             out.append(f"[{head}]")
             last = head
         out.append(l)
+    others = []
+    for k in KINDS:
+        if k != kind:
+            try:
+                others += [(s, k, l) for s, _, _, l in _scored(k, q)[:2] if s > best * 1.15]
+            except OSError:
+                pass
+    if others:
+        out += ["— מסוגים אחרים (התאמה חזקה יותר):"] + [f"{l}  [סוג: {k}]" for s, k, l in sorted(others, key=lambda x: -x[0])[:4]]
+    if re.search(r"מי (זה|זו|הוא|היא)", str(q)):  # a person's name is in no table: the tool that knows people, first
+        out.insert(0, "- שם של אדם: phone_who {\"query\": \"<השם>\"} (איש קשר, שם בווצאפ, כינוי של יקיר)")
+    if not out:
+        heads = [l[3:] for l in lines if l.startswith("## ")]
+        return (f"לא נמצאה שורה ב-{KINDS[kind][0]} עבור '{q}'. הפרקים שיש בו: " + " · ".join(heads)
+                + ". נסה מילה מפרק מתאים, או סוג אחר. שם של אדם: phone_who.")
     return "\n".join(out)
 
 

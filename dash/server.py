@@ -691,23 +691,40 @@ def openrouter_free_models():
     return _or_free["ids"]
 
 
-def anthropic_probe(p, tok):
-    """{"ok", "detail", "models"} for an Anthropic-compatible cloud API with a fixed model list (providers.json "models"): one 1-token call
-    proves the key (owner 13.11: the DeepSeek key must be the key itself, not its id)."""
-    models = list(p["models"])
-    body = {"model": p.get("model") or models[0], "max_tokens": 1, "messages": [{"role": "user", "content": "hi"}]}
+PROBE_WHY = {401: "המפתח נדחה (ודא שהעתקת את המפתח עצמו ולא את המזהה שלו)", 403: "המפתח נדחה", 402: "אין יתרה בחשבון הספק",
+             429: "הספק מגביל קצב כרגע"}
+
+
+def probe_message(p, tok, model):
+    """One 1-token message to an Anthropic-compatible provider: (ok, HTTP code or 0, the reason in Hebrew). The only copy of this check —
+    the agent's own probe uses it too (owner 25.11: the dashboard and the agent each had one, and they drifted apart)."""
+    body = {"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": "hi"}]}
     req = urllib.request.Request(p["base_url"].rstrip("/") + "/v1/messages", data=json.dumps(body).encode(), method="POST",
                                  headers={"x-api-key": tok, "Authorization": "Bearer " + tok, "anthropic-version": "2023-06-01",
                                           "content-type": "application/json"})
     try:
         urllib.request.urlopen(req, timeout=20).read()
-        return {"ok": True, "detail": f"מחובר · המפתח תקין · {len(models)} מודלים", "models": models}
+        return True, 200, ""
     except urllib.error.HTTPError as e:
-        why = {401: "המפתח נדחה (ודא שהעתקת את המפתח עצמו ולא את המזהה שלו)", 403: "המפתח נדחה", 402: "אין יתרה בחשבון הספק",
-               429: "הספק מגביל קצב כרגע"}.get(e.code, f"שגיאה {e.code} מהספק")
-        return {"ok": False, "detail": why, "models": models}
+        return False, e.code, PROBE_WHY.get(e.code, f"שגיאה {e.code} מהספק")
     except Exception as e:
-        return {"ok": False, "detail": f"לא מגיב: {str(e)[:70]}", "models": models}
+        return False, 0, f"לא מגיב: {str(e)[:70]}"
+
+
+def anthropic_probe(p, tok):
+    """{"ok", "detail", "models"} for a keyed cloud provider with a fixed model list (the dashboard running on its own, without the agent)."""
+    models = list(p["models"])
+    ok, _code, why = probe_message(p, tok, p.get("model") or models[0])
+    return {"ok": ok, "detail": f"מחובר · המפתח תקין · {len(models)} מודלים" if ok else why, "models": models}
+
+
+_HOST_CHECK = None
+
+
+def set_provider_checker(fn):
+    """The agent hands its provider_check to the dashboard it hosts: one check, with the agent's direct way to every provider."""
+    global _HOST_CHECK
+    _HOST_CHECK = fn
 
 
 def provider_check(name, live=False):
@@ -778,7 +795,7 @@ def provider_check(name, live=False):
     if p.get("models") and p.get("base_url"):
         if not live:
             return {"ok": True, "detail": "מפתח שמור · תגובה בפועל נבדקת בלחיצה על בדיקה או ב-/בדוק מענה", "models": list(p["models"])}
-        return anthropic_probe(p, tok)
+        return _HOST_CHECK(name) if _HOST_CHECK else anthropic_probe(p, tok)
     try:
         if "11434" in p.get("base_url", ""):
             d = json.loads(urllib.request.urlopen(p["base_url"] + "/api/tags", timeout=6).read().decode())

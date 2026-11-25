@@ -13,6 +13,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bridge_direct as bd  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def no_tool_server(monkeypatch):
+    """A run without its own FakeMcp never starts the real tool server; the answers of one test do not count as repeats in another."""
+    monkeypatch.setattr(bd, "MCP", type("NoMcp", (), {"tools": lambda self: [], "call": lambda self, n, a: "ok"})())
+    bd._LAST_ANSWERS.clear()
+
+
 @pytest.fixture()
 def box(tmp_path, monkeypatch):
     monkeypatch.setattr(bd, "PROVIDERS_DIR", str(tmp_path / "agent" / "providers"))
@@ -148,7 +155,8 @@ def test_a_whole_exchange_contents_then_a_tool_then_the_answer(provider, box):
     assert r["text"] == "42" and r["in"] == 420 and [t for t in r["tools"] if t not in ("bridge_tools", "bridge_rules")] == ["read_file", "read_file"]  # owner 22.11: the table-of-contents calls are recorded for the supervision too
     first = state["seen"][0]
     assert first["messages"][0]["role"] == "system" and "RULES" in first["messages"][0]["content"] and "bridge_tools" in first["messages"][0]["content"]
-    assert [t["function"]["name"] for t in first["tools"]] == ["bridge_tools", "bridge_call", "bridge_rules", "save_tool"], "only the small tools are sent"
+    assert [t["function"]["name"] for t in first["tools"]][:4] == ["bridge_tools", "bridge_call", "bridge_rules", "save_tool"]
+    assert len(first["tools"]) <= 4 + len(bd.DIRECT_TOOLS), "the four, and the everyday tools by name (owner 25.11)"
     assert "get_status" in state["seen"][1]["messages"][-1]["content"], "the table of contents went back"
     assert "the answer is 42" in state["seen"][2]["messages"][-1]["content"]
     assert state["headers"][0]["Authorization"] == "Bearer KEY" and "yb-bridge" in state["headers"][0]["User-Agent"]

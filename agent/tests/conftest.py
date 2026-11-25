@@ -9,6 +9,7 @@ import time as _time
 # error and failed releases (15.11). Keep pytest's temp root inside the repo, where the tool always has rights.
 os.environ.setdefault("PYTEST_DEBUG_TEMPROOT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".pytest_tmp"))
 os.makedirs(os.environ["PYTEST_DEBUG_TEMPROOT"], exist_ok=True)
+os.environ.setdefault("WA_LOG_DIR", os.environ["PYTEST_DEBUG_TEMPROOT"])  # the logs of a test never reach the live ones (owner 25.11)
 
 _fake = os.environ.get("FAKE_NOW")
 if _fake:

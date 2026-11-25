@@ -17,6 +17,7 @@ import json
 import os
 import queue
 import re
+import shlex
 import sqlite3
 import subprocess
 import sys
@@ -25,6 +26,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+import answer_guard
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -558,16 +561,49 @@ def definition(provider, name, mcp=None):
     return f"אין כלי בשם {name}. לרשימה: bridge_tools בלי שם."
 
 
+def _script(name):
+    """tools/<x>.py for a name an AI calls as a tool ("tools/people.py who", "toolbox", "asks.py"): owner 25.11 — Gemini and NVIDIA
+    called the scripts of the legend by their names, and each call was refused ("אין כלי בשם tools/asks.py done")."""
+    m = re.match(r"^(?:.*[\\/])?([A-Za-z_]\w*)(?:\.py)?(?:\s+(.*))?$", str(name or "").strip())
+    if not m:
+        return None, []
+    path = os.path.join(ROOT, "tools", m.group(1) + ".py")
+    return (path, shlex.split(m.group(2) or "")) if os.path.isfile(path) else (None, [])
+
+
+def _arg_list(args):
+    """The positional arguments of a script from whatever shape the AI sent: a list, {"args": [...]}, {"query": "x"}, a string."""
+    if isinstance(args, dict):
+        got = args.get("args") or args.get("parameters") or args.get("argv")
+        args = got if got is not None else [v for v in args.values() if not isinstance(v, (dict, list))]
+    if isinstance(args, str):
+        return shlex.split(args)
+    return [str(x) for x in (args or [])]
+
+
+def run_script(path, argv, timeout=120):
+    r = subprocess.run(["uv", "run", "-q", "--no-project", "python", "-I", "-X", "utf8", path, *argv], cwd=ROOT, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", timeout=timeout, creationflags=NO_WINDOW)
+    return ((r.stdout or "") + (("\n" + r.stderr) if r.returncode and r.stderr else "")).strip()[:OUT_CAP] or f"exit {r.returncode}"
+
+
 def call_tool(provider, name, args, mcp=None):
     if name in BRIDGE_TOOLS:
-        return str(BRIDGE_TOOLS[name][0](**(args or {})))
+        try:
+            return str(BRIDGE_TOOLS[name][0](**(args or {})))
+        except TypeError as e:  # wrong argument names: the right definition comes back with the error, so the next call is right
+            return f"שגיאה בפרמטרים: {str(e)[:150]}. ההגדרה הנכונה: {definition(provider, name, mcp)}"
     d, meta = _own_tool(provider, name)
     if meta:
         return run_own_tool(d, args)
     m = mcp or MCP
     if any(t["name"] == name for t in m.tools()):
         return m.call(name, args)
-    return f"אין כלי בשם {name}. לרשימה: bridge_tools בלי שם."
+    path, head = _script(name)
+    if path:
+        return run_script(path, head + _arg_list(args))
+    import context_index
+    return f"אין כלי בשם {name}. לרשימה: bridge_tools בלי שם. הכי קרוב במקרא:\n{context_index.search('capabilities', str(name).replace('_', ' '), 4)}"
 
 
 RULE_HEAD = re.compile(r"^\s*[-•]\s*\*([^*]{2,160})\*")
@@ -656,11 +692,75 @@ META_TOOLS = [
 ]
 
 
+# Owner 25.11 ("don't limit the other providers, help them get tools"): the tools a conversation really uses, given to the AI as tools of
+# their own. Through bridge_tools -> bridge_call the small models called nothing at all (Mistral: 0 tools in 15 runs of the day).
+# A provider with a tiny minute budget ("lean", Groq) keeps the four; providers.json "direct_tools": false turns it off for one.
+DIRECT_TOOLS = ("capabilities", "list_messages", "search_all", "recent_messages", "history_search", "phone_who", "web_search", "fetch_url",
+                "browser_open", "read_file", "run_command", "draft_message", "send_file")
+META_NAMES = {x["function"]["name"] for x in META_TOOLS}
+
+
+def _slim(schema):
+    """A tool's parameters without titles, defaults and long texts (the tokens of 13 definitions)."""
+    props = {}
+    for k, v in ((schema or {}).get("properties") or {}).items():
+        props[k] = {kk: (" ".join(str(vv).split())[:80] if kk == "description" else vv) for kk, vv in (v or {}).items()
+                    if kk in ("type", "enum", "items", "description")}
+        props[k].setdefault("type", "string")
+    return _schema(props, (schema or {}).get("required") or [])
+
+
+def direct_tools(p, mcp=None):
+    if p.get("lean") or p.get("direct_tools") is False:
+        return []
+    try:
+        served = {x["name"]: x for x in (mcp or MCP).tools()}
+    except Exception:
+        served = {}
+    out = []
+    for n in DIRECT_TOOLS:
+        if n in BRIDGE_TOOLS:
+            desc, schema = BRIDGE_TOOLS[n][1], BRIDGE_TOOLS[n][2]
+        elif n in served:
+            desc, schema = _first_line(served[n].get("description")), _slim(served[n].get("inputSchema"))
+        else:
+            continue
+        out.append({"type": "function", "function": {"name": n, "description": " ".join(desc.split())[:260], "parameters": schema}})
+    return out
+
+
+def fit_refused(body, field, raw):
+    """Owner 25.11: Groq refused "Limit 8000, Requested 8601" twice in a row and the owner got no answer. The bridge reads the two
+    numbers of the refusal, gives up answer room first (never under 800), then the oldest part of the context; True = send it again."""
+    m = re.search(r"Limit (\d+),(?: Used \d+,)? Requested (\d+)", raw or "")
+    if not m or int(m.group(2)) <= int(m.group(1)):
+        return False  # not "this one request is too big" (a full minute window is a wait, not a cut)
+    over = int(m.group(2)) - int(m.group(1)) + 120
+    cap = int(body.get(field) or 0)
+    give = min(max(0, cap - 800), over)
+    if give:
+        body[field] = cap - give
+        over -= give
+    if over <= 0:
+        return True
+    for mm in body["messages"]:
+        c, cut = mm.get("content") or "", int(over * 2.4)  # Hebrew: about 2.4 characters a token
+        if mm.get("role") == "user" and len(c) > cut + 1500:
+            mm["content"] = "[…הקשר ישן קוצר לפי מגבלת הספק לדקה; ישנות: recent_messages]\n" + c[cut:]
+            return True
+    return give > 0
+
+
+_LAST_ANSWERS = {}  # (provider, model, chat) -> the last 4 answers, for the repeat check
+
+
 def connection_text(provider):
     rel = os.path.relpath(os.path.dirname(toolbox_dir(provider)), ROOT).replace("\\", "/")
     return (f"אתה בינה שמתארחת בגשר ווצאפ של יקיר (YB גשר AI לווצאפ). הגשר הוא תוכנה עצמאית: הוא מקבל את ההודעות, שולח לך אותן "
             f"ומפרסם את התשובה שלך בווצאפ. לגשר יש כלים משלו (ווצאפ, קבצים, פקודות, חיפוש ברשת וקריאת דפים) ואתה מפעיל אותם דרכו: "
-            f"bridge_tools בלי שם מחזיר את תוכן העניינים, bridge_tools עם שם מחזיר הגדרה מלאה, bridge_call מפעיל כלי. "
+            f"הכלים הנפוצים ניתנים לך ישירות (אם הספק מאפשר); לכל השאר: bridge_tools בלי שם = תוכן העניינים, bridge_tools עם שם = הגדרה, "
+            f"bridge_call = הפעלה. כשצריך מידע או פעולה — הפעל כלי, אל תשער. אחרי התשובה שלך שום דבר לא ממשיך לרוץ: "
+            f"אין 'מתחיל' ואין 'אעדכן', רק מה שבוצע בפועל. "
             f"כלי שאין בגשר או שלא עובד לך — הורד או כתוב אותו ושמור עם save_tool; הוא יישמר בארגז הכלים שלך ({rel}/tools/). "
             f"כללי הגשר: הכללים המסומנים 'כלל בסיס' מופיעים כאן במלואם; לשאר יש תוכן עניינים — לפני פעולה שנוגעת לכלל, קרא אותו עם "
             f"bridge_rules ומספר. התשובה הסופית שלך נשלחת לקבוצה אוטומטית. "
@@ -928,11 +1028,13 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
     _append(os.path.join(provider_dir(name), "requests.log"), {"at": _now(), "parts_chars": {
         "connection": len(connection_text(name)), "rules_sent": len(sent_rules), "rules_full": len(system_text or ""),
         "conversation_and_message": len(user_text or ""),
-        "tools": len(json.dumps(META_TOOLS, ensure_ascii=False))}})
+        "tools": len(json.dumps(META_TOOLS + direct_tools(p, mcp), ensure_ascii=False))}})
     room_retry = empty_retry = False
+    guarded, fits, offered = "", 0, META_TOOLS + direct_tools(p, mcp)
+    last_key = (name, model, str(CTX.get("chat") or ""))
     in_max = rounds = 0
     sizes = {"התחברות": len(connection_text(name)), "כללים": len(sent_rules), "הקשר והודעה": len(user_text or ""),
-             "הגדרות כלים": len(json.dumps(META_TOOLS, ensure_ascii=False))}
+             "הגדרות כלים": len(json.dumps(offered, ensure_ascii=False))}
     notes, fresh_from = [], len(msgs)  # owner 22.11: what each tool found, in short (to the AI's memory and the session summary)
     for _ in range(MAX_ROUNDS):
         # owner 22.11: tool results of earlier rounds go again in short — only the last round's are whole (a search plus a page read
@@ -943,13 +1045,21 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         # owner 22.11: no cap on the answer's room by default — a 2048 cap (meant for Groq's 8000 tokens a minute) let thinking models
         # spend it all on thinking and return nothing ("לא החזיר תשובה" 13 times on Kilo, 22.11). A provider that needs one sets
         # providers.json "max_tokens" (Groq).
-        body = {"model": model, "messages": msgs, "tools": META_TOOLS}
+        body = {"model": model, "messages": msgs, "tools": offered}
         cap = int(p.get("max_tokens") or 0)
         if cap:
             body[field] = cap * (4 if room_retry else 1)
         elif room_retry:  # owner 23.11 (routing test: Cloudflare's own default is 256 tokens; the retry without a cap sent the same)
             body[field] = 8192
-        out = _post(name, p, key, body, timeout=max(30, min(300, end - time.time())))
+        while True:
+            try:
+                out = _post(name, p, key, body, timeout=max(30, min(300, end - time.time())))
+                break
+            except DirectError as e:
+                if fits < 3 and e.code in (413, 429) and fit_refused(body, field, e.raw):
+                    fits += 1
+                    continue
+                raise
         u = out.get("usage") or {}
         tin, tout = tin + (u.get("prompt_tokens") or 0), tout + (u.get("completion_tokens") or 0)
         in_max, rounds = max(in_max, u.get("prompt_tokens") or 0), rounds + 1  # owner 22.11: the largest round against the limit
@@ -975,8 +1085,20 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
             if not text:
                 raise DirectError(0, f"empty answer: finish_reason={finish or '?'}, completion_tokens={u.get('completion_tokens')}, "
                                      f"thinking_chars={len(thinking)}" + (f", cap={body.get(field)}" if body.get(field) else ""))
+            kind, fix = answer_guard.check(text, used, _LAST_ANSWERS.get(last_key) or ())
+            if kind and not guarded and time.time() < end - 30:
+                guarded = kind  # owner 25.11: once — the AI does what it wrote it would, or says it did not
+                _append(os.path.join(provider_dir(name), "guard.log"), {"at": _now(), "model": model, "kind": kind, "answer": text[:300]})
+                msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": fix}]
+                fresh_from = len(msgs)
+                continue
+            if kind == "repeat":
+                raise DirectError(0, "repeated answer: המודל חזר על אותה תשובה לשאלות שונות")
+            if kind and answer_guard.note(kind):
+                text += "\n\n" + answer_guard.note(kind)
+            _LAST_ANSWERS[last_key] = ((_LAST_ANSWERS.get(last_key) or []) + [text])[-4:]
             return {"text": text, "in": tin, "out": tout, "tools": used, "tool_notes": notes, "in_max": in_max, "rounds": rounds,
-                    "sizes": sizes}
+                    "sizes": sizes, "guard": guarded}
         fresh_from = len(msgs)
         msgs.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": calls})
         for c in calls:
@@ -985,6 +1107,8 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
                 a = json.loads((c.get("function") or {}).get("arguments") or "{}") or {}
             except ValueError:
                 a = {}
+            if fn not in META_NAMES:  # a direct tool, or a tool's own name: the same as bridge_call
+                fn, a = "bridge_call", {"name": fn, "args": a}
             sig = fn + json.dumps(a, sort_keys=True, ensure_ascii=False)
             t0 = time.time()
             if fn in ("bridge_rules", "bridge_tools"):  # owner 22.11: the supervision sees every file / rule the AI opened

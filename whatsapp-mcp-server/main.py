@@ -383,11 +383,6 @@ def react_to_message(chat_jid: str, message_id: str, emoji: str, sender: str = "
     return extras.react(chat_jid, message_id, emoji, sender)
 
 
-
-if __name__ == "__main__":
-    # Initialize and run the server
-    mcp.run(transport='stdio')
-
 # ---- Phone tools over adb (read-only; owner 17.11.2026). No input injection, no sending. ----
 import subprocess as _sp  # noqa: E402
 import json as _json  # noqa: E402
@@ -403,6 +398,9 @@ def _adb(*args: str, timeout: int = 40) -> str:
         pass
     cmd = ["adb"] + (["-s", cfg["adb"]] if cfg.get("adb") else []) + list(args)
     r = _sp.run(cmd, capture_output=True, timeout=timeout)
+    if r.returncode and not r.stdout:  # owner 25.11: an unreachable phone is said once, plainly — not a row of empty fields
+        raise RuntimeError("הטלפון לא מחובר כרגע ב-ADB: " + r.stderr.decode("utf-8", "replace").strip()[:120]
+                           + " · הודעות ווצאפ, אנשי קשר ויומן זמינים בלעדיו (list_messages, phone_who, phone_events)")
     return r.stdout.decode("utf-8", "replace")
 
 
@@ -530,3 +528,10 @@ def fetch_url(url: str, max_chars: int = 20000) -> str:
 
 # Expose ASGI app for uvicorn
 app = mcp.http_app()
+
+
+# owner 25.11: the run stays the LAST line of the file. It stood in the middle (line 387), so over stdio the 13 tools written
+# after it (web_search, browser_*, phone_screenshot, phone_notifications...) were never registered — no AI of the bridge had them.
+if __name__ == "__main__":
+    # Initialize and run the server
+    mcp.run(transport='stdio')

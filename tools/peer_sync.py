@@ -73,9 +73,22 @@ def _key(line):
     return t.split(":*", 1)[0] if t.startswith("- *") and ":*" in t else t
 
 
+RETIRED = os.path.join(ROOT, "agent", "home", "rules_retired.md")
+
+
+def retired_keys():
+    """Owner 25.11: rules he cancelled came back every hour — the laptop still had the line, so the merge "added what was missing" (the
+    phone-connection rule, the quote-first rule). A line listed in rules_retired.md is never merged in again, from any computer."""
+    return {_norm_key(l) for l in lines_of(read(RETIRED) or "") if l.lstrip().startswith("- ")}
+
+
+def _norm_key(line):
+    return " ".join(_key(line.lstrip("\ufeff")).split())
+
+
 def merged(base, other):
-    have = {_key(l) for l in lines_of(base)}
-    return [l for l in lines_of(other) if l.strip() not in ("\\", "\\\\") and _key(l) not in have]
+    have = {_norm_key(l) for l in lines_of(base)} | retired_keys()
+    return [l for l in lines_of(other) if l.strip() not in ("\\", "\\\\") and _norm_key(l) not in have]
 
 
 def conflicts(a, b):

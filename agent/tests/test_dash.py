@@ -289,6 +289,17 @@ def test_the_periodic_provider_check_never_sends_a_model_request(dash, monkeypat
     assert srv.provider_check("g", live=True)["detail"] == "live" and calls == [1]
 
 
+def test_the_dashboard_inside_the_agent_uses_the_agents_check(dash, monkeypatch):
+    """Owner 25.11: one check — the dashboard the agent hosts asks the agent; alone (the exe) it checks by itself."""
+    srv = dash[0] if isinstance(dash, tuple) else dash
+    monkeypatch.setattr(srv, "_providers", lambda: {"g": {"kind": "anthropic", "base_url": "http://127.0.0.1:8799/p/g", "models": ["m1"], "token": "x"}})
+    monkeypatch.setattr(srv, "probe_message", lambda p, tok, m: (False, 429, srv.PROBE_WHY[429]))
+    assert srv.provider_check("g", live=True)["detail"] == "הספק מגביל קצב כרגע"
+    monkeypatch.setattr(srv, "_HOST_CHECK", lambda name: {"ok": True, "detail": "מהסוכן " + name, "models": []})
+    assert srv.provider_check("g", live=True)["detail"] == "מהסוכן g"
+    assert "agent" not in srv.provider_check("g")["detail"], "the periodic check still sends nothing"
+
+
 def test_a_group_id_in_a_settings_path_stays_whole(dash):
     """Owner 23.11 evening: "<jid>.automations" was split at the dot inside the id -> broken keys "...@g": {"us": ...} in groups.json."""
     srv = dash[0] if isinstance(dash, tuple) else dash
