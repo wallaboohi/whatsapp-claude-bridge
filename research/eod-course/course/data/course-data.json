@@ -1,7 +1,8 @@
 {
   "course_name": "EOD 1+2+3 מקטע D",
   "course_id": "eod-1-2-3-segment-d",
-  "version": "0.2-draft",
+  "version": "1.0-beta",
+  "status": "beta-distribution",
   "language": "he",
   "pass_score": 70,
   "score_policy": {
@@ -10,7 +11,7 @@
     "average": true,
     "average_formula": "(EOD1+EOD2+EOD3)/3",
     "overall_pass_rule": "all_stages_gte_pass_score",
-    "note": "אושר על ידי יקיר: ציון לכל שלב בנפרד + ממוצע 1+2+3, ציון עובר 70."
+    "note": "אושר על ידי יקיר: ציון לכל שלב בנפרד + ממוצע 1+2+3, ציון עובר 70. סטטוס כולל עובר רק אם כל שלושת השלבים >= 70."
   },
   "project_path": "research/eod-course/PROJECT-INDEX.md",
   "project_layout": {
@@ -20,66 +21,82 @@
     "versions": "research/eod-course/versions/",
     "downloads": "research/eod-course/downloads/",
     "notes": "research/eod-course/notes/",
-    "course_active": "research/eod-course/course/"
+    "course_active": "research/eod-course/course/",
+    "publish": "research/eod-course/publish/",
+    "results": "research/eod-course/results/"
   },
   "beta": {
     "enabled": true,
     "dev_notes_required_in_every_page": true,
-    "dev_notes_template": "research/eod-course/format/dev-notes-template.md",
-    "page_template": "research/eod-course/format/page-template.html",
-    "note": "גרסת בטא להרצות ניסיון — בכל דף יש אזור הערות למפתח."
+    "dev_notes_storage": "localStorage",
+    "note": "גרסת בטא 1.0 להפצה והרצת ניסיון. בכל דף יש אזור הערות למפתח; ההערות לא משפיעות על ציון."
   },
   "sources": [
-    "research/eod-course/downloads/IMAS_09.30_Ed2_Am6_EOD.pdf",
-    "research/eod-course/downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf",
-    "research/eod-course/notes/annex-b-matrix-clean.csv",
-    "research/eod-course/notes/annex-b-matrix-clean.json"
+    {
+      "id": "IMAS-09.30",
+      "title": "IMAS 09.30 Explosive ordnance disposal, Second edition, Amendment 6, September 2022",
+      "file": "research/eod-course/downloads/IMAS_09.30_Ed2_Am6_EOD.pdf",
+      "role": "normative-guidance",
+      "used_for": ["עקרונות EOD", "רמות הסמכה 1-3/3+", "אחריות NMAA/ארגון/הדרכה", "RSP", "תיעוד"]
+    },
+    {
+      "id": "TEP-09.30-01",
+      "title": "T&EP 09.30/01/2022 Conventional EOD Competency Standards, Second Edition, 22 February 2022",
+      "file": "research/eod-course/downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf",
+      "role": "competency-standard",
+      "used_for": ["קטגוריות כשירות", "רמות 1-3+3+", "דרישות מוקדמות", "בדיקה/הערכה", "נספח B רשימת כשירויות"]
+    },
+    {
+      "id": "ANNEX-B-CLEAN",
+      "title": "Annex B matrix clean (חילוץ מקומי, דורש QA ידני מול PDF)",
+      "file": "research/eod-course/notes/annex-b-matrix-clean.json",
+      "role": "local-extract",
+      "used_for": ["מיפוי קטגוריות", "כיסוי רמות", "בסיס לבנק שאלות"]
+    }
   ],
+  "delivery": {
+    "format": "HTML סטטי מותאם לנייד, RTL, קובץ יחיד להפצה",
+    "publish_model": "ענן זמני כמו טופס חתימת חליפות במקטע D: הקובץ עולה לרשת וממתין לנבחן; בסיום מועתק למאגר מקומי והקישור נסגר",
+    "local_repo": "C:/Users/walla/whatsapp-mcp/research/eod-course/results/",
+    "publish_script": "research/eod-course/publish/publish_exam.py",
+    "collect_script": "research/eod-course/publish/collect_exam.py",
+    "identification": "uid בקישור או הזנה ידנית; מיפוי uid לאדם מנוהל מקומית מחוץ לקורס. אין שליפת נתונים אוטומטית ממאגר העובדים בקורס."
+  },
+  "attendance_reference": {
+    "note": "יקיר ביקש למצוא את נתיב קובץ הנוכחות של החברה באוטומציית מקטע D. הקובץ הוא גיליון Google של החברה; הגישה בקוד היא דרך service account והרשאות read/write נפרדות.",
+    "sheet_default_id": "1OmyUU7W87L3vagVZHk-30_3h9NxjvUa4ZmwTJUWG2lU",
+    "config_override": "agent/config.json -> gsheet_id",
+    "read_tool": "tools/gsheet.py (scopes: spreadsheets.readonly, drive.readonly, drive.activity.readonly; key: secrets/google-sa.json)",
+    "write_tool": "tools/gsheet_write.py (scope: spreadsheets; כתיבה רק עם --approved; גיבוי: ~/WhatsApp-Backup/google-sheet-writes/; לוג: agent/actions.log)",
+    "segment_d_refs": "C:/Users/walla/ppe-tracker/segment_d.json (sheet_watch, attendance, vehicles.file_id)",
+    "permissions_note": "קריאה והצגה מופרדות מכתיבה. כתיבה דורשת אישור מפורש וגיבוי קודם. אין לשלב שליפת נתונים אישיים אוטומטית בקורס."
+  },
   "stages": [
     {
       "id": "EOD1",
       "label": "EOD 1",
-      "description": "שלב 1 — בסיס EOD. טיוטה: דורש QA מול IMAS 09.30 / T&EP 09.30/01 נספח B.",
-      "source_categories": ["Theory & Knowledge", "Practical EOD Skills", "Management & Leadership", "Deployment & Post Task", "Equipment Skills", "Reporting & Data", "Storage & Transport"],
-      "source_counts_from_clean_matrix": {"total": 87, "Theory & Knowledge": 27, "Practical EOD Skills": 23, "Management & Leadership": 16, "Deployment & Post Task": 6, "Equipment Skills": 5, "Reporting & Data": 5, "Storage & Transport": 5},
-      "draft_modules": [
-        {"id":"EOD1-M1","title":"בטיחות, תפקיד וסמכות","objective":"להבין עקרונות בטיחות, תפקיד מפעיל EOD 1 וסמכויות/מגבלות.","status":"DRAFT_SAMPLE","source_ref":"IMAS 09.30; T&EP 09.30/01 Annex B - Theory & Knowledge / Management"},
-        {"id":"EOD1-M2","title":"זיהוי בסיסי והערכת סיכון","objective":"לזהות קטגוריות איום בסיסיות, לבצע הערכת סיכון ראשונית ולדווח.","status":"DRAFT_SAMPLE","source_ref":"IMAS 09.30; Annex B - Theory & Knowledge / Reporting & Data"},
-        {"id":"EOD1-M3","title":"ציוד מגן וציוד בסיסי","objective":"להכיר PPE וציוד בסיסי, שימוש, בדיקה ומגבלות.","status":"DRAFT_SAMPLE","source_ref":"IMAS 10.10; Annex B - Equipment Skills"},
-        {"id":"EOD1-M4","title":"נהלי פעולה ודיווח","objective":"לעבוד לפי RSP/נהלים מאושרים, לתעד ולדווח לאחר פעולה.","status":"DRAFT_SAMPLE","source_ref":"IMAS 09.30; Annex B - Reporting & Data / Deployment & Post Task"}
-      ]
+      "description": "רמה 1 — איתור, חשיפה והשמדה במקום בטוח/מבוקר של פריטים ספציפיים שאושרו, במסגרת הכשרה ותיעוד. מבוסס IMAS 09.30 סעיף 4.2(1) ו-T&EP 09.30/01.",
+      "source_refs": ["IMAS-09.30 4.2(1)", "TEP-09.30-01 Ch.6-7", "ANNEX-B-CLEAN level=1"],
+      "exam_focus": ["בטיחות ועקרונות EOD", "זיהוי בסיסי והערכת סיכון", "PPE וציוד בסיסי", "דיווח ותיעוד", "סמכות ומגבלות רמה 1"]
     },
     {
       "id": "EOD2",
       "label": "EOD 2",
-      "description": "שלב 2 — ביניים. טיוטה: דורש QA מול המקורות.",
-      "source_categories": ["Theory & Knowledge", "Practical EOD Skills", "Management & Leadership", "Storage & Transport", "Deployment & Post Task", "Equipment Skills", "Reporting & Data"],
-      "source_counts_from_clean_matrix": {"total": 89, "Theory & Knowledge": 36, "Practical EOD Skills": 22, "Management & Leadership": 11, "Storage & Transport": 8, "Deployment & Post Task": 6, "Equipment Skills": 5, "Reporting & Data": 1},
-      "draft_modules": [
-        {"id":"EOD2-M1","title":"הערכת איום מתקדמת יותר","objective":"להעמיק בזיהוי, מנגנונים, השפעות והערכת סיכון ל-RSP.","status":"DRAFT_SAMPLE","source_ref":"IMAS 09.30; Annex B - Theory & Knowledge / Practical EOD Skills"},
-        {"id":"EOD2-M2","title":"תכנון וביצוע RSP במסגרת הסמכה","objective":"לתכנן RSP, לתעד שיקולים, ולבצע לפי נהלים וסמכות.","status":"DRAFT_SAMPLE","source_ref":"IMAS 09.30; Annex B - Practical EOD Skills / Management"},
-        {"id":"EOD2-M3","title":"אחסון, הובלה ותיאום","objective":"ליישם דרישות אחסון/הובלה ותיאום לפי נהלים רלוונטיים.","status":"DRAFT_SAMPLE","source_ref":"IMAS 10.50; Annex B - Storage & Transport"},
-        {"id":"EOD2-M4","title":"תיעוד, לקחים ודיווח","objective":"להפיק תיעוד פעולה מלא, לקחים ודיווח מסודר.","status":"DRAFT_SAMPLE","source_ref":"IMAS 09.30; Annex B - Reporting & Data / Deployment & Post Task"}
-      ]
+      "description": "רמה 2 — בנוסף לרמה 1: קביעה מתי בטוח להזיז/להוביל פריטים ספציפיים באישור כתוב מרמה 3+, פינוי מרובה פריטים, עבודה לפי הרשאה כתובה. מבוסס IMAS 09.30 סעיף 4.2(2).",
+      "source_refs": ["IMAS-09.30 4.2(2)", "TEP-09.30-01 Ch.6-7", "ANNEX-B-CLEAN level=2"],
+      "exam_focus": ["הערכת סיכון מתקדמת", "RSP במסגרת סמכות", "אחסון/הובלה/תיאום", "תיעוד ולקחים", "אישור כתוב מרמה 3+"]
     },
     {
       "id": "EOD3",
       "label": "EOD 3",
-      "description": "שלב 3 — מתקדם. טיוטה: כולל תחומי ידע/ניהול/מעשיות לפי נספח B; דורש QA וסימון סמכויות.",
-      "source_categories": ["Theory & Knowledge", "Practical EOD Skills", "Management & Leadership", "Storage & Transport", "Equipment Skills", "Reporting & Data", "Deployment & Post Task"],
-      "source_counts_from_clean_matrix": {"total": 155, "Theory & Knowledge": 48, "Practical EOD Skills": 35, "Management & Leadership": 35, "Storage & Transport": 16, "Equipment Skills": 8, "Reporting & Data": 8, "Deployment & Post Task": 5},
-      "draft_modules": [
-        {"id":"EOD3-M1","title":"ניהול אירוע EOD מורכב","objective":"לנהל אירוע מורכב: הערכה, משאבים, סמכויות, תיאום וקבלת החלטות.","status":"DRAFT_SAMPLE","source_ref":"IMAS 09.30; Annex B - Management & Leadership"},
-        {"id":"EOD3-M2","title":"RSP מורכב ותיעוד שיקולים","objective":"לבנות RSP מורכב, לתעד חלופות, סיכונים ואישורים.","status":"DRAFT_SAMPLE","source_ref":"IMAS 09.30; Annex B - Practical EOD Skills / Management"},
-        {"id":"EOD3-M3","title":"פיקוח, הדרכה ואיכות","objective":"ליישם פיקוח, הדרכה, בדיקות כשירות ושיפור איכות.","status":"DRAFT_SAMPLE","source_ref":"IMAS 06.10; Annex B - Management & Leadership / Reporting & Data"},
-        {"id":"EOD3-M4","title":"ממשק ארגוני ודיווח בכיר","objective":"לנהל דיווח, תיאום והעברת מידע לרמות רלוונטיות.","status":"DRAFT_SAMPLE","source_ref":"IMAS 09.30; Annex B - Reporting & Data / Deployment & Post Task"}
-      ]
+      "description": "רמה 3 — בנוסף לרמות 1-2: RSP והרס עד 50kg NEQ על מגוון רחב של EO שהוכשר עליו; יכולת לאשר בכתב לרמה 2. מבוסס IMAS 09.30 סעיף 4.2(3).",
+      "source_refs": ["IMAS-09.30 4.2(3)", "TEP-09.30-01 Ch.6-7", "ANNEX-B-CLEAN level=3"],
+      "exam_focus": ["ניהול אירוע מורכב", "RSP מורכב ותיעוד שיקולים", "פיקוח, הדרכה ואיכות", "דיווח בכיר ותיאום", "סמכויות ואישור רמה 2"]
     }
   ],
-  "notes": [
-    "תוכן מודולים מסומן DRAFT_SAMPLE — יש לאמת מול IMAS 09.30 ו-T&EP 09.30/01 נספח B לפני שימוש מחייב.",
-    "לא נשלף שום נתון ממאגר עובדי מקטע D; זיהוי נבחן נעשה ידנית/בקישור uid שמסופק על ידי יקיר.",
-    "נתיב פרויקט ייעודי לקורס נוצר: research/eod-course/PROJECT-INDEX.md (חלוקה: קורסים מלאים, פורמט, מקורות, גרסאות).",
-    "גרסת Beta להרצות ניסיון: בכל דף בקורס יש אזור 'הערות למפתח'."
-  ]
-}
+  "question_bank_policy": {
+    "status": "beta-grounded",
+    "rule": "כל שאלה כוללת: שלב, נושא, תשובות, תשובה נכונה, מקור, רמת ודאות. שאלות שסומנו source_grounded=true מבוססות על טקסט/עקרון שנמצא במקור; שאלות שסומנו draft=true דורשות אימות נוסף מול המקור לפני שימוש מחייב.",
+    "coverage": "בנק השאלות מכסה את תחומי הליבה של רמות 1-3 לפי IMAS 09.30 וקטגוריות T&EP 09.30/01."
+  }
+}
