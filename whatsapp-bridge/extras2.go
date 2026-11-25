@@ -34,6 +34,7 @@ func parseUserJID(s string) (types.JID, bool) {
 }
 
 func registerExtras2API(client *whatsmeow.Client) {
+	registerCapabilities2API(client)
 	// resolves chat, author and from_me of a stored message (explicit fields win over the DB)
 	msgRef := func(b map[string]any) (chat, sender types.JID, id string, fromMe bool, err error) {
 		if chat, err = types.ParseJID(str(b, "jid")); err != nil {
@@ -270,8 +271,10 @@ func registerExtras2API(client *whatsmeow.Client) {
 			return nil, err
 		}
 		kind := str(b, "kind")
-		if kind != "event" && kind != "mention" && kind != "location" {
-			return nil, errString("kind must be event, mention or location")
+		switch kind {
+		case "event", "mention", "location", "live_location", "sticker", "gif", "album":
+		default:
+			return nil, errString("kind must be event, mention, location, live_location, sticker, gif or album")
 		}
 		raw, _ := json.Marshal(b)
 		var sp specialPayload
@@ -290,6 +293,11 @@ func registerExtras2API(client *whatsmeow.Client) {
 		resp, err := client.SendMessage(ctx, to, msg)
 		if err == nil {
 			recordSent(to, resp.ID, desc, "", "", true, kind)
+			if kind == "album" {
+				if aerr := sendAlbumChildren(client, to, resp.ID, sp.Files); aerr != nil {
+					return map[string]any{"id": resp.ID}, aerr
+				}
+			}
 		}
 		return map[string]any{"id": resp.ID}, err
 	})
@@ -373,6 +381,9 @@ type specialPayload struct {
 	Lat      float64  `json:"lat,omitempty"`
 	Lng      float64  `json:"lng,omitempty"`
 	Mentions []string `json:"mentions,omitempty"`
+	// sticker / gif / album (absolute paths)
+	File  string   `json:"file,omitempty"`
+	Files []string `json:"files,omitempty"`
 }
 
 // buildSpecial builds the WhatsApp message for a special kind and its human-readable description (cards / log).
@@ -411,6 +422,9 @@ func buildSpecial(client *whatsmeow.Client, kind string, sp specialPayload) (*wa
 		return &waE2E.Message{ExtendedTextMessage: &waE2E.ExtendedTextMessage{
 			Text: proto.String(sp.Text), ContextInfo: &waE2E.ContextInfo{IsForwarded: proto.Bool(true), ForwardingScore: proto.Uint32(1)},
 		}}, sp.Text, nil
+	}
+	if m, desc, handled, err := buildMedia(client, kind, sp); handled {
+		return m, desc, err
 	}
 	return buildRich(kind, sp)
 }

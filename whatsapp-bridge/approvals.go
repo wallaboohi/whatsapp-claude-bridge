@@ -189,6 +189,11 @@ func sendApprovedSpecial(client *whatsmeow.Client, recipient, kind, payload stri
 		return false, err.Error()
 	}
 	recordSent(to, resp.ID, desc, "", "", true, kind)
+	if kind == "album" {
+		if aerr := sendAlbumChildren(client, to, resp.ID, sp.Files); aerr != nil {
+			return false, "album parent sent, images failed: " + aerr.Error()
+		}
+	}
 	return true, "sent"
 }
 

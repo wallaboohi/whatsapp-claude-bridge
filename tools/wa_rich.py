@@ -3,6 +3,7 @@ import datetime, json, os, sys, urllib.error, urllib.request
 #   wa_rich.py <recipient jid> event    '{"name":"סיור גדר","start":"2026-11-10 08:00","end":"2026-11-10 10:00","address":"מחולה","text":"פרטים","guests":false}'
 #   wa_rich.py <recipient jid> mention  '{"text":"נא לדווח ק\"מ היום","mentions":["972500000001"]}'
 #   wa_rich.py <recipient jid> location '{"lat":32.36,"lng":35.51,"name":"שער צפוני","address":"מחולה"}'
+#   (25.11, פעיל אחרי הפעלה מחדש) kinds נוספים: live_location {lat,lng,text} | sticker {file:'C:/...webp'} | gif {file:'C:/...mp4',text} | album {files:['C:/..jpg','C:/..jpg']}
 # The JSON may also be a path to a UTF-8 file. Times: "YYYY-MM-DD HH:MM" (local) or unix seconds.
 to, kind, arg = sys.argv[1], sys.argv[2], sys.argv[3]
 body = json.load(open(arg, encoding="utf-8")) if os.path.isfile(arg) else json.loads(arg)
