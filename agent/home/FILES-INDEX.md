@@ -118,6 +118,7 @@
 - `agent/models.json` · *מדריך מודלים* — מדריך בחירת מודל
 - `agent/models_live.json` · *רשימות מודלים במחשב הזה* — רשימות מודלים חיות לכל ספק במחשב הזה (לא בגיט); גוברות על providers.json
 - `agent/nas_backup_status.json` · *מצב הגיבוי ל-NAS* — הגיבוי האחרון ל-NAS: מתי, לאן ומה עבר בכל שלב
+- `agent/owner_texts.json` · *(ללא תרגום עדיין)* — {
 - `agent/owner_texts.py` · *(ללא תרגום עדיין)* — The owner's own wording for every text the bridge writes (owner 24.11: "open all the system messages, the prog
 - `agent/peers.json` · *המחשבים השכנים* — המחשבים שהגשר מתאם איתם (סודי: מכיל אסימון)
 - `agent/pending.json` · *שינויים שממתינים להפעלה* — שינויי קוד שנכנסים לתוקף רק בהפעלה מחדש של הסוכן (tools/pending.py)
