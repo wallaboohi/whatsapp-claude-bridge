@@ -703,11 +703,12 @@ def _ctx_rank(emojis, toks, k):
             ctx.update(candidates(t[2]))
     if not ctx:
         return emojis
-    def score(e):
+    def score(e):  # owner 25.11 20:56: a context word shared by many icons ("חתונה", "טיסה") counts less than a specific one
         gs = GROUPS.get(e)
         if not gs:
             return 0
-        return sum(1 for ws in gs.values() for w in ws if w in ctx or (" " in w and any(p in ctx for p in w.split())))
+        return sum(1.0 / (1 + _CTX_DF.get(w, 0) / 20.0) for ws in gs.values() for w in ws
+                   if w in ctx or (" " in w and any(p in ctx for p in w.split())))
     sc = {e: score(e) for e in emojis}
     return tuple(sorted(emojis, key=lambda e: -sc[e]))  # stable: equal scores keep the original order
 
@@ -925,32 +926,106 @@ def merge_groups(legend, groups):
     return legend
 
 
-LEGEND = merge_groups(merge_extra(_load_legend(), _load_extra_contexts()), GROUPS)  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
+_BASE_LEGEND = merge_extra(_load_legend(), _load_extra_contexts())
+LEGEND = merge_groups({k: list(v) for k, v in _BASE_LEGEND.items()}, GROUPS)  # owner 19.11: icon -> Hebrew words that describe it (tools/build_emoji_legend.py)
 
-LEGEND_MAX_ICONS = 40  # a word that "describes" more icons than this is too generic to pick one by
+LEGEND_MAX_ICONS = 40  # a word that "describes" more (base) icons than this is too generic to pick one by
+
+_TONES = set("🏻🏼🏽🏾🏿")
+# owner 25.11 20:56: column weights of the legend layer. "literal" (מילולי) and the base legend say what the icon IS;
+# "action" is a verb of it; feeling / situation / idiom are only context and enter the index as multi-word phrases,
+# never as single words (a single word like "אישור" or "חבילה" inside a situation list stole words from the icon that names them).
+_COL_WEIGHT = {"מילולי": 1.0, "פעולה": 0.8}
+_BASE_WEIGHT = 1.0
 
 
-def _build_legend_index(legend):
-    """Owner 23.11 15:19: every icon and every context of it is available to the table pass (the third layer, lowest priority).
-    A single word maps to the icons that list it, best first: an earlier place in the icon's list and fewer icons sharing the
-    word weigh more. A multi-word context becomes a phrase. Only words the hand table and the CLDR layer do not know get here."""
-    scores = {}
-    phrases = {}
-    for emo, ws in legend.items():
+def _variant_factor(emo):
+    """Skin-tone / gender / family variants should not outrank the base icon for the same word."""
+    if any(c in _TONES for c in emo):
+        return 0.4
+    if "‍" in emo:
+        return 0.7
+    return 1.0
+
+
+def _build_legend_index(legend, groups=None, base=None):
+    """Owner 23.11 15:19 / 25.11 20:56: every icon and every context of it is available to the table pass (the third layer, lowest priority).
+    Single words come only from the base legend, the literal column and the action column, weighed by their place in
+    their own list (NOT by the length of the merged list: a rich icon must not lose to a sparse one), variants (skin tone, ZWJ) weigh less.
+    Multi-word contexts of every column become phrases. A word shared by more than LEGEND_MAX_ICONS non-variant icons is too generic."""
+    groups = GROUPS if groups is None else groups
+    base = _BASE_LEGEND if base is None else base
+    scores, phrases = {}, {}
+
+    def add(emo, w, i, col_w):
+        toks = w.replace("_", " ").split()
+        if not toks or len(toks) > 3:
+            return
+        wt = col_w * _variant_factor(emo) / (1 + i * 0.05)
+        if len(toks) == 1:
+            if col_w:
+                d = scores.setdefault(toks[0], {})
+                d[emo] = max(wt, d.get(emo, 0))
+        else:
+            d = phrases.setdefault(tuple(toks), {})
+            d[emo] = max(wt or 0.05, d.get(emo, 0))
+
+    for emo, ws in base.items():
         for i, w in enumerate(ws):
-            toks = w.replace("_", " ").split()
-            if not toks or len(toks) > 3:
-                continue
-            wt = 1.0 / (1 + i * 0.05) / (1 + 0.08 * len(ws))  # a long list = a broad icon, weighs less per word
-            if len(toks) == 1:
-                scores.setdefault(toks[0], {})[emo] = max(wt, scores.get(toks[0], {}).get(emo, 0))
-            else:
-                phrases.setdefault(tuple(toks), {})[emo] = wt
+            add(emo, w, i, _BASE_WEIGHT)
+    for emo, gs in groups.items():
+        for g, ws in gs.items():
+            for i, w in enumerate(ws):
+                add(emo, w, i, _COL_WEIGHT.get(g, 0))
+    if not groups:  # no group file: fall back to the merged legend
+        for emo, ws in legend.items():
+            for i, w in enumerate(ws):
+                add(emo, w, i, _BASE_WEIGHT)
+
     def pack(d):
         ranked = sorted(d, key=lambda e: -d[e])
-        return (tuple(ranked[:8]), "legend", 0)
-    words = {w: pack(d) for w, d in scores.items() if len(d) <= LEGEND_MAX_ICONS and len(w) >= 2}
+        return (tuple(ranked[:12]), "legend", 0)
+    words = {}
+    for w, d in scores.items():
+        if len(w) < 2:
+            continue
+        if sum(1 for e in d if _variant_factor(e) == 1.0) > LEGEND_MAX_ICONS:
+            continue
+        words[w] = pack(d)
     return words, {p: pack(d) for p, d in phrases.items()}
+
+
+def _fill_missing_icons():
+    """Owner 25.11 20:56: every icon of the WhatsApp picker has contexts. An icon of emoji_unicode.json that the legend lacks
+    (mostly gender / direction variants and variation-selector spellings) inherits the contexts and groups of its closest known form."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji_unicode.json"), encoding="utf-8") as f:
+            known = list(json.load(f))
+    except (OSError, ValueError):
+        return
+    def strip(e):
+        return e.replace("️", "")
+    by_norm = {strip(e): e for e in LEGEND}
+    for e in known:
+        if e in LEGEND:
+            continue
+        parts = strip(e).split("‍")
+        src = None
+        for n in range(len(parts), 0, -1):  # longest known prefix: drop the trailing direction / gender part first
+            src = by_norm.get("‍".join(parts[:n]))
+            if src:
+                break
+        if src:
+            LEGEND[e] = list(LEGEND[src])
+            if src in GROUPS:
+                GROUPS[e] = {g: list(ws) for g, ws in GROUPS[src].items()}
+
+
+_fill_missing_icons()
+_CTX_DF = {}
+for _e, _gs in GROUPS.items():
+    for _w in {w for ws in _gs.values() for w in ws}:
+        _CTX_DF[_w] = _CTX_DF.get(_w, 0) + 1
 
 
 LEGEND_WORDS, _LEGEND_PHRASES = _build_legend_index(LEGEND)
