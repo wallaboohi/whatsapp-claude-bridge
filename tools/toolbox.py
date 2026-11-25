@@ -22,15 +22,44 @@ def load():
     return json.loads(REG.read_text(encoding="utf-8"))
 
 
+def _pythons():
+    """כל מפרשי הפייתון של המשתמש במחשב (הכלי רץ לפעמים בסביבת uv בלי חבילות המשתמש; יקיר 25.11)."""
+    import glob
+    import os
+    pats = ["C:/Program Files/Python*/python.exe"]
+    for v in ("LOCALAPPDATA",):
+        b = os.environ.get(v, "").replace("\\", "/")
+        if b:
+            pats += [b + "/Programs/Python/*/python.exe", b + "/Python/*/python.exe"]
+    out = []
+    for pt in pats:
+        out += sorted(glob.glob(pt))
+    return out
+
+
+def _py_present(mod):
+    try:
+        if importlib.util.find_spec(mod) is not None:
+            return True
+    except Exception:
+        pass
+    import subprocess
+    code = "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec(%r) else 1)" % mod
+    for exe in _pythons():
+        try:
+            if subprocess.run([exe, "-X", "utf8", "-c", code], capture_output=True, timeout=60).returncode == 0:
+                return True
+        except Exception:
+            continue
+    return False
+
+
 def present(t):
     p = t.get("probe")
     if not p:
         return None
     if t.get("kind") == "py":
-        try:
-            return importlib.util.find_spec(p) is not None
-        except Exception:
-            return False
+        return _py_present(p)
     if shutil.which(p):
         return True
     return any(Path(x).exists() for x in t.get("paths", []))
