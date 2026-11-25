@@ -18,8 +18,14 @@ if len(args) > 2:
         sys.exit(1)
 if quote:
     body["quoted_id"] = quote  # reply quoting that message (same chat)
-if os.environ.get("WA_CARD_CHAT"):
-    body["card_chat"] = os.environ["WA_CARD_CHAT"]  # the group that owns the automation: its draft card is posted there
+card_chat = os.environ.get("WA_CARD_CHAT", "")
+if card_chat:
+    body["card_chat"] = card_chat  # the group that owns the automation: its draft card is posted there
+# Owner 25.11: a draft to a non-owner target must say which control group posts the approval card. Without it the bridge falls back
+# to the main control group and the card lands in the wrong place (happened 25.11). Refuse instead of guessing.
+if not card_chat and not _is_owner_side(to):
+    print(json.dumps({"success": False, "message": "REFUSED: missing WA_CARD_CHAT for a non-owner draft. Set WA_CARD_CHAT=<control group JID> so the approval card is posted in the group where the draft was created."}, ensure_ascii=False))
+    sys.exit(2)
 
 
 def _is_owner_side(rcpt):

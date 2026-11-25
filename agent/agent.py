@@ -562,6 +562,8 @@ def send(recipient, text, media=None, quoted=None, read_aloud_of=None, card_chat
         body["media_path"] = media
     if quoted:
         body["quoted_id"] = quoted
+    if not card_chat:
+        card_chat = card_chat_for(getattr(_ctx, "chat", "") or "")  # Owner 25.11: default to the current group so draft cards never land in the wrong control group.
     if card_chat:
         body["card_chat"] = card_chat  # the draft card (if any) is posted in this group, not the control group (owner 15.11)
     res = {}
@@ -1521,8 +1523,14 @@ def automation_chat(name):
 
 
 def card_chat_for(chat):
-    """The group where a draft made inside `chat` posts its card: the chat itself when it owns automations, else '' (control group)."""
-    return chat if chat and (load_groups().get(chat) or {}).get("automations") else ""
+    """The group where a draft made inside `chat` posts its card. Owner 15.11: cards of a group that owns automations stay in that group.
+    Owner 25.11: any known control group (in groups.json, synced to send_policy control_groups) gets its own cards, so a draft created
+    from a dev/control group is posted there and not silently routed to the main control group."""
+    if not chat:
+        return ""
+    if chat == PRIMARY or load_groups().get(chat):
+        return chat
+    return ""
 
 
 def load_groups():

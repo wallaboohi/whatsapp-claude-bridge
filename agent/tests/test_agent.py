@@ -178,7 +178,9 @@ def test_automation_belongs_to_its_group(agent, monkeypatch):
     mod, _ = agent
     monkeypatch.setattr(mod, "load_groups", lambda: {"dev@g.us": {"name": "dev"}, "auto@g.us": {"name": "a", "automations": ["segment_d"]}})
     assert mod.automation_chat("segment_d") == "auto@g.us" and mod.automation_chat("other") == mod.PRIMARY
-    assert mod.card_chat_for("auto@g.us") == "auto@g.us" and mod.card_chat_for("dev@g.us") == "" and mod.card_chat_for(None) == ""
+    # Owner 25.11: any known control group gets its own draft cards (not only automation groups), so cards land where the draft was created.
+    assert mod.card_chat_for("auto@g.us") == "auto@g.us" and mod.card_chat_for("dev@g.us") == "dev@g.us"
+    assert mod.card_chat_for(None) == "" and mod.card_chat_for("unknown@g.us") == ""
 
 
 def test_strings_exist_in_both_languages(agent):
