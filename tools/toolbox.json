@@ -1,633 +1,713 @@
 {
- "_about": "ארגז הכלים של הגשר (יקיר 24.11.2026): רישום אחד לכל כלי חיצוני (ספרייה / תוכנה) שהגשר והבינות מסתמכים עליו. כלי חדש = tools/toolbox.py add, ואחריו tools/toolbox.py check. הורדה של כלי proposed רק באישור יקיר.",
- "tools": [
-  {
-   "id": "pymupdf",
-   "he": "קריאת PDF ותמונות עמודים",
-   "kind": "py",
-   "probe": "pymupdf",
-   "status": "installed",
-   "use": "tools/pdf_read.py info|text|render|images",
-   "why": "לראות כמה טקסט בכל עמוד, להפוך עמוד לתמונה, לחלץ תמונות מוטמעות",
-   "kw": "pdf קריאה עמוד תמונה render סרוק"
-  },
-  {
-   "id": "pypdf",
-   "he": "מיזוג, פיצול וסיבוב PDF",
-   "kind": "py",
-   "probe": "pypdf",
-   "status": "installed",
-   "use": "python: from pypdf import PdfReader, PdfWriter",
-   "why": "לחבר טפסים לחבילה אחת, לחתוך עמודים, לסובב, להצפין",
-   "kw": "pdf מיזוג פיצול חיבור חבילה סיבוב"
-  },
-  {
-   "id": "pdfplumber",
-   "he": "חילוץ טבלאות וטקסט עם מיקום מ-PDF",
-   "kind": "py",
-   "probe": "pdfplumber",
-   "status": "installed",
-   "use": "python: import pdfplumber",
-   "why": "הוצאת טבלאות מדוחות PDF לשורות ועמודות",
-   "kw": "pdf טבלה טבלאות חילוץ דוח"
-  },
-  {
-   "id": "pikepdf",
-   "he": "תיקון ושינוי מבנה PDF",
-   "kind": "py",
-   "probe": "pikepdf",
-   "status": "installed",
-   "use": "python: import pikepdf (תלות של ocrmypdf)",
-   "why": "תיקון PDF פגום, הסרת סיסמה, דחיסה",
-   "kw": "pdf תיקון דחיסה פגום"
-  },
-  {
-   "id": "ocrmypdf",
-   "he": "הפיכת PDF סרוק לחיפושי (OCR בעברית)",
-   "kind": "py",
-   "probe": "ocrmypdf",
-   "status": "installed",
-   "use": "python -m ocrmypdf -l heb+eng --force-ocr in.pdf out.pdf (PATH חייב לכלול C:/Program Files/Tesseract-OCR)",
-   "why": "טפסים סרוקים נעשים בני חיפוש והעתקה. נבדק 24.11: עובד בלי Ghostscript; איכות העברית נמוכה על כתב יד וחותמות",
-   "kw": "ocr סרוק עברית חיפוש טופס"
-  },
-  {
-   "id": "tesseract",
-   "he": "מנוע OCR (עברית + אנגלית)",
-   "kind": "exe",
-   "probe": "tesseract",
-   "paths": [
-    "C:/Program Files/Tesseract-OCR/tesseract.exe"
-   ],
-   "status": "installed",
-   "use": "tesseract <תמונה> out -l heb+eng; נתוני שפה גם ב-C:/Users/walla/tools/tessdata",
-   "why": "קריאת טקסט מתמונה. נתוני עברית ו-osd הועתקו לתוכנה בנייח ב-24.11",
-   "kw": "ocr תמונה עברית טקסט"
-  },
-  {
-   "id": "poppler",
-   "he": "כלי PDF בשורת פקודה (pdftotext, pdftoppm, pdfimages)",
-   "kind": "exe",
-   "probe": "pdftotext",
-   "paths": [
-    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-26.09.0/Library/bin/pdftotext.exe"
-   ],
-   "status": "installed",
-   "use": "pdftotext -layout in.pdf out.txt ; pdftoppm -r 150 -png in.pdf pre",
-   "why": "טקסט עם שמירת פריסה והמרה מהירה של עמודים לתמונות",
-   "kw": "pdf טקסט המרה תמונה"
-  },
-  {
-   "id": "pillow",
-   "he": "עיבוד תמונות",
-   "kind": "py",
-   "probe": "PIL",
-   "status": "installed",
-   "use": "python: from PIL import Image",
-   "why": "שינוי גודל, חיתוך, הדבקת חתימה, המרת פורמטים",
-   "kw": "תמונה חתימה חיתוך גודל"
-  },
-  {
-   "id": "ghostscript",
-   "he": "דחיסת PDF והמרות",
-   "kind": "exe",
-   "probe": "gswin64c",
-   "status": "installed",
-   "install": "הותקן 25.11 בלי מתקין ובלי ממשק: פתיחת gs10080w64.exe עם 7z.exe המלא (C:/Program Files (x86)/EasyVMS/7z.exe x ... -oC:/Users/walla/tools/gs10080) והוספת ...\\gs10080\bin ל-PATH של המשתמש. ההרצה השקטה /S של המתקין נתקעת בלי חלון (NSIS) - לא להשתמש בה",
-   "why": "להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו",
-   "kw": "pdf דחיסה גודל",
-   "paths": [
-    "C:/Users/walla/tools/gs10080/bin/gswin64c.exe"
-   ],
-   "use": "gswin64c -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -o out.pdf in.pdf"
-  },
-  {
-   "id": "hebrew-font",
-   "he": "גופן עברית Noto Sans Hebrew",
-   "kind": "data",
-   "status": "installed",
-   "why": "ocrmypdf מזהיר שבלעדיו שכבת הטקסט העברית נסתרת (נשארת חיפושית)",
-   "kw": "גופן עברית ocr",
-   "paths": [
-    "C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
-   ],
-   "use": "מותקן למשתמש (HKCU Fonts) מ-C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
-  },
-  {
-   "id": "tessdata-best-heb",
-   "he": "מודל עברית מדויק יותר ל-Tesseract",
-   "kind": "data",
-   "status": "installed",
-   "why": "האיכות הנוכחית על טפסי החתמה נמוכה; המודל הכבד קורא דפוס טוב יותר",
-   "kw": "ocr עברית דיוק",
-   "paths": [
-    "C:/Users/walla/tools/tessdata/heb.traineddata"
-   ],
-   "use": "הקובץ C:/Users/walla/tools/tessdata/heb.traineddata זהה בבייטים לגרסת tessdata_best (נבדק 25.11 מול GitHub); אין מודל כבד יותר לעברית"
-  },
-  {
-   "id": "office-libs",
-   "he": "קריאה וכתיבה של וורד, אקסל ופאוורפוינט",
-   "kind": "py",
-   "probe": "openpyxl",
-   "status": "installed",
-   "why": "דוחות ואקסלים בלי לפתוח תוכנה; הקובץ המשלים של מקטע D",
-   "kw": "וורד אקסל מצגת דוח",
-   "use": "python: import docx, openpyxl, pptx (python-docx, openpyxl, python-pptx; נבדק 25.11)"
-  },
-  {
-   "id": "libreoffice",
-   "he": "המרת וורד/אקסל/מצגת ל-PDF בלי ממשק",
-   "kind": "exe",
-   "probe": "soffice",
-   "status": "installed",
-   "use": "C:/Users/walla/tools/libreoffice/program/soffice.exe --headless --convert-to pdf --outdir <תיקייה> <קובץ> (גרסה 26.8.2, חולץ בלי הרשאת מנהל; נבדק 25.11 המרת HTML ל-PDF)",
-   "why": "כל מסמך משרדי הופך ל-PDF אחד לשליחה",
-   "kw": "המרה pdf וורד אקסל",
-   "paths": [
-    "C:/Users/walla/tools/libreoffice/program/soffice.exe"
-   ]
-  },
-  {
-   "id": "pandoc",
-   "he": "המרת מסמכי טקסט בין פורמטים",
-   "kind": "exe",
-   "probe": "pandoc",
-   "status": "installed",
-   "why": "Markdown / HTML / וורד",
-   "kw": "המרה מסמך",
-   "paths": [
-    "C:/Users/walla/tools/bin/pandoc.exe"
-   ],
-   "use": "C:/Users/walla/tools/bin/pandoc.exe in.md -o out.docx (גרסה 3.14)"
-  },
-  {
-   "id": "rapidfuzz",
-   "he": "השוואת שמות מטושטשת",
-   "kind": "py",
-   "probe": "rapidfuzz",
-   "status": "installed",
-   "why": "הצעת התאמה בין שם מתומלל/מכתב יד לאיש קשר, תמיד באישור יקיר ולא ניחוש",
-   "kw": "שם התאמה איש קשר",
-   "use": "python: from rapidfuzz import process, fuzz (תמיד באישור יקיר, לא ניחוש)"
-  },
-  {
-   "id": "playwright",
-   "he": "דפדפן אוטומטי וצילום מסך של אתרים",
-   "kind": "py",
-   "probe": "playwright",
-   "status": "installed",
-   "why": "אתרים שדורשים דפדפן אמיתי, בדיקת טופס החתימה באתר",
-   "kw": "דפדפן אתר צילום",
-   "use": "python: from playwright.sync_api import sync_playwright ; chromium מותקן ב-%LOCALAPPDATA%/ms-playwright (נבדק 25.11: טעינת דף והחזרת טקסט)"
-  },
-  {
-   "id": "pyzbar",
-   "he": "קריאת ברקוד ו-QR",
-   "kind": "py",
-   "probe": "pyzbar",
-   "status": "installed",
-   "install": "הותקן 25.11 בשני המחשבים: pip install pyzbar + מקבץ Visual C++ 2013 x64 (חתום מיקרוסופט, vcredist_x64). נבדק: from pyzbar import pyzbar",
-   "why": "ברקודים בתעודות משלוח ובתמונות",
-   "kw": "ברקוד qr משלוח"
-  },
-  {
-   "id": "exiftool",
-   "he": "נתוני צילום (זמן, מיקום) מתמונה",
-   "kind": "exe",
-   "probe": "exiftool",
-   "status": "installed",
-   "why": "מתי ואיפה צולמה תמונה שנשלחה",
-   "kw": "תמונה מיקום זמן",
-   "paths": [
-    "C:/Users/walla/tools/bin/exiftool.exe"
-   ],
-   "use": "C:/Users/walla/tools/bin/exiftool.exe <תמונה> (גרסה 13.64; התיקייה exiftool_files חייבת להישאר לידו)"
-  },
-  {
-   "id": "7zip",
-   "he": "ארכיונים (zip/7z/rar)",
-   "kind": "exe",
-   "probe": "7za",
-   "paths": [
-    "C:/Users/walla/tools/bin/7za.exe"
-   ],
-   "status": "installed",
-   "why": "פתיחת קבצים דחוסים שמגיעים בווצאפ",
-   "kw": "zip rar ארכיון",
-   "use": "C:/Users/walla/tools/bin/7za.exe x <ארכיון> -o<תיקייה> (7-Zip 26.06; zip/7z/rar ועוד)"
-  },
-  {
-   "id": "ripgrep",
-   "he": "חיפוש מהיר בקבצים ויומנים",
-   "kind": "exe",
-   "probe": "rg",
-   "status": "installed",
-   "why": "חיפוש בקוד וביומנים גדולים (כלל קריאה חסכונית)",
-   "kw": "חיפוש grep",
-   "paths": [
-    "C:/Users/walla/tools/bin/rg.exe"
-   ],
-   "use": "C:/Users/walla/tools/bin/rg.exe -n \"<מילה>\" <תיקייה> (גרסה 16.0.0)"
-  },
-  {
-   "id": "emoji_contexts",
-   "he": "הקשרי אייקונים — איזה אייקון מתאים להקשר",
-   "kind": "data",
-   "status": "installed",
-   "use": "tools/emoji_contexts.py for|show|word|add|stats",
-   "why": "למצוא אייקון לפי תיאור או מילה, לראות את ההקשרים של אייקון, ולהוסיף הקשר חדש (emoji_contexts_extra.json); אותו מנגנון שבוחר אייקונים בהודעת המצב",
-   "kw": "אייקון אייקונים אימוג'י emoji הקשר הקשרים מצב הודעת מצב legend"
-  },
-  {
-   "id": "web_view",
-   "he": "צפייה באתר דרך Chrome",
-   "kind": "tool",
-   "probe": "web_view",
-   "status": "installed",
-   "install": "",
-   "why": "צילום מסך וטקסט של כל אתר דרך Chrome אמיתי (כולל אתרים שנטענים ב-JavaScript): כותב shot.png ו-text.txt. נבדק 25.11 על example.com",
-   "kw": "chrome,אתר,צילום מסך,screenshot,עיצוב",
-   "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/web_view.py"
-   ],
-   "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/web_view.py <url> <outdir> [--wait שניות] [--full]"
-  },
-  {
-   "id": "video_frames",
-   "he": "פריימים מסרטון",
-   "kind": "tool",
-   "probe": "video_frames",
-   "status": "installed",
-   "install": "",
-   "why": "פריימים מסרטון mp4 דרך Chrome בלי ffmpeg, כדי \"לראות\" סרטון. הורדת סרטון: yt-dlp -f 136 <url>",
-   "kw": "וידאו,יוטיוב,youtube,פריימים,video",
-   "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/video_frames.py"
-   ],
-   "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/video_frames.py <mp4> <outdir> [כל_כמה_שניות=6]"
-  },
-  {
-   "id": "yt-dlp",
-   "he": "הורדת סרטונים ושמע מיוטיוב ואתרים",
-   "kind": "tool",
-   "probe": "yt-dlp",
-   "paths": [
-    "C:/Users/walla/.local/bin/yt-dlp.EXE"
-   ],
-   "status": "installed",
-   "install": "",
-   "use": "yt-dlp -f 136 <url> (וידאו בלבד); yt-dlp -x <url> (שמע)",
-   "why": "להוריד סרטון להדרכה/מחקר ואז לנתח אותו עם video_frames; כתוביות: --write-auto-subs",
-   "kw": "יוטיוב youtube סרטון וידאו הורדה כתוביות"
-  },
-  {
-   "id": "ffmpeg",
-   "he": "ffmpeg — חיתוך והמרת וידאו ושמע",
-   "kind": "tool",
-   "probe": "ffmpeg",
-   "paths": [
-    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe"
-   ],
-   "status": "installed",
-   "install": "",
-   "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe -i in.mp4 -vn out.mp3",
-   "why": "חילוץ שמע, חיתוך והמרת סרטונים (winget Gyan.FFmpeg, נבדק 25.11)",
-   "kw": "וידאו שמע המרה חיתוך mp4 mp3"
-  },
-  {
-   "id": "faster-whisper",
-   "he": "תמלול שמע ווידאו (Whisper)",
-   "kind": "py",
-   "probe": "faster_whisper",
-   "status": "installed",
-   "install": "",
-   "use": "python: from faster_whisper import WhisperModel; WhisperModel(\"small\",device=\"cpu\",compute_type=\"int8\").transcribe(file,language=\"he\")",
-   "why": "תמלול אופליין בעברית ואנגלית. נטען ופועל 25.11 (הסרטון שנבדק בלי שמע). דורש av==16.1.0 (גרסה 19 שוברת)",
-   "kw": "תמלול שמע ווידאו (Whisper)"
-  },
-  {
-   "id": "trafilatura",
-   "he": "חילוץ טקסט נקי מדפי אינטרנט",
-   "kind": "py",
-   "probe": "trafilatura",
-   "status": "installed",
-   "install": "",
-   "use": "python: import trafilatura; trafilatura.extract(trafilatura.fetch_url(url))",
-   "why": "טקסט ללא פרסומות ותפריטים; נבדק 25.11 על example.com",
-   "kw": "חילוץ טקסט נקי מדפי אינטרנט"
-  },
-  {
-   "id": "rembg",
-   "he": "הסרת רקע מתמונות",
-   "kind": "py",
-   "probe": "rembg",
-   "status": "installed",
-   "install": "",
-   "use": "python: from rembg import remove",
-   "why": "איורים בלי רקע לקורס; הותקן 25.11, המודל יורד בשימוש ראשון",
-   "kw": "הסרת רקע מתמונות"
-  },
-  {
-   "id": "av",
-   "he": "av — ספריית קריאת שמע ווידאו (PyAV)",
-   "kind": "py",
-   "probe": "av",
-   "status": "installed",
-   "install": "pip install \"av==16.1.0\"",
-   "use": "תלות של faster-whisper; לא מפעילים ישירות",
-   "why": "faster-whisper 1.2.1 נשבר עם av 19 (שגיאת metadata_errors). חייבים להצמיד av==16.1.0; נבדק 25.11",
-   "kw": "av pyav שמע וידאו תלות גרסה"
-  },
-  {
-   "id": "onnxruntime",
-   "he": "onnxruntime — מנוע מודלים",
-   "kind": "py",
-   "probe": "onnxruntime",
-   "status": "installed",
-   "install": "pip install onnxruntime",
-   "use": "תלות של rembg",
-   "why": "מריץ את מודל הסרת הרקע ואחרים",
-   "kw": "onnx מודל תלות"
-  },
-  {
-   "id": "markitdown",
-   "he": "המרת מסמכים ל-Markdown",
-   "kind": "py",
-   "probe": "markitdown",
-   "status": "installed",
-   "install": "",
-   "use": "python: from markitdown import MarkItDown; MarkItDown().convert(path).text_content",
-   "why": "PDF, וורד, אקסל ומצגת לטקסט נקי וקצר לקריאה חסכונית בטוקנים. נבדק 25.11 על PDF",
-   "kw": "המרת מסמכים ל-Markdown markitdown"
-  },
-  {
-   "id": "docling",
-   "he": "פענוח מסמכים מורכבים (IBM Docling)",
-   "kind": "py",
-   "probe": "docling",
-   "status": "installed",
-   "install": "",
-   "use": "python: from docling.document_converter import DocumentConverter",
-   "why": "טבלאות ופריסה מורכבת ב-PDF, איטי ומדויק יותר מ-markitdown. הותקן 25.11, המודלים יורדים בשימוש ראשון",
-   "kw": "פענוח מסמכים מורכבים (IBM Docling) docling"
-  },
-  {
-   "id": "piper",
-   "he": "Piper — הקראה אופליין",
-   "kind": "py",
-   "probe": "piper",
-   "status": "installed",
-   "install": "",
-   "use": "python -m piper",
-   "why": "הקראה מקומית. הערה: לא אומת קול עברי; הקראת עברית נשארת במנגנון הגלגל הקיים",
-   "kw": "Piper — הקראה אופליין piper"
-  },
-  {
-   "id": "sqlite-utils",
-   "he": "sqlite-utils — עבודה עם SQLite",
-   "kind": "py",
-   "probe": "sqlite_utils",
-   "status": "installed",
-   "install": "",
-   "use": "python: import sqlite_utils",
-   "why": "שאילתות ויצוא של בסיסי הנתונים של הגשר",
-   "kw": "sqlite-utils — עבודה עם SQLite sqlite-utils"
-  },
-  {
-   "id": "datasette",
-   "he": "Datasette — דפדפן לבסיסי נתונים",
-   "kind": "py",
-   "probe": "datasette",
-   "status": "installed",
-   "install": "",
-   "use": "python -m datasette <db> --port 8001",
-   "why": "צפייה בבסיסי הנתונים בדפדפן, קריאה בלבד: datasette -i",
-   "kw": "Datasette — דפדפן לבסיסי נתונים datasette"
-  },
-  {
-   "id": "axe-playwright",
-   "he": "בדיקת נגישות בדפדפן (axe)",
-   "kind": "py",
-   "probe": "axe_playwright_python",
-   "status": "installed",
-   "install": "",
-   "use": "python: from axe_playwright_python.sync_playwright import Axe",
-   "why": "בדיקת נגישות וקריאות של טפסי הקורס והחתמה",
-   "kw": "בדיקת נגישות בדפדפן (axe) axe-playwright"
-  },
-  {
-   "id": "pdf2image",
-   "he": "pdf2image — עמוד PDF לתמונה",
-   "kind": "py",
-   "probe": "pdf2image",
-   "status": "installed",
-   "install": "",
-   "use": "python: from pdf2image import convert_from_path",
-   "why": "בדיקה חזותית של דוחות PDF (משתמש ב-poppler)",
-   "kw": "pdf2image — עמוד PDF לתמונה pdf2image"
-  },
-  {
-   "id": "argostranslate",
-   "he": "תרגום אופליין",
-   "kind": "py",
-   "probe": "argostranslate",
-   "status": "installed",
-   "install": "",
-   "use": "python: import argostranslate.translate",
-   "why": "תרגום אנגלית-עברית לחומרי מחקר; חבילות שפה יורדות בשימוש ראשון",
-   "kw": "תרגום אופליין argostranslate"
-  },
-  {
-   "id": "betterleaks",
-   "he": "Betterleaks — סריקת סודות",
-   "kind": "tool",
-   "probe": "betterleaks",
-   "status": "installed",
-   "install": "",
-   "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe git .",
-   "why": "סריקת סודות לפני פרסום. Gitleaks הוקפא (security patches בלבד), Betterleaks הוא ממשיכו מאותו מחבר; גרסה 1.10.1 (winget). נבדק 25.11",
-   "kw": "Betterleaks — סריקת סודות betterleaks",
-   "paths": [
-    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
-   ]
-  },
-  {
-   "id": "ivrit-whisper",
-   "he": "תמלול עברית משופר (ivrit-ai Whisper)",
-   "kind": "py",
-   "probe": "faster_whisper",
-   "status": "installed",
-   "install": "py -3.13 -m pip install faster-whisper",
-   "use": "WhisperModel('ivrit-ai/whisper-large-v3-turbo-ct2',device='cpu',compute_type='int8').transcribe(f,language='he')",
-   "why": "מודל מכוון לעברית; הורד ונבדק 25.11 (משפט עברי תומלל נכון, ~1.6GB, ראשון איטי בגלל הורדה)",
-   "kw": "תמלול עברית whisper ivrit הקלטה"
-  },
-  {
-   "id": "phonikud-onnx",
-   "he": "ניקוד אוטומטי להקראה (Phonikud)",
-   "kind": "py",
-   "probe": "phonikud_onnx",
-   "status": "installed",
-   "install": "py -3.13 -m pip install phonikud-onnx huggingface_hub",
-   "use": "from phonikud_onnx import Phonikud; Phonikud(hf_hub_download('thewh1teagle/phonikud-onnx','phonikud-1.0.int8.onnx')).add_diacritics(text)",
-   "why": "מנקד עברית עם סימוני הטעמה לשיפור הגייה בהקראת הגלגל; נבדק 25.11. לא חובר עדיין ל-tts_ogg (edge_tts לא תמיד מתייחס לניקוד)",
-   "kw": "ניקוד הקראה tts גלגל הגייה עברית"
-  },
-  {
-   "id": "paddleocr",
-   "he": "OCR (PaddleOCR) — אין עברית",
-   "kind": "py",
-   "probe": "paddleocr",
-   "status": "installed",
-   "install": "py -3.13 -m pip install paddlepaddle paddleocr",
-   "use": "PaddleOCR(lang='en',enable_mkldnn=False).predict(img)",
-   "why": "עובד לאנגלית/מספרים (עם enable_mkldnn=False); אין מודל עברי, לכן לעברית נשאר tools/ocr.ps1 (Tesseract)",
-   "kw": "ocr paddle טופס אנגלית"
-  },
-  {
-   "id": "h5p-server",
-   "he": "קורס אינטראקטיבי H5P (שרת @lumieducation)",
-   "kind": "node",
-   "probe": "C:/Users/walla/tools/h5p/node_modules/@lumieducation/h5p-server",
-   "status": "installed",
-   "install": "cd C:/Users/walla/tools/h5p && npm i @lumieducation/h5p-server",
-   "use": "require('@lumieducation/h5p-server') — מנוע H5P (חידונים, גרירה, וידאו אינטראקטיבי)",
-   "why": "נטען ונבדק 25.11 (v10.0.4). זו ספריית שרת בלבד; עורך Lumi הוא אפליקציית שולחן עבודה נפרדת שלא הותקנה",
-   "kw": "h5p lumi קורס מבחן אינטראקטיבי כיפי"
-  },
-  {
-   "id": "typst",
-   "he": "מחולל מסמכים ודוחות טיפוגרפי מתקדם (PDF)",
-   "kind": "exe",
-   "probe": "typst",
-   "paths": [
-    "C:/Users/walla/tools/bin/typst.exe"
-   ],
-   "status": "installed",
-   "use": "C:/Users/walla/tools/bin/typst.exe compile doc.typ doc.pdf",
-   "why": "הפקת מסמכים, דוחות, חוזים ומכתבים רשמיים ב-PDF מעוצב ומהיר עם תמיכה מלאה בעברית",
-   "kw": "מסמך דוח חוזה pdf typst טיפוגרפיה עימוד עברית"
-  },
-  {
-   "id": "gov_israel",
-   "he": "מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal)",
-   "kind": "py",
-   "probe": "gov_israel",
-   "status": "installed",
-   "use": "python tools/gov_israel.py vehicle|company|disabled|shabbat",
-   "why": "שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע",
-   "kw": "רכב חברה חפ תו נכה שבת פרשת שבוע מאגר ממשלתי gov"
-  },
-  {
-   "id": "phone_control",
-   "he": "שליטה מלאה במכשיר הטלפון (Android Full Control)",
-   "kind": "py",
-   "probe": "phone_control",
-   "status": "installed",
-   "use": "python tools/phone_control.py tap|swipe|key|type|click_text|open|call|endcall|torch",
-   "why": "שליטה בלתי מוגבלת באנדרואיד: לחיצות, הקלדה בעברית, חיוג, ניתוק שיחות, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט",
-   "kw": "טלפון אנדרואיד adb לחיצה הקלדה חיוג אפליקציה שיחה פנס"
-  },
-  {
-   "id": "legal_net_mishpat",
-   "he": "סוכן משנה נט המשפט והתיק המשפטי של יקיר",
-   "kind": "py",
-   "probe": "legal_net_mishpat",
-   "status": "installed",
-   "use": "python tools/legal_net_mishpat.py cases|mail|prefile|search",
-   "why": "מעקב תיקים פעילים (69904-08-26, 23735-10-26), הודעות דואר מבית המשפט, ובדיקות פקיד הגשות למניעת הגשות שגויות",
-   "kw": "משפטי נט המשפט בית משפט תיק תביעה הגשה החלטה"
-  },
-  {
-   "id": "media_editor",
-   "he": "עריכת מדיה, וידאו ותמונות (Stickers, Subtitles, Cut)",
-   "kind": "py",
-   "probe": "media_editor",
-   "status": "installed",
-   "use": "python tools/media_editor.py sticker|cut|audio",
-   "why": "יצירת מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית עם Whisper",
-   "kw": "מדבקה סטיקר וידאו כתוביות חיתוך שמע ffmpeg"
-  },
-  {
-   "id": "doc_twins",
-   "he": "מחולל מסמכים כפול (Typst + HTML Card)",
-   "kind": "py",
-   "probe": "doc_twins",
-   "status": "installed",
-   "use": "python tools/doc_twins.py typst|card",
-   "why": "שילוב שני מנועים: Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ",
-   "kw": "מסמך דוח כרטיס אינפוגרפיקה typst playwright"
-  },
-  {
-   "id": "audio_digest",
-   "he": "הקראה חיה עבור הגשר ומהדורת שמע יומית",
-   "kind": "py",
-   "probe": "audio_digest",
-   "status": "installed",
-   "use": "python tools/audio_digest.py speak|briefing",
-   "why": "קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן יומי וסיכומים ישירות כהודעה קולית לווצאפ",
-   "kw": "הקראה קולית tts דיבור מהדורה briefing שמע אודיו"
-  },
-  {
-   "id": "calendar_reminders",
-   "he": "זימוני פגישות iCalendar (.ics) ומנוע תזכורות חי",
-   "kind": "py",
-   "probe": "calendar_reminders",
-   "status": "installed",
-   "use": "python tools/calendar_reminders.py ics|add|list|check",
-   "why": "יצירת קבצי זימון פגישה שנפתחים בלחיצה ביומן של המקבל, ומנוע תזכורות SQLite להתראות מתוזמנות",
-   "kw": "יומן פגישה זימון ics תזכורת לוז calendar"
-  },
-  {
-   "id": "desktop_search",
-   "he": "חיפוש מהיר בכל קבצי המחשב (Desktop Search)",
-   "kind": "py",
-   "probe": "desktop_search",
-   "status": "installed",
-   "use": "python tools/desktop_search.py <query>",
-   "why": "איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר",
-   "kw": "חיפוש קובץ קבצים everything דיסק מחשב desktop"
-  },
-  {
-   "id": "context_optimizer",
-   "he": "סוכן מיטוב הקשר והמלצת כלים פרואקטיבית",
-   "kind": "py",
-   "probe": "context_optimizer",
-   "status": "installed",
-   "use": "python tools/context_optimizer.py recommend|health|unused",
-   "why": "מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק את בריאות ההקשר המוזרק ומדווח על כלים לא מנוצלים",
-   "kw": "הקשר בריאות המלצת כלים ציון אופטימיזציה context"
-  },
-  {
-   "id": "nakdimon",
-   "he": "qrcode",
-   "kind": "py",
-   "probe": "nakdimon",
-   "status": "proposed",
-   "install": "",
-   "why": "python-barcode",
-   "kw": ""
-  },
-  {
-   "id": "beautifulsoup4",
-   "he": "lxml",
-   "kind": "py",
-   "probe": "beautifulsoup4",
-   "status": "proposed",
-   "install": "",
-   "why": "selenium",
-   "kw": ""
-  },
-  {
-   "id": "google-api-python-client",
-   "he": "google-auth-oauthlib",
-   "kind": "py",
-   "probe": "google-api-python-client",
-   "status": "proposed",
-   "install": "",
-   "why": "google-auth-httplib2",
-   "kw": ""
-  }
- ]
+  "_about": "ארגז הכלים של הגשר (יקיר 24.11.2026): רישום אחד לכל כלי חיצוני (ספרייה / תוכנה) שהגשר והבינות מסתמכים עליו. כלי חדש = tools/toolbox.py add, ואחריו tools/toolbox.py check. הורדה של כלי proposed רק באישור יקיר.",
+  "tools": [
+    {
+      "id": "pymupdf",
+      "he": "קריאת PDF ותמונות עמודים",
+      "kind": "py",
+      "probe": "pymupdf",
+      "status": "installed",
+      "use": "tools/pdf_read.py info|text|render|images",
+      "why": "לראות כמה טקסט בכל עמוד, להפוך עמוד לתמונה, לחלץ תמונות מוטמעות",
+      "kw": "pdf קריאה עמוד תמונה render סרוק"
+    },
+    {
+      "id": "pypdf",
+      "he": "מיזוג, פיצול וסיבוב PDF",
+      "kind": "py",
+      "probe": "pypdf",
+      "status": "installed",
+      "use": "python: from pypdf import PdfReader, PdfWriter",
+      "why": "לחבר טפסים לחבילה אחת, לחתוך עמודים, לסובב, להצפין",
+      "kw": "pdf מיזוג פיצול חיבור חבילה סיבוב"
+    },
+    {
+      "id": "pdfplumber",
+      "he": "חילוץ טבלאות וטקסט עם מיקום מ-PDF",
+      "kind": "py",
+      "probe": "pdfplumber",
+      "status": "installed",
+      "use": "python: import pdfplumber",
+      "why": "הוצאת טבלאות מדוחות PDF לשורות ועמודות",
+      "kw": "pdf טבלה טבלאות חילוץ דוח"
+    },
+    {
+      "id": "pikepdf",
+      "he": "תיקון ושינוי מבנה PDF",
+      "kind": "py",
+      "probe": "pikepdf",
+      "status": "installed",
+      "use": "python: import pikepdf (תלות של ocrmypdf)",
+      "why": "תיקון PDF פגום, הסרת סיסמה, דחיסה",
+      "kw": "pdf תיקון דחיסה פגום"
+    },
+    {
+      "id": "ocrmypdf",
+      "he": "הפיכת PDF סרוק לחיפושי (OCR בעברית)",
+      "kind": "py",
+      "probe": "ocrmypdf",
+      "status": "installed",
+      "use": "python -m ocrmypdf -l heb+eng --force-ocr in.pdf out.pdf (PATH חייב לכלול C:/Program Files/Tesseract-OCR)",
+      "why": "טפסים סרוקים נעשים בני חיפוש והעתקה. נבדק 24.11: עובד בלי Ghostscript; איכות העברית נמוכה על כתב יד וחותמות",
+      "kw": "ocr סרוק עברית חיפוש טופס"
+    },
+    {
+      "id": "tesseract",
+      "he": "מנוע OCR (עברית + אנגלית)",
+      "kind": "exe",
+      "probe": "tesseract",
+      "paths": [
+        "C:/Program Files/Tesseract-OCR/tesseract.exe"
+      ],
+      "status": "installed",
+      "use": "tesseract <תמונה> out -l heb+eng; נתוני שפה גם ב-C:/Users/walla/tools/tessdata",
+      "why": "קריאת טקסט מתמונה. נתוני עברית ו-osd הועתקו לתוכנה בנייח ב-24.11",
+      "kw": "ocr תמונה עברית טקסט"
+    },
+    {
+      "id": "poppler",
+      "he": "כלי PDF בשורת פקודה (pdftotext, pdftoppm, pdfimages)",
+      "kind": "exe",
+      "probe": "pdftotext",
+      "paths": [
+        "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-26.09.0/Library/bin/pdftotext.exe"
+      ],
+      "status": "installed",
+      "use": "pdftotext -layout in.pdf out.txt ; pdftoppm -r 150 -png in.pdf pre",
+      "why": "טקסט עם שמירת פריסה והמרה מהירה של עמודים לתמונות",
+      "kw": "pdf טקסט המרה תמונה"
+    },
+    {
+      "id": "pillow",
+      "he": "עיבוד תמונות",
+      "kind": "py",
+      "probe": "PIL",
+      "status": "installed",
+      "use": "python: from PIL import Image",
+      "why": "שינוי גודל, חיתוך, הדבקת חתימה, המרת פורמטים",
+      "kw": "תמונה חתימה חיתוך גודל"
+    },
+    {
+      "id": "ghostscript",
+      "he": "דחיסת PDF והמרות",
+      "kind": "exe",
+      "probe": "gswin64c",
+      "status": "installed",
+      "install": "הותקן 25.11 בלי מתקין ובלי ממשק: פתיחת gs10080w64.exe עם 7z.exe המלא (C:/Program Files (x86)/EasyVMS/7z.exe x ... -oC:/Users/walla/tools/gs10080) והוספת ...\\gs10080\bin ל-PATH של המשתמש. ההרצה השקטה /S של המתקין נתקעת בלי חלון (NSIS) - לא להשתמש בה",
+      "why": "להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו",
+      "kw": "pdf דחיסה גודל",
+      "paths": [
+        "C:/Users/walla/tools/gs10080/bin/gswin64c.exe"
+      ],
+      "use": "gswin64c -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -o out.pdf in.pdf"
+    },
+    {
+      "id": "hebrew-font",
+      "he": "גופן עברית Noto Sans Hebrew",
+      "kind": "data",
+      "status": "installed",
+      "why": "ocrmypdf מזהיר שבלעדיו שכבת הטקסט העברית נסתרת (נשארת חיפושית)",
+      "kw": "גופן עברית ocr",
+      "paths": [
+        "C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
+      ],
+      "use": "מותקן למשתמש (HKCU Fonts) מ-C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
+    },
+    {
+      "id": "tessdata-best-heb",
+      "he": "מודל עברית מדויק יותר ל-Tesseract",
+      "kind": "data",
+      "status": "installed",
+      "why": "האיכות הנוכחית על טפסי החתמה נמוכה; המודל הכבד קורא דפוס טוב יותר",
+      "kw": "ocr עברית דיוק",
+      "paths": [
+        "C:/Users/walla/tools/tessdata/heb.traineddata"
+      ],
+      "use": "הקובץ C:/Users/walla/tools/tessdata/heb.traineddata זהה בבייטים לגרסת tessdata_best (נבדק 25.11 מול GitHub); אין מודל כבד יותר לעברית"
+    },
+    {
+      "id": "office-libs",
+      "he": "קריאה וכתיבה של וורד, אקסל ופאוורפוינט",
+      "kind": "py",
+      "probe": "openpyxl",
+      "status": "installed",
+      "why": "דוחות ואקסלים בלי לפתוח תוכנה; הקובץ המשלים של מקטע D",
+      "kw": "וורד אקסל מצגת דוח",
+      "use": "python: import docx, openpyxl, pptx (python-docx, openpyxl, python-pptx; נבדק 25.11)"
+    },
+    {
+      "id": "libreoffice",
+      "he": "המרת וורד/אקסל/מצגת ל-PDF בלי ממשק",
+      "kind": "exe",
+      "probe": "soffice",
+      "status": "installed",
+      "use": "C:/Users/walla/tools/libreoffice/program/soffice.exe --headless --convert-to pdf --outdir <תיקייה> <קובץ> (גרסה 26.8.2, חולץ בלי הרשאת מנהל; נבדק 25.11 המרת HTML ל-PDF)",
+      "why": "כל מסמך משרדי הופך ל-PDF אחד לשליחה",
+      "kw": "המרה pdf וורד אקסל",
+      "paths": [
+        "C:/Users/walla/tools/libreoffice/program/soffice.exe"
+      ]
+    },
+    {
+      "id": "pandoc",
+      "he": "המרת מסמכי טקסט בין פורמטים",
+      "kind": "exe",
+      "probe": "pandoc",
+      "status": "installed",
+      "why": "Markdown / HTML / וורד",
+      "kw": "המרה מסמך",
+      "paths": [
+        "C:/Users/walla/tools/bin/pandoc.exe"
+      ],
+      "use": "C:/Users/walla/tools/bin/pandoc.exe in.md -o out.docx (גרסה 3.14)"
+    },
+    {
+      "id": "rapidfuzz",
+      "he": "השוואת שמות מטושטשת",
+      "kind": "py",
+      "probe": "rapidfuzz",
+      "status": "installed",
+      "why": "הצעת התאמה בין שם מתומלל/מכתב יד לאיש קשר, תמיד באישור יקיר ולא ניחוש",
+      "kw": "שם התאמה איש קשר",
+      "use": "python: from rapidfuzz import process, fuzz (תמיד באישור יקיר, לא ניחוש)"
+    },
+    {
+      "id": "playwright",
+      "he": "דפדפן אוטומטי וצילום מסך של אתרים",
+      "kind": "py",
+      "probe": "playwright",
+      "status": "installed",
+      "why": "אתרים שדורשים דפדפן אמיתי, בדיקת טופס החתימה באתר",
+      "kw": "דפדפן אתר צילום",
+      "use": "python: from playwright.sync_api import sync_playwright ; chromium מותקן ב-%LOCALAPPDATA%/ms-playwright (נבדק 25.11: טעינת דף והחזרת טקסט)"
+    },
+    {
+      "id": "pyzbar",
+      "he": "קריאת ברקוד ו-QR",
+      "kind": "py",
+      "probe": "pyzbar",
+      "status": "installed",
+      "install": "הותקן 25.11 בשני המחשבים: pip install pyzbar + מקבץ Visual C++ 2013 x64 (חתום מיקרוסופט, vcredist_x64). נבדק: from pyzbar import pyzbar",
+      "why": "ברקודים בתעודות משלוח ובתמונות",
+      "kw": "ברקוד qr משלוח"
+    },
+    {
+      "id": "exiftool",
+      "he": "נתוני צילום (זמן, מיקום) מתמונה",
+      "kind": "exe",
+      "probe": "exiftool",
+      "status": "installed",
+      "why": "מתי ואיפה צולמה תמונה שנשלחה",
+      "kw": "תמונה מיקום זמן",
+      "paths": [
+        "C:/Users/walla/tools/bin/exiftool.exe"
+      ],
+      "use": "C:/Users/walla/tools/bin/exiftool.exe <תמונה> (גרסה 13.64; התיקייה exiftool_files חייבת להישאר לידו)"
+    },
+    {
+      "id": "7zip",
+      "he": "ארכיונים (zip/7z/rar)",
+      "kind": "exe",
+      "probe": "7za",
+      "paths": [
+        "C:/Users/walla/tools/bin/7za.exe"
+      ],
+      "status": "installed",
+      "why": "פתיחת קבצים דחוסים שמגיעים בווצאפ",
+      "kw": "zip rar ארכיון",
+      "use": "C:/Users/walla/tools/bin/7za.exe x <ארכיון> -o<תיקייה> (7-Zip 26.06; zip/7z/rar ועוד)"
+    },
+    {
+      "id": "ripgrep",
+      "he": "חיפוש מהיר בקבצים ויומנים",
+      "kind": "exe",
+      "probe": "rg",
+      "status": "installed",
+      "why": "חיפוש בקוד וביומנים גדולים (כלל קריאה חסכונית)",
+      "kw": "חיפוש grep",
+      "paths": [
+        "C:/Users/walla/tools/bin/rg.exe"
+      ],
+      "use": "C:/Users/walla/tools/bin/rg.exe -n \"<מילה>\" <תיקייה> (גרסה 16.0.0)"
+    },
+    {
+      "id": "emoji_contexts",
+      "he": "הקשרי אייקונים — איזה אייקון מתאים להקשר",
+      "kind": "data",
+      "status": "installed",
+      "use": "tools/emoji_contexts.py for|show|word|add|stats",
+      "why": "למצוא אייקון לפי תיאור או מילה, לראות את ההקשרים של אייקון, ולהוסיף הקשר חדש (emoji_contexts_extra.json); אותו מנגנון שבוחר אייקונים בהודעת המצב",
+      "kw": "אייקון אייקונים אימוג'י emoji הקשר הקשרים מצב הודעת מצב legend"
+    },
+    {
+      "id": "web_view",
+      "he": "צפייה באתר דרך Chrome",
+      "kind": "tool",
+      "probe": "web_view",
+      "status": "installed",
+      "install": "",
+      "why": "צילום מסך וטקסט של כל אתר דרך Chrome אמיתי (כולל אתרים שנטענים ב-JavaScript): כותב shot.png ו-text.txt. נבדק 25.11 על example.com",
+      "kw": "chrome,אתר,צילום מסך,screenshot,עיצוב",
+      "paths": [
+        "C:/Users/walla/whatsapp-mcp/tools/web_view.py"
+      ],
+      "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/web_view.py <url> <outdir> [--wait שניות] [--full]"
+    },
+    {
+      "id": "video_frames",
+      "he": "פריימים מסרטון",
+      "kind": "tool",
+      "probe": "video_frames",
+      "status": "installed",
+      "install": "",
+      "why": "פריימים מסרטון mp4 דרך Chrome בלי ffmpeg, כדי \"לראות\" סרטון. הורדת סרטון: yt-dlp -f 136 <url>",
+      "kw": "וידאו,יוטיוב,youtube,פריימים,video",
+      "paths": [
+        "C:/Users/walla/whatsapp-mcp/tools/video_frames.py"
+      ],
+      "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/video_frames.py <mp4> <outdir> [כל_כמה_שניות=6]"
+    },
+    {
+      "id": "yt-dlp",
+      "he": "הורדת סרטונים ושמע מיוטיוב ואתרים",
+      "kind": "tool",
+      "probe": "yt-dlp",
+      "paths": [
+        "C:/Users/walla/.local/bin/yt-dlp.EXE"
+      ],
+      "status": "installed",
+      "install": "",
+      "use": "yt-dlp -f 136 <url> (וידאו בלבד); yt-dlp -x <url> (שמע)",
+      "why": "להוריד סרטון להדרכה/מחקר ואז לנתח אותו עם video_frames; כתוביות: --write-auto-subs",
+      "kw": "יוטיוב youtube סרטון וידאו הורדה כתוביות"
+    },
+    {
+      "id": "ffmpeg",
+      "he": "ffmpeg — חיתוך והמרת וידאו ושמע",
+      "kind": "tool",
+      "probe": "ffmpeg",
+      "paths": [
+        "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe"
+      ],
+      "status": "installed",
+      "install": "",
+      "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe -i in.mp4 -vn out.mp3",
+      "why": "חילוץ שמע, חיתוך והמרת סרטונים (winget Gyan.FFmpeg, נבדק 25.11)",
+      "kw": "וידאו שמע המרה חיתוך mp4 mp3"
+    },
+    {
+      "id": "faster-whisper",
+      "he": "תמלול שמע ווידאו (Whisper)",
+      "kind": "py",
+      "probe": "faster_whisper",
+      "status": "installed",
+      "install": "",
+      "use": "python: from faster_whisper import WhisperModel; WhisperModel(\"small\",device=\"cpu\",compute_type=\"int8\").transcribe(file,language=\"he\")",
+      "why": "תמלול אופליין בעברית ואנגלית. נטען ופועל 25.11 (הסרטון שנבדק בלי שמע). דורש av==16.1.0 (גרסה 19 שוברת)",
+      "kw": "תמלול שמע ווידאו (Whisper)"
+    },
+    {
+      "id": "trafilatura",
+      "he": "חילוץ טקסט נקי מדפי אינטרנט",
+      "kind": "py",
+      "probe": "trafilatura",
+      "status": "installed",
+      "install": "",
+      "use": "python: import trafilatura; trafilatura.extract(trafilatura.fetch_url(url))",
+      "why": "טקסט ללא פרסומות ותפריטים; נבדק 25.11 על example.com",
+      "kw": "חילוץ טקסט נקי מדפי אינטרנט"
+    },
+    {
+      "id": "rembg",
+      "he": "הסרת רקע מתמונות",
+      "kind": "py",
+      "probe": "rembg",
+      "status": "installed",
+      "install": "",
+      "use": "python: from rembg import remove",
+      "why": "איורים בלי רקע לקורס; הותקן 25.11, המודל יורד בשימוש ראשון",
+      "kw": "הסרת רקע מתמונות"
+    },
+    {
+      "id": "av",
+      "he": "av — ספריית קריאת שמע ווידאו (PyAV)",
+      "kind": "py",
+      "probe": "av",
+      "status": "installed",
+      "install": "pip install \"av==16.1.0\"",
+      "use": "תלות של faster-whisper; לא מפעילים ישירות",
+      "why": "faster-whisper 1.2.1 נשבר עם av 19 (שגיאת metadata_errors). חייבים להצמיד av==16.1.0; נבדק 25.11",
+      "kw": "av pyav שמע וידאו תלות גרסה"
+    },
+    {
+      "id": "onnxruntime",
+      "he": "onnxruntime — מנוע מודלים",
+      "kind": "py",
+      "probe": "onnxruntime",
+      "status": "installed",
+      "install": "pip install onnxruntime",
+      "use": "תלות של rembg",
+      "why": "מריץ את מודל הסרת הרקע ואחרים",
+      "kw": "onnx מודל תלות"
+    },
+    {
+      "id": "markitdown",
+      "he": "המרת מסמכים ל-Markdown",
+      "kind": "py",
+      "probe": "markitdown",
+      "status": "installed",
+      "install": "",
+      "use": "python: from markitdown import MarkItDown; MarkItDown().convert(path).text_content",
+      "why": "PDF, וורד, אקסל ומצגת לטקסט נקי וקצר לקריאה חסכונית בטוקנים. נבדק 25.11 על PDF",
+      "kw": "המרת מסמכים ל-Markdown markitdown"
+    },
+    {
+      "id": "docling",
+      "he": "פענוח מסמכים מורכבים (IBM Docling)",
+      "kind": "py",
+      "probe": "docling",
+      "status": "installed",
+      "install": "",
+      "use": "python: from docling.document_converter import DocumentConverter",
+      "why": "טבלאות ופריסה מורכבת ב-PDF, איטי ומדויק יותר מ-markitdown. הותקן 25.11, המודלים יורדים בשימוש ראשון",
+      "kw": "פענוח מסמכים מורכבים (IBM Docling) docling"
+    },
+    {
+      "id": "piper",
+      "he": "Piper — הקראה אופליין",
+      "kind": "py",
+      "probe": "piper",
+      "status": "installed",
+      "install": "",
+      "use": "python -m piper",
+      "why": "הקראה מקומית. הערה: לא אומת קול עברי; הקראת עברית נשארת במנגנון הגלגל הקיים",
+      "kw": "Piper — הקראה אופליין piper"
+    },
+    {
+      "id": "sqlite-utils",
+      "he": "sqlite-utils — עבודה עם SQLite",
+      "kind": "py",
+      "probe": "sqlite_utils",
+      "status": "installed",
+      "install": "",
+      "use": "python: import sqlite_utils",
+      "why": "שאילתות ויצוא של בסיסי הנתונים של הגשר",
+      "kw": "sqlite-utils — עבודה עם SQLite sqlite-utils"
+    },
+    {
+      "id": "datasette",
+      "he": "Datasette — דפדפן לבסיסי נתונים",
+      "kind": "py",
+      "probe": "datasette",
+      "status": "installed",
+      "install": "",
+      "use": "python -m datasette <db> --port 8001",
+      "why": "צפייה בבסיסי הנתונים בדפדפן, קריאה בלבד: datasette -i",
+      "kw": "Datasette — דפדפן לבסיסי נתונים datasette"
+    },
+    {
+      "id": "axe-playwright",
+      "he": "בדיקת נגישות בדפדפן (axe)",
+      "kind": "py",
+      "probe": "axe_playwright_python",
+      "status": "installed",
+      "install": "",
+      "use": "python: from axe_playwright_python.sync_playwright import Axe",
+      "why": "בדיקת נגישות וקריאות של טפסי הקורס והחתמה",
+      "kw": "בדיקת נגישות בדפדפן (axe) axe-playwright"
+    },
+    {
+      "id": "pdf2image",
+      "he": "pdf2image — עמוד PDF לתמונה",
+      "kind": "py",
+      "probe": "pdf2image",
+      "status": "installed",
+      "install": "",
+      "use": "python: from pdf2image import convert_from_path",
+      "why": "בדיקה חזותית של דוחות PDF (משתמש ב-poppler)",
+      "kw": "pdf2image — עמוד PDF לתמונה pdf2image"
+    },
+    {
+      "id": "argostranslate",
+      "he": "תרגום אופליין",
+      "kind": "py",
+      "probe": "argostranslate",
+      "status": "installed",
+      "install": "",
+      "use": "python: import argostranslate.translate",
+      "why": "תרגום אנגלית-עברית לחומרי מחקר; חבילות שפה יורדות בשימוש ראשון",
+      "kw": "תרגום אופליין argostranslate"
+    },
+    {
+      "id": "betterleaks",
+      "he": "Betterleaks — סריקת סודות",
+      "kind": "tool",
+      "probe": "betterleaks",
+      "status": "installed",
+      "install": "",
+      "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe git .",
+      "why": "סריקת סודות לפני פרסום. Gitleaks הוקפא (security patches בלבד), Betterleaks הוא ממשיכו מאותו מחבר; גרסה 1.10.1 (winget). נבדק 25.11",
+      "kw": "Betterleaks — סריקת סודות betterleaks",
+      "paths": [
+        "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
+      ]
+    },
+    {
+      "id": "ivrit-whisper",
+      "he": "תמלול עברית משופר (ivrit-ai Whisper)",
+      "kind": "py",
+      "probe": "faster_whisper",
+      "status": "installed",
+      "install": "py -3.13 -m pip install faster-whisper",
+      "use": "WhisperModel('ivrit-ai/whisper-large-v3-turbo-ct2',device='cpu',compute_type='int8').transcribe(f,language='he')",
+      "why": "מודל מכוון לעברית; הורד ונבדק 25.11 (משפט עברי תומלל נכון, ~1.6GB, ראשון איטי בגלל הורדה)",
+      "kw": "תמלול עברית whisper ivrit הקלטה"
+    },
+    {
+      "id": "phonikud-onnx",
+      "he": "ניקוד אוטומטי להקראה (Phonikud)",
+      "kind": "py",
+      "probe": "phonikud_onnx",
+      "status": "installed",
+      "install": "py -3.13 -m pip install phonikud-onnx huggingface_hub",
+      "use": "from phonikud_onnx import Phonikud; Phonikud(hf_hub_download('thewh1teagle/phonikud-onnx','phonikud-1.0.int8.onnx')).add_diacritics(text)",
+      "why": "מנקד עברית עם סימוני הטעמה לשיפור הגייה בהקראת הגלגל; נבדק 25.11. לא חובר עדיין ל-tts_ogg (edge_tts לא תמיד מתייחס לניקוד)",
+      "kw": "ניקוד הקראה tts גלגל הגייה עברית"
+    },
+    {
+      "id": "paddleocr",
+      "he": "OCR (PaddleOCR) — אין עברית",
+      "kind": "py",
+      "probe": "paddleocr",
+      "status": "installed",
+      "install": "py -3.13 -m pip install paddlepaddle paddleocr",
+      "use": "PaddleOCR(lang='en',enable_mkldnn=False).predict(img)",
+      "why": "עובד לאנגלית/מספרים (עם enable_mkldnn=False); אין מודל עברי, לכן לעברית נשאר tools/ocr.ps1 (Tesseract)",
+      "kw": "ocr paddle טופס אנגלית"
+    },
+    {
+      "id": "h5p-server",
+      "he": "קורס אינטראקטיבי H5P (שרת @lumieducation)",
+      "kind": "node",
+      "probe": "C:/Users/walla/tools/h5p/node_modules/@lumieducation/h5p-server",
+      "status": "installed",
+      "install": "cd C:/Users/walla/tools/h5p && npm i @lumieducation/h5p-server",
+      "use": "require('@lumieducation/h5p-server') — מנוע H5P (חידונים, גרירה, וידאו אינטראקטיבי)",
+      "why": "נטען ונבדק 25.11 (v10.0.4). זו ספריית שרת בלבד; עורך Lumi הוא אפליקציית שולחן עבודה נפרדת שלא הותקנה",
+      "kw": "h5p lumi קורס מבחן אינטראקטיבי כיפי"
+    },
+    {
+      "id": "typst",
+      "he": "מחולל מסמכים ודוחות טיפוגרפי מתקדם (PDF)",
+      "kind": "exe",
+      "probe": "typst",
+      "paths": [
+        "C:/Users/walla/tools/bin/typst.exe"
+      ],
+      "status": "installed",
+      "use": "C:/Users/walla/tools/bin/typst.exe compile doc.typ doc.pdf",
+      "why": "הפקת מסמכים, דוחות, חוזים ומכתבים רשמיים ב-PDF מעוצב ומהיר עם תמיכה מלאה בעברית",
+      "kw": "מסמך דוח חוזה pdf typst טיפוגרפיה עימוד עברית"
+    },
+    {
+      "id": "gov_israel",
+      "he": "מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal)",
+      "kind": "py",
+      "probe": "gov_israel",
+      "status": "installed",
+      "use": "python tools/gov_israel.py vehicle|company|disabled|shabbat",
+      "why": "שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע",
+      "kw": "רכב חברה חפ תו נכה שבת פרשת שבוע מאגר ממשלתי gov"
+    },
+    {
+      "id": "phone_control",
+      "he": "שליטה מלאה במכשיר הטלפון (Android Full Control)",
+      "kind": "py",
+      "probe": "phone_control",
+      "status": "installed",
+      "use": "python tools/phone_control.py tap|swipe|key|type|click_text|open|call|endcall|torch",
+      "why": "שליטה בלתי מוגבלת באנדרואיד: לחיצות, הקלדה בעברית, חיוג, ניתוק שיחות, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט",
+      "kw": "טלפון אנדרואיד adb לחיצה הקלדה חיוג אפליקציה שיחה פנס"
+    },
+    {
+      "id": "legal_net_mishpat",
+      "he": "סוכן משנה נט המשפט והתיק המשפטי של יקיר",
+      "kind": "py",
+      "probe": "legal_net_mishpat",
+      "status": "installed",
+      "use": "python tools/legal_net_mishpat.py cases|mail|prefile|search",
+      "why": "מעקב תיקים פעילים (69904-08-26, 23735-10-26), הודעות דואר מבית המשפט, ובדיקות פקיד הגשות למניעת הגשות שגויות",
+      "kw": "משפטי נט המשפט בית משפט תיק תביעה הגשה החלטה"
+    },
+    {
+      "id": "media_editor",
+      "he": "עריכת מדיה, וידאו ותמונות (Stickers, Subtitles, Cut)",
+      "kind": "py",
+      "probe": "media_editor",
+      "status": "installed",
+      "use": "python tools/media_editor.py sticker|cut|audio",
+      "why": "יצירת מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית עם Whisper",
+      "kw": "מדבקה סטיקר וידאו כתוביות חיתוך שמע ffmpeg"
+    },
+    {
+      "id": "doc_twins",
+      "he": "מחולל מסמכים כפול (Typst + HTML Card)",
+      "kind": "py",
+      "probe": "doc_twins",
+      "status": "installed",
+      "use": "python tools/doc_twins.py typst|card",
+      "why": "שילוב שני מנועים: Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ",
+      "kw": "מסמך דוח כרטיס אינפוגרפיקה typst playwright"
+    },
+    {
+      "id": "audio_digest",
+      "he": "הקראה חיה עבור הגשר ומהדורת שמע יומית",
+      "kind": "py",
+      "probe": "audio_digest",
+      "status": "installed",
+      "use": "python tools/audio_digest.py speak|briefing",
+      "why": "קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן יומי וסיכומים ישירות כהודעה קולית לווצאפ",
+      "kw": "הקראה קולית tts דיבור מהדורה briefing שמע אודיו"
+    },
+    {
+      "id": "calendar_reminders",
+      "he": "זימוני פגישות iCalendar (.ics) ומנוע תזכורות חי",
+      "kind": "py",
+      "probe": "calendar_reminders",
+      "status": "installed",
+      "use": "python tools/calendar_reminders.py ics|add|list|check",
+      "why": "יצירת קבצי זימון פגישה שנפתחים בלחיצה ביומן של המקבל, ומנוע תזכורות SQLite להתראות מתוזמנות",
+      "kw": "יומן פגישה זימון ics תזכורת לוז calendar"
+    },
+    {
+      "id": "desktop_search",
+      "he": "חיפוש מהיר בכל קבצי המחשב (Desktop Search)",
+      "kind": "py",
+      "probe": "desktop_search",
+      "status": "installed",
+      "use": "python tools/desktop_search.py <query>",
+      "why": "איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר",
+      "kw": "חיפוש קובץ קבצים everything דיסק מחשב desktop"
+    },
+    {
+      "id": "context_optimizer",
+      "he": "סוכן מיטוב הקשר והמלצת כלים פרואקטיבית",
+      "kind": "py",
+      "probe": "context_optimizer",
+      "status": "installed",
+      "use": "python tools/context_optimizer.py recommend|health|unused",
+      "why": "מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק את בריאות ההקשר המוזרק ומדווח על כלים לא מנוצלים",
+      "kw": "הקשר בריאות המלצת כלים ציון אופטימיזציה context"
+    },
+    {
+      "id": "qrcode",
+      "he": "יצירת קודי QR",
+      "kind": "py",
+      "probe": "qrcode",
+      "status": "installed",
+      "install": "py -3.13 -m pip install qrcode[pil]",
+      "use": "python: import qrcode; qrcode.make('https://...').save('qr.png')",
+      "why": "יצירת QR לקישורים, טפסים ופרטי קשר לשליחה בווצאפ; חבילה מותקנת בפועל (נבדק 26.11)",
+      "kw": "qr קוד סריקה לינק ווצאפ"
+    },
+    {
+      "id": "python-barcode",
+      "he": "יצירת ברקוד",
+      "kind": "py",
+      "probe": "barcode",
+      "status": "installed",
+      "install": "py -3.13 -m pip install python-barcode[images]",
+      "use": "python: from barcode import EAN13; EAN13('5901234123457').save('bar')",
+      "why": "יצירת ברקודים לתוויות/ציוד; חבילה מותקנת בפועל (נבדק 26.11)",
+      "kw": "ברקוד barcode ean ציוד תווית"
+    },
+    {
+      "id": "beautifulsoup4",
+      "he": "פענוח HTML (BeautifulSoup)",
+      "kind": "py",
+      "probe": "bs4",
+      "status": "installed",
+      "install": "py -3.13 -m pip install beautifulsoup4",
+      "use": "python: from bs4 import BeautifulSoup; BeautifulSoup(html,'html.parser')",
+      "why": "חילוץ נתונים מדפי HTML; חבילה מותקנת בפועל (נבדק 26.11)",
+      "kw": "html scraping bs4 דף אינטרנט"
+    },
+    {
+      "id": "lxml",
+      "he": "פענוח XML/HTML מהיר (lxml)",
+      "kind": "py",
+      "probe": "lxml",
+      "status": "installed",
+      "install": "py -3.13 -m pip install lxml",
+      "use": "python: from lxml import etree, html",
+      "why": "פרסור מהיר ויציב של HTML/XML; חבילה מותקנת בפועל (נבדק 26.11)",
+      "kw": "xml html parser lxml"
+    },
+    {
+      "id": "selenium",
+      "he": "אוטומציית דפדפן (Selenium)",
+      "kind": "py",
+      "probe": "selenium",
+      "status": "installed",
+      "install": "py -3.13 -m pip install selenium",
+      "use": "python: from selenium import webdriver",
+      "why": "אוטומציה לאתרים מורכבים שדורשים דפדפן; יש גם playwright מותקן. חבילה מותקנת בפועל (נבדק 26.11)",
+      "kw": "selenium דפדפן אוטומציה אתרים"
+    },
+    {
+      "id": "pyautogui",
+      "he": "אוטומציית מקלדת ועכבר (PyAutoGUI)",
+      "kind": "py",
+      "probe": "pyautogui",
+      "status": "installed",
+      "install": "py -3.13 -m pip install pyautogui",
+      "use": "python: import pyautogui; pyautogui.screenshot('s.png')",
+      "why": "שליטה במסך/מקלדת/עכבר לאוטומציות שולחן עבודה; חבילה מותקנת בפועל (נבדק 26.11). שימוש בזהירות ובאישור בלבד",
+      "kw": "מסך עכבר מקלדת אוטומציה שולחן עבודה screenshot"
+    },
+    {
+      "id": "pyperclip",
+      "he": "לוח העתקה (pyperclip)",
+      "kind": "py",
+      "probe": "pyperclip",
+      "status": "installed",
+      "install": "py -3.13 -m pip install pyperclip",
+      "use": "python: import pyperclip; pyperclip.copy('טקסט'); pyperclip.paste()",
+      "why": "קריאה/כתיבה של לוח ההעתקה; חבילה מותקנת בפועל (נבדק 26.11)",
+      "kw": "clipboard לוח העתקה copy paste"
+    },
+    {
+      "id": "google-api-python-client",
+      "he": "לקוח Google API (Gmail/Drive/Sheets)",
+      "kind": "py",
+      "probe": "googleapiclient",
+      "status": "installed",
+      "install": "py -3.13 -m pip install google-api-python-client google-auth-oauthlib google-auth-httplib2",
+      "use": "python: from googleapiclient.discovery import build",
+      "why": "ספריות גישה ל-APIs של גוגל; חבילות מותקנות בפועל (נבדק 26.11). חיבור Gmail בפועל דורש OAuth/credentials של יקיר",
+      "kw": "gmail google api drive sheets oauth מייל"
+    },
+    {
+      "id": "google-auth-oauthlib",
+      "he": "אימות OAuth לגוגל",
+      "kind": "py",
+      "probe": "google_auth_oauthlib",
+      "status": "installed",
+      "install": "py -3.13 -m pip install google-auth-oauthlib",
+      "use": "python: from google_auth_oauthlib.flow import InstalledAppFlow",
+      "why": "זרימת OAuth לחיבור חשבון גוגל; חבילה מותקנת בפועל (נבדק 26.11). דורש הגדרת credentials",
+      "kw": "oauth google auth gmail"
+    },
+    {
+      "id": "nakdimon-onnx",
+      "he": "ניקוד עברי (Nakdimon ONNX)",
+      "kind": "py",
+      "probe": "nakdimon",
+      "status": "installed",
+      "install": "py -3.13 -m pip install nakdimon-onnx",
+      "use": "python: from nakdimon_onnx import Nakdimon; Nakdimon().compute('שלום עולם')",
+      "why": "ניקוד עברי אוטומטי; חבילה מותקנת בפועל (נבדק 26.11). יש גם phonikud-onnx להקראה",
+      "kw": "ניקוד עברית nakdimon"
+    }
+  ]
 }
