@@ -3460,6 +3460,20 @@ def short_model(m):
     return s[:28]
 
 
+def model_flag(name, m):
+    """Owner 26.11 19:53: a short Hebrew mark for a model on a list the owner picks from: it failed since its last answer, or the
+    daily check saw it and it never answered (not once in the journal, not the last good one). '' when it answers or is unknown."""
+    try:
+        if kv_get(f"model_failed:{name}:{m}"):
+            return " · ⚠️ לא עונה כרגע"
+        snap = ((json.loads(kv_get("model_answers") or "{}").get(name) or {}).get(m)) or None
+        if snap is not None and not snap.get("ok") and kv_get(f"last_good_model:{name}") != m                 and (model_record(name, m) or (0, 0))[1] <= 0:
+            return " · ⚪ מעולם לא ענה"
+    except Exception:
+        pass
+    return ""
+
+
 def model_answers_now(name, m):
     """The bridge saw this model answer (its record, the last good one, the daily check) and it has not failed since."""
     if kv_get(f"model_failed:{name}:{m}"):
@@ -8766,8 +8780,8 @@ def models_guide(chat=None):
         lines.append(f"ל-{label} אין בחירת מודל: הוא מביא מודל משלו.")
     for i, m in enumerate(ms[:15], 1):
         d = model_desc(m)
-        lines.append(f"{'👉 ' if m == now else ''}*/מודל {i}* ← {_model_name_he(m)}" + (f" — {d}" if d else ""))
-    lines += ["", "החלפת ספק: /ספק"]
+        lines.append(f"{'👉 ' if m == now else ''}*/מודל {i}* ← {_model_name_he(m)}" + (f" — {d}" if d else "") + model_flag(_cur_p, m))
+    lines += ["", "⚠️ = נכשל מאז שענה לאחרונה · ⚪ = מעולם לא ענה. הגשר לא בוחר בהם לבד.", "החלפת ספק: /ספק"]
     return "\n".join(lines)
 
 
