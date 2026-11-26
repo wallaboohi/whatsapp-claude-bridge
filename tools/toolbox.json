@@ -708,6 +708,16 @@
       "use": "python: from nakdimon_onnx import Nakdimon; Nakdimon().compute('שלום עולם')",
       "why": "ניקוד עברי אוטומטי; חבילה מותקנת בפועל (נבדק 26.11). יש גם phonikud-onnx להקראה",
       "kw": "ניקוד עברית nakdimon"
+    },
+    {
+      "id": "recycle_guard",
+      "he": "שומר סל מיחזור",
+      "kind": "script",
+      "probe": "recycle_guard",
+      "status": "installed",
+      "install": "",
+      "why": "בודק שלא אבד דבר לפני מחיקה סופית; tools/recycle_guard.py check/purge --reason",
+      "kw": "מחיקה,סל מיחזור,recycle,purge,delete"
     }
   ]
 }

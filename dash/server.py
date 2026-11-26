@@ -870,7 +870,11 @@ def legend(chat=None):
             "bridge": {"machine": c.get("host_label") or socket.gethostname(), "releaser": bool(c.get("auto_release")), "role": machine_role(c),
                        "release_time": c.get("auto_release_time") or "23:30", "code": "agent/agent.py · whatsapp-bridge/",
                        "phone": "/ספק · /מודל · /תקרה · /הפעל מחדש",
-                       "mcp": "whatsapp-mcp-server → /api/read מאומת; פעולות כתיבה דרך נקודות הגשר ומדיניות הטיוטות"},
+                       "mcp": "whatsapp-mcp-server → /api/read מאומת; פעולות כתיבה דרך נקודות הגשר ומדיניות הטיוטות",
+                       # owner 24.11: call recordings -> transcripts -> topic branches -> the precise injection
+                       "recordings": ("הקלטות שיחות (רגילות + ווצאפ) מהפלאפון ← תמלול עם זמנים ← ענפי עניינים (אדם/נושא) ← "
+                                      "מידע מרוכז עדכני נכנס להקשר של הבינה כשההודעה עוסקת באדם או בנושא"
+                                      + ("" if (c.get("branches") or {}).get("inject", True) else " (ההזרקה כבויה)"))},
             "groups": groups,
             "model": {"current": mi["current"] if pname == "claude" else (pmodel or (_providers().get(pname) or {}).get("model") or ""),
                       "provider": pname, "guide": {k: {"he": v.get("he"), "tip": v.get("tip"), "cost": v.get("cost")} for k, v in (mi.get("guide") or {}).items()},

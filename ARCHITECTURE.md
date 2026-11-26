@@ -106,6 +106,24 @@
   תוך כדי ריצה (`hold_watch_minutes`) — אם נמצאה החזקה (נותק מהרשת ולא כבה) → הפעלה מחדש, כדי שלא ירוצו פעמיים.
 - שליחה לאחרים מהתוספים במחשב הגיבוי עוברת באותה מדיניות שליחה של הגשר שם (הפטורים של התוספים עצמם), ללא שינוי.
 
+## 3ב. הקלטות שיחות וענפי עניינים (יקיר 24.11)
+- **שיחות רגילות ושיחות ווצאפ, מהפלאפון למחשב:** `tools/phone_db.py recordings`, קריאה בלבד דרך adb.
+  - שיחות ווצאפ מוקלטות רק אם יש בפלאפון אפליקציית הקלטה (Cube ACR). התיקיות שלה כלולות בסריקה.
+  - כל הקלטה מסומנת `whatsapp` או `cell`.
+  - הקלטת ווצאפ מקושרת לאירועי השיחה של הגשר (`calls` ב-messages.db). הקלטה רגילה מקושרת ליומן השיחות של הפלאפון.
+- **תמלול:** faster-whisper מקומי, עם זמן לכל קטע (`agent.transcribe_segments`). 6 הקלטות בכל סבב (`phone_db.transcribe_n`).
+- **כלי MCP:**
+  - `list_recordings`: לפי אדם, סוג או ימים.
+  - `call_transcript`: `#id` או האחרונה של אדם, כולל גרסה דקה-אחר-דקה.
+  - `topic_branches`, `topic_branch`, `branch_search`.
+- **ענפי עניינים** (`agent/branches.py`, `agent/branches.db`): כל תמלול (שיחה או הקלטה קולית) נכנס לענף של **האדם** (שם איש הקשר קודם) ולענפי ה**נושא** (`history.TOPICS`).
+  - מכל תמלול נשלפות **עובדות**: משפטים שנאמרו באמת ויש בהם זמן, תאריך, סכום, סיכום או משימה. הן נשמרות עם המקור והזמן.
+  - `branches_loop` רץ כל 15 דק'.
+- **הזרקה מדויקת:** `conversation_pack(..., current=prompt)` מוסיף לפני מפת הגשר בלוק "📌 מידע מרוכז עדכני" של עד 900 תווים, מהחדש לישן, עם מקורות.
+  - הבלוק נכנס רק לענפים שההודעה עוסקת בהם: אדם שנזכר בשמו, או נושא עם 2 מילות מפתח לפחות.
+  - כיבוי: `"branches": {"inject": false}`. הגודל נמדד ב-`pack_parts["ענפי עניינים"]`.
+  - **פרטיות:** הבלוק נשלח לבינה שעונה, גם כשהיא בענן.
+
 ## 4. נתונים
 
 | איפה | מה |
@@ -113,6 +131,7 @@
 | `whatsapp-bridge/store/messages.db` | `messages` (כל ההודעות, edited/deleted), `chats` (שמות), `drafts` (+card_id, quoted_id), `send_log`, `polls`, `poll_votes`, `conn_log` (זמני חיבור לסרגל) |
 | `whatsapp-bridge/store/whatsapp.db` | מצב whatsmeow: מכשיר, מפתחות, `whatsmeow_contacts`, `whatsmeow_lid_map` (LID↔טלפון) |
 | `whatsapp-bridge/store/<chat>/` | מדיה שהורדה · `send_policy.json` · `api_token` (+`owner_token` ללוח, אותן הרשאות) |
+| `agent/phone.db` · `agent/branches.db` | קטלוג הפלאפון (אנשים, שיחות, יומן, `recordings` עם `source`/`segments`) · ענפי עניינים (`branches`, `items`+`facts`, FTS) |
 | `agent/agent.db` | `commands`, `claude_runs` (cost, cum, model), `transcripts`, `sent`, `reminders`, `handled`, `kv` (session_id, live_steps, override_until…), טבלאות תוספים |
 | `agent/config.json` | תצורה אישית (לא בגיט) — מפתחות ב-`config.example.json` + `deep_model`, `session_max_runs`, `maintainer` |
 | `agent/model_override.json` · `agent/models.json` | מודל כפוי (ווצאפ/לוח) · מדריך המודלים (תיאור, עלות, פקודה) |
