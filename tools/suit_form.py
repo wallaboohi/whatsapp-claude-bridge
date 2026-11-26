@@ -75,13 +75,13 @@ def find_person(dump, match, display_name=None):
 
 
 # ------------------------------------------------------------------ HTML -> PDF
-def build_html(p, date_str):
+def build_html(p, date_str, item="חליפת מגן"):
     e = html.escape
     hire = e(p["hire"]) if p["hire"] else "________"
     note = ("פרטי העובד נלקחו מגיליון הנוכחות (תפקיד, שם ותאריך תחילת העסקה). "
             "מידה, מספר סידורי, מצב ותאריך המסירה נשארו פתוחים כדי לא לקבוע שהציוד נמסר ללא אימות.")
     return f"""<!doctype html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>טופס קבלת חליפת מגן</title>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>טופס קבלת {e(item)}</title>
 <style>
   @page {{ size: A4; margin: 0; }}
   * {{ box-sizing: border-box; }}
@@ -120,7 +120,7 @@ def build_html(p, date_str):
 </style></head>
 <body><div class="page">
   <div class="band">
-    <h1>טופס קבלת חליפת מגן</h1>
+    <h1>טופס קבלת {e(item)}</h1>
     <div class="sub">{e(date_str)} · טופס למילוי ולחתימה אלקטרונית · גדר מזרחית · מקטע D</div>
   </div>
 
@@ -137,7 +137,7 @@ def build_html(p, date_str):
   <div class="hint">יש למלא את הפרטים ולאשר רק לאחר בדיקת הציוד שהתקבל בפועל.</div>
   <table class="items">
     <thead><tr><th>פריט</th><th>מידה</th><th>מספר סידורי</th><th>מצב</th><th>תאריך מסירה</th></tr></thead>
-    <tbody><tr><td>חליפת מגן</td><td></td><td></td><td></td><td></td></tr></tbody>
+    <tbody><tr><td>{e(item)}</td><td></td><td></td><td></td><td></td></tr></tbody>
   </table>
 
   <h2>הצהרת העובד</h2>
@@ -211,6 +211,7 @@ def main(argv):
     ap.add_argument("--name", help="השם שיודפס בטופס (ברירת מחדל: כפי שכתוב בגיליון)")
     ap.add_argument("--out", help="נתיב קובץ PDF (ברירת מחדל: draft_files/טופס_מסירת_חליפת_מגן_<שם>.pdf)")
     ap.add_argument("--date", help="תאריך על הטופס (ברירת מחדל: היום, dd.mm.yyyy)")
+    ap.add_argument("--item", default="חליפת מגן", help="שם הפריט בטופס, למשל: סט מדים חדש")
     ap.add_argument("--sheet-json", help="קובץ dump שמור של הגיליון, במקום קריאה חיה")
     a = ap.parse_args(argv)
 
@@ -224,7 +225,7 @@ def main(argv):
     out = a.out or os.path.join(ROOT, "agent", "home", "draft_files",
                                 f"טופס_מסירת_חליפת_מגן_{p['name'].replace(' ', '_')}.pdf")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    render_pdf(build_html(p, date_str), out)
+    render_pdf(build_html(p, date_str, a.item), out)
     print(json.dumps({"name": p["name"], "sheet_name": p["sheet_name"], "role": p["role"],
                       "hire": p["hire"], "date": date_str, "pdf": os.path.abspath(out)},
                      ensure_ascii=False))
