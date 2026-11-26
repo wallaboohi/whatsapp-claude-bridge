@@ -215,6 +215,27 @@ def docs_check_loop():
         log("docs_check failed:", type(e).__name__, str(e)[:150])
 
 
+def shmulik_loop(every=1800):
+    """Owner 26.11 (Shmulik, steward of the legend and the tables of contents): tools/shmulik.py is a code tool of the bridge, independent of any
+    AI provider. Every 30 minutes (and once after a restart): rebuilds the index, registers unregistered tools in the legend, checks the
+    documents against the code. The bridge-log group hears only when the picture changed (new auto-registrations or open gaps)."""
+    wait_bridge(300)
+    time.sleep(180)
+    last = None
+    while True:
+        try:
+            r = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(ROOT, "tools", "shmulik.py")], cwd=ROOT,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
+            out = (r.stdout or "").strip()
+            log("shmulik:", out.splitlines()[0] if out else "no output")
+            if CFG.get("log_group") and out and out != last and not out.startswith("שמוליק: נרשמו 0 · פערים פתוחים 0"):
+                send(CFG["log_group"], "🤖 📚 *שמוליק (מקרא ותוכני עניינים)*\n" + out + "\nהפירוט: agent/home/SHMULIK.md")
+            last = out
+        except Exception as e:  # noqa: BLE001
+            log("shmulik failed:", type(e).__name__, str(e)[:150])
+        time.sleep(every)
+
+
 def db_lock_watch(every=20, after=30):
     """Owner 23.11 (the 24-hour recording: learn from getting stuck): agent.db was held for writing ~3.5 minutes (01:05-01:09) by a thread
     of the agent itself — every other thread failed ("database is locked"), the heartbeat stopped. Every `every` s: can a write start
@@ -16109,6 +16130,7 @@ if __name__ == "__main__":
     threading.Thread(target=lambda: (wait_bridge(300), report_watchdog_notice()), daemon=True).start()  # owner 18.11 23:58
     threading.Thread(target=fault_digest_loop, daemon=True, name="fault-digest").start()  # owner 22.11: faults to the log group hourly
     threading.Thread(target=docs_check_loop, daemon=True, name="docs-check").start()  # owner 24.11: docs vs code after each restart
+    threading.Thread(target=shmulik_loop, daemon=True, name="shmulik").start()  # owner 26.11: steward of the legend and tables of contents
     threading.Thread(target=sync_job_loop, daemon=True, name="sync-job").start()  # owner 24.11 12:36: mirror sync after restart + hourly
     threading.Thread(target=db_lock_watch, daemon=True, name="db-lock-watch").start()  # owner 23.11: who holds agent.db
     threading.Thread(target=draft_mirror_watch, daemon=True, name="draft-mirror").start()  # owner 23.11 evening: iron rule, mirrors

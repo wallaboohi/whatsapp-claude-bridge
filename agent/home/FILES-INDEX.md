@@ -39,7 +39,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/build_emoji_he.py` · *בניית שמות עבריים לאייקונים* — טבלת הקשרים אפשריים לכל האייקונים, גם שעוד לא בשימוש (19.11)
 - `C:/Users/walla/whatsapp-mcp/tools/build_emoji_legend.py` · *בניית מקרא האייקונים* — בונה את emoji_legend.json ו-emoji_legend.md (19.11)
 - `C:/Users/walla/whatsapp-mcp/tools/build_file_index.py` · *בניית תוכן העניינים של הקבצים* — בונה את FILES-INDEX.md: כל קובץ בגשר עם שם ותיאור בעברית
-- `C:/Users/walla/whatsapp-mcp/tools/build_pini_research.py` · *(ללא תרגום עדיין)* — 
+- `C:/Users/walla/whatsapp-mcp/tools/build_pini_research.py` · *(ללא תרגום עדיין)* — בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).
 - `C:/Users/walla/whatsapp-mcp/tools/build_progress_bars.py` · *בניית קטלוג פסי התקדמות* — שכבת קטלוג של פסי התקדמות/טעינה לצד מקרא האייקונים (22.11)
 - `C:/Users/walla/whatsapp-mcp/tools/build_unicode_layer.py` · *שכבת יוניקוד רשמית* — השכבה הרשמית של יוניקוד למקרא האייקונים (22.11)
 - `C:/Users/walla/whatsapp-mcp/tools/calendar_reminders.py` · *(ללא תרגום עדיין)* — יומן פגישות, זימונים ותזכורות חי עבור הגשר:
@@ -84,6 +84,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/routing_test.py` · *בדיקת ניתוב ספקים* — שאלות אמיתיות לספקים בלי זיכרון סשן (22.11–23.11)
 - `C:/Users/walla/whatsapp-mcp/tools/selftest.py` · *בדיקה עצמית מלאה* — דוח בעברית (✔/✖) לכל שלב בגשר
 - `C:/Users/walla/whatsapp-mcp/tools/setup.py` · *אשף התקנה* — אשף ההתקנה של הגשר ב-Windows (setup.cmd)
+- `C:/Users/walla/whatsapp-mcp/tools/shmulik.py` · *(ללא תרגום עדיין)* — שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).
 - `C:/Users/walla/whatsapp-mcp/tools/sign_form_link.py` · *(ללא תרגום עדיין)* — קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).
 - `C:/Users/walla/whatsapp-mcp/tools/sms_send.py` · *שליחת SMS* — שליחת SMS מהטלפון רק דרך טיוטה ואישור יקיר (17.11)
 - `C:/Users/walla/whatsapp-mcp/tools/sms_sync.py` · *גשר SMS* — קורא את תיבת ה-SMS בטלפון דרך adb (קריאה בלבד) ושומר מטא-דאטה (17.11)
@@ -170,6 +171,7 @@
 - `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-CHECK-20261120.md` · *צ'ק-ליסט ספקים 20.11* — בדיקת ספקי הבינה במחשבים ב-20.11
 - `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-STATUS.md` · *מצב ספקים* — צ'ק-ליסט ספקי בינה בכל המחשבים
 - `C:/Users/walla/whatsapp-mcp/agent/home/SESSION-TASKS.md` · *משימות הסשן* — זיכרון ארוך טווח של משימות לפי נושא (נוצר 23.11)
+- `C:/Users/walla/whatsapp-mcp/agent/home/SHMULIK.md` · *(ללא תרגום עדיין)* — שמוליק — מצב המקרא ותוכני העניינים
 - `C:/Users/walla/whatsapp-mcp/agent/home/SYNC-LOG.md` · *יומן סנכרון* — כל סנכרון וכל שינוי קוד, עם הצלחה/כשלון וסיבה
 - `C:/Users/walla/whatsapp-mcp/agent/home/SYSTEM-MAP.md` · *מפת המערכת* — מזהים, נתיבים ותצורה אישית של יקיר; סעיף "מפת נתונים וקבצי עזר"
 - `C:/Users/walla/whatsapp-mcp/agent/home/audit_2026-11-09.md` · *בדיקת דרישות 09.11* — בדיקת דרישות יקיר מ-09.11
@@ -387,3 +389,51 @@
 - `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/95xThk9582A.info.json` · 48KB · 
 - `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/v-8Ytfm4qGo.info.json` · 503KB · 
 - `C:/Users/walla/whatsapp-mcp/research/eod-course/versions/CHANGELOG.md` · 6KB · יומן גרסאות — EOD 1+2+3 מקטע D
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_msgs.txt` · 89KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_owner.txt` · 10KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/pini_research.html` · 46KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c19.png` · 35KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c25.png` · 33KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c26.png` · 37KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c27.png` · 11KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c5.png` · 30KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/chk.png` · 196KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/d19.png` · 33KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/d25.png` · 43KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n1.png` · 24KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n10.png` · 32KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n11.png` · 27KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n12.png` · 30KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n13.png` · 26KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n14.png` · 26KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n15.png` · 25KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n16.png` · 33KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n17.png` · 26KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n18.png` · 33KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n19.png` · 32KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n2.png` · 25KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n20.png` · 35KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n21.png` · 28KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n22.png` · 29KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n23.png` · 38KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n24.png` · 29KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n25.png` · 25KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n26.png` · 52KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n27.png` · 47KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n28.png` · 24KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n29.png` · 31KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n3.png` · 20KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n30.png` · 22KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n4.png` · 31KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n5.png` · 27KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n6.png` · 31KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n7.png` · 25KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n8.png` · 27KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n9.png` · 24KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/p1.png` · 53KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/p10.png` · 80KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/p5.png` · 82KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/sheet0.png` · 395KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/sheet1.png` · 428KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/sheet2.png` · 274KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/old/מחקר עבור פיני.pdf` · 131KB · 

@@ -712,7 +712,7 @@
   {
    "id": "recycle_guard",
    "he": "שומר סל מיחזור",
-   "kind": "script",
+   "kind": "py",
    "probe": "recycle_guard",
    "status": "installed",
    "install": "",
@@ -728,6 +728,66 @@
    "install": "",
    "why": "הפקת מסמך מחקר כמצגת PDF בכתב גדול עם זכויות יוצרים בכל עמוד; פלט outbox/מחקר עבור פיני דגן.pdf",
    "kw": "פיני מחקר מצגת pdf"
+  },
+  {
+   "id": "install_dash",
+   "he": "Installs the latest WhatsAppDash release for the current user: %LOCALAPPDATA%\\WhatsAppDash + Desktop and Start-menu shortcuts.",
+   "kind": "script",
+   "probe": "install_dash",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/install_dash.ps1"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Installs the latest WhatsAppDash release for the current user: %LOCALAPPDATA%\\WhatsAppDash + Desktop and Start-menu shortcuts.",
+   "kw": "install dash tools/install_dash.ps1",
+   "use": "tools/install_dash.ps1",
+   "auto": "shmulik"
+  },
+  {
+   "id": "phone_mirror",
+   "he": "Phone mirror launcher (owner 18.11 23:32: \"the phone-mirror icon does nothing when clicked\").",
+   "kind": "script",
+   "probe": "phone_mirror",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_mirror.ps1"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Phone mirror launcher (owner 18.11 23:32: \"the phone-mirror icon does nothing when clicked\").",
+   "kw": "phone mirror tools/phone_mirror.ps1",
+   "use": "tools/phone_mirror.ps1",
+   "auto": "shmulik"
+  },
+  {
+   "id": "salon_gateway",
+   "he": "שרת ה-API בסלון (LiteLLM) — נוסף 24.11.2026",
+   "kind": "script",
+   "probe": "salon_gateway",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/salon_gateway"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "שרת ה-API בסלון (LiteLLM) — נוסף 24.11.2026",
+   "kw": "salon gateway tools/salon_gateway",
+   "use": "tools/salon_gateway",
+   "auto": "shmulik"
+  },
+  {
+   "id": "uvr",
+   "he": "uvr.cmd - runs uv with the real python path (no junction): fixes os error 448 over ssh. Usage: tools\\uvr.cmd run -q --no-project python -I -X utf8 script.py",
+   "kind": "script",
+   "probe": "uvr",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/uvr.cmd"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "uvr.cmd - runs uv with the real python path (no junction): fixes os error 448 over ssh. Usage: tools\\uvr.cmd run -q --no-project python -I -X utf8 script.py",
+   "kw": "uvr tools/uvr.cmd",
+   "use": "tools/uvr.cmd",
+   "auto": "shmulik"
   }
  ]
 }
