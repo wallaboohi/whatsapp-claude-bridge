@@ -8862,11 +8862,17 @@ class StatusMsg:
             self.timer.start()
 
     def _save(self, done):
-        try:
-            kv_set(K("live_steps", self.chat), json.dumps({"model": self.model, "started": dt.datetime.fromtimestamp(self.t0).isoformat(timespec="seconds"),
-                                             "done": done, "secs": int(time.time() - self.t0), "steps": self.steps[-8:]}, ensure_ascii=False))
-        except Exception as e:
-            log("live_steps save failed", e)
+        payload = json.dumps({"model": self.model, "started": dt.datetime.fromtimestamp(self.t0).isoformat(timespec="seconds"),
+                              "done": done, "secs": int(time.time() - self.t0), "steps": self.steps[-8:]}, ensure_ascii=False)
+        for attempt in (1, 2, 3):  # 26.11: "database is locked" (fault 17) is momentary: wait and retry before giving up
+            try:
+                kv_set(K("live_steps", self.chat), payload)
+                return
+            except Exception as e:
+                if attempt == 3 or "locked" not in str(e).lower():
+                    log("live_steps save failed", e)
+                    return
+                time.sleep(0.7 * attempt)
 
     def set_stage(self, st, detail=""):
         note_progress(self.chat)
@@ -10453,6 +10459,38 @@ def wheel_failure(message, error=None):
         log("wheel failure report could not be sent", message[:160])
 
 
+def nikud_text(text):
+    """Owner 26.11 (00:37 "ניקוד מלא בווצאפ כחלק ממנגנון ה🛞"): the text with full Hebrew niqqud (tools/nikud.py, Nakdimon on Python 3.12).
+    "" when it is switched off (config wheel_nikud=false), the tool is missing or fails: the caller then sends the plain text."""
+    if not CFG.get("wheel_nikud", True) or not re.search(r"[א-ת]", text or ""):
+        return ""
+    py = shutil.which("py")
+    tool = os.path.join(ROOT, "tools", "nikud.py")
+    if not py or not os.path.exists(tool):
+        return ""
+    import tempfile
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as fh:
+            fh.write(text)
+            tmp = fh.name
+        r = subprocess.run([py, "-3.12", "-X", "utf8", tool, tmp], capture_output=True, timeout=240)
+        out = r.stdout.decode("utf-8", "replace").strip()
+        if r.returncode != 0 or not out:
+            log("nikud failed", r.returncode, r.stderr.decode("utf-8", "replace")[-200:])
+            return ""
+        return out
+    except Exception as e:  # noqa: BLE001
+        log("nikud error", e)
+        return ""
+    finally:
+        if tmp:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+
 def read_other(chat, mid, wait=90):
     """Owner 09.11 17:25/17:27 + 11.11: 🛞 on any message in any chat (his own too), without a draft: a text message → a voice note (the
     bot's voice) reading it, sent into that same chat quoting it (the bridge allows exactly that one voice note, see
@@ -10489,7 +10527,8 @@ def read_other(chat, mid, wait=90):
                 wheel_failure("לא התקבל תמלול מההקלטה. אפשר לנסות שוב אחרי שהקובץ נטען.")
                 return
             try:
-                res = bridge("/send_transcript", {"jid": chat, "id": mid, "text": f"🤖 תמלול: {text}"[:3900]}, timeout=120)
+                nk = nikud_text(text)
+                res = bridge("/send_transcript", {"jid": chat, "id": mid, "text": (f"🤖 תמלול מנוקד: {nk}" if nk else f"🤖 תמלול: {text}")[:3900]}, timeout=120)
             except Exception as e:  # noqa: BLE001
                 res = {"error": str(e)[:160]}
             log("wheel transcript", chat, mid, json.dumps(res, ensure_ascii=False)[:160])

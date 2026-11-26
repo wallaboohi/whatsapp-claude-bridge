@@ -704,9 +704,9 @@
    "kind": "py",
    "probe": "nakdimon",
    "status": "installed",
-   "install": "py -3.13 -m pip install nakdimon-onnx",
-   "use": "python: from nakdimon_onnx import Nakdimon; Nakdimon().compute('שלום עולם')",
-   "why": "ניקוד עברי אוטומטי; חבילה מותקנת בפועל (נבדק 26.11). יש גם phonikud-onnx להקראה",
+   "install": "py -3.12 -m pip install nakdimon  (חבילת nakdimon כוללת את המודל; nakdimon-onnx דורשת מודל נפרד ופייתון עד 3.12)",
+   "use": "py -3.12 -X utf8 C:/Users/walla/whatsapp-mcp/tools/nikud.py <קובץ UTF-8> — מדפיס את הטקסט מנוקד; בגלגל 🛞 על הקלטה התמלול נשלח מנוקד (agent.nikud_text, כיבוי: wheel_nikud=false ב-config.json)",
+   "why": "ניקוד עברי מלא; הותקן בפועל בנייח על פייתון 3.12 ונבדק (26.11); הרישום הקודם 'מותקן' היה שגוי. יש גם phonikud-onnx להקראה",
    "kw": "ניקוד עברית nakdimon"
   },
   {
