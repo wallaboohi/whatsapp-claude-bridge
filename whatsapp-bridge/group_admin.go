@@ -120,6 +120,7 @@ func jidList(b map[string]any, k string) ([]types.JID, error) {
 func registerAdminAPI(client *whatsmeow.Client) {
 	registerExtras2API(client)
 	registerApprovalAPI(client)
+	registerBulkAPI(client)
 	grp := func(b map[string]any) (types.JID, error) { return types.ParseJID(str(b, "jid")) }
 
 	// {"jid","action":"add|remove|promote|demote","users":["9725..."]}

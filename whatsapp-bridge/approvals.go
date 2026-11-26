@@ -92,10 +92,15 @@ func decideDraft(client *whatsmeow.Client, id int64, approve bool, control strin
 		switch kind {
 		case "":
 			ok, detail = sendCore(client, recipient, message, media, quoted, true)
+		case "bulk":
+			ok, detail = sendApprovedBulk(client, payload)
 		default:
 			ok, detail = sendApprovedSpecial(client, recipient, kind, payload)
 		}
 		status, note := "sent", fmt.Sprintf("🤖 ✅ _נשלח ל%s (אישור אחד = הודעה אחת)._", name)
+		if kind == "bulk" {
+			note = fmt.Sprintf("🤖 ✅ _%s: %s._", name, detail)
+		}
 		if !ok {
 			status, note = "failed", fmt.Sprintf("🤖 ⚠️ _השליחה ל%s נכשלה: %s_", name, detail)
 		}

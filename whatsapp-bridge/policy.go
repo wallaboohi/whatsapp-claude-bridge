@@ -193,7 +193,11 @@ func draftCardText(draftID int64, name string, jid types.JID, message, mediaPath
 	var card strings.Builder
 	card.WriteString(fmt.Sprintf("🤖 📝 *טיוטה → %s*\n", name))
 	card.WriteString("━━━━━━━━━━\n" + message + "\n━━━━━━━━━━\n")
-	card.WriteString("👆 *לחיצה ארוכה ← ✅ לאישור* (הודעה אחת, לנמען הזה בלבד) · ❌ לביטול\n")
+	if strings.HasPrefix(message, bulkMarker) {
+		card.WriteString("👆 *לחיצה ארוכה ← ✅ לאישור* (פעם אחת: שולח לכל הרשימה, כל אחד את ההודעה האישית שלו) · ❌ לביטול\n")
+	} else {
+		card.WriteString("👆 *לחיצה ארוכה ← ✅ לאישור* (הודעה אחת, לנמען הזה בלבד) · ❌ לביטול\n")
+	}
 	card.WriteString("🕗 או השב לכרטיס עם שעה (08:00) — שליחה מתוזמנת")
 	if mediaPath != "" {
 		card.WriteString("\n📎 הקובץ המצורף מוצג כאן בהודעה נפרדת.")
