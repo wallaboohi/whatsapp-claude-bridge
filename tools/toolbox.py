@@ -64,6 +64,8 @@ def present(t):
     if not p:
         return None
     if t.get("kind") == "py":
+        if (REG.parent / (p + ".py")).is_file():  # סקריפט עטיפה מקומי ב-tools/ (יקיר 26.11)
+            return True
         return _py_present(p)
     if shutil.which(p):
         return True

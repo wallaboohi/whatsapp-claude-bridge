@@ -871,7 +871,8 @@ def test_every_14_answers_the_provider_summarizes_the_last_15_messages(agent, mo
     monkeypatch.setattr(agent, "handoff_path", lambda chat: str(hp))
     monkeypatch.setattr(agent, "conversation_pack", lambda chat, n=15: f"PACK {n}")
     got = []
-    monkeypatch.setattr(bd, "summarize", lambda name, prov, key, model, text, timeout=120: got.append((name, model, text)) or "סיכום קצר")
+    summary = "סיכום קצר של חמש-עשר ההודעות האחרונות בשיחה, כולל הבקשות והתשובות האחרונות"
+    monkeypatch.setattr(bd, "summarize", lambda name, prov, key, model, text, timeout=120: got.append((name, model, text)) or summary)
     started = []
     monkeypatch.setattr(agent.threading, "Thread", lambda target=None, **k: started.append(target) or type("T", (), {"start": lambda self: None})())
     chat = "x@g.us"
@@ -881,7 +882,7 @@ def test_every_14_answers_the_provider_summarizes_the_last_15_messages(agent, mo
     agent.note_answer_for_summary(chat, "g", p, "lite")
     assert len(started) == 1
     started[0]()
-    assert got == [("g", "lite", "PACK 15")] and "סיכום קצר" in hp.read_text(encoding="utf-8")
+    assert got == [("g", "lite", "PACK 15")] and summary in hp.read_text(encoding="utf-8")
     assert agent.kv_get(f"summary_count:{chat}") == "0"
 
 
