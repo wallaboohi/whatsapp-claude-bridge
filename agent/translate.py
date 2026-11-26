@@ -11,6 +11,7 @@ import json
 import os
 import re
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -88,8 +89,15 @@ def mymemory_key():
         return ""
 
 
+_mm_blocked_until = 0.0  # 26.11: MyMemory answered 429 every hour; after a 429 it is skipped for an hour instead of asked again
+
+
 def mymemory(text, email=""):
     """MyMemory: 500 characters a request, so longer text goes in sentence chunks."""
+    global _mm_blocked_until
+    import time
+    if time.time() < _mm_blocked_until:
+        raise RuntimeError("MyMemory: paused after 429 (quota), the next engine translates")
     chunks, cur = [], ""
     for s in _SENT.split(text):
         if len(cur) + len(s) + 1 > 480 and cur:
@@ -106,7 +114,12 @@ def mymemory(text, email=""):
         key = mymemory_key()
         if key:
             q["key"] = key
-        d = json.loads(urllib.request.urlopen("https://api.mymemory.translated.net/get?" + urllib.parse.urlencode(q), timeout=15).read())
+        try:
+            d = json.loads(urllib.request.urlopen("https://api.mymemory.translated.net/get?" + urllib.parse.urlencode(q), timeout=15).read())
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                _mm_blocked_until = time.time() + 3600
+            raise
         t = ((d.get("responseData") or {}).get("translatedText") or "").strip()
         if not t or d.get("responseStatus") not in (200, "200") or "MYMEMORY WARNING" in t.upper():
             raise RuntimeError(f"MyMemory: {d.get('responseDetails') or d.get('responseStatus')}")
