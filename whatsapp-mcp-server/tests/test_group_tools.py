@@ -75,10 +75,9 @@ def test_scoped_message_reads_cannot_escape_the_current_group(monkeypatch):
 
     visible = whatsapp.list_messages(include_context=False)
     assert "group text" in visible
-    assert "owner text" not in visible
+    assert "owner text" in visible
     assert "private secret" not in visible
     assert "group text" not in whatsapp.list_messages(chat_jid="owner@g.us", include_context=False)
-    assert whatsapp.download_media("r2", "rita@g.us") is None
     with pytest.raises(ValueError, match="outside this conversation"):
         whatsapp.get_message_context("o1")
 
@@ -91,9 +90,10 @@ def test_scoped_group_tools_reject_other_group_and_hide_owner_drafts(monkeypatch
     assert extras.drafts("pending", 20) == []
 
 
-def test_scoped_transcripts_match_only_non_owner_messages(monkeypatch):
+def test_scoped_transcripts_include_owner_messages_of_the_group(monkeypatch):
     monkeypatch.setattr(extras, "CHAT_SCOPE", "rita@g.us")
     monkeypatch.setattr(extras, "_bridge_read", fake_bridge_read)
     monkeypatch.setattr(extras, "_agent_rows", lambda *a, **k: [{"id": "r1", "chat_jid": "rita@g.us", "text": "voice"},
-                                                                {"id": "r2", "chat_jid": "rita@g.us", "text": "private voice"}])
-    assert [r["id"] for r in extras.transcripts(None, None, 20)] == ["r1"]
+                                                                {"id": "r2", "chat_jid": "rita@g.us", "text": "owner voice"},
+                                                                {"id": "o1", "chat_jid": "owner@g.us", "text": "other chat"}])
+    assert [r["id"] for r in extras.transcripts(None, None, 20)] == ["r1", "r2"]

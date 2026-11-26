@@ -68,9 +68,9 @@ def _group_request(endpoint: str, payload: Dict[str, str]) -> Dict[str, Any]:
 
 
 def _visible_ids() -> set:
-    """Scoped conversation: ids of messages from others (the owner's own messages stay hidden)."""
+    """Scoped conversation: ids of the conversation's messages (the owner's own included)."""
     return {r["id"] for r in _bridge_read("messages", chat_jid=CHAT_SCOPE, limit=500, page=0,
-                                          after="", before="", sender="", query="") if not r.get("is_from_me")}
+                                          after="", before="", sender="", query="")}
 
 
 def transcripts(query: Optional[str], chat_jid: Optional[str], limit: int) -> List[Dict[str, Any]]:
@@ -97,17 +97,15 @@ def polls(chat_jid: Optional[str], limit: int) -> List[Dict[str, Any]]:
         return []
     chat_jid = CHAT_SCOPE or chat_jid
     out = _bridge_read("polls", chat_jid=chat_jid or "", limit=limit)
-    owner_senders = set()
     if CHAT_SCOPE:
         msgs = _bridge_read("messages", chat_jid=CHAT_SCOPE, limit=500, page=0, after="", before="", sender="", query="")
-        visible_ids = {m["id"] for m in msgs if not m.get("is_from_me")}
-        owner_senders = {m["sender"] for m in msgs if m.get("is_from_me")}
+        visible_ids = {m["id"] for m in msgs}
         out = [p for p in out if p.get("poll_id") in visible_ids]
     for p in out:
         p["options"] = json.loads(p["options"] or "[]")
         votes = _bridge_read("poll_votes", message_id=p["poll_id"], chat_jid=p["chat_jid"])
         if CHAT_SCOPE:
-            votes = [v for v in votes if v.get("voter") not in owner_senders and v.get("chat_jid", CHAT_SCOPE) == CHAT_SCOPE]
+            votes = [v for v in votes if v.get("chat_jid", CHAT_SCOPE) == CHAT_SCOPE]
         p["votes"] = [{"voter": v["voter"], "chose": json.loads(v["options"] or "[]"), "at": v["timestamp"]} for v in votes]
         p["tally"] = {o: sum(o in v["chose"] for v in p["votes"]) for o in p["options"]}
     return out
@@ -132,8 +130,7 @@ def react(chat_jid: str, message_id: str, emoji: str, sender: str = "") -> Dict[
 def search(query: str, limit: int) -> List[Dict[str, Any]]:
     """Text search over messages and voice transcripts together."""
     if CHAT_SCOPE:
-        msgs = [m for m in _bridge_read("messages", chat_jid=CHAT_SCOPE, query=query, limit=500, page=0, after="", before="", sender="")
-                if not m.get("is_from_me")][:limit]
+        msgs = [m for m in _bridge_read("messages", chat_jid=CHAT_SCOPE, query=query, limit=500, page=0, after="", before="", sender="")][:limit]
     else:
         msgs = _bridge_read("search", query=query, limit=limit)
     for m in msgs:

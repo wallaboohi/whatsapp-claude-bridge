@@ -6086,7 +6086,7 @@ def conversation_pack(chat, n=None, name=None, current=None):
         pass
     try:
         with mdb() as db:
-            owner_clause = " AND is_from_me = 0" if whatsapp_scope(chat) else ""
+            owner_clause = ""
             rows = db.execute("SELECT timestamp, is_from_me, content FROM messages WHERE chat_jid = ? AND coalesce(content, '') != ''" + owner_clause + " ORDER BY timestamp DESC LIMIT ?",
                               (chat, (full + short) * 8)).fetchall()
     except Exception:

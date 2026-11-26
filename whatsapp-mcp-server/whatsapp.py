@@ -135,7 +135,7 @@ def list_messages(after=None, before=None, sender_phone_number=None, chat_jid=No
     chat_jid = CHAT_SCOPE or chat_jid
     rows = _bridge_read("messages", after=after or "", before=before or "", sender=sender_phone_number or "",
                         chat_jid=chat_jid or "", query=query or "", limit=limit, page=page)
-    messages = [_message(r) for r in rows if not (CHAT_SCOPE and r.get("is_from_me"))]
+    messages = [_message(r) for r in rows]
     if include_context:
         expanded = []
         for message in messages:
@@ -152,9 +152,8 @@ def get_message_context(message_id: str, before: int = 5, after: int = 5) -> Mes
     messages = [_message(r) for r in rows]
     if CHAT_SCOPE:
         target = next((m for m in messages if m.id == message_id), None)
-        if target is None or target.chat_jid != CHAT_SCOPE or target.is_from_me:
+        if target is None or target.chat_jid != CHAT_SCOPE:
             raise ValueError("Message is outside this conversation's WhatsApp scope")
-        messages = [m for m in messages if not m.is_from_me]
     i = next((i for i, message in enumerate(messages) if message.id == message_id), 0)
     return MessageContext(messages[i], messages[:i], messages[i + 1:])
 
@@ -192,8 +191,6 @@ def get_chat(chat_jid: str, include_last_message=True) -> Optional[Chat]:
     if not rows:
         return None
     chat = _chat(rows[0])
-    if CHAT_SCOPE:  # the last message may be the owner's own
-        chat.last_message = chat.last_sender = chat.last_is_from_me = None
     return chat
 
 
@@ -325,7 +322,7 @@ def download_media(message_id: str, chat_jid: str) -> Optional[str]:
         return None
     if CHAT_SCOPE:
         rows = _bridge_read("context", message_id=message_id, context_before=0, context_after=0)
-        if not rows or rows[0].get("chat_jid") != CHAT_SCOPE or rows[0].get("is_from_me"):
+        if not rows or rows[0].get("chat_jid") != CHAT_SCOPE:
             return None
     try:
         url = f"{WHATSAPP_API_BASE_URL}/download"
