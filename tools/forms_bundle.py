@@ -8,6 +8,8 @@
   --rename NN "שם"        : נותן/מתקן שם לטופס מס' NN (שם הקובץ + names.json). --note "..." מוסיף הערה (למשל "קריאת כתב יד לא ודאית").
   --stamp NN              : מוסיף את חתימת האחראי הלוגיסטי (יקיר) לטופס דיגיטלי שחסרה בו ("ממתין לחתימה"), על העותק בחבילה בלבד,
                             עם כיתוב "נוסף בחבילה <תאריך>" (הוראת יקיר 24.11.2026). תבנית החתימה: _sig_template.png (נחתכת מטופס חתום).
+  --sign NN [NN..] --sig <png> --out <pdf> : הדרך הנכונה לחתום (26.11.2026): חתימה שקופה בדיו כחול על קו "חתימת המזמין", חיתוך רקע,
+                            PDF רק מהטפסים שנבחרו. מיקום לכל טופס ב-sign_boxes.json (box, crop). לא להשתמש ב---stamp לטפסי תעודת ביצוע/סרוקים.
   --make-sig NN           : חותך את תבנית החתימה מטופס דיגיטלי חתום מס' NN (פעם אחת).
 JPEG בלבד (בלי ספריות חיצוניות). הסדר: לפי המספר בשם הקובץ.
 """
@@ -144,6 +146,52 @@ def stamp(nn):
     print("נוספה חתימת האחראי הלוגיסטי:", p.name)
 
 
+SIGN_BOXES = DIR / "sign_boxes.json"
+
+
+def sign_real(nums, sig_png, out_pdf):
+    """חתימה נכונה (יקיר 26.11.2026): חתימה שקופה (רק הדיו, כחול כהה) על קו "חתימת המזמין", חיתוך רקע הצילום,
+    וניגודיות; בונה PDF רק מהטפסים שנבחרו (לא את כל החבילה). לא משנה את החבילה עצמה.
+    הקואורדינטות לכל טופס ב-sign_boxes.json (מפתח NN): box=[x0,y0,x1,y1] תיבת הקו, crop=[x0,y0,x1,y1] חיתוך,
+    בקנה מידה של רוחב 1500. טופס בלי רשומה: עוצרים ומודדים (מסתכלים בתמונה), לא מנחשים."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    cfg = json.loads(SIGN_BOXES.read_text(encoding="utf-8")) if SIGN_BOXES.exists() else {}
+    sig = cv2.imdecode(np.fromfile(str(sig_png), np.uint8), cv2.IMREAD_GRAYSCALE)
+    a = np.clip((200 - sig.astype(np.float32)) * 255 / 200, 0, 255).astype(np.uint8)
+    a[a < 40] = 0
+    ys, xs = np.where(a > 0)
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    imgs = []
+    for nn in nums:
+        nn = f"{int(nn):02d}"
+        if nn not in cfg:
+            raise SystemExit(f"אין מיקום חתימה לטופס {nn} ב-{SIGN_BOXES.name}: למדוד מהתמונה ולהוסיף (box, crop)")
+        p = find(nn)
+        src = DIR / "_orig" / p.name
+        im = cv2.imdecode(np.fromfile(str(src if src.exists() else p), np.uint8), cv2.IMREAD_COLOR)
+        s = im.shape[1] / 1500.0
+        x0, y0, x1, y1 = [int(v * s) for v in cfg[nn]["box"]]
+        bw, bh = x1 - x0, y1 - y0
+        k = min(bw / a.shape[1], bh / a.shape[0])
+        sw, sh = int(a.shape[1] * k), int(a.shape[0] * k)
+        al = cv2.resize(a, (sw, sh), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        px, py = x0 + (bw - sw) // 2, y1 - sh
+        ink = np.array([110, 40, 15], np.float32)  # BGR כחול כהה
+        roi = im[py:py + sh, px:px + sw].astype(np.float32)
+        im[py:py + sh, px:px + sw] = (roi * (1 - al[..., None]) + ink * al[..., None]).astype(np.uint8)
+        cx0, cy0, cx1, cy1 = [int(v * s) for v in cfg[nn]["crop"]]
+        im = im[max(cy0, 0):cy1, max(cx0, 0):cx1]
+        lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)
+        lab[..., 0] = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(lab[..., 0])
+        im = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+        imgs.append(Image.fromarray(cv2.cvtColor(im, cv2.COLOR_BGR2RGB)))
+        print("נחתם:", p.name)
+    imgs[0].save(str(out_pdf), save_all=True, append_images=imgs[1:], resolution=150)
+    print("נבנה:", out_pdf, len(imgs), "עמודים")
+
+
 def add(img: Path, name: str) -> None:
     DIR.mkdir(exist_ok=True)
     safe = re.sub(r"[^\w\u0590-\u05ff-]+", "_", name)
@@ -238,11 +286,18 @@ def main():
     ap.add_argument("--note")
     ap.add_argument("--stamp", metavar="NN")
     ap.add_argument("--make-sig", metavar="NN")
+    ap.add_argument("--sign", nargs="+", metavar="NN", help="חתימה אמיתית שקופה על טפסים נבחרים בלבד, עם --sig ו---out")
+    ap.add_argument("--sig")
+    ap.add_argument("--out")
     a = ap.parse_args()
     if a.seed:
         seed(Path(a.seed))
     if a.add:
         add(Path(a.add), a.name or Path(a.add).stem)
+    if a.sign:
+        if not (a.sig and a.out):
+            raise SystemExit("--sign דורש --sig <png חתימה> ו---out <pdf>")
+        sign_real(a.sign, a.sig, a.out)
     if a.build:
         build(Path(a.build))
     if a.rename:
