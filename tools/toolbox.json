@@ -495,6 +495,139 @@
    "use": "require('@lumieducation/h5p-server') — מנוע H5P (חידונים, גרירה, וידאו אינטראקטיבי)",
    "why": "נטען ונבדק 25.11 (v10.0.4). זו ספריית שרת בלבד; עורך Lumi הוא אפליקציית שולחן עבודה נפרדת שלא הותקנה",
    "kw": "h5p lumi קורס מבחן אינטראקטיבי כיפי"
+  },
+  {
+   "id": "typst",
+   "he": "מחולל מסמכים ודוחות טיפוגרפי מתקדם (PDF)",
+   "kind": "exe",
+   "probe": "typst",
+   "paths": [
+    "C:/Users/walla/tools/bin/typst.exe"
+   ],
+   "status": "installed",
+   "use": "C:/Users/walla/tools/bin/typst.exe compile doc.typ doc.pdf",
+   "why": "הפקת מסמכים, דוחות, חוזים ומכתבים רשמיים ב-PDF מעוצב ומהיר עם תמיכה מלאה בעברית",
+   "kw": "מסמך דוח חוזה pdf typst טיפוגרפיה עימוד עברית"
+  },
+  {
+   "id": "gov_israel",
+   "he": "מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal)",
+   "kind": "py",
+   "probe": "gov_israel",
+   "status": "installed",
+   "use": "python tools/gov_israel.py vehicle|company|disabled|shabbat",
+   "why": "שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע",
+   "kw": "רכב חברה חפ תו נכה שבת פרשת שבוע מאגר ממשלתי gov"
+  },
+  {
+   "id": "phone_control",
+   "he": "שליטה מלאה במכשיר הטלפון (Android Full Control)",
+   "kind": "py",
+   "probe": "phone_control",
+   "status": "installed",
+   "use": "python tools/phone_control.py tap|swipe|key|type|click_text|open|call|endcall|torch",
+   "why": "שליטה בלתי מוגבלת באנדרואיד: לחיצות, הקלדה בעברית, חיוג, ניתוק שיחות, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט",
+   "kw": "טלפון אנדרואיד adb לחיצה הקלדה חיוג אפליקציה שיחה פנס"
+  },
+  {
+   "id": "legal_net_mishpat",
+   "he": "סוכן משנה נט המשפט והתיק המשפטי של יקיר",
+   "kind": "py",
+   "probe": "legal_net_mishpat",
+   "status": "installed",
+   "use": "python tools/legal_net_mishpat.py cases|mail|prefile|search",
+   "why": "מעקב תיקים פעילים (69904-08-26, 23735-10-26), הודעות דואר מבית המשפט, ובדיקות פקיד הגשות למניעת הגשות שגויות",
+   "kw": "משפטי נט המשפט בית משפט תיק תביעה הגשה החלטה"
+  },
+  {
+   "id": "media_editor",
+   "he": "עריכת מדיה, וידאו ותמונות (Stickers, Subtitles, Cut)",
+   "kind": "py",
+   "probe": "media_editor",
+   "status": "installed",
+   "use": "python tools/media_editor.py sticker|cut|audio",
+   "why": "יצירת מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית עם Whisper",
+   "kw": "מדבקה סטיקר וידאו כתוביות חיתוך שמע ffmpeg"
+  },
+  {
+   "id": "doc_twins",
+   "he": "מחולל מסמכים כפול (Typst + HTML Card)",
+   "kind": "py",
+   "probe": "doc_twins",
+   "status": "installed",
+   "use": "python tools/doc_twins.py typst|card",
+   "why": "שילוב שני מנועים: Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ",
+   "kw": "מסמך דוח כרטיס אינפוגרפיקה typst playwright"
+  },
+  {
+   "id": "audio_digest",
+   "he": "הקראה חיה עבור הגשר ומהדורת שמע יומית",
+   "kind": "py",
+   "probe": "audio_digest",
+   "status": "installed",
+   "use": "python tools/audio_digest.py speak|briefing",
+   "why": "קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן יומי וסיכומים ישירות כהודעה קולית לווצאפ",
+   "kw": "הקראה קולית tts דיבור מהדורה briefing שמע אודיו"
+  },
+  {
+   "id": "calendar_reminders",
+   "he": "זימוני פגישות iCalendar (.ics) ומנוע תזכורות חי",
+   "kind": "py",
+   "probe": "calendar_reminders",
+   "status": "installed",
+   "use": "python tools/calendar_reminders.py ics|add|list|check",
+   "why": "יצירת קבצי זימון פגישה שנפתחים בלחיצה ביומן של המקבל, ומנוע תזכורות SQLite להתראות מתוזמנות",
+   "kw": "יומן פגישה זימון ics תזכורת לוז calendar"
+  },
+  {
+   "id": "desktop_search",
+   "he": "חיפוש מהיר בכל קבצי המחשב (Desktop Search)",
+   "kind": "py",
+   "probe": "desktop_search",
+   "status": "installed",
+   "use": "python tools/desktop_search.py <query>",
+   "why": "איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר",
+   "kw": "חיפוש קובץ קבצים everything דיסק מחשב desktop"
+  },
+  {
+   "id": "context_optimizer",
+   "he": "סוכן מיטוב הקשר והמלצת כלים פרואקטיבית",
+   "kind": "py",
+   "probe": "context_optimizer",
+   "status": "installed",
+   "use": "python tools/context_optimizer.py recommend|health|unused",
+   "why": "מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק את בריאות ההקשר המוזרק ומדווח על כלים לא מנוצלים",
+   "kw": "הקשר בריאות המלצת כלים ציון אופטימיזציה context"
+  },
+  {
+   "id": "nakdimon",
+   "he": "qrcode",
+   "kind": "py",
+   "probe": "nakdimon",
+   "status": "proposed",
+   "install": "",
+   "why": "python-barcode",
+   "kw": ""
+  },
+  {
+   "id": "beautifulsoup4",
+   "he": "lxml",
+   "kind": "py",
+   "probe": "beautifulsoup4",
+   "status": "proposed",
+   "install": "",
+   "why": "selenium",
+   "kw": ""
+  },
+  {
+   "id": "google-api-python-client",
+   "he": "google-auth-oauthlib",
+   "kind": "py",
+   "probe": "google-api-python-client",
+   "status": "proposed",
+   "install": "",
+   "why": "google-auth-httplib2",
+   "kw": ""
   }
  ]
 }

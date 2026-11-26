@@ -471,8 +471,17 @@ def phone_tools_index() -> Dict[str, List[str]]:
         "whatsapp": ["list_chats", "list_messages", "search_all", "get_message_context", "send_message (draft)", "send_file", "get_group_info", "react_to_message", "download_media"],
         "sms": ["sms_index", "sms_search", "sms_show", "sms_send.py (draft+approval)"],
         "phone": ["phone_status", "phone_screenshot", "phone_notifications", "phone_call_log", "phone_apps", "tools/phone_sync.py (files)",
-                  "phone_who", "phone_calls (names)", "phone_events", "phone_search", "phone_index", "tools/phone_db.py (catalog)"],
+                  "phone_who", "phone_calls (names)", "phone_events", "phone_search", "phone_index", "tools/phone_db.py (catalog)",
+                  "phone_tap", "phone_swipe", "phone_key", "phone_type", "phone_click_text", "phone_open_app", "phone_kill_app", "phone_call", "phone_end_call", "phone_set_torch"],
         "data": ["list_transcripts", "list_polls", "list_drafts"],
+        "gov_israel": ["gov_vehicle", "gov_company", "gov_disabled_badge", "gov_shabbat"],
+        "legal": ["legal_cases", "legal_court_mail", "legal_prefile_check", "legal_search"],
+        "media": ["media_sticker", "media_cut_video", "media_extract_audio", "media_auto_subtitle"],
+        "documents": ["doc_render_typst", "doc_render_card"],
+        "audio": ["audio_speak", "audio_briefing"],
+        "calendar": ["calendar_create_ics", "calendar_add_reminder", "calendar_list_reminders"],
+        "desktop": ["desktop_search_files"],
+        "concierge": ["context_recommend_tools", "context_health_audit"]
     }
 
 # owner 21.11 20:00: the bridge's browser and web search serve every AI the bridge hosts (the CLIs reach them through this server,
@@ -524,6 +533,215 @@ def fetch_url(url: str, max_chars: int = 20000) -> str:
     mod = _ilu.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.tool_fetch_url(url, max_chars)
+
+
+# ---------- New bridge power tools (Yakir 25.11) ----------
+import sys as _sys
+_tools_dir = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "tools")
+if _tools_dir not in _sys.path:
+    _sys.path.insert(0, _tools_dir)
+
+import gov_israel as _gov
+import phone_control as _phone_ctl
+import legal_net_mishpat as _legal
+import media_editor as _media
+import doc_twins as _doc_twins
+import audio_digest as _audio
+import calendar_reminders as _cal
+import desktop_search as _dsearch
+import context_optimizer as _copt
+
+
+@mcp.tool()
+def gov_vehicle(plate: str) -> Dict[str, Any]:
+    """פרטי רכב מלאים ממאגר כלי רכב פעילים ברישוי (יצרן, דגם, שנתון, תוקף טסט, בעלות, תו נכה)."""
+    return _gov.vehicle_info(plate)
+
+
+@mcp.tool()
+def gov_company(query: str) -> Dict[str, Any]:
+    """פרטי חברה מרשם החברות של רשות התאגידים לפי שם או ח.פ (סטטוס פעילה/בפירוק, כתובת, תאריך התאגדות)."""
+    return _gov.company_info(query)
+
+
+@mcp.tool()
+def gov_disabled_badge(plate: str) -> Dict[str, Any]:
+    """בדיקה האם קיים תו נכה לרכב במאגר הרשמי של משרד התחבורה."""
+    return _gov.disabled_badge(plate)
+
+
+@mcp.tool()
+def gov_shabbat(city: str = "IL-Jerusalem") -> Dict[str, Any]:
+    """זמני כניסת ויציאת שבת, פרשת שבוע ותאריך עברי (IL-Jerusalem, IL-Tel_Aviv, IL-Haifa, IL-Beer_Sheva)."""
+    return _gov.jewish_calendar(city)
+
+
+@mcp.tool()
+def phone_tap(x: int, y: int) -> Dict[str, Any]:
+    """לחיצה על נקודה ספציפית במסך הטלפון (X, Y) דרך ADB."""
+    return _phone_ctl.phone_tap(x, y)
+
+
+@mcp.tool()
+def phone_swipe(x1: int, y1: int, x2: int, y2: int, duration_ms: int = 300) -> Dict[str, Any]:
+    """גלילה או משיכה בין שתי נקודות במסך הטלפון."""
+    return _phone_ctl.phone_swipe(x1, y1, x2, y2, duration_ms)
+
+
+@mcp.tool()
+def phone_key(key_name: str) -> Dict[str, Any]:
+    """לחיצה על מקש מערכת או חומרה בטלפון (home, back, recent, power, enter, volume_up, volume_down)."""
+    return _phone_ctl.phone_key(key_name)
+
+
+@mcp.tool()
+def phone_type(text: str) -> Dict[str, Any]:
+    """הקלדת טקסט בטלפון (תומך באופן מלא בעברית, רווחים ותווים מיוחדים)."""
+    return _phone_ctl.phone_type(text)
+
+
+@mcp.tool()
+def phone_click_text(label: str) -> Dict[str, Any]:
+    """איתור אלמנט במסך המכיל את הטקסט המבוקש ולחיצה עליו בדיוק (UI Dump & Click)."""
+    return _phone_ctl.phone_click_text(label)
+
+
+@mcp.tool()
+def phone_open_app(query: str) -> Dict[str, Any]:
+    """פתיחת אפליקציה בטלפון לפי שם (whatsapp, waze, chrome, settings, camera...) או Package Name."""
+    return _phone_ctl.phone_open_app(query)
+
+
+@mcp.tool()
+def phone_kill_app(package_name: str) -> Dict[str, Any]:
+    """סגירה מאולצת של אפליקציה בטלפון (force-stop)."""
+    return _phone_ctl.phone_kill_app(package_name)
+
+
+@mcp.tool()
+def phone_call(number: str) -> Dict[str, Any]:
+    """חיוג ישיר למספר טלפון מהמכשיר."""
+    return _phone_ctl.phone_call(number)
+
+
+@mcp.tool()
+def phone_end_call() -> Dict[str, Any]:
+    """ניתוק שיחה נוכחית בטלפון."""
+    return _phone_ctl.phone_end_call()
+
+
+@mcp.tool()
+def phone_set_torch(enable: bool = True) -> Dict[str, Any]:
+    """הדלקה או כיבוי של פנס הטלפון (Torch)."""
+    return _phone_ctl.phone_set_torch(enable)
+
+
+@mcp.tool()
+def legal_cases() -> Dict[str, Any]:
+    """סטטוס תיקים פעילים בנט המשפט (תלה"מ 69904-08-26, תלה"מ 23735-10-26) ואזהרת תיקים סגורים."""
+    return _legal.list_active_cases()
+
+
+@mcp.tool()
+def legal_court_mail(limit: int = 15) -> List[Dict[str, Any]]:
+    """הודעות דואר ועדכונים אחרונים מבית המשפט ומנט המשפט."""
+    return _legal.court_mail_recent(limit)
+
+
+@mcp.tool()
+def legal_prefile_check(case_number: str, doc_name: str, doc_path: Optional[str] = None) -> Dict[str, Any]:
+    """בדיקת פקיד הגשות לפני הגשה לנט המשפט (מונע הגשות שגויות לתיקים סגורים, מאמת נספחים ואגרה)."""
+    return _legal.prefile_check(case_number, doc_name, doc_path)
+
+
+@mcp.tool()
+def legal_search(query: str, limit: int = 10) -> List[Dict[str, Any]]:
+    """חיפוש טקסט חופשי במסמכי התיק המשפטי, סיכומים, פרוטוקולים והחלטות."""
+    return _legal.legal_search(query, limit)
+
+
+@mcp.tool()
+def media_sticker(image_path: str, remove_bg: bool = True, caption: str = "") -> Dict[str, Any]:
+    """המרת כל תמונה למדבקת WhatsApp (קובץ WebP 512x512 עם שקיפות והסרת רקע)."""
+    return _media.make_whatsapp_sticker(image_path, remove_bg=remove_bg, caption=caption)
+
+
+@mcp.tool()
+def media_cut_video(video_path: str, start_sec: float, duration_sec: float) -> Dict[str, Any]:
+    """חיתוך מקטע מסרטון וידאו במהירות וללא קידוד מחדש (Stream Copy)."""
+    return _media.cut_video(video_path, start_sec, duration_sec)
+
+
+@mcp.tool()
+def media_extract_audio(video_path: str, out_format: str = "mp3") -> Dict[str, Any]:
+    """חילוץ פס קול מתוך סרטון וידאו לקובץ אודיו עצמאי (mp3 / ogg)."""
+    return _media.extract_audio(video_path, out_format)
+
+
+@mcp.tool()
+def media_auto_subtitle(video_path: str) -> Dict[str, Any]:
+    """תמלול וידאו בעברית עם Whisper והטבעת כתוביות צרובות ויפהפיות על גבי הסרטון."""
+    return _media.auto_subtitle_video(video_path)
+
+
+@mcp.tool()
+def doc_render_typst(content_or_file: str, title: str = "") -> Dict[str, Any]:
+    """הפקת מסמך או דוח PDF מעוצב ברמה טיפוגרפית גבוהה באמצעות מנוע Typst עם תמיכה מלאה בעברית."""
+    return _doc_twins.typst_render(content_or_file, title=title)
+
+
+@mcp.tool()
+def doc_render_card(html_body: str, width: int = 800) -> Dict[str, Any]:
+    """הפקת כרטיס מידע ויזואלי (Infographic Card) כתמונת PNG חדה לשיתוף בווצאפ באמצעות Playwright."""
+    return _doc_twins.render_html_card(html_body, width=width)
+
+
+@mcp.tool()
+def audio_speak(text: str, voice: str = "he-IL-AvriNeural", use_nikud: bool = False) -> Dict[str, Any]:
+    """המרת טקסט לקריינות עברית טבעית (TTS) ושמירה כקובץ שמע לווצאפ (Opus .ogg)."""
+    return _audio.text_to_speech(text, voice=voice, use_nikud=use_nikud)
+
+
+@mcp.tool()
+def audio_briefing(headline: str, items: List[str]) -> Dict[str, Any]:
+    """יצירת מהדורת שמע יומית אחת המרכזת את תמצית הבוקר/היום כהודעה קולית לווצאפ."""
+    return _audio.create_voice_briefing(headline, items)
+
+
+@mcp.tool()
+def calendar_create_ics(title: str, start_iso: str, end_iso: Optional[str] = None, location: str = "", description: str = "") -> Dict[str, Any]:
+    """יצירת קובץ זימון פגישה (.ics) לשיתוף בווצאפ (נפתח בלחיצה אחת ביומן המקבל)."""
+    return _cal.create_ics_invite(title, start_iso, end_iso, location, description)
+
+
+@mcp.tool()
+def calendar_add_reminder(title: str, due_time_iso: str, context: str = "") -> Dict[str, Any]:
+    """הוספת תזכורת מתוזמנת למערכת ה-SQLite של הגשר."""
+    return _cal.add_reminder(title, due_time_iso, context)
+
+
+@mcp.tool()
+def calendar_list_reminders() -> List[Dict[str, Any]]:
+    """הצגת רשימת התזכורות הממתינות במערכת."""
+    return _cal.list_reminders()
+
+
+@mcp.tool()
+def desktop_search_files(query: str, limit: int = 15) -> Dict[str, Any]:
+    """חיפוש קבצים מיידי בכל המחשב לפי שם או סיומת (Everything CLI + חיפוש מקומי)."""
+    return _dsearch.search_files(query, limit)
+
+
+@mcp.tool()
+def context_recommend_tools(query: str, top_k: int = 5) -> Dict[str, Any]:
+    """המלצה פרואקטיבית על כלים רלוונטיים בארגז הכלים של הגשר עבור משימה או בקשה נתונה."""
+    return _copt.recommend_tools(query, top_k)
+
+
+@mcp.tool()
+def context_health_audit() -> Dict[str, Any]:
+    """בדיקת בריאות ואיכות ההקשר המוזרק של הגשר וחלוקת ציון איכות."""
+    return _copt.audit_context_health()
 
 
 # Expose ASGI app for uvicorn

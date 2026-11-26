@@ -91,3 +91,21 @@
 {"at": "2026-11-25 21:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
 {"at": "2026-11-25 21:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": true, "detail": "peer pulled 3 commit(s)"}
 {"at": "2026-11-25 21:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": true, "detail": "agent/config.json: +0 keys here (), +0 on the peer (existing values untouched); agent/groups.json: +0 keys here (), +1 on the peer (existing values untouched)"}
+{"at": "2026-11-25 22:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-25 22:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-25 22:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-25 23:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-25 23:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-25 23:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 00:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 00:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 00:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 00:05", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 00:05", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 00:05", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 01:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 01:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 01:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 02:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 02:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 02:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
