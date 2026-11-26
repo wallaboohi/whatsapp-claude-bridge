@@ -4691,7 +4691,7 @@ def _peer_rows(peer_brief, local):
         if not k or k == "auto" or (p.get("where") == "local") != local:
             continue
         st = (" ✅" + (f" · {str(p.get('detail') or '')[:60]}" if k == "ollama" else "")) if p.get("ok") else f" ⚪ {str(p.get('detail') or '')[:40]}"
-        ml = _model_lines(p.get("models") or [], provider_number(k)) if p.get("models") else []
+        ml = _model_lines(p.get("models") or [], provider_number(k), name=None if local else k) if p.get("models") else []  # owner 26.11 20:47: cloud models carry the same failed / never-answered mark (same key, same result); a local model differs per computer, so no mark
         out.append(_provider_head(k, p.get("label"), bool(p.get("active")), "🏠" if local else "☁️", st, "" if ml else " · מביא מודל משלו")
                    + ("\n" + "\n".join(ml) if ml else "") + "\n")
     return out or ["💤 אין שם בינה מסוג זה"]
