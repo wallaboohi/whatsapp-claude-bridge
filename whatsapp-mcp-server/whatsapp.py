@@ -12,6 +12,12 @@ import subprocess
 TOOL_ROOT = os.environ.get("WA_TOOL_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WHATSAPP_API_BASE_URL = "http://127.0.0.1:8765/api"
 TOKEN_FILE = os.path.join(TOOL_ROOT, "whatsapp-bridge", "store", "api_token")
+CHAT_SCOPE = os.environ.get("WA_CHAT_SCOPE", "").strip()
+
+
+def _scope_allows(chat_jid: Optional[str]) -> bool:
+    """When a conversation is scoped, deny every chat except its exact WhatsApp JID."""
+    return not CHAT_SCOPE or chat_jid == CHAT_SCOPE
 
 
 def _auth():
@@ -124,9 +130,12 @@ def format_messages_list(messages: List[Message], show_chat_info: bool = True) -
 
 def list_messages(after=None, before=None, sender_phone_number=None, chat_jid=None, query=None, limit=20, page=0,
                   include_context=True, context_before=1, context_after=1):
+    if CHAT_SCOPE and chat_jid and chat_jid != CHAT_SCOPE:
+        return format_messages_list([])
+    chat_jid = CHAT_SCOPE or chat_jid
     rows = _bridge_read("messages", after=after or "", before=before or "", sender=sender_phone_number or "",
                         chat_jid=chat_jid or "", query=query or "", limit=limit, page=page)
-    messages = [_message(r) for r in rows]
+    messages = [_message(r) for r in rows if not (CHAT_SCOPE and r.get("is_from_me"))]
     if include_context:
         expanded = []
         for message in messages:
@@ -141,33 +150,56 @@ def get_message_context(message_id: str, before: int = 5, after: int = 5) -> Mes
     if not rows:
         raise ValueError(f"Message with ID {message_id} not found")
     messages = [_message(r) for r in rows]
+    if CHAT_SCOPE:
+        target = next((m for m in messages if m.id == message_id), None)
+        if target is None or target.chat_jid != CHAT_SCOPE or target.is_from_me:
+            raise ValueError("Message is outside this conversation's WhatsApp scope")
+        messages = [m for m in messages if not m.is_from_me]
     i = next((i for i, message in enumerate(messages) if message.id == message_id), 0)
     return MessageContext(messages[i], messages[:i], messages[i + 1:])
 
 
 def list_chats(query=None, limit=20, page=0, include_last_message=True, sort_by="last_active"):
+    if CHAT_SCOPE:
+        chat = get_chat(CHAT_SCOPE)
+        return [chat] if chat else []
     return [_chat(r) for r in _bridge_read("chats", query=query or "", limit=limit, page=page, sort_by=sort_by)]
 
 
 def search_contacts(query: str) -> List[Contact]:
+    if CHAT_SCOPE:  # the contact directory spans private chats
+        return []
     return [Contact((r.get("jid") or "").split("@")[0], r.get("name"), r.get("jid") or "") for r in _bridge_read("contacts", query=query)]
 
 
 def get_contact_chats(jid: str, limit=20, page=0) -> List[Chat]:
+    if CHAT_SCOPE:
+        return []
     return [_chat(r) for r in _bridge_read("contact_chats", sender=jid, limit=limit, page=page)]
 
 
 def get_last_interaction(jid: str) -> str:
+    if CHAT_SCOPE:
+        return None
     rows = _bridge_read("last_interaction", sender=jid, limit=1)
     return format_message(_message(rows[0])) if rows else None
 
 
 def get_chat(chat_jid: str, include_last_message=True) -> Optional[Chat]:
+    if not _scope_allows(chat_jid):
+        return None
     rows = _bridge_read("chat", chat_jid=chat_jid)
-    return _chat(rows[0]) if rows else None
+    if not rows:
+        return None
+    chat = _chat(rows[0])
+    if CHAT_SCOPE:  # the last message may be the owner's own
+        chat.last_message = chat.last_sender = chat.last_is_from_me = None
+    return chat
 
 
 def get_direct_chat_by_contact(sender_phone_number: str) -> Optional[Chat]:
+    if CHAT_SCOPE:
+        return None
     rows = _bridge_read("direct_chat", sender=sender_phone_number)
     return _chat(rows[0]) if rows else None
 
@@ -289,6 +321,12 @@ def download_media(message_id: str, chat_jid: str) -> Optional[str]:
     Returns:
         The local file path if download was successful, None otherwise
     """
+    if not _scope_allows(chat_jid):
+        return None
+    if CHAT_SCOPE:
+        rows = _bridge_read("context", message_id=message_id, context_before=0, context_after=0)
+        if not rows or rows[0].get("chat_jid") != CHAT_SCOPE or rows[0].get("is_from_me"):
+            return None
     try:
         url = f"{WHATSAPP_API_BASE_URL}/download"
         payload = {

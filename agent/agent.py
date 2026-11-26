@@ -4728,10 +4728,24 @@ def guest_cfg(chat):
     return g if g and g.get("guest") and g.get("home") else None
 
 
+def whatsapp_scope(chat):
+    """Owner 15.11: conversations configured with whatsapp_scope expose only their own WhatsApp chat to MCP tools."""
+    g = load_groups().get(chat) if chat and chat != PRIMARY and chat != LOCAL else None
+    return chat if g and g.get("whatsapp_scope") else None
+
+
 def is_guest_sender(chat, sender):
     g = guest_cfg(chat)
     who = (sender or "").split("@")[0].split(":")[0]
     return bool(g and who) and who in {str(x) for x in g.get("guests") or []}
+
+
+def is_group_responder(chat, sender):
+    """Explicit participants may address the bridge without putting the conversation in restricted guest mode."""
+    g = load_groups().get(chat) if chat and chat != PRIMARY and chat != LOCAL else None
+    who = (sender or "").split("@")[0].split(":")[0]
+    allowed = (g or {}).get("responders") or []
+    return bool(g and who) and who in {str(x) for x in allowed}
 
 
 def guest_home(g):
@@ -6065,14 +6079,15 @@ def conversation_pack(chat, n=None, name=None, current=None):
         full, short = min(full, 2), min(short, 6)
     parts = []
     try:
-        h = open(handoff_path(chat), encoding="utf-8").read().strip()[:3000]
+        h = "" if whatsapp_scope(chat) else open(handoff_path(chat), encoding="utf-8").read().strip()[:3000]
         if h:
             parts.append("סיכום הסשן עד עכשיו:\n" + h)
     except OSError:
         pass
     try:
         with mdb() as db:
-            rows = db.execute("SELECT timestamp, is_from_me, content FROM messages WHERE chat_jid = ? AND coalesce(content, '') != '' ORDER BY timestamp DESC LIMIT ?",
+            owner_clause = " AND is_from_me = 0" if whatsapp_scope(chat) else ""
+            rows = db.execute("SELECT timestamp, is_from_me, content FROM messages WHERE chat_jid = ? AND coalesce(content, '') != ''" + owner_clause + " ORDER BY timestamp DESC LIMIT ?",
                               (chat, (full + short) * 8)).fetchall()
     except Exception:
         rows = []
@@ -6482,6 +6497,8 @@ def _run_cli_core(name, p, prompt, model, append, chat, on_stage, timeout, sess=
         if how.startswith("stdin:"):
             cmd += [how[6:]]
     env = dict(os.environ, NO_COLOR="1")
+    if whatsapp_scope(chat):
+        env["WA_CHAT_SCOPE"] = whatsapp_scope(chat)
     if card_chat_for(chat):  # owner 15.11: draft cards of tools run here are posted in this group
         env["WA_CARD_CHAT"] = card_chat_for(chat)
     if not (c.get("login_file") and os.path.exists(os.path.expanduser(c["login_file"]))):
@@ -6974,6 +6991,7 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
     if note and tools != "" and not getattr(_ctx, "probe", False):  # owner 22.11: the time an old message was written (late_note)
         prompt = note + (prompt or "")  # every try of this command gets it (each call starts from the raw prompt)
     guest = guest_cfg(chat)
+    wa_scope = whatsapp_scope(chat)
     if guest:  # isolated guest group: never the owner's tools, connectors or browser; owner 13.11: no permission prompt may block its allowed tools (web search was refused headless)
         mode = guest.get("permission_mode") or "auto"  # owner 15.11: "bypassPermissions" is refused together with --restricted ("not supported in restricted mode") → Claude gave no answer; the allowed tools are listed in --allowedTools below instead
     eng = getattr(_ctx, "force_engine", None) or active_engine()
@@ -7070,6 +7088,8 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
         stoppable = on_stage is not None  # only the owner's interactive runs; plugin / hand-off runs never eat a stop request
     t0 = time.time()
     run_env = qwen_env or penv
+    if wa_scope:
+        run_env = dict(run_env or os.environ, WA_CHAT_SCOPE=wa_scope)
     cc = card_chat_for(chat)
     if cc and not guest:  # owner 15.11: tools run here (wa_send.py) post their draft cards in this group
         run_env = dict(run_env or os.environ, WA_CARD_CHAT=cc)
@@ -14401,7 +14421,7 @@ def handle(row):
         log("failover approve error", traceback.format_exc())
     if cj != LOCAL and cj in load_groups() and not serves_here(cj):
         return  # another computer answers this group (owner 15.11: two bridges on one number talked to each other)
-    if cj != LOCAL and cj in load_groups() and (me or is_guest_sender(cj, sender)):  # the owner's own message in a connected group (others' messages stay plain information; a guest group also takes its guests')
+    if cj != LOCAL and cj in load_groups() and (me or is_guest_sender(cj, sender) or is_group_responder(cj, sender)):  # connected groups answer the owner plus explicitly allowed participants
         if content.startswith(CFG["reply_prefix"].strip()):
             return  # our own reply
         if sent_special(mid):

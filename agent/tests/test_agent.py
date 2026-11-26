@@ -1987,6 +1987,31 @@ def test_guest_group_isolation(guest, monkeypatch):
     assert seen["cwd"] == mod.HOME and "--restricted" not in seen["cmd"] and "--chrome" in seen["cmd"]
 
 
+def test_whatsapp_scoped_group_keeps_normal_tools_and_scopes_mcp_env(agent, monkeypatch, tmp_path):
+    mod, _ = agent
+    gf = tmp_path / "groups.json"
+    gf.write_text(json.dumps({GUEST: {"name": "ריטה", "whatsapp_scope": True,
+                                      "responders": ["972501111111", "238800000000"]}}), encoding="utf-8")
+    monkeypatch.setattr(mod, "GROUPS_FILE", str(gf))
+    assert mod.guest_cfg(GUEST) is None
+    assert mod.whatsapp_scope(GUEST) == GUEST
+    assert mod.is_group_responder(GUEST, "972501111111")
+    assert mod.is_group_responder(GUEST, "238800000000@lid")
+    assert not mod.is_group_responder(GUEST, "972509999999")
+    monkeypatch.setattr(mod, "active_engine", lambda: "claude")
+    seen = {}
+
+    class P:
+        def __init__(self, cmd, cwd=None, **kw):
+            seen.update(cmd=cmd, cwd=cwd, env=kw.get("env"))
+            raise RuntimeError("stop")
+    monkeypatch.setattr(mod.subprocess, "Popen", P)
+    with pytest.raises(RuntimeError, match="stop"):
+        mod._run_claude("שלום", "sonnet", None, 5, chat=GUEST)
+    assert "--restricted" not in seen["cmd"] and "--safe-mode" not in seen["cmd"]
+    assert seen["env"]["WA_CHAT_SCOPE"] == GUEST
+
+
 def test_no_time_cap_by_default(agent, monkeypatch):
     """Owner 11.11: no time cap on a command unless config claude_timeout_minutes > 0; per-group values are ignored."""
     agent, _ = agent
