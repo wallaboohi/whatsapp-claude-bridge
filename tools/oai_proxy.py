@@ -435,7 +435,9 @@ class Handler(BaseHTTPRequestHandler):
             print("   <-", [(m["role"], (m.get("content") or "")[:60] if m["role"] == "tool" else len(str(m.get("content") or ""))) for m in req["messages"]][-4:], flush=True)
         key = read_key(p)
         url = upstream_base(p).rstrip("/") + "/chat/completions"
-        hdr = {"Content-Type": "application/json", "Authorization": "Bearer " + key, "User-Agent": UA}
+        hdr = {"Content-Type": "application/json", "User-Agent": UA}
+        if key:  # keyless providers (Kilo anonymous free tier, OVHcloud) reject an empty "Bearer "
+            hdr["Authorization"] = "Bearer " + key
         r = None
         key2 = read_key(p, 2)
         for attempt in (1, 2, 3):  # a retry only after "max_tokens too large" (with the provider's limit) or a quota error (with the 2nd key)
@@ -451,9 +453,9 @@ class Handler(BaseHTTPRequestHandler):
                     detail, secs, daily = quota_detail(raw_err)
                     if detail:
                         msg = detail + " | " + msg
-                        if daily and secs and not (key2 and hdr["Authorization"] != "Bearer " + key2):
+                        if daily and secs and not (key2 and hdr.get("Authorization") != "Bearer " + key2):
                             EXHAUSTED[(name, req.get("model"))] = (time.time() + secs, detail)
-                if e.code in QUOTA_CODES and key2 and hdr["Authorization"] != "Bearer " + key2 and second_key_helps(e.code, raw_err):
+                if e.code in QUOTA_CODES and key2 and hdr.get("Authorization") != "Bearer " + key2 and second_key_helps(e.code, raw_err):
                     hdr["Authorization"] = "Bearer " + key2  # owner 17.11 22:31: the first account's quota is out, the second account answers
                     continue
                 cap = token_cap(msg, req) if e.code == 400 and attempt < 3 else None

@@ -592,7 +592,6 @@
   "short": "Kilo",
   "kind": "anthropic",
   "base_url": "http://127.0.0.1:8799/p/kilo",
-  "key_file": "kilo.key",
   "model": "kilo-auto/free",
   "models": [
    "kilo-auto/free",
@@ -615,7 +614,8 @@
   ],
   "how": "Kilo Gateway (docs.openclaw.ai/providers/kilocode): מפתח מ-kilo.ai, נשמר ב-secrets/kilo.key. 17 מודלים חינמיים מתוך 470 (22.11); kilo-auto/free בוחר מודל חינמי בעצמו.",
   "cost": "חינם",
-  "where": "remote"
+  "where": "remote",
+  "keyless": true
  },
  "aionlabs": {
   "label": "AionLabs · מודלי Aion",
