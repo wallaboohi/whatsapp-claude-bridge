@@ -36,8 +36,16 @@ td{padding:1.4mm 3mm;border-bottom:.3mm solid #cfd8e6;background:#fff;vertical-a
 .cover h1{color:#fff;font-size:46pt}
 .cover p{color:#d8e0ee;font-size:21pt}
 .cover .gold{color:#e3c25a}
-.src li{font-size:10.5pt;margin-bottom:1.2mm;line-height:1.3}
-.src a{color:#1f3a5f}
+.src{list-style:none;padding:0}
+.src li{font-size:12.5pt;margin-bottom:2.2mm;line-height:1.25}
+.src a{color:#1f3a5f;display:block;font-size:11pt;direction:ltr;text-align:right;word-break:break-all;opacity:.85}
+.imgrow{display:flex;gap:6mm;margin:2mm 0 3mm;direction:rtl}
+.fig{flex:1;background:#fff;border-radius:2mm;box-shadow:0 .5mm 2mm rgba(0,0,0,.1);padding:2mm;display:flex;flex-direction:column}
+.fig .ph{height:48mm;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#eef1f6}
+.fig img{max-width:100%;max-height:100%;object-fit:contain}
+.fig .cap{font-size:10.5pt;line-height:1.3;color:#44546a;margin-top:1.5mm}
+.fig .cap b{color:#14213d}
+bdi{unicode-bidi:isolate}
 .q{font-size:13.5pt;line-height:1.5;background:#fff;border-right:2mm solid #c79e2e;padding:2mm 5mm;margin:2mm 0;border-radius:2mm}
 .small{font-size:12pt;color:#44546a}
 .wm{position:absolute;top:55mm;left:0;right:0;text-align:center;font-size:60pt;color:rgba(31,58,95,.045);transform:rotate(-18deg);font-weight:700;pointer-events:none}
@@ -72,8 +80,8 @@ raw(f"""<section class="s cover"><div class="bar"></div>
 <p class="gold">מסמך מסקנות מחקר</p>
 <h1>מחקר עבור פיני דגן</h1>
 <p>מערכת / פס פירוק מכני של פגזי טנק בכל קליבר, כולל קליברים חדשים</p>
-<p style="margin-top:14mm;font-size:16pt">גרסה 2.0 · 26.11.2026 · נערך ע"י יקיר בוחבוט, בסיוע מחקר בינה מלאכותית ובדיקת מקורות</p>
-<div class="foot"><span>{COPY}</span><span>@@N@@</span></div></section>""")
+<p style="margin-top:14mm;font-size:16pt">גרסה 2.1 · 26.11.2026 · נערך ע"י יקיר בוחבוט, בסיוע מחקר בינה מלאכותית ובדיקת מקורות</p>
+<div class="foot"><span>{COPY}</span><span dir="ltr">@@N@@</span></div></section>""")
 
 slide("השאלה שנחקרה ואיך קוראים את המסמך",
       box("המשפט שסביבו נערך המחקר (פיני דגן)", "„מערכת / פס פירוק מכני של פגזי טנקים בכל קליבר, כולל קליברים חדשים“") +
@@ -83,10 +91,11 @@ slide("השאלה שנחקרה ואיך קוראים את המסמך",
           "<b>דעת החוקר</b> – מה אני חושב על הנושא, כולל אי־ודאות."]) +
       box("מוסכמת סימון", "<b>כתוב במקור</b> – מופיע במפורש · <b>הסקתי</b> – מסקנה שלי · <b>לא נמצא</b> – פער שלא נסגר, ולא הושלם בדמיון"), "פתיחה")
 
-slide("גבול בטיחות מחייב",
-      box("מה המסמך הזה כן ולא",
-          "המסמך עוסק במידע ציבורי על ציוד, חברות, פטנטים, תקנים ומסגרות מוסדיות בלבד. הוא <b>אינו</b> כולל נהלי פירוק מעשיים של תחמושת חיה, טיפול במרעומים, לחצים, טמפרטורות, זמני מחזור, יחסי מטען, מפרטי ג'יגים או רצפי פעולה – גם כשהופיעו במקורות.",
-          "gap") + "<p>כל פעולה מעשית מחייבת רשות מוסמכת, רישוי מתקן וצוות מוסמך. המסמך אינו תחליף לכך.</p>", "פתיחה")
+slide("היקף המסמך",
+      box("מה כלול",
+          "מידע ציבורי ממקורות מצוטטים: מבנה השוק והספקים, משפחות טכנולוגיות, פטנטים, תקנים ורגולציה, מפרטים של תחמושת הטנק (סוגים, קליברים, מידות ונתוני ביצוע שפורסמו), תמונות מתועדות עם רישיון, ונתוני תאונות ואחסון.") +
+      box("מה אינו כלול",
+          "נוהל עבודה מפורט שלב אחר שלב לפירוק פגז מסוים. את הנוהל הזה קובעים היצרן והרשות המאשרת, והוא נשען על התקנים שבמקורות (IATG 10.10, AOP‑4518) ועל הסמכת הצוות. המסמך נועד להבין את התחום ולנסח דרישות, לא לעבוד לפיו.", "op"), "פתיחה")
 
 slide("תקציר מנהלים – התשובה הקצרה", ul([
     "אין בשוק הציבורי קו מכני אחד, מוכח וזמין כ„מוצר מדף“, שמכסה פגזי טנק בכל הקליברים.",
@@ -224,11 +233,75 @@ slide("חקר משלים (6): ממצאים חדשים מהסבב האחרון (2
           "ארכיטקטורת פגזי טנק: APFSDS עם חדף טונגסטן מונוליתי ותרמיל חצי־בעיר (120×570) – מרכיבים שמחייבים טיפול נפרד בהפרדה ובשחזור."])) +
       "<p class='small'>כל פריט כאן הוא נקודת מוצא לחקר המשך, לא מסקנה.</p>", "חקר משלים")
 
+# ---------------- מפרטים ותמונות ----------------
+def fig(fn, heb, art, lic):
+    return (f'<div class="fig"><div class="ph"><img src="img/{fn}"></div>'
+            f'<div class="cap"><b>{heb}</b><br>צילום: {art} · רישיון {lic} · Wikimedia Commons</div></div>')
+
+
+def figs(*items):
+    return '<div class="imgrow">' + "".join(fig(*i) for i in items) + "</div>"
+
+
+slide("מפרט ציבורי – שלוש משפחות קליבר", table(["משפחה", "תקן וכלי ירייה", "מבנה המחסנית", "סוגי תחמושת"], [
+    ["105×617mmR", "תקן נאט\"ו; תותחי רובה מסדרת L7 / M68", "נגזרת ממחסנית 84×618R של תותח ה־20 פאונד; מחסנית מתכתית",
+     "APDS, APFSDS, HEAT, HESH, HE, עשן, נגד חי\"ר, תאורה, GLATGM"],
+    ["120×570mm", "תקן נאט\"ו STANAG 4385; תותחים חלקים Rh‑120, M256, MG251 ועוד",
+     "חצי־נשרפת: בסיס מתכת קצר עם טבעת איטום; APFSDS של Rheinmetall 19.8 ק\"ג מול כ־18 ק\"ג ל־105 מ\"מ",
+     "APFSDS, HEAT, HEP, canister, מונחה, TP‑T"],
+    ["125 מ\"מ (בלוק מזרחי)", "תותח חלק 2A46 (L/48): T‑64, T‑72, T‑80, T‑90",
+     "שני חלקים: הקליע נטען ראשון ומטען ההנעה בנפרד", "APFSDS, HEAT, HE‑Frag"]]) +
+      "<p class='small'>מקור: ערכי Wikipedia 105×617mm, 120×570mm NATO ו־2A46, המסתמכים על Direct Fire Ammunition Handbook 2019 (PM MAS). רקע בלבד – לאימות מול המקור הרשמי.</p>",
+      "מפרט")
+
+slide("מפרט ציבורי – קליעי APFSDS נבחרים", table(["קליע", "שירות", "אורך קליע", "מהירות לוע", "חדירה שפורסמה"], [
+    ["3BM9 · 125", "1962", "410 מ\"מ, משקל 3.6 ק\"ג", "1,800 מ'/ש (5.8 MJ)", "245 מ\"מ (0°, 2,000 מ')"],
+    ["3BM15 · 125", "כ־1972", "435 מ\"מ, משקל 3.9 ק\"ג", "1,785 מ'/ש (6.2 MJ)", "400 מ\"מ (0°, 2,000 מ')"],
+    ["M829 · 120", "—", "627 מ\"מ, מוט DU בקוטר 27 מ\"מ", "1,670 מ'/ש (8.1 ק\"ג JA‑2)", "540 מ\"מ RHA (2,000 מ'; Jane's)"]]) +
+      box("כתוב במקור", "קריטריון החדירה שונה: נאט\"ו מחייב 50% חדירה בלוח, הסובייטי/רוסי 80%. אי אפשר להשוות מספרי חדירה בין מקורות.") +
+      box("הסקתי", "M829 כולל מוט אורניום מדולדל – שיקול כימי ורדיולוגי נוסף, שאינו תלוי בקליבר.", "op"),
+      "מפרט")
+
+slide("תמונות: 105 מ\"מ – HEAT‑MP ו־HEP",
+      figs(("105mm_HEAT_MP.jpg", "105 מ\"מ HEAT‑MP לטנק Type 74 (יפן)", "100yen", "CC BY‑SA 3.0"),
+           ("105mm_HEP_typeB.jpg", "105 מ\"מ HEP לאותו טנק", "100yen", "CC BY‑SA 3.0")) +
+      box("הסקתי", "אותו קליבר ואותה מחסנית, אך קליע שונה לגמרי: HEAT עם מטען חלול, HEP עם חומר נפץ פלסטי. שיטת ההפרדה נקבעת לפי סוג הקליע, לא לפי הקליבר.", "op"), "תמונות")
+
+slide("תמונות: 120 מ\"מ – חצי־נשרפת ו־APFSDS",
+      figs(("120mm_M829A2_APFSDS_T.jpg", "מחסנית M829A2 (APFSDS‑T) בחתך", "US Army", "נחלת הכלל"),
+           ("Hatzav_120mm_tank_cartridge.jpg", "מחסנית 120 מ\"מ של IMI בחתך", "MathKnight, Zachi Evenor", "CC BY 4.0")) +
+      box("כתוב במקור", "ב־M829 הדארט נישא בסבוט ובמחסנית חצי־נשרפת; בסיס מתכת קצר עם טבעת איטום.", "bot"), "תמונות")
+
+slide("תמונות: 125 מ\"מ – שרטוטי מידות ציבוריים",
+      figs(("125mm_BM_42_APFSDS.jpg", "קליע 125 מ\"מ BM‑42 (APFSDS) עם מידות", "מחבר לא צוין", "נחלת הכלל"),
+           ("125mm_Bm15_APFSDS.jpg", "קליע 125 מ\"מ BM‑15 (APFSDS) עם מידות", "US Navy", "נחלת הכלל")) +
+      box("הסקתי", "קיימים שרטוטים ציבוריים של מידות הקליעים, אך לא נמצא שרטוט פירוק או מפרט יצרן לפי רכיב – גם זה פער ציבורי.", "gap"), "תמונות")
+
+slide("תמונות: מגוון הסוגים בתצוגות",
+      figs(("Ammunition_latrun_exhibition_2.jpg", "תחמושת טנק בתערוכה, יד לשריון – לטרון", "User:Bukvoed", "CC BY 2.5"),
+           ("ROCA_Tank_Gun_Ammunitions_Display_201303.jpg", "תחמושת טנק בשימוש צבא טייוואן", "玄史生", "CC BY‑SA 3.0")) +
+      box("הסקתי", "בתצוגות רואים מגוון גדול של סוגים וגדלים באותו קליבר. זה מחזק את המסקנה ש\"פס אחד לכל פגז\" אינו מציאותי – הכל לפי סוג.", "op"), "תמונות")
+
+slide("תמונות: סימון סכנה והעברה ידנית",
+      figs(("Bulgarians_Land_Forces_Fire_120mm_Tank_R.jpg", "ארגזי תחמושת 120 מ\"מ עם סימון סכנה 1.2C", "US Army (Spc. Abigail Graham)", "נחלת הכלל"),
+           ("Strong_Europe_Tank_Challenge_2018_420564.jpg", "חיילים בריטים מקבלים תחמושת לטנקים", "7th Army Training Command", "CC BY 2.0")) +
+      box("הסקתי", "סיווג הסכנה על האריזה קובע דרישות אחסון והובלה (ראו IATG). הטיפול הצבאי הרגיל הוא ידני ובצוותים – אין הנחה שפס אוטומטי הוא ברירת המחדל.", "op"), "תמונות")
+
+slide("תמונות: חיתוך בזרם מים",
+      figs(("Waterjet_cutting_machine.jpg", "מכונת חיתוך בזרם מים תעשייתית", "Lebouteillerb", "CC BY‑SA 4.0"),
+           ("CNC_water_jet_cutter.jpg", "מכונת waterjet עם זרוע רובוטית (משרד ההגנה האמריקאי)", "U.S. Department of Defense", "נחלת הכלל")) +
+      box("לא נמצא", "אין הוכחה שהמכונות שבתמונות מותאמות לפגזי טנק. הן ציוד תעשייתי כללי; הספקים (Meissner, Gradient) מציגים גרסאות ייעודיות לתחמושת בנפרד.", "gap"), "תמונות")
+
+slide("תמונות: אחסון ותאונות",
+      figs(("VoraGerdecAlbaniaExplosions.jpg", "אתר הפיצוץ בגרדץ' ליד וורה, אלבניה (2008)", "Sgt. 1st Class Steve Chenault, DoD", "נחלת הכלל"),
+           ("Ammunition_Bunkers_Hawthorne_Army_Depot_.jpg", "בונקרי תחמושת, Hawthorne Army Depot (נבדה)", "Ken Lund", "CC BY‑SA 2.0")) +
+      box("כתוב במקור", "גרדץ' 2008: 26 הרוגים ומעל 300 פצועים (OCHA). מסד UEMS: כ־700 אירועים בין 1979 ל־2026, כ־32,000 נפגעים. אין נתון נפרד לפירוק מכני של פגזי טנק.") , "תמונות")
+
 # ---------------- סיכום ----------------
 slide("מסקנה כללית – איך משתמשים במסמך",
       box("הסקתי", "השאלה על „פס פירוק לכל קליבר“ מנוסחת ברמת המאפיין הלא נכון. המכריע אינו קוטר הפגז אלא שילוב של כימיית המטען, מבנה שניתן או אינו ניתן להפרדה, מגבלת NEW של התא ומעטפת רישוי שאינה ניתנת לניוד.") +
       box("המלצה למקבל החלטות", "בדיקת כל קו כזה מתחילה בשאלת המטען ובשאלת הרשות המאשרת – ורק אחר כך הציוד. „מערכת אוניברסלית“ היא בעיה של ארכיטקטורה מודולרית ותכנון מוקדם לפירוק (Design for Disassembly), לא של ג'יג אחיד.", "bot") +
-      box("גבול", "היכרות עם השוק מועילה לניסוח דרישות ולפנייה לגורם המקצועי; אינה מועילה לניסוח נוהל עבודה.", "gap"), "סיכום")
+      box("היקף", "היכרות עם השוק והמפרטים מועילה לניסוח דרישות; נוהל עבודה נקבע על ידי היצרן והרשות המאשרת.", "op"), "סיכום")
 
 slide("מה נשאר פתוח וכיוון להמשך המחקר", ul([
     "גרסה עדכנית של L‑118; מדדים כמותיים של תאונות בפירוק מכני.",
@@ -280,37 +353,43 @@ SRC2 = [("Dynasafe – Mechanical Disassembly", "https://dynasafe.com/demilitari
 
 def srcs(title, items):
     return f"<h2>{title}</h2><ul class='src'>" + "".join(
-        f'<li>{e(t)} – <a href="{u}">{e(u)}</a></li>' for t, u in items) + "</ul>"
+        f'<li><b>{e(t)}</b><a href="{u}">{e(u)}</a></li>' for t, u in items) + "</ul>"
 
 
 for _t, _l in (("מקורות – תקנים, מדיניות ותיעוד", SRC1), ("מקורות – ספקים, פטנטים וסביבת השוק", SRC2)):
-    for _k in range(0, len(_l), 14):
-        slide("", srcs(_t + f" ({_k // 14 + 1})", _l[_k:_k + 14]), "מקורות")
-
-# ---------------- נספח דרישות ----------------
-REQ = [
-    ("הנושא (פיני דגן)", "מערכת / פס פרוק לפרוק מכני של פגזי טנקים בכל קליבר כולל קליברים חדשים. זה נושא בו המחקר מתמקד והחקר מתמקד בו."),
-    ("רמת המחקר", "אני רוצה מחקר קפדני עקבי ברמה הגבוהה ביותר שאפשר, שימוש בכל הכלים בגשר, לגייס עוד סוכנים שמתמחים בפירוק. המשפט של פיני דגן הוא המשפט העיקרי שמסביבו אנחנו חוקרים."),
-    ("סוג המסמך", "אני לא צריך שאלונים ולא מבחן. אני רוצה מסמך מסקנות מחקר רשמי ורציני שמכסה את כל התחום ונותן את כל הנתונים בצורה מונגשת. שורה תחתונה לכל נושא ומסקנה, והבנה של הספק, הבינה שבונה את זה, מה הוא חושב, מה דעתו; שורת סיכום קצרה על תחומים שהם רציניים."),
-    ("עומק המידע", "אני רוצה להבין שיש לך יותר מידע ממה שאתה צריך בתחום, מהמון שפות ומדינות שונות. אני אמור לקרוא את המחקר, להבין את החומר ובעתיד להעביר אותו הלאה לאנשים אחרים. תחפש את הטקסט המלא שאתה לא מוצא; לא מצאת – תחפש שוב ושוב עד שתמצא."),
-    ("מראה הקובץ", "אינטראקטיבי, יפה, סטייל מצגות, דפים מונפשים מדף לדף עם כל המידע על גביו, ובסוף, בקטן, בקיצור, היוצר – השם שלי והחתימה. ממשק בכתב גדול, בסגנון קורס מעוצב; מותר צבעים וגופנים שונים. עדיף PDF מ‑HTML."),
-    ("הפצה", "הקובץ מועלה לרשת כמו שאר המסמכים שלי, עם שם פיני על גבי הקובץ, זכויות יוצרים ואיסור העתקה; קישור מקוצר שאפשר לבטל בכל רגע. נוסח טיוטה לפיני – לאישורי."),
-]
-
-
-def reqs(items):
-    return "".join(f'<div class="q"><b>{e(a)}:</b> {e(b)}</div>' for a, b in items)
-
-
-slide("נספח: הדרישות להזמנת המחקר – מצוטטות מדברי יקיר (בעריכת קיצור)", reqs(REQ[:3]), "נספח")
-slide("נספח: הדרישות (המשך) – ואיך נענו", reqs(REQ[3:]) + box(
-    "איך נענו", "מסמך מסקנות (לא שאלון) · שלושה רכיבים לכל נושא · חקר רב־שפות ומקורות מוסמכים · מצגת PDF בכתב גדול · שם היוצר, זכויות יוצרים ואיסור העתקה בכל עמוד · גבול בטיחות מוצהר.", "bot"), "נספח")
+    for _k in range(0, len(_l), 8):
+        slide("", srcs(_t + f" ({_k // 8 + 1})", _l[_k:_k + 8]), "מקורות")
 
 raw(f"""<section class="s cover"><div class="bar"></div>
 <p class="gold">סוף המסמך</p><h1>תודה</h1>
 <p>נערך על ידי <b>יקיר בוחבוט</b> עבור <b>פיני דגן</b></p>
 <p style="font-size:14pt">מסמך זה מבוסס על מקורות ציבוריים בלבד ועל סיוע מחקר בינה מלאכותית. אין בו תחליף לייעוץ מקצועי, לרישוי או לרשות מוסמכת. כל הזכויות שמורות; אין להעתיק, לצלם, לשכפל או להפיץ ללא אישור בכתב מהיוצר.</p>
-<div class="foot"><span>{COPY}</span><span>@@N@@</span></div></section>""")
+<div class="foot"><span>{COPY}</span><span dir="ltr">@@N@@</span></div></section>""")
+
+
+
+import re as _re
+_LTR = _re.compile(r"[A-Za-z0-9À-ɏ](?:[A-Za-z0-9À-ɏ ,.\-‑–/:'×%_+()]|&amp;)*(?:[A-Za-z0-9À-ɏ)%]|&amp;)|[A-Za-z0-9À-ɏ]")
+_SPLIT = _re.compile(r"(<[^>]+>|&(?!amp;)#?\w+;)")
+
+
+def _wrap(m):
+    t = m.group(0).rstrip()
+    tail = m.group(0)[len(t):]
+    while t.endswith(")") and t.count(")") > t.count("("):
+        t = t[:-1]
+        tail = ")" + tail
+    return "<bdi dir=\"ltr\">" + t + "</bdi>" + tail
+
+
+def ltr(h):
+    out = []
+    for part in _SPLIT.split(h):
+        if part.startswith("<") or (part.startswith("&") and part.endswith(";")):
+            out.append(part)
+        else:
+            out.append(_LTR.sub(_wrap, part))
+    return "".join(out)
 
 
 def build():
@@ -323,11 +402,11 @@ def build():
             t = f"<h2>{e(title)}</h2>" if title else ""
             tg = f"<span class='tag'>{e(tag)}</span><br>" if tag else ""
             parts.append(f'<section class="s"><div class="bar"></div><div class="wm">פיני דגן</div>{tg}{t}{body}'
-                         f'<div class="foot"><span>{COPY}</span><span>{i} / {n}</span></div></section>')
+                         f'<div class="foot"><span>{COPY}</span><span dir="ltr">{i} / {n}</span></div></section>')
     os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
     open(OUT_HTML, "w", encoding="utf-8").write(
         f'<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>מחקר עבור פיני דגן</title><style>{CSS}</style></head><body>'
-        + "".join(parts) + "</body></html>")
+        + ltr("".join(parts)) + "</body></html>")
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={OUT_PDF}",
                     "file:///" + OUT_HTML], check=True, timeout=180)
     print("OK", n, "slides ->", OUT_PDF)
