@@ -6903,7 +6903,20 @@ def note_answer_for_summary(chat, name, p, model, summarizer=None):
 def last_good_model(name, p=None):
     """Owner 21.11 18:05: a provider starts from the model that last answered with it (the bridge remembers it), else its configured
     default. No model is ever removed for a failure: "many failures come for no reason"."""
-    return kv_get(f"last_good_model:{name}") or (p or providers().get(name) or {}).get("model") or ""
+    lg = kv_get(f"last_good_model:{name}")
+    if lg:
+        return lg
+    d = (p or providers().get(name) or {}).get("model") or ""
+    # owner 26.11 19:53: entering a provider must not land on a configured default that failed and never answered since: the first
+    # model of the provider that does answer (the last one, the daily check, the journal) takes its place; none known: the default stays
+    if d and kv_get(f"model_failed:{name}:{d}"):
+        try:
+            alt = next((m for m in provider_model_list(name) if m != d and model_answers_now(name, m)), "")
+        except Exception:
+            alt = ""
+        if alt:
+            return alt
+    return d
 
 
 def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
