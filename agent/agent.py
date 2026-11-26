@@ -4528,13 +4528,18 @@ def _model_name_he(m):
 RLM = "\u200f"  # right-to-left mark: every line starts on the right in WhatsApp, whatever its first character
 
 
-def _model_lines(ms, num, cap=8):
-    """One line per model, the command first and bold: */4 2* · name — what it is for (owner 17.11: right-aligned, no quotes)."""
+def _model_lines(ms, num, cap=8, name=None):
+    """One line per model, the command first and bold: */4 2* · name — what it is for (owner 17.11: right-aligned, no quotes).
+    Owner 26.11 19:53: with `name` (the provider) a model that failed or never answered carries the same short mark as in /מודל
+    and goes after the answering ones (the numbers still follow the provider's own list, so /N M keeps its meaning)."""
     ms = [str(m) for m in ms if m]
+    flags = {m: (model_flag(name, m) if name else "") for m in ms}
+    order = sorted(range(len(ms)), key=lambda j: (bool(flags[ms[j]]), j))
     out = []
-    for i, m in enumerate(ms[:cap], 1):
+    for j in order[:cap]:
+        m, i = ms[j], j + 1
         d = model_desc(m)
-        out.append(f"{RLM}*/{num} {i}* ← {_model_name_he(m)}" + (f" — {d}" if d else ""))
+        out.append(f"{RLM}*/{num} {i}* ← {_model_name_he(m)}" + (f" — {d}" if d else "") + flags[m])
     if len(ms) > cap:
         out.append(f"{RLM}ועוד {len(ms) - cap}: */{num} {cap + 1}* ומעלה")
     return out
@@ -4657,11 +4662,11 @@ def _provider_row(k, cur, cm, ok=None, detail="", models=None):
     if k == "auto":
         note = " · בוחר לבד ספק ומודל לפי מורכבות ההודעה"
     elif models is not None:
-        lines = _model_lines(models, provider_number(k))
+        lines = _model_lines(models, provider_number(k), name=k)
     else:
         c = cached_check(k)
         ms = [x for x in MODELS if x != "auto"] if k == "claude" else c["models"]
-        lines = _model_lines(ms, provider_number(k))
+        lines = _model_lines(ms, provider_number(k), name=k)
         ok, detail = c["ok"], c["detail"]
     if not lines and k != "auto":
         note = " · מביא מודל משלו"
