@@ -68,7 +68,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
 - `C:/Users/walla/whatsapp-mcp/tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
 - `C:/Users/walla/whatsapp-mcp/tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_control.py` · *(ללא תרגום עדיין)* — 
+- `C:/Users/walla/whatsapp-mcp/tools/phone_control.py` · *(ללא תרגום עדיין)* — שליטה מלאה במכשיר הטלפון הנייד (Android Full Control via ADB) ללא מגבלות:
 - `C:/Users/walla/whatsapp-mcp/tools/phone_db.py` · *קטלוג נתוני הטלפון* — מקום אחד שבו כל בינה מוצאת אנשי קשר ונתוני טלפון (19.11)
 - `C:/Users/walla/whatsapp-mcp/tools/phone_net.py` · *רשת הטלפון לפי דרישה* — הגשר מדליק את Tailscale בטלפון לפי צורך (18.11)
 - `C:/Users/walla/whatsapp-mcp/tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
@@ -86,6 +86,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/suit_form.py` · *(ללא תרגום עדיין)* — טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.
 - `C:/Users/walla/whatsapp-mcp/tools/sync_job.py` · *משימת סנכרון שעתית* — סנכרון דו-כיווני בין שני המחשבים בכל שעה עגולה (23.11 13:55)
 - `C:/Users/walla/whatsapp-mcp/tools/toolbox.py` · *(ללא תרגום עדיין)* — ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
+- `C:/Users/walla/whatsapp-mcp/tools/uniform_bulk_draft.py` · *(ללא תרגום עדיין)* — טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 
 - `C:/Users/walla/whatsapp-mcp/tools/update.py` · *עדכון גרסה* — מעדכן גשר מותקן לגרסה האחרונה עם חזרה אוטומטית אחורה
 - `C:/Users/walla/whatsapp-mcp/tools/versioning.py` · *חוק מספור הגרסאות* — חוק מספור הגרסאות של הגשר במקום אחד (14.11)
 - `C:/Users/walla/whatsapp-mcp/tools/video_frames.py` · *(ללא תרגום עדיין)* — פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.
