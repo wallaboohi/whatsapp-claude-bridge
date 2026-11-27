@@ -175,7 +175,7 @@ CAPS = [
     ("גיליון מקטע D / נוכחות", "tools/gsheet.py (קריאה) · tools/gsheet_write.py (כתיבה) · מבנה הקובץ, חוקיות, צבעים, מי כותב מה: agent/home/SHEET-KNOWLEDGE.md (לא בודקים מחדש)"),
     ("זיכרון / מה אמרתי / שכחת", "bridge_call history_search · recent_messages"),
     ("שם קבוצה / פרטי קבוצה", "bridge_call get_group_info · set_group_name (רק בבקשה מפורשת של יקיר)"),
-    ("תקלה / לוג", "tools/fault_log.py add|list"),
+    ("תקלה / לוג", "tools/fault_log.py list (הגשר כותב ללוג בעצמו; בינה רק קוראת)"),
     ("קובץ PDF — לקרוא / לראות / לחלץ תמונות או טקסט", "tools/pdf_read.py info|text|render|images <pdf> (הרצה: python -X utf8, pymupdf מותקן בנייח; עמוד בלי טקסט = סרוק: render ל-PNG וקריאה בעין). פירוט: AI-KNOWLEDGE.md סעיף 12"),
     ("הקשרי אייקונים — איזה אייקון מתאים להקשר, הקשרים של אייקון, הוספת הקשר (אותו מנגנון של הודעת המצב)", "tools/emoji_contexts.py for <תיאור>|show <אייקון>|word <מילה>|add <אייקון> <מילים>|stats; המקור agent/emoji_legend.json + emoji_contexts_extra.json"),
     ("ארגז הכלים החיצוניים (ספריות ותוכנות: PDF, OCR, אופיס...) — מה מותקן, מה מוצע, איך מוסיפים", "tools/toolbox.py list|search <מילים>|check|add (הרישום: tools/toolbox.json). כלי מסומן 💡 הוא רק מוצע: אין אומרים 'אין לי יכולת' — מציעים ליקיר להוריד, והורדה רק באישורו. פירוט: AI-KNOWLEDGE.md סעיף 14"),

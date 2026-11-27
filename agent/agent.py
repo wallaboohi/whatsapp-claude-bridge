@@ -6087,7 +6087,7 @@ def _bridge_map_text_raw(name, chat):
     import context_index
     lines.append(context_index.caps_map_line())  # owner 23.11 22:30: OpenCode said "no access to weather" — every provider gets the legend
     lines.append("• תוכני עניינים לפי סוג (כלים / קוד / קבוצות / מידע אישי): agent/home/index/{tools,code,groups,personal}.md")
-    lines.append("• לוג תקלות מרכזי של כל הספקים והגשר (לקרוא רק כשעובדים על תקלות/תיקון; לרשום תקלה שזיהית): whatsapp-bridge/store/faults.jsonl · היסטוריה: faults_history.jsonl · כלי: uv run -q --no-project python -I -X utf8 tools/fault_log.py add|list|fix|verify")
+    lines.append("• לוג תקלות מרכזי של כל הספקים והגשר (הגשר רושם בו תקלות בעצמו; בינה לא כותבת אליו — לקרוא רק כשעובדים על תקלות/תיקון, ואם חסר משהו ביומן להציע ליקיר להוסיף לגשר): whatsapp-bridge/store/faults.jsonl · היסטוריה: faults_history.jsonl · כלי: uv run -q --no-project python -I -X utf8 tools/fault_log.py list (קריאה)")
     lines.append("• כינויי אנשי קשר (שם איש קשר, שם בווצאפ, כינוי של יקיר): טבלת people ב-agent/agent.db · tools/people.py find <שם|טלפון|LID>; מאגר אייקונים והקשרים: agent/emoji_legend.md · מפת נתונים מלאה: agent/home/SYSTEM-MAP.md (סעיף \"מפת נתונים וקבצי עזר\")")
     lines.append("• תוכן עניינים של כל קבצי הגשר (נתיב · שם בעברית · מה זה; יקיר 23.11 17:02): agent/home/FILES-INDEX.md · לחיפוש: grep בקובץ לפי מילה · נבנה מחדש: tools/build_file_index.py")
     lines.append("• זיהוי אדם (יקיר 23.11, חיזוק 25.11): חובה לפני זיהוי אדם, פנייה אליו או טיוטה בשמו — בדיקה במאגר הזהויות, מסד התרגום והכינויים של כל אדם. הכלים: tools/people.py who <שם|טלפון|LID> או bridge_call phone_who. השם העיקרי הוא איש הקשר בטלפון של יקיר; שם בווצאפ, שם עסק וכינוי של יקיר משמשים להשוואה. לא מנחשים, לא ממזגים ולא דורסים; לא ברור — שואלים את יקיר.")
