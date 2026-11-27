@@ -92,7 +92,7 @@ func TestSendToOthersIsADraft(t *testing.T) {
 
 func TestDraftCardMentionsScheduling(t *testing.T) {
 	c := draftCardText(5, "דני", types.NewJID("972500000009", types.DefaultUserServer), "שלום", "")
-	if lines := strings.Split(c, "\n"); !strings.Contains(lines[7], "שעה") {
-		t.Fatalf("line 8 should explain scheduled sending, got %q", lines[7])
+	if lines := strings.Split(c, "\n"); !strings.Contains(lines[4], "שעה") {
+		t.Fatalf("line 5 should explain scheduled sending, got %q", lines[4])
 	}
 }

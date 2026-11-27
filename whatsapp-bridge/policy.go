@@ -201,7 +201,6 @@ func draftCardText(draftID int64, name string, jid types.JID, message, mediaPath
 			card.WriteString("🔗 *לחיצה כאן ← פותח את השיחה* (הטקסט להעתקה בהודעה הבאה, הדבק ושלח):\n" + link + "\n")
 		}
 	}
-	card.WriteString("━━━━━━━━━━\n" + message + "\n━━━━━━━━━━\n")
 	if strings.HasPrefix(message, bulkMarker) {
 		card.WriteString("👆 *לחיצה ארוכה ← ✅ לאישור* (פעם אחת: שולח לכל הרשימה, כל אחד את ההודעה האישית שלו) · ❌ לביטול\n")
 	} else {
@@ -211,6 +210,7 @@ func draftCardText(draftID int64, name string, jid types.JID, message, mediaPath
 	if mediaPath != "" {
 		card.WriteString("\n📎 הקובץ המצורף מוצג כאן בהודעה נפרדת.")
 	}
+	card.WriteString("\n━━━━━━━━━━\n" + message + "\n━━━━━━━━━━")
 	return card.String()
 }
 

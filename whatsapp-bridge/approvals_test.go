@@ -50,12 +50,11 @@ func TestDraftCardText(t *testing.T) {
 	if !strings.HasPrefix(lines[1], "🔗") || !strings.HasPrefix(lines[2], "https://wa.me/972500000009?text=") {
 		t.Fatalf("the open-chat link comes right after the title: %q %q", lines[1], lines[2])
 	}
-	lines = append(lines[:1], lines[3:]...)
-	if lines[2] != "שלום עולם" {
-		t.Fatalf("the text to approve comes right after the title: %q", lines[2])
+	if !strings.Contains(lines[3], "לחיצה ארוכה") || !strings.Contains(lines[3], "✅") || !strings.Contains(lines[3], "❌") {
+		t.Fatalf("approval hint right after the link: %q", lines[3])
 	}
-	if !strings.Contains(lines[4], "לחיצה ארוכה") || !strings.Contains(lines[4], "✅") || !strings.Contains(lines[4], "❌") {
-		t.Fatalf("approval hint right after the text: %q", lines[4])
+	if lines[6] != "שלום עולם" {
+		t.Fatalf("the exact text comes after the link and the approval options: %q", lines[6])
 	}
 	if !strings.Contains(c, "https://wa.me/972500000009?text=%D7%A9%D7%9C%D7%95%D7%9D%20") {
 		t.Fatalf("missing wa.me link with %%20 spaces:\n%s", c)

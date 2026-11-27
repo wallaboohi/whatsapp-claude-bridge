@@ -160,6 +160,7 @@ func repostDraftCard(client *whatsmeow.Client, id int64) (string, error) {
 	if media != "" {
 		sendWhatsAppMessage(client, card, "🤖 📎 קובץ לטיוטה → "+name, media)
 	}
+	postDraftCopy(client, card, jid, message, media, "")
 	return "reposted", nil
 }
 
