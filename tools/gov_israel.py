@@ -19,51 +19,123 @@ def _get_json(url: str, timeout: int = 15) -> Dict[str, Any]:
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
+_VEH = {
+    "main": "053cea08-09bc-40ec-8f7a-156f0677aff3",
+    "extra": "0866573c-40cd-4ca8-91d2-9dd2d7a492e5",
+    "km": "56063a99-8a3e-4ff4-912e-5966c0279bad",
+    "owners": "bb2355dc-9ec7-4f06-9c3f-3344672171da",
+    "off_all": "851ecab1-0622-4dbe-a6c7-f950cf82abf9",
+    "off_2010": "4e6b9724-4c1e-43f0-909a-154d4cc4e046",
+    "off_2000": "ec8cbc34-72e1-4b69-9c48-22821ba0bd6c",
+    "inactive": "f6efe89a-fb3d-43a4-bb61-9bf12a9b9099",
+    "recall": "36bf1404-0be4-49d2-82dc-2f1ead4a8b93",
+    "public": "cf29862d-ca25-4691-84f6-1be60dcb4a1e",
+}
+
+
+def _ds(res_id: str, plate: str, field: str = "mispar_rechev", limit: int = 50) -> List[Dict[str, Any]]:
+    """שליפה מדויקת לפי מספר רישוי ממאגר data.gov.il (filters, לא חיפוש חופשי). כשל נרשם כ-_error."""
+    flt = urllib.parse.quote(json.dumps({field: int(plate)}))
+    url = f"https://data.gov.il/api/3/action/datastore_search?resource_id={res_id}&filters={flt}&limit={limit}"
+    try:
+        return _get_json(url).get("result", {}).get("records", [])
+    except Exception as e:
+        return [{"_error": str(e)}]
+
+
 def vehicle_info(plate: str) -> Dict[str, Any]:
-    """חיפוש רכב במאגר כלי רכב פעילים ברישוי של משרד התחבורה.
-    
+    """כל הפרטים הפומביים על רכב לפי מספר רישוי, תמיד כולם (יקיר 28.11.2026):
+    מפרט ורישוי, בעלות נוכחית ובעלויות קודמות (סוג בעלות ותאריך, בלי שם בעלים: אינו במאגרים פתוחים),
+    ק"מ בטסט האחרון, שינויי מבנה/גפ"מ/צבע/צמיגים, ירידה מהכביש וביטול סופי, ריקול פתוח, תו נכה,
+    גרירה ותקני צמיג, רכב ציבורי.
+
     Args:
         plate: מספר רכב (ספרות בלבד או עם מקפים)
     """
+    from concurrent.futures import ThreadPoolExecutor
     clean_plate = re.sub(r"\D", "", str(plate))
     if not clean_plate:
         return {"error": "מספר רכב לא תקין"}
-    
-    res_id = "053cea08-09bc-40ec-8f7a-156f0677aff3"
-    url = f"https://data.gov.il/api/3/action/datastore_search?resource_id={res_id}&q={clean_plate}&limit=5"
-    try:
-        data = _get_json(url)
-        records = data.get("result", {}).get("records", [])
-        matched = [r for r in records if str(r.get("mispar_rechev", "")).strip() == clean_plate]
-        if not matched and records:
-            matched = records
-        if not matched:
-            return {"found": False, "plate": clean_plate, "message": "רכב לא נמצא במאגר הפעיל"}
-        
-        r = matched[0]
-        # נבדוק גם אם יש תו נכה במאגר
-        disabled_check = disabled_badge(clean_plate)
-        has_disabled_tag = disabled_check.get("has_badge", False)
+    jobs = {
+        "main": (_VEH["main"], "mispar_rechev"),
+        "extra": (_VEH["extra"], "mispar_rechev"),
+        "km": (_VEH["km"], "mispar_rechev"),
+        "owners": (_VEH["owners"], "mispar_rechev"),
+        "off_all": (_VEH["off_all"], "mispar_rechev"),
+        "off_2010": (_VEH["off_2010"], "mispar_rechev"),
+        "off_2000": (_VEH["off_2000"], "mispar_rechev"),
+        "inactive": (_VEH["inactive"], "mispar_rechev"),
+        "recall": (_VEH["recall"], "MISPAR_RECHEV"),
+        "public": (_VEH["public"], "mispar_rechev"),
+    }
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futs = {k: ex.submit(_ds, rid, clean_plate, fld) for k, (rid, fld) in jobs.items()}
+        res = {k: f.result() for k, f in futs.items()}
+    errors = [k for k, v in res.items() if v and "_error" in v[0]]
+    for k in errors:
+        res[k] = []
 
-        return {
-            "found": True,
-            "plate": clean_plate,
-            "manufacturer": r.get("tozeret_nm", ""),
-            "model": r.get("degem_nm", ""),
-            "commercial_name": r.get("kinuy_mishari", ""),
-            "year": r.get("shnat_yitzur", ""),
-            "trim_level": r.get("ramat_gimur", ""),
-            "fuel_type": r.get("sug_delek_nm", ""),
-            "color": r.get("tzeva_rechev", ""),
-            "ownership": r.get("baalut", ""),
-            "test_expiry": r.get("tokef_dt", ""),
-            "safety_level": r.get("ramat_eivzur_betihuti", ""),
-            "has_disabled_badge": has_disabled_tag,
-            "disabled_badge_details": disabled_check if has_disabled_tag else None,
-            "raw": r
-        }
-    except Exception as e:
-        return {"error": f"שגיאה בגישה למאגר כלי רכב: {str(e)}"}
+    main = (res["main"] or [None])[0]
+    off = (res["off_all"] or res["off_2010"] or res["off_2000"] or [None])[0]
+    inact = (res["inactive"] or [None])[0]
+    base = main or off or inact
+    if not base:
+        out = {"found": False, "plate": clean_plate, "message": "רכב לא נמצא במאגרי הרישוי (פעילים, לא פעילים, ירדו מהכביש)"}
+        if errors:
+            out["incomplete_sources"] = errors
+        return out
+
+    status = "פעיל ברישוי" if main else ("ירד מהכביש / ביטול סופי" if off else "לא פעיל")
+    disabled_check = disabled_badge(clean_plate)
+    has_tag = disabled_check.get("has_badge", False)
+    extra = (res["extra"] or [{}])[0]
+    km_rows = res["km"]
+    owners = sorted(res["owners"], key=lambda r: str(r.get("baalut_dt", "")))
+    out = {
+        "found": True,
+        "plate": clean_plate,
+        "status": status,
+        "manufacturer": base.get("tozeret_nm", ""),
+        "model": base.get("degem_nm", ""),
+        "commercial_name": base.get("kinuy_mishari", ""),
+        "year": base.get("shnat_yitzur", ""),
+        "trim_level": base.get("ramat_gimur", ""),
+        "fuel_type": base.get("sug_delek_nm", ""),
+        "color": base.get("tzeva_rechev", ""),
+        "chassis": base.get("misgeret", ""),
+        "engine_model": base.get("degem_manoa", ""),
+        "first_on_road": base.get("moed_aliya_lakvish", ""),
+        "ownership": base.get("baalut", ""),
+        "last_test": base.get("mivchan_acharon_dt", ""),
+        "test_expiry": base.get("tokef_dt", ""),
+        "safety_level": base.get("ramat_eivzur_betihuty", ""),
+        "front_tire": base.get("zmig_kidmi", ""),
+        "rear_tire": base.get("zmig_ahori", ""),
+        "registration_instruction": base.get("horaat_rishum", ""),
+        "towing": extra.get("grira_nm", ""),
+        "ownership_history": [
+            {"date": r.get("baalut_dt", ""), "type": r.get("baalut", "")} for r in owners
+        ],
+        "km_at_last_test": (km_rows[0].get("kilometer_test_aharon") if km_rows else None),
+        "first_registration": (km_rows[0].get("rishum_rishon_dt") if km_rows else None),
+        "origin": (km_rows[0].get("mkoriut_nm") if km_rows else None),
+        "changes": ({
+            "structure": km_rows[0].get("shinui_mivne_ind"), "lpg": km_rows[0].get("gapam_ind"),
+            "color": km_rows[0].get("shnui_zeva_ind"), "tires": km_rows[0].get("shinui_zmig_ind"),
+        } if km_rows else None),
+        "off_road": ({"cancel_date": off.get("bitul_dt", ""), "total_weight": off.get("mishkal_kolel", "")} if off else None),
+        "open_recalls": [
+            {"id": r.get("RECALL_ID"), "type": r.get("SUG_RECALL"), "defect": r.get("TEUR_TAKALA"),
+             "opened": r.get("TAARICH_PTICHA")} for r in res["recall"]
+        ],
+        "public_vehicle": ({k: v for k, v in res["public"][0].items() if k != "_id"} if res["public"] else None),
+        "has_disabled_badge": has_tag,
+        "disabled_badge_details": disabled_check if has_tag else None,
+        "owner_name": "לא זמין: שם בעלים אינו במאגרים הפתוחים (רק סוג בעלות); דוח בעלות ניתן לבעל הרכב עצמו באזור האישי ב-gov.il",
+    }
+    if errors:
+        out["incomplete_sources"] = errors
+    return out
 
 def disabled_badge(plate: str) -> Dict[str, Any]:
     """בדיקה האם קיים תו נכה לרכב.
