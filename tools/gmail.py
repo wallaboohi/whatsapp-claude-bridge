@@ -12,6 +12,7 @@ Usage (from the tool root):
     read <account> <message_id>          headers + plain text body
     attachments <account> <message_id> <out_dir>
     draft <account> <to> <subject> <utf8 body file>   creates a draft (not sent)
+    send_draft <account> <draft_id>      sends a draft — only after the owner approved it (same rule as WhatsApp drafts)
 """
 import base64
 import email.utils
@@ -23,7 +24,10 @@ from email.mime.text import MIMEText
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRETS = os.path.join(ROOT, "secrets")
 CLIENT = os.path.join(SECRETS, "gmail-client.json")
-SCOPES = ["https://www.googleapis.com/auth/gmail.modify"]  # read, label, drafts; sending stays with the owner
+# owner 28.11: sending too ("צריכה להיות הרשאה גם לשליחת מיילים") — but only a draft the owner approved (send_draft), never free text;
+# and Google Calendar on the same sign-in
+SCOPES = ["https://www.googleapis.com/auth/gmail.modify", "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/calendar"]
 
 
 def token_path(account):
@@ -114,6 +118,9 @@ def main():
         raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
         d = svc.users().drafts().create(userId="me", body={"message": {"raw": raw}}).execute()
         print(json.dumps({"draft_id": d["id"], "note": "draft only — not sent"}))
+    elif cmd == "send_draft":
+        sent = svc.users().drafts().send(userId="me", body={"id": a[2]}).execute()
+        print(json.dumps({"sent_id": sent.get("id"), "thread": sent.get("threadId")}))
     else:
         sys.exit(f"unknown command {cmd}")
 
