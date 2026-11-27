@@ -217,10 +217,13 @@ def docs_check_loop():
         out = (r.stdout or "").strip()
         log("docs_check:", out[-300:])
         gaps = re.search(r"docs_check: (\d+) gaps", out)
+        if gaps and int(gaps.group(1)):  # owner 27.11: the bridge itself records the gap in the fault log (no AI writes it)
+            _fault_note("! docs_check gaps: " + out[-250:])
         if CFG.get("log_group") and gaps and int(gaps.group(1)):
             send(CFG["log_group"], "🤖 📚 *בדיקת תוכן עניינים ומקרא מול הקוד (אחרי הפעלה מחדש)*\n" + out + "\nהפירוט: agent/home/DOCS-GAPS.md")
     except Exception as e:  # noqa: BLE001
         log("docs_check failed:", type(e).__name__, str(e)[:150])
+        _fault_note("! docs_check failed: " + type(e).__name__ + " " + str(e)[:150])
 
 
 def shmulik_loop(every=1800):
