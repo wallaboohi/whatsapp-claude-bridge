@@ -4577,7 +4577,9 @@ def _model_lines(ms, num, cap=8, name=None):
         d = model_desc(m)
         out.append(f"{RLM}*/{num} {i}* ← {_model_name_he(m)}" + (f" — {d}" if d else "") + flags[m])
     if len(ms) > cap:
-        out.append(f"{RLM}ועוד {len(ms) - cap}: */{num} {cap + 1}* ומעלה")
+        # owner 27.11 23:25: "ועוד N" must show what is in it: every remaining model by its real number (working first, failed last)
+        rest = " · ".join(f"{j + 1}) {_model_name_he(ms[j])}{' ⚠️' if flags[ms[j]] else ''}" for j in order[cap:])
+        out.append(f"{RLM}ועוד {len(ms) - cap}: {rest} · */{num} <מספר>*")
     return out
 
 
@@ -4715,8 +4717,9 @@ def _provider_row(k, cur, cm, ok=None, detail="", models=None):
     return _provider_head(k, p.get("label"), k == cur, icon, st, note) + meter + ("\n" + "\n".join(lines) if lines else "") + "\n"
 
 
-def _peer_rows(peer_brief, local):
-    """The other computer's own rows in the /ספק list, from its /brief (owner 16.11 21:35; 17.11: the real list, not dots)."""
+def _peer_rows(peer_brief, local, silent_out=None):
+    """The other computer's own rows in the /ספק list, from its /brief (owner 16.11 21:35; 17.11: the real list, not dots).
+    Owner 27.11 23:25: a provider that does not answer is not listed with all its models: it goes to `silent_out` (one line)."""
     if not peer_brief:
         return ["💤 לא מחובר כעת"]
     if not (peer_brief or {}).get("providers"):
@@ -4726,7 +4729,10 @@ def _peer_rows(peer_brief, local):
         k = p.get("key")
         if not k or k == "auto" or (p.get("where") == "local") != local:
             continue
-        st = (" ✅" + (f" · {str(p.get('detail') or '')[:60]}" if k == "ollama" else "")) if p.get("ok") else f" ⚪ {str(p.get('detail') or '')[:40]}"
+        if silent_out is not None and not p.get("ok") and not p.get("active"):
+            silent_out.append(f"/{provider_number(k)} {p.get('label') or k} ({str(p.get('detail') or 'לא ענה')[:30]})")
+            continue
+        st =(" ✅" + (f" · {str(p.get('detail') or '')[:60]}" if k == "ollama" else "")) if p.get("ok") else f" ⚪ {str(p.get('detail') or '')[:40]}"
         ml = _model_lines(p.get("models") or [], provider_number(k), name=None if local else k) if p.get("models") else []  # owner 26.11 20:47: cloud models carry the same failed / never-answered mark (same key, same result); a local model differs per computer, so no mark
         out.append(_provider_head(k, p.get("label"), bool(p.get("active")), "🏠" if local else "☁️", st, "" if ml else " · מביא מודל משלו")
                    + ("\n" + "\n".join(ml) if ml else "") + "\n")
@@ -4777,15 +4783,25 @@ def providers_text():
     # answered"); the rest go to one line with why, until /בדוק מענה (or the 06:00 / 18:00 check) sees them answer
     silent = [k for k in rem + loc if k and k != "auto" and k != cur and not answered_lately(k)]
     rem, loc = [k for k in rem if k not in silent], [k for k in loc if k not in silent]
+    # owner 27.11 23:25: "not checked" is not "did not answer": split by whether a check result exists at all
+    unchecked = [k for k in silent if not ai_state_get(k, hours=24, fresh=False)
+                 and (providers().get(k) or {}).get("kind") != "claude"]
+    silent = [k for k in silent if k not in unchecked]
+    peer_silent = []
     lines = [checks_age_line(), "🔌 *ספקי הבינה* · בחירה: ‎/ספק N · מודל: ‎/N M"]
     lines += ["", f"*{machine_tag()}* · ☁️ ענן"] + [_provider_row(k, cur, cm) for k in rem if k]
-    lines += ["", f"*💻 {peer_name}* · ☁️ ענן"] + _peer_rows(peer_brief, local=False)
+    lines += ["", f"*💻 {peer_name}* · ☁️ ענן"] + _peer_rows(peer_brief, local=False, silent_out=peer_silent)
     lines += ["", f"*{machine_tag()}* · 🏠 מקומי"] + [_provider_row(k, cur, cm) for k in loc]
-    lines += ["", f"*💻 {peer_name}* · 🏠 מקומי"] + _peer_rows(peer_brief, local=True)
-    if silent:
+    lines += ["", f"*💻 {peer_name}* · 🏠 מקומי"] + _peer_rows(peer_brief, local=True, silent_out=peer_silent)
+    if silent or peer_silent:
         lines += ["", "⚪ *לא ענו בבדיקה האחרונה:* " + " · ".join(
-            f"/{provider_number(k)} {(allp.get(k) or {}).get('short') or k} ({silent_why(k)})" for k in silent),
+            [f"/{provider_number(k)} {(allp.get(k) or {}).get('short') or k} ({silent_why(k)})" for k in silent]
+            + [f"{s} · {peer_name}" for s in peer_silent]),
             "בדיקה מחדש: ‎/בדוק מענה"]
+    if unchecked:
+        lines += ["", "❔ *עוד לא נבדקו (לא ידוע אם עונים):* " + " · ".join(
+            f"/{provider_number(k)} {(allp.get(k) or {}).get('short') or k}" for k in unchecked),
+            "הרשימה לא שולחת הודעת בדיקה כדי לא לבזבז מכסה; בדיקה בפועל: ‎/בדוק מענה"]
     lines += ["", "החלפה: ‎/ספק N או ‎/שם · מודל: ‎/N M · איפוס קבוצה: ‎/ספק כאן איפוס · בדיקת מענה: ‎/בדוק מענה"]
     return "\n".join(lines)
 
