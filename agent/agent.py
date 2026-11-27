@@ -5822,24 +5822,56 @@ _active_lock = threading.Lock()
 _live_runs = {}  # owner 17.11 "אשר דחיפה": chat -> the running Claude run whose stdin stays open, so a new message is pushed into it
 _live_lock = threading.Lock()
 PUSH_NOTE = ("📨 הודעה נוספת מיקיר שהגיעה תוך כדי העבודה. אם היא קשורה למה שאתה עושה עכשיו, שלב אותה בעבודה; "
-             "אם לא, טפל בה גם וענה עליה בסעיף נפרד באותה תשובה. אל תדלג עליה:\n")
+             "אם לא, טפל בה גם וענה עליה בסעיף נפרד באותה תשובה. אל תדלג עליה. אסור 'אעדכן' / 'אחזור אליך': עונים עכשיו, "
+             "בסעיף ממוספר לכל הודעה, בלי שורת מצב או התקדמות (הגשר כותב אותה):\n")
 
 
-def push_to_live(chat, text):
+def push_to_live(chat, text, msg_id=None, when=None):
     """Push the owner's new message into the run answering this conversation now (Claude Code stream-json input).
-    False = no open run (or it is just closing): the caller queues it as before."""
+    False = no open run (or it is just closing): the caller queues it as before.
+    Owner 28.11 "שלא יהיו הודעות נעלמות": the row is written (status 'pushed') under the same lock, and the run's end settles it
+    (_settle_pushed): taken in and answered -> done; not taken in / run died -> back to pending, answered on its own."""
     with _live_lock:
         st = _live_runs.get(chat)
         if not st or st["closed"]:
             return False
         try:
+            if msg_id is not None:
+                with adb() as db:
+                    db.execute("INSERT INTO commands (msg_id, text, at, chat_jid, source, sync, status) VALUES (?, ?, ?, ?, 'wa', 0, 'pushed')",
+                               (msg_id, text, when, chat))
+                    cid = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+                st.setdefault("ids", []).append(cid)
             st["proc"].stdin.write(_user_line(PUSH_NOTE + text))
             st["proc"].stdin.flush()
         except (OSError, ValueError) as e:
             log("push to live run failed", e)
+            if msg_id is not None and st.get("ids"):
+                with adb() as db:
+                    db.execute("DELETE FROM commands WHERE id = ? AND status = 'pushed'", (st["ids"].pop(),))
             return False
         st["sent"] += 1
         return True
+
+
+def _settle_pushed(lst):
+    """The live run ended: every message pushed into it gets a verdict. Taken in by the AI (seen) and the run produced an answer
+    -> done (its answer is in the combined reply). Otherwise -> pending: the normal queue answers it by itself."""
+    ids = (lst or {}).get("ids") or []
+    if not ids:
+        return
+    answered = any(r for r in lst["results"])
+    requeued = 0
+    with adb() as db:
+        for i, cid in enumerate(ids):
+            if answered and lst["seen"] >= i + 2:
+                db.execute("UPDATE commands SET status = 'done', answered = ? WHERE id = ? AND status = 'pushed'",
+                           (dt.datetime.now().isoformat(), cid))
+            else:
+                requeued += db.execute("UPDATE commands SET status = 'pending' WHERE id = ? AND status = 'pushed'", (cid,)).rowcount
+    if requeued:
+        log("pushed messages not answered by the live run, back to the queue:", requeued)
+        _command_signal.set()
 
 
 def _user_line(text):
@@ -6540,7 +6572,21 @@ def npm_direct(exe):
     return [exe]
 
 
-HEBREW_RULE = "הוראה קריטית: ענה תמיד אך ורק בעברית! תשובתך המלאה חייבת להיכתב בעברית ברורה וטבעית. קוד, שמות קבצים וכתובות נשארים כמות שהם. אל תכתוב באנגלית כלל."
+PROMISE_ONLY = re.compile(r"(אעדכן|אחזור אליך|אחזור אלי[כ]?|אשלח עדכון|אעדכן אותך|I'?ll (update|get back)|will update you)")
+
+
+PROMISE_RETRY_NOTE = ("\n\n(התשובה הקודמת שלך הייתה הבטחה לעדכן בלבד. אין לך דרך לעדכן אחר כך: "
+                      "בצע עכשיו ותן את התשובה המלאה, בסעיף לכל הודעה.)")
+
+
+def stopped_now(chat):
+    return chat in _stop_wanted
+
+
+ANSWER_RULE = ("כלל מענה (יקיר 28.11): ענה בתשובה הזו על *כל* הודעה של יקיר, כל אחת בסעיף ממוספר משלה (הודעות קשורות: תשובה משולבת אחת). "
+               "אסור להבטיח 'אעדכן' או 'אחזור אליך': אין לך דרך לחזור בעצמך, ולכן מבצעים עכשיו ומדווחים בתשובה. אם אי אפשר לסיים: כתוב מה בוצע, מה חסר ולמה. "
+               "אל תכתוב שורת מצב או התקדמות ('🗣️ מדבר', 'בעבודה'): את הודעת ההתקדמות כותב הגשר. אל תשאיר הודעה בלי מענה.")
+HEBREW_RULE = "הוראה קריטית: ענה תמיד אך ורק בעברית! תשובתך המלאה חייבת להיכתב בעברית ברורה וטבעית. קוד, שמות קבצים וכתובות נשארים כמות שהם. אל תכתוב באנגלית כלל. " + ANSWER_RULE
 HEBREW_TAIL = "\n\n(חשוב: כתוב את כל התשובה בעברית בלבד.)"  # owner 14.11: the last line of the message, where models follow it best
 
 
@@ -7341,6 +7387,7 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
     finally:
         if lst is not None:
             close_live()
+            _settle_pushed(lst)
         _ctx.run_seconds = time.time() - t0
         if killer:
             killer.cancel()
@@ -8501,10 +8548,7 @@ def enqueue_command(msg_id, text, when, chat=None, direct=True):
                 enqueue_command(msg_id, text, when, chat, direct=False)
         threading.Thread(target=now, daemon=True).start()
         return
-    if push_to_live(chat, text):  # owner 17.11 "אשר דחיפה": the running answer takes it in now, no queue
-        with adb() as db:
-            db.execute("INSERT INTO commands (msg_id, text, at, chat_jid, source, sync, status) VALUES (?, ?, ?, ?, 'wa', 0, 'pushed')",
-                       (msg_id, text, when, chat))
+    if push_to_live(chat, text, msg_id, when):  # owner 17.11 "אשר דחיפה": the running answer takes it in now, no queue
         _ctx.chat, _ctx.src, _ctx.sync = chat, "wa", 0
         try:
             react(msg_id, "📨")
@@ -9745,6 +9789,11 @@ def mark_interrupted():
 def notify_interrupted(rows):
     """Tell the owner, in each conversation, that a command was cut off (waits for the bridge; runs in its own thread)."""
     if rows and not pc_rows_only(rows):
+        # owner 28.11: a message pushed into a run that died with the restart was never answered: back to the queue (last 24h only)
+        cut = (now - dt.timedelta(hours=24)).strftime("%Y-%m-%d %H:%M")
+        n = db.execute("UPDATE commands SET status = 'pending' WHERE status = 'pushed' AND at >= ?", (cut,)).rowcount
+        if n:
+            log("startup: pushed messages without an answer, back to the queue:", n)
         wait_bridge(300)
     for cid, mid, chat, src, sync, again in rows:
         _ctx.chat, _ctx.src, _ctx.sync = chat or PRIMARY, src or "wa", sync or 0
@@ -10307,6 +10356,18 @@ def run_command(row):
             if (e.reason or (classify_down(e.raw or "") or ("error", 0))[0]) != "bridge":  # owner 19.11 21:14: a bridge-side fault is not the AI's
                 ai_state_set(e.name, False, e.reason or (classify_down(e.raw or "") or ("error", 0))[0], e.raw)
             reply(ai_down_text(e.name, e.why, e.raw, e.reason), quoted=mid if src == "wa" else None)
+            if answer and PROMISE_ONLY.search(answer) and len(answer) < 500 and not guest and not stopped_now(chat):
+                # owner 28.11: "אעדכן" and never does: an answer that is only a promise is sent back once, demanding the work itself
+                log("answer is only a promise to update; asking once for the real answer", chat)
+                try:
+                    again = claude(prompt + PROMISE_RETRY_NOTE,
+                                   model=model, session=not CFG.get("fresh_sessions") and not getattr(_ctx, "side_run", False),
+                                   on_stage=status.set_stage, chat=chat, raw=raw_text(text.lstrip("!")), timeout=limit_min * 60 if limit_min else None)
+                    again, _ = unwrap_provider_event_stream(again)
+                    if again and not PROMISE_ONLY.search(again):
+                        answer = again
+                except Exception as e2:
+                    log("promise retry failed", e2)
             react(mid, "⚠️")
             return
         finally:
