@@ -3362,6 +3362,23 @@ def _provider_status_line(name):
     return f"{RLM}{command}\u00a0{text}{gap}{location}"
 
 
+def availability_report():
+    """Owner 27.11: /זמינות — clear Hebrew availability by provider, with an activation command for each brain."""
+    refresh_provider_checks()
+    age = checks_age_line()
+    cur, cm = active_provider()
+    cur_label = prov_short(cur)
+    lines = ["🔎 *זמינות הבינות לפי ספק*",
+             f"פעיל עכשיו: *{cur_label}*" + (f" · {model_he(cm)}" if cm else ""),
+             "הפעלה: כתוב את הפקודה של הספק (למשל ‎/ספק 3)."]
+    if age:
+        lines.append(age.replace("הזמינות עודכנה לאחרונה", "בדיקה אחרונה"))
+    lines.append("")
+    lines.extend(ai_status_lines())
+    lines += ["", "בדיקת תשובה אמיתית מכל הבינות: /בדוק מענה", "רשימת ספקים ומודלים: /ספק"]
+    return "\n".join(lines)
+
+
 def server_error_text(raw):
     """Owner 22.11: the exact error the provider's server sent — the message inside its JSON (error.message / message / detail /
     errors[0].message), else the last non-empty line — whole, not a 200-character tail."""
@@ -4502,11 +4519,19 @@ def auto_model(name, text="", tier=None):
     # owner 22.11: auto picked by size first and sent a short question to a model that does not answer (NVIDIA gemma-3-4b-it, 404)
     # while another one answered. Now only models that answer: none that failed since its last answer, and when the bridge knows
     # any that answered (the last one, the daily check, the journal), only those; the size class is chosen among them.
-    ms = [m for m in ms if not kv_get(f"model_failed:{name}:{m}")] or ms
+    # owner 27.11: "never answered" (daily check saw it, never succeeded, no journal success) is also excluded from auto routing
+    # when there are alternatives, same as a failed model — but kept marked in lists so the owner can retry/fix communication.
+    def _bad_for_auto(m):
+        if kv_get(f"model_failed:{name}:{m}"):
+            return True
+        r = snap.get(m)
+        return bool(r is not None and not (r or {}).get("ok") and kv_get(f"last_good_model:{name}") != m
+                    and (model_record(name, m) or (0, 0))[1] <= 0)
     try:
         snap = json.loads(kv_get("model_answers") or "{}").get(name) or {}
     except ValueError:
         snap = {}
+    ms = [m for m in ms if not _bad_for_auto(m)] or ms
     good = {m for m, r in snap.items() if (r or {}).get("ok")} | {kv_get(f"last_good_model:{name}") or ""}
     good |= {m for m in ms if (model_record(name, m) or (0, 0))[1] > 0}
     ms = [m for m in ms if m in good] or ms
@@ -4752,17 +4777,16 @@ def providers_text():
     # answered"); the rest go to one line with why, until /בדוק מענה (or the 06:00 / 18:00 check) sees them answer
     silent = [k for k in rem + loc if k and k != "auto" and k != cur and not answered_lately(k)]
     rem, loc = [k for k in rem if k not in silent], [k for k in loc if k not in silent]
-    lines = [checks_age_line(), "*🔌 ספק הבינה של הגשר* (כל השיחות עוברות דרכו) · מודל של ספק: /N M"]
-    lines += ["", f"*{machine_tag()}* · ☁️ *בענן*"] + [_provider_row(k, cur, cm) for k in rem if k]
-    lines += ["", f"*💻 {peer_name}* · ☁️ *בענן*"] + _peer_rows(peer_brief, local=False)
-    lines += ["", f"*{machine_tag()}* · 🏠 *מקומי*"] + [_provider_row(k, cur, cm) for k in loc]
-    lines += ["", f"*💻 {peer_name}* · 🏠 *מקומי*"] + _peer_rows(peer_brief, local=True)
+    lines = [checks_age_line(), "🔌 *ספקי הבינה* · בחירה: ‎/ספק N · מודל: ‎/N M"]
+    lines += ["", f"*{machine_tag()}* · ☁️ ענן"] + [_provider_row(k, cur, cm) for k in rem if k]
+    lines += ["", f"*💻 {peer_name}* · ☁️ ענן"] + _peer_rows(peer_brief, local=False)
+    lines += ["", f"*{machine_tag()}* · 🏠 מקומי"] + [_provider_row(k, cur, cm) for k in loc]
+    lines += ["", f"*💻 {peer_name}* · 🏠 מקומי"] + _peer_rows(peer_brief, local=True)
     if silent:
-        lines += ["", "⚪ *לא ענו בבדיקה האחרונה (לא מוצגים):* " + " · ".join(
+        lines += ["", "⚪ *לא ענו בבדיקה האחרונה:* " + " · ".join(
             f"/{provider_number(k)} {(allp.get(k) or {}).get('short') or k} ({silent_why(k)})" for k in silent),
-            "_לבדיקה מחדש של כולם: /בדוק מענה_"]
-    words = " ".join(f"/{provider_number(k)}" for k in provider_order())
-    lines += ["", f"החלפה: / ומספר ({words}) או השם · מודל: /N M (למשל /ספק 3 2) או /<שם מודל> · איפוס הקבוצה: /ספק כאן איפוס · כל המחשב: /ספק מחשב <שם> · בדיקת מענה: /בדוק מענה"]
+            "בדיקה מחדש: ‎/בדוק מענה"]
+    lines += ["", "החלפה: ‎/ספק N או ‎/שם · מודל: ‎/N M · איפוס קבוצה: ‎/ספק כאן איפוס · בדיקת מענה: ‎/בדוק מענה"]
     return "\n".join(lines)
 
 
@@ -9347,7 +9371,7 @@ def commands_index():
         out += [f"  {provider_line(n)}" for n in group]
     out += ["", "*⚡ קיצורי אות ראשונה:* /ס = /ספק · /מ = /מודל (גם עם מלל: /מ אופוס) · /ה = /הפעל מחדש · /ב = /זמינות",
             "", "*🧩 מודלים:* /מודל אוטו (מודל לפי מורכבות, בתוך הספק שבחרת) · /ספק (הרשימה המלאה) · /N M (מודל M של בינה N) · /מודל (מודלי Claude) · /sonnet /opus /haiku · /מודל חינמי",
-            "*🔎 בדיקות:* /זמינות (זמינות) · /בדוק מענה (תשובה אמיתית מכולן) · /יומן (ציונים לפי ימים) · /רמות (איזה מודל אוטו בוחר) · /מצב <בינה>",
+            "*🔎 בדיקות:* /זמינות (מצב בינות ופקודת הפעלה) · /בדוק מענה (תשובה אמיתית מכל בינה) · /יומן (ציונים לפי ימים) · /רמות (איזה מודל אוטו בוחר) · /מצב <בינה>",
             "*⚙️ שליטה:* /ספק כאן איפוס · /ספק מחשב <שם> · /הוספת ספק חדש (אשף, בלי בינה) · /מנוע · /הפעל מחדש · /סשן חדש · /תקרה (שימוש) · /בריאות · /מחכים",
             "*🖥️ מחשבים וחשבונות:* /חשבונות · /גיבוי (מעבר בין הנייח לנייד) · /העבר גשר <חדר|סלון|לפטופ|נייח> · /גרסה · /🛞 (הקראה)",
             "*📑 אחר:* /חפש <מלל> · /כלל בסיס <כלל> · /פתוחים (נושאים פתוחים; /פתוחים סגור N) · /כרום · /טלפון (מדליק Tailscale בטלפון) · /תוכן (זה)"]
@@ -9425,8 +9449,7 @@ def routing_report():
 def owner_command(text, chat=None):
     """Slash commands answered locally (no Claude run, no cost), for this conversation. Returns reply text or None."""
     if re.match(r"^/\s*(בדוק\s+זמינות|זמינות)\s*$", text.strip()):
-        refresh_provider_checks()  # owner 21.11: the availability check runs here, so that the /ספק list can be shown at once
-        return engine_status_report(live=False)
+        return availability_report()
     if re.match(r"^/\s*(בדוק\s+מענה|בדיקת\s+בינות|מענה)\s*$", text.strip()):  # owner 16.11: availability + a real answer from every AI
         refresh_checks_in_background()
         return probe_report(live=True, progress=(lambda m: reply(m)) if getattr(_ctx, "chat", None) else None)
