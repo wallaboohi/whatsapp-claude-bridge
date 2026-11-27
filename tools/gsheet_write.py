@@ -82,6 +82,17 @@ def main(argv):
     r = s.get(base + ":batchGet", params={"ranges": [a1(c) for c in changes], "valueRenderOption": "FORMATTED_VALUE"}, timeout=60)
     r.raise_for_status()
     olds = [((vr.get("values") or [[""]])[0] or [""])[0] for vr in r.json().get("valueRanges", [])]
+    # 27.11: optional "expect" = compare-and-swap: the cell must still hold this value (someone else's edit is never overwritten)
+    keep = []
+    for c, old in zip(changes, olds):
+        if "expect" in c and str(old).strip() != str(c["expect"]).strip():
+            print(f"⛔ {c['tab']} {c['cell']}: לא נכתב. התא השתנה בינתיים (היה {old!r}, ציפינו ל-{c['expect']!r})")
+        else:
+            keep.append((c, old))
+    changes, olds = [c for c, _ in keep], [o for _, o in keep]
+    if not changes:
+        print("אין תאים לכתיבה")
+        return 0
     for i, (c, old) in enumerate(zip(changes, olds), 1):
         c["old"] = old
         print(f"{i}- {c['tab']} {c['cell']}: {old or '(ריק)'} -> {c['value'] or '(ריק)'}")
