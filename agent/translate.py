@@ -154,8 +154,8 @@ def to_hebrew(text, model_dir=None, provider=None, email="", log=None):
     if text in _cache:
         return _cache[text]
     best = None  # (number of problems, text, engine)
-    for name, fn in (("MyMemory", lambda: mymemory(text, email)), ("ספק", lambda: provider(text) if provider else ""),
-                     ("מודל במחשב", lambda: local(text, model_dir))):
+    for name, fn in (("ספק", lambda: provider(text) if provider else ""), ("MyMemory", lambda: mymemory(text, email)),
+                     ("מודל במחשב", lambda: local(text, model_dir))):  # owner 27.11: a strong model first, the simple engines only as fallback
         try:
             out = (fn() or "").strip()
         except Exception as e:  # the next engine

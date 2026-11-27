@@ -158,7 +158,15 @@ def fault_digest():
         _faults.clear()
     if not items:
         return ""
-    lines = [f"• {'🔁 חוזרת · ' if k in _faults_prev else ''}*{f['n']}×* {k}\n   _אחרונה: {f['last'][1:20]} {f['last'][22:180]}_"
+    def he(s):  # owner 27.11: only the English fault text is translated (strong model first); the Hebrew frame stays untouched
+        if hebrew_share(s) >= 0.35:
+            return s
+        try:
+            tr, _ = bridge_translate(s)
+        except Exception:  # noqa: BLE001
+            tr = ""
+        return tr.strip().replace("\n", " ") if tr else s
+    lines = [f"• {'🔁 חוזרת · ' if k in _faults_prev else ''}*{f['n']}×* {he(k)}\n   _אחרונה: {f['last'][1:20]} {he(f['last'][22:180])}_"
              for k, f in items[:12]]
     _faults_prev = {k for k, _ in items}
     text = f"🧯 *תקלות בשעה האחרונה ({sum(f['n'] for _, f in items)}):*\n" + "\n".join(lines) + \
