@@ -228,7 +228,7 @@ def mcp_for(chat):
 
 # What a private group may not reach: the owner's messages (other chats, the long-term history, the session notes), his contacts and
 # people, his phone (calls, SMS, recordings) and his mail. Everything else of the bridge stays open to it.
-PRIVATE_TOOLS = re.compile(r"^(phone_\w+|sms_\w+|list_recordings|topic_branch\w*|branch_search|call_transcript|list_transcripts|list_drafts|get_status|legal_\w+|desktop_search_files|calendar_list_reminders|context_health_audit|history_search|search_all|get_contact|search_contacts|list_chats|get_chat|get_direct_chat\w*|"
+PRIVATE_TOOLS = re.compile(r"^(phone_\w+|gmail_\w+|calendar_events|calendar_add|sms_\w+|list_recordings|topic_branch\w*|branch_search|call_transcript|list_transcripts|list_drafts|get_status|legal_\w+|desktop_search_files|calendar_list_reminders|context_health_audit|history_search|search_all|get_contact|search_contacts|list_chats|get_chat|get_direct_chat\w*|"
                            r"get_contact_chats|get_last_interaction|index_search)$")
 PRIVATE_SCRIPTS = re.compile(r"^(phone\w*|people|identity|sms\w*|gmail|contacts?|asks|branches|bridge_recording|history\w*|calendar\w*|"
                              r"segment\w*|wa_\w+|peer_sync|nas\w*)$")

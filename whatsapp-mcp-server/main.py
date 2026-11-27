@@ -287,6 +287,26 @@ def search_all(query: str, limit: int = 30) -> List[Dict[str, Any]]:
     return extras.search(query, limit)
 
 
+def _gmail(*args: str, timeout: int = 120) -> Any:
+    """Owner 28.11: the owner's mail and Google Calendar (tools/gmail.py, mailbox "personal" = wallaboohi@gmail.com). Sending is never
+    done from here: a draft is created and the owner sends it."""
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run(["uv", "run", "-q", "--no-project", "--with", "google-auth-oauthlib", "--with", "google-api-python-client", "python",
+                        "-I", "-X", "utf8", os.path.join(root, "tools", "gmail.py"), *args], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=timeout, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if r.returncode != 0:
+        return {"error": (r.stderr or r.stdout)[-400:]}
+    out = []
+    for line in (r.stdout or "").splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            if line.strip():
+                out.append(line)
+    return out
+
+
 def _sms(*args: str) -> Any:
     """Owner 17.11: SMS (local copy, agent/sms.db) through tools/sms_sync.py - read-only commands only."""
     import json, os, subprocess, sys
@@ -593,6 +613,51 @@ import audio_digest as _audio
 import calendar_reminders as _cal
 import desktop_search as _dsearch
 import context_optimizer as _copt
+
+
+@mcp.tool()
+def gmail_search(query: str, limit: int = 15) -> Any:
+    """חיפוש במייל של יקיר (Gmail, תחביר החיפוש של ג'ימייל: from:, subject:, newer_than:7d, has:attachment). מחזיר מזהה, תאריך, שולח ונושא."""
+    return _gmail("search", "personal", query, str(max(1, min(int(limit or 15), 50))))
+
+
+@mcp.tool()
+def gmail_read(message_id: str) -> Any:
+    """קריאת מייל אחד מלא (כותרות וגוף הטקסט) לפי המזהה מ-gmail_search."""
+    return _gmail("read", "personal", message_id)
+
+
+@mcp.tool()
+def gmail_attachments(message_id: str) -> Any:
+    """הורדת הקבצים המצורפים של מייל לתיקייה מקומית (agent/inbox/mail/<id>); מחזיר את הנתיבים."""
+    import os
+    out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent", "inbox", "mail", message_id)
+    return _gmail("attachments", "personal", message_id, out)
+
+
+@mcp.tool()
+def gmail_draft(to: str, subject: str, body: str) -> Any:
+    """טיוטת מייל בתיבה של יקיר — לא נשלחת. יקיר שולח בעצמו מג'ימייל, או מאשר בווצאפ. אף פעם אל תכתוב שהמייל נשלח."""
+    import os, tempfile
+    f = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
+    f.write(body or "")
+    f.close()
+    try:
+        return _gmail("draft", "personal", to, subject, f.name)
+    finally:
+        os.unlink(f.name)
+
+
+@mcp.tool()
+def calendar_events(days: int = 7, query: str = "") -> Any:
+    """האירועים ביומני גוגל של יקיר מעכשיו ל-N ימים (ברירת מחדל 7), אפשר לסנן במילה."""
+    return _gmail("events", "personal", str(max(1, min(int(days or 7), 120))), *([query] if query else []))
+
+
+@mcp.tool()
+def calendar_add(title: str, start: str, end: str, description: str = "") -> Any:
+    """הוספת אירוע ליומן גוגל הראשי של יקיר. start/end: YYYY-MM-DDTHH:MM (שעון ישראל) או YYYY-MM-DD ליום שלם. רק כשיקיר ביקש."""
+    return _gmail("add_event", "personal", title, start, end, description or "")
 
 
 @mcp.tool()

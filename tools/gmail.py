@@ -13,6 +13,8 @@ Usage (from the tool root):
     attachments <account> <message_id> <out_dir>
     draft <account> <to> <subject> <utf8 body file>   creates a draft (not sent)
     send_draft <account> <draft_id>      sends a draft — only after the owner approved it (same rule as WhatsApp drafts)
+    events <account> [days] [query]      Google Calendar: events of every calendar from now on (default 7 days) -> JSON lines
+    add_event <account> <title> <start> <end> [description]   start/end: YYYY-MM-DDTHH:MM (Israel time) or YYYY-MM-DD (all day)
 """
 import base64
 import email.utils
@@ -73,6 +75,32 @@ def body_text(part):
     return ""
 
 
+def calendar(a):
+    """Owner 28.11: Google Calendar on the same sign-in as the mail."""
+    import datetime as dt
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    cal = build("calendar", "v3", credentials=Credentials.from_authorized_user_file(token_path(a[1]), SCOPES), cache_discovery=False)
+    tz = "Asia/Jerusalem"
+    if a[0] == "events":
+        days = int(a[2]) if len(a) > 2 and a[2].isdigit() else 7
+        q = a[3] if len(a) > 3 else None
+        now = dt.datetime.now(dt.timezone.utc)
+        for c in cal.calendarList().list().execute().get("items", []):
+            items = cal.events().list(calendarId=c["id"], timeMin=now.isoformat(), timeMax=(now + dt.timedelta(days=days)).isoformat(),
+                                      singleEvents=True, orderBy="startTime", q=q, maxResults=100).execute().get("items", [])
+            for e in items:
+                print(json.dumps({"calendar": c.get("summary"), "start": (e.get("start") or {}).get("dateTime") or (e.get("start") or {}).get("date"),
+                                  "end": (e.get("end") or {}).get("dateTime") or (e.get("end") or {}).get("date"), "title": e.get("summary"),
+                                  "where": e.get("location"), "id": e.get("id")}, ensure_ascii=False))
+        return
+    def when(s):
+        return {"date": s} if len(s) == 10 else {"dateTime": s + (":00" if len(s) == 16 else ""), "timeZone": tz}
+    body = {"summary": a[2], "start": when(a[3]), "end": when(a[4]), "description": a[5] if len(a) > 5 else ""}
+    e = cal.events().insert(calendarId="primary", body=body).execute()
+    print(json.dumps({"id": e.get("id"), "link": e.get("htmlLink"), "note": "added to the primary calendar"}, ensure_ascii=False))
+
+
 def main():
     a = sys.argv[1:]
     if not a or a[0] in ("-h", "--help"):
@@ -118,6 +146,8 @@ def main():
         raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
         d = svc.users().drafts().create(userId="me", body={"message": {"raw": raw}}).execute()
         print(json.dumps({"draft_id": d["id"], "note": "draft only — not sent"}))
+    elif cmd in ("events", "add_event"):
+        return calendar(a)
     elif cmd == "send_draft":
         sent = svc.users().drafts().send(userId="me", body={"id": a[2]}).execute()
         print(json.dumps({"sent_id": sent.get("id"), "thread": sent.get("threadId")}))
