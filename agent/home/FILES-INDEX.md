@@ -5,504 +5,453 @@
 
 ## שורש הפרויקט (מסמכים)
 
-- `C:/Users/walla/whatsapp-mcp/.aider.chat.history.md` · *יומן שיחות Aider* — היסטוריית השיחות של כלי הקוד Aider בתיקיית הגשר
-- `C:/Users/walla/whatsapp-mcp/4M-MAP.md` · *מפת 4M / מקטע D* — מפת עבודה לבינות לאוטומציית 4M / מקטע D
-- `C:/Users/walla/whatsapp-mcp/ACTION-PLAN.md` · *תוכנית פעולה* — תוכנית הפעולה של הגשר (נפתחה 22.11)
-- `C:/Users/walla/whatsapp-mcp/AGENTS.md` · *כניסה לבינה* — נקודת כניסה לכל בינה שמארחת בגשר
-- `C:/Users/walla/whatsapp-mcp/AI_HOSTING.md` · *אירוח בינות* — אירוח בינה נוספת בגשר
-- `C:/Users/walla/whatsapp-mcp/ARCHITECTURE.md` · *ארכיטקטורה* — ארכיטקטורת הגשר ותפקידי המחשבים
-- `C:/Users/walla/whatsapp-mcp/CHANGELOG.md` · *יומן שינויים* — יומן גרסאות
-- `C:/Users/walla/whatsapp-mcp/CONTINUITY-SPEC.md` · *אפיון ההקשר המתמשך* — אפיון מנגנון ההקשר המתמשך וההיסטוריה בכונן Y
-- `C:/Users/walla/whatsapp-mcp/COST-CHANGES.md` · *שינויי עלות* — יומן שינויי תצורה ועלות וכיצד מחזירים
-- `C:/Users/walla/whatsapp-mcp/DEEP_CHANGES.md` · *הוראות לשינויי עומק* — הוראות לבינה שמבצעת שינויי עומק בגשר (14.11)
-- `C:/Users/walla/whatsapp-mcp/HANDOFF-24-11.md` · *(ללא תרגום עדיין)* — המשך עבודה — הסשן הארוך 23–24.11.2026 (בינות קוד חינמיות, מפתחות, שרת הסלון, עריכת הודעות הגשר)
-- `C:/Users/walla/whatsapp-mcp/MAINTAINING.md` · *תחזוקה* — תחזוקת הכלי למתחזק
-- `C:/Users/walla/whatsapp-mcp/MORNING-TEST.md` · *ניסוי כלים בוקר 23.11* — ניסוי כלים של בוקר 23.11.2026
-- `C:/Users/walla/whatsapp-mcp/OWNER-SPEC.md` · *אפיון ודרישות יקיר* — אפיון ודרישות של יקיר לגשר מסשן 20–21.11
-- `C:/Users/walla/whatsapp-mcp/PHONE-HELPER-PLAN.md` · *תוכנית גשר עזר בטלפון* — אפיון ותוכנית לגשר עזר בטלפון (22.11, לאישור)
-- `C:/Users/walla/whatsapp-mcp/README.he.md` · *קרא-אותי בעברית* — תיאור הגשר בעברית
-- `C:/Users/walla/whatsapp-mcp/README.md` · *קרא-אותי באנגלית* — תיאור הגשר באנגלית
-- `C:/Users/walla/whatsapp-mcp/RECORDINGS.md` · *(ללא תרגום עדיין)* — שירות ההקלטות וענפי העניינים (יקיר 24.11.2026)
-- `C:/Users/walla/whatsapp-mcp/RULES-TO-CODE.md` · *סקר כללים ← קוד* — כללי הגשר שקיימים רק כמלל וצריכים להפוך לקוד (ACTION-PLAN 7.3)
-- `C:/Users/walla/whatsapp-mcp/SECURITY.md` · *אבטחה* — הערות אבטחה
-- `C:/Users/walla/whatsapp-mcp/TODO.md` · *משימות* — מצב ומשימות הכלי, ודרישות יקיר הפתוחות
+- `C:/Users/walla/wa-work-2811/4M-MAP.md` · *מפת 4M / מקטע D* — מפת עבודה לבינות לאוטומציית 4M / מקטע D
+- `C:/Users/walla/wa-work-2811/ACTION-PLAN.md` · *תוכנית פעולה* — תוכנית הפעולה של הגשר (נפתחה 22.11)
+- `C:/Users/walla/wa-work-2811/AGENTS.md` · *כניסה לבינה* — נקודת כניסה לכל בינה שמארחת בגשר
+- `C:/Users/walla/wa-work-2811/AI_HOSTING.md` · *אירוח בינות* — אירוח בינה נוספת בגשר
+- `C:/Users/walla/wa-work-2811/ARCHITECTURE.md` · *ארכיטקטורה* — ארכיטקטורת הגשר ותפקידי המחשבים
+- `C:/Users/walla/wa-work-2811/CHANGELOG.md` · *יומן שינויים* — יומן גרסאות
+- `C:/Users/walla/wa-work-2811/CONTINUITY-SPEC.md` · *אפיון ההקשר המתמשך* — אפיון מנגנון ההקשר המתמשך וההיסטוריה בכונן Y
+- `C:/Users/walla/wa-work-2811/COST-CHANGES.md` · *שינויי עלות* — יומן שינויי תצורה ועלות וכיצד מחזירים
+- `C:/Users/walla/wa-work-2811/DEEP_CHANGES.md` · *הוראות לשינויי עומק* — הוראות לבינה שמבצעת שינויי עומק בגשר (14.11)
+- `C:/Users/walla/wa-work-2811/HANDOFF-24-11.md` · *(ללא תרגום עדיין)* — המשך עבודה — הסשן הארוך 23–24.11.2026 (בינות קוד חינמיות, מפתחות, שרת הסלון, עריכת הודעות הגשר)
+- `C:/Users/walla/wa-work-2811/MAINTAINING.md` · *תחזוקה* — תחזוקת הכלי למתחזק
+- `C:/Users/walla/wa-work-2811/MORNING-TEST.md` · *ניסוי כלים בוקר 23.11* — ניסוי כלים של בוקר 23.11.2026
+- `C:/Users/walla/wa-work-2811/OWNER-SPEC.md` · *אפיון ודרישות יקיר* — אפיון ודרישות של יקיר לגשר מסשן 20–21.11
+- `C:/Users/walla/wa-work-2811/PHONE-HELPER-PLAN.md` · *תוכנית גשר עזר בטלפון* — אפיון ותוכנית לגשר עזר בטלפון (22.11, לאישור)
+- `C:/Users/walla/wa-work-2811/README.he.md` · *קרא-אותי בעברית* — תיאור הגשר בעברית
+- `C:/Users/walla/wa-work-2811/README.md` · *קרא-אותי באנגלית* — תיאור הגשר באנגלית
+- `C:/Users/walla/wa-work-2811/RECORDINGS.md` · *(ללא תרגום עדיין)* — שירות ההקלטות וענפי העניינים (יקיר 24.11.2026)
+- `C:/Users/walla/wa-work-2811/RULES-TO-CODE.md` · *סקר כללים ← קוד* — כללי הגשר שקיימים רק כמלל וצריכים להפוך לקוד (ACTION-PLAN 7.3)
+- `C:/Users/walla/wa-work-2811/SECURITY.md` · *אבטחה* — הערות אבטחה
 
 ## כלים — tools/
 
-- `C:/Users/walla/whatsapp-mcp/tools/adb_keeper.py` · *שומר ADB* — שומר שקישור adb לטלפון יישאר למעלה (יקיר 11.11)
-- `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_243.py` · *הקשרים ל-243 אייקונים* — הקשרים בעברית ל-243 האייקונים הבסיסיים האחרונים שהיו בלי הקשר ידני (23.11)
-- `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_rest.py` · *הקשרים לשאר האייקונים* — הקשר בעברית לכל שאר האייקונים (גווני עור, דגלים, רצפי ZWJ) (23.11)
-- `C:/Users/walla/whatsapp-mcp/tools/asks.py` · *נושאים פתוחים (שורת פקודה)* — מנגנון הנושאים הפתוחים של יקיר משורת הפקודה, לכל בינה שעובדת בגשר
-- `C:/Users/walla/whatsapp-mcp/tools/audio_digest.py` · *הקראה חיה ומהדורת שמע* — קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן וסיכומים כהודעה קולית לווצאפ (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/bridge_read.py` · *(ללא תרגום עדיין)* — Runs on the desktop (where the live bridge is). Reads a JSON request from stdin, calls the local bridge API an
-- `C:/Users/walla/whatsapp-mcp/tools/bridge_recording.py` · *הקלטת הגשר* — 24 שעות של התנהגות הגשר: תקלות ופעולות (23.11)
-- `C:/Users/walla/whatsapp-mcp/tools/build_emoji_he.py` · *בניית שמות עבריים לאייקונים* — טבלת הקשרים אפשריים לכל האייקונים, גם שעוד לא בשימוש (19.11)
-- `C:/Users/walla/whatsapp-mcp/tools/build_emoji_legend.py` · *בניית מקרא האייקונים* — בונה את emoji_legend.json ו-emoji_legend.md (19.11)
-- `C:/Users/walla/whatsapp-mcp/tools/build_file_index.py` · *בניית תוכן העניינים של הקבצים* — בונה את FILES-INDEX.md: כל קובץ בגשר עם שם ותיאור בעברית
-- `C:/Users/walla/whatsapp-mcp/tools/build_pini_research.py` · *(ללא תרגום עדיין)* — בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).
-- `C:/Users/walla/whatsapp-mcp/tools/build_progress_bars.py` · *בניית קטלוג פסי התקדמות* — שכבת קטלוג של פסי התקדמות/טעינה לצד מקרא האייקונים (22.11)
-- `C:/Users/walla/whatsapp-mcp/tools/build_unicode_layer.py` · *שכבת יוניקוד רשמית* — השכבה הרשמית של יוניקוד למקרא האייקונים (22.11)
-- `C:/Users/walla/whatsapp-mcp/tools/calendar_reminders.py` · *זימוני פגישות ותזכורות חי* — יצירת קבצי זימון פגישה iCalendar (.ics) שנפתחים בלחיצה ביומן, ומנוע תזכורות חי ב-SQLite (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/chain_config.py` · *הגדרות שרשרת המחשבים* — שרשרת הגיבוי של 4 המחשבים במקום אחד (18.11; הסוויצ'ר כבוי מ-21.11)
-- `C:/Users/walla/whatsapp-mcp/tools/chain_relay.py` · *העברת הפעלה לאורך השרשרת* — העברת הפעלה מחדש לאורך שרשרת 4 המחשבים, כל מחשב שיכול להחזיק את הגשר (20.11)
-- `C:/Users/walla/whatsapp-mcp/tools/chain_update.py` · *עדכון מתגלגל בשרשרת* — הפעלה מחדש לפי סדר השרשרת, מחשב אחרי מחשב (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/compress_server.py` · *שרת הכיווץ* — LLMLingua-2 בכונן Y: מכווץ תשובות קודמות של הבינה בהקשר (ניסוי, Groq), נתיבים ותאריכים לא מתכווצים; פורט 8797
-- `C:/Users/walla/whatsapp-mcp/tools/context_optimizer.py` · *סוכן מיטוב הקשר והמלצת כלים* — מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק בריאות הקשר ומדווח על כלים לא מנוצלים (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/desktop_ai.py` · *בינות בשולחן העבודה* — שיחה עם אפליקציות הבינה בשולחן העבודה (Claude, ChatGPT, Copilot, Grok ועוד)
-- `C:/Users/walla/whatsapp-mcp/tools/desktop_search.py` · *חיפוש קבצים במחשב* — איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/doc_twins.py` · *מחולל מסמכים כפול* — Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/docs_check.py` · *(ללא תרגום עדיין)* — Docs-vs-code check (owner Yakir, 24.11.2026): the tables of contents and the legend must match the code that r
-- `C:/Users/walla/whatsapp-mcp/tools/emoji_audit.py` · *(ללא תרגום עדיין)* — Audit of the icon engine on real messages (owner 25.11): every (word -> icon) pick, with the layer it came fro
-- `C:/Users/walla/whatsapp-mcp/tools/emoji_contexts.py` · *הקשרי אייקונים* — כלי: איזה אייקון מתאים להקשר, הקשרים של אייקון, הוספת הקשר
-- `C:/Users/walla/whatsapp-mcp/tools/emoji_legend_xlsx.py` · *מקרא אייקונים באקסל* — המקרא לאקסל עם עמודה ריקה להקשרים נוספים של יקיר (20.11)
-- `C:/Users/walla/whatsapp-mcp/tools/fault_log.py` · *לוג תקלות מרכזי* — רישום תקלות הגשר: add / list / fix / verify (23.11)
-- `C:/Users/walla/whatsapp-mcp/tools/fix_hebrew_pdf.py` · *(ללא תרגום עדיין)* — המרת markdown של המחקר ל-PDF בעברית קריאה.
-- `C:/Users/walla/whatsapp-mcp/tools/forms_bundle.py` · *(ללא תרגום עדיין)* — חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).
-- `C:/Users/walla/whatsapp-mcp/tools/gmail.py` · *ג'ימייל* — קריאה, חיפוש וטיוטות בתיבות של יקיר (10.11)
-- `C:/Users/walla/whatsapp-mcp/tools/gov_israel.py` · *מאגרי מידע ישראליים* — שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/gsheet.py` · *גיליון מקטע D (קריאה)* — קריאה בלבד מהגיליון של מקטע D
-- `C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py` · *גיליון מקטע D (כתיבה)* — כתיבה לתאים רק אחרי אישור יקיר על הנוסח הממוספר המדויק
-- `C:/Users/walla/whatsapp-mcp/tools/identity.py` · *נתיב זהויות אחד* — שם מוצג לכל אדם בגשר: שם בקובץ החברה, אחרת איש קשר בטלפון, אחרת שם בווצאפ; אף פעם לא מספר
-- `C:/Users/walla/whatsapp-mcp/tools/legal_net_mishpat.py` · *נט המשפט והתיק המשפטי* — מעקב תיקים פעילים (69904-08-26, 23735-10-26), דואר בית משפט, ובדיקות פקיד הגשות (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/media_editor.py` · *עריכת מדיה ווידאו* — מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון
-- `C:/Users/walla/whatsapp-mcp/tools/nas_backup.py` · *גיבוי ל-NAS* — הגיבוי היומי המלא של הגשר ל-TrueNAS (21.11)
-- `C:/Users/walla/whatsapp-mcp/tools/nikud.py` · *(ללא תרגום עדיין)* — Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 ("ניקוד מלא בווצאפ כחלק ממנגנון ה🛞").
-- `C:/Users/walla/whatsapp-mcp/tools/oai_proxy.py` · *מתרגם Anthropic ל-OpenAI* — ממיר בקשות Anthropic Messages לפורמט OpenAI Chat Completions (13.11)
-- `C:/Users/walla/whatsapp-mcp/tools/pdf_read.py` · *(ללא תרגום עדיין)* — כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.
-- `C:/Users/walla/whatsapp-mcp/tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
-- `C:/Users/walla/whatsapp-mcp/tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
-- `C:/Users/walla/whatsapp-mcp/tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_control.py` · *שליטה מלאה בטלפון* — שליטה בלתי מוגבלת באנדרואיד: לחיצה, הקלדה בעברית, חיוג, ניתוק, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_db.py` · *קטלוג נתוני הטלפון* — מקום אחד שבו כל בינה מוצאת אנשי קשר ונתוני טלפון (19.11)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_net.py` · *רשת הטלפון לפי דרישה* — הגשר מדליק את Tailscale בטלפון לפי צורך (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
-- `C:/Users/walla/whatsapp-mcp/tools/provider_check_all.py` · *בדיקת ספקים בכל המחשבים* — צ'ק-ליסט חי של ספקי הבינה בכל מחשב (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/provider_inventory.py` · *מצאי ספקים וחשבונות* — רישום אחד של הספקים והחשבונות בכל מחשב (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/publish_pini.py` · *(ללא תרגום עדיין)* — מפרסם את 'מחקר עבור פיני דגן' כצפייה בלבד ב-GitHub Pages (שקפים כתמונות, בלי קישור להורדה).
-- `C:/Users/walla/whatsapp-mcp/tools/recycle_guard.py` · *שומר סל מיחזור* — check/purge --reason: בודק שלא אבד דבר לפני מחיקה סופית (26.11)
-- `C:/Users/walla/whatsapp-mcp/tools/release.py` · *שחרור גרסה* — בונה ומפרסם גרסה חדשה של הגשר (למתחזק)
-- `C:/Users/walla/whatsapp-mcp/tools/release_dash.py` · *שחרור לוח הבקרה* — בונה ומפרסם גרסה חדשה של WhatsAppDash.exe
-- `C:/Users/walla/whatsapp-mcp/tools/restore_emoji_translations.py` · *שחזור תרגומי אייקונים* — מילים אנגליות בהקשרי אייקונים הוחזרו ותורגמו לעברית (23.11 13:55)
-- `C:/Users/walla/whatsapp-mcp/tools/routing_test.py` · *בדיקת ניתוב ספקים* — שאלות אמיתיות לספקים בלי זיכרון סשן (22.11–23.11)
-- `C:/Users/walla/whatsapp-mcp/tools/selftest.py` · *בדיקה עצמית מלאה* — דוח בעברית (✔/✖) לכל שלב בגשר
-- `C:/Users/walla/whatsapp-mcp/tools/setup.py` · *אשף התקנה* — אשף ההתקנה של הגשר ב-Windows (setup.cmd)
-- `C:/Users/walla/whatsapp-mcp/tools/shmulik.py` · *(ללא תרגום עדיין)* — שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).
-- `C:/Users/walla/whatsapp-mcp/tools/sign_form_link.py` · *(ללא תרגום עדיין)* — קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).
-- `C:/Users/walla/whatsapp-mcp/tools/sms_send.py` · *שליחת SMS* — שליחת SMS מהטלפון רק דרך טיוטה ואישור יקיר (17.11)
-- `C:/Users/walla/whatsapp-mcp/tools/sms_sync.py` · *גשר SMS* — קורא את תיבת ה-SMS בטלפון דרך adb (קריאה בלבד) ושומר מטא-דאטה (17.11)
-- `C:/Users/walla/whatsapp-mcp/tools/suit_form.py` · *(ללא תרגום עדיין)* — טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.
-- `C:/Users/walla/whatsapp-mcp/tools/sync_job.py` · *משימת סנכרון שעתית* — סנכרון דו-כיווני בין שני המחשבים בכל שעה עגולה (23.11 13:55)
-- `C:/Users/walla/whatsapp-mcp/tools/toolbox.py` · *(ללא תרגום עדיין)* — ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
-- `C:/Users/walla/whatsapp-mcp/tools/toolbox_sync.py` · *(ללא תרגום עדיין)* — איחוד ארגז הכלים (יקיר 27.11.2026): סורק את כל מקומות הכלים של הגשר ורושם אותם ב-tools/toolbox.json (רישום אחד
-- `C:/Users/walla/whatsapp-mcp/tools/uniform_bulk_draft.py` · *(ללא תרגום עדיין)* — טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 
-- `C:/Users/walla/whatsapp-mcp/tools/update.py` · *עדכון גרסה* — מעדכן גשר מותקן לגרסה האחרונה עם חזרה אוטומטית אחורה
-- `C:/Users/walla/whatsapp-mcp/tools/versioning.py` · *חוק מספור הגרסאות* — חוק מספור הגרסאות של הגשר במקום אחד (14.11)
-- `C:/Users/walla/whatsapp-mcp/tools/video_frames.py` · *(ללא תרגום עדיין)* — פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.
-- `C:/Users/walla/whatsapp-mcp/tools/wa_admin.py` · *קריאה לנקודת ניהול בגשר* — קריאה בטוחה ל-endpoint ניהולי; JSON ב-UTF-8 מקובץ
-- `C:/Users/walla/whatsapp-mcp/tools/wa_draft_cancel.py` · *ביטול טיוטות* — ביטול טיוטות ממתינות בהוראת יקיר, למשל 24 25 30-42
-- `C:/Users/walla/whatsapp-mcp/tools/wa_draft_card.py` · *פרסום מחדש של כרטיס טיוטה* — מפרסם שוב את כרטיס האישור של טיוטה ממתינה (נוסח מלא וקובץ)
-- `C:/Users/walla/whatsapp-mcp/tools/wa_history.py` · *טעינת היסטוריה מהטלפון* — טוען היסטוריה ישנה של שיחה מהטלפון עמוד אחרי עמוד עד שהיא שלמה
-- `C:/Users/walla/whatsapp-mcp/tools/wa_learn.py` · *העדפות נלמדות* — העדפות של יקיר שנלמדו מתיקוני התנהגות בטקסט חופשי (17.11)
-- `C:/Users/walla/whatsapp-mcp/tools/wa_push.py` · *התראת פוש לטלפון* — מכניס לתור התראה לטלפון של יקיר
-- `C:/Users/walla/whatsapp-mcp/tools/wa_remind.py` · *תזכורות* — תזכורת ליקיר: add / list / done / cancel / snooze
-- `C:/Users/walla/whatsapp-mcp/tools/wa_rich.py` · *הודעות עשירות* — אירוע, אזכור ומיקום (event / mention / location)
-- `C:/Users/walla/whatsapp-mcp/tools/wa_send.py` · *שליחה לאחרים* — שליחה לאדם אחר; במצב טיוטה נוצר כרטיס אישור
-- `C:/Users/walla/whatsapp-mcp/tools/watchdog.py` · *כלב שמירה עם חזרה אחורה* — אם הגשר לא עולה אחרי שינוי, חוזר לגרסה הקודמת (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/weather_forecast.py` · *תחזית יומית* — תחזית לארגמן (בקעת הירדן), 3 ימים (22.11)
-- `C:/Users/walla/whatsapp-mcp/tools/web_view.py` · *(ללא תרגום עדיין)* — צפייה באתר דרך Chrome של המחשב (headless): צילום מסך מלא + טקסט + כותרות.
-- `C:/Users/walla/whatsapp-mcp/tools/y_remote.py` · *כונן Y מהלפטופ* — גישה לקריאה בלבד לכונן Y של הנייח מהלפטופ דרך ssh ybhw: רשימה, קריאה, הורדה
+- `C:/Users/walla/wa-work-2811/tools/adb_keeper.py` · *שומר ADB* — שומר שקישור adb לטלפון יישאר למעלה (יקיר 11.11)
+- `C:/Users/walla/wa-work-2811/tools/add_emoji_contexts_243.py` · *הקשרים ל-243 אייקונים* — הקשרים בעברית ל-243 האייקונים הבסיסיים האחרונים שהיו בלי הקשר ידני (23.11)
+- `C:/Users/walla/wa-work-2811/tools/add_emoji_contexts_rest.py` · *הקשרים לשאר האייקונים* — הקשר בעברית לכל שאר האייקונים (גווני עור, דגלים, רצפי ZWJ) (23.11)
+- `C:/Users/walla/wa-work-2811/tools/asks.py` · *נושאים פתוחים (שורת פקודה)* — מנגנון הנושאים הפתוחים של יקיר משורת הפקודה, לכל בינה שעובדת בגשר
+- `C:/Users/walla/wa-work-2811/tools/audio_digest.py` · *הקראה חיה ומהדורת שמע* — קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן וסיכומים כהודעה קולית לווצאפ (25.11)
+- `C:/Users/walla/wa-work-2811/tools/bridge_read.py` · *(ללא תרגום עדיין)* — Runs on the desktop (where the live bridge is). Reads a JSON request from stdin, calls the local bridge API an
+- `C:/Users/walla/wa-work-2811/tools/bridge_recording.py` · *הקלטת הגשר* — 24 שעות של התנהגות הגשר: תקלות ופעולות (23.11)
+- `C:/Users/walla/wa-work-2811/tools/build_emoji_he.py` · *בניית שמות עבריים לאייקונים* — טבלת הקשרים אפשריים לכל האייקונים, גם שעוד לא בשימוש (19.11)
+- `C:/Users/walla/wa-work-2811/tools/build_emoji_legend.py` · *בניית מקרא האייקונים* — בונה את emoji_legend.json ו-emoji_legend.md (19.11)
+- `C:/Users/walla/wa-work-2811/tools/build_file_index.py` · *בניית תוכן העניינים של הקבצים* — בונה את FILES-INDEX.md: כל קובץ בגשר עם שם ותיאור בעברית
+- `C:/Users/walla/wa-work-2811/tools/build_pini_research.py` · *(ללא תרגום עדיין)* — בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).
+- `C:/Users/walla/wa-work-2811/tools/build_progress_bars.py` · *בניית קטלוג פסי התקדמות* — שכבת קטלוג של פסי התקדמות/טעינה לצד מקרא האייקונים (22.11)
+- `C:/Users/walla/wa-work-2811/tools/build_unicode_layer.py` · *שכבת יוניקוד רשמית* — השכבה הרשמית של יוניקוד למקרא האייקונים (22.11)
+- `C:/Users/walla/wa-work-2811/tools/calendar_reminders.py` · *זימוני פגישות ותזכורות חי* — יצירת קבצי זימון פגישה iCalendar (.ics) שנפתחים בלחיצה ביומן, ומנוע תזכורות חי ב-SQLite (25.11)
+- `C:/Users/walla/wa-work-2811/tools/chain_config.py` · *הגדרות שרשרת המחשבים* — שרשרת הגיבוי של 4 המחשבים במקום אחד (18.11; הסוויצ'ר כבוי מ-21.11)
+- `C:/Users/walla/wa-work-2811/tools/chain_relay.py` · *העברת הפעלה לאורך השרשרת* — העברת הפעלה מחדש לאורך שרשרת 4 המחשבים, כל מחשב שיכול להחזיק את הגשר (20.11)
+- `C:/Users/walla/wa-work-2811/tools/chain_update.py` · *עדכון מתגלגל בשרשרת* — הפעלה מחדש לפי סדר השרשרת, מחשב אחרי מחשב (18.11)
+- `C:/Users/walla/wa-work-2811/tools/compress_server.py` · *שרת הכיווץ* — LLMLingua-2 בכונן Y: מכווץ תשובות קודמות של הבינה בהקשר (ניסוי, Groq), נתיבים ותאריכים לא מתכווצים; פורט 8797
+- `C:/Users/walla/wa-work-2811/tools/context_optimizer.py` · *סוכן מיטוב הקשר והמלצת כלים* — מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק בריאות הקשר ומדווח על כלים לא מנוצלים (25.11)
+- `C:/Users/walla/wa-work-2811/tools/desktop_ai.py` · *בינות בשולחן העבודה* — שיחה עם אפליקציות הבינה בשולחן העבודה (Claude, ChatGPT, Copilot, Grok ועוד)
+- `C:/Users/walla/wa-work-2811/tools/desktop_search.py` · *חיפוש קבצים במחשב* — איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר (25.11)
+- `C:/Users/walla/wa-work-2811/tools/doc_twins.py` · *מחולל מסמכים כפול* — Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ (25.11)
+- `C:/Users/walla/wa-work-2811/tools/docs_check.py` · *(ללא תרגום עדיין)* — Docs-vs-code check (owner Yakir, 24.11.2026): the tables of contents and the legend must match the code that r
+- `C:/Users/walla/wa-work-2811/tools/emoji_audit.py` · *(ללא תרגום עדיין)* — Audit of the icon engine on real messages (owner 25.11): every (word -> icon) pick, with the layer it came fro
+- `C:/Users/walla/wa-work-2811/tools/emoji_contexts.py` · *הקשרי אייקונים* — כלי: איזה אייקון מתאים להקשר, הקשרים של אייקון, הוספת הקשר
+- `C:/Users/walla/wa-work-2811/tools/emoji_legend_xlsx.py` · *מקרא אייקונים באקסל* — המקרא לאקסל עם עמודה ריקה להקשרים נוספים של יקיר (20.11)
+- `C:/Users/walla/wa-work-2811/tools/fault_log.py` · *לוג תקלות מרכזי* — יומן תקלות שהגשר כותב בעצמו; בינה קוראת (list) ולא כותבת (23.11, 27.11)
+- `C:/Users/walla/wa-work-2811/tools/fix_hebrew_pdf.py` · *(ללא תרגום עדיין)* — המרת markdown של המחקר ל-PDF בעברית קריאה.
+- `C:/Users/walla/wa-work-2811/tools/forms_bundle.py` · *(ללא תרגום עדיין)* — חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).
+- `C:/Users/walla/wa-work-2811/tools/gmail.py` · *ג'ימייל* — קריאה, חיפוש וטיוטות בתיבות של יקיר (10.11)
+- `C:/Users/walla/wa-work-2811/tools/gov_israel.py` · *מאגרי מידע ישראליים* — שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע (25.11)
+- `C:/Users/walla/wa-work-2811/tools/gsheet.py` · *גיליון מקטע D (קריאה)* — קריאה בלבד מהגיליון של מקטע D
+- `C:/Users/walla/wa-work-2811/tools/gsheet_write.py` · *גיליון מקטע D (כתיבה)* — כתיבה לתאים רק אחרי אישור יקיר על הנוסח הממוספר המדויק
+- `C:/Users/walla/wa-work-2811/tools/identity.py` · *נתיב זהויות אחד* — שם מוצג לכל אדם בגשר: שם בקובץ החברה, אחרת איש קשר בטלפון, אחרת שם בווצאפ; אף פעם לא מספר
+- `C:/Users/walla/wa-work-2811/tools/legal_net_mishpat.py` · *נט המשפט והתיק המשפטי* — מעקב תיקים פעילים (69904-08-26, 23735-10-26), דואר בית משפט, ובדיקות פקיד הגשות (25.11)
+- `C:/Users/walla/wa-work-2811/tools/media_editor.py` · *עריכת מדיה ווידאו* — מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית (25.11)
+- `C:/Users/walla/wa-work-2811/tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון
+- `C:/Users/walla/wa-work-2811/tools/nas_backup.py` · *גיבוי ל-NAS* — הגיבוי היומי המלא של הגשר ל-TrueNAS (21.11)
+- `C:/Users/walla/wa-work-2811/tools/nikud.py` · *(ללא תרגום עדיין)* — Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 ("ניקוד מלא בווצאפ כחלק ממנגנון ה🛞").
+- `C:/Users/walla/wa-work-2811/tools/oai_proxy.py` · *מתרגם Anthropic ל-OpenAI* — ממיר בקשות Anthropic Messages לפורמט OpenAI Chat Completions (13.11)
+- `C:/Users/walla/wa-work-2811/tools/pdf_read.py` · *(ללא תרגום עדיין)* — כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.
+- `C:/Users/walla/wa-work-2811/tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
+- `C:/Users/walla/wa-work-2811/tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
+- `C:/Users/walla/wa-work-2811/tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
+- `C:/Users/walla/wa-work-2811/tools/phone_control.py` · *שליטה מלאה בטלפון* — שליטה בלתי מוגבלת באנדרואיד: לחיצה, הקלדה בעברית, חיוג, ניתוק, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט (25.11)
+- `C:/Users/walla/wa-work-2811/tools/phone_db.py` · *קטלוג נתוני הטלפון* — מקום אחד שבו כל בינה מוצאת אנשי קשר ונתוני טלפון (19.11)
+- `C:/Users/walla/wa-work-2811/tools/phone_net.py` · *רשת הטלפון לפי דרישה* — הגשר מדליק את Tailscale בטלפון לפי צורך (18.11)
+- `C:/Users/walla/wa-work-2811/tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
+- `C:/Users/walla/wa-work-2811/tools/provider_check_all.py` · *בדיקת ספקים בכל המחשבים* — צ'ק-ליסט חי של ספקי הבינה בכל מחשב (18.11)
+- `C:/Users/walla/wa-work-2811/tools/provider_inventory.py` · *מצאי ספקים וחשבונות* — רישום אחד של הספקים והחשבונות בכל מחשב (18.11)
+- `C:/Users/walla/wa-work-2811/tools/publish_pini.py` · *(ללא תרגום עדיין)* — מפרסם את 'מחקר עבור פיני דגן' כצפייה בלבד ב-GitHub Pages (שקפים כתמונות, בלי קישור להורדה).
+- `C:/Users/walla/wa-work-2811/tools/recycle_guard.py` · *שומר סל מיחזור* — check/purge --reason: בודק שלא אבד דבר לפני מחיקה סופית (26.11)
+- `C:/Users/walla/wa-work-2811/tools/release.py` · *שחרור גרסה* — בונה ומפרסם גרסה חדשה של הגשר (למתחזק)
+- `C:/Users/walla/wa-work-2811/tools/release_dash.py` · *שחרור לוח הבקרה* — בונה ומפרסם גרסה חדשה של WhatsAppDash.exe
+- `C:/Users/walla/wa-work-2811/tools/restore_emoji_translations.py` · *שחזור תרגומי אייקונים* — מילים אנגליות בהקשרי אייקונים הוחזרו ותורגמו לעברית (23.11 13:55)
+- `C:/Users/walla/wa-work-2811/tools/routing_test.py` · *בדיקת ניתוב ספקים* — שאלות אמיתיות לספקים בלי זיכרון סשן (22.11–23.11)
+- `C:/Users/walla/wa-work-2811/tools/selftest.py` · *בדיקה עצמית מלאה* — דוח בעברית (✔/✖) לכל שלב בגשר
+- `C:/Users/walla/wa-work-2811/tools/setup.py` · *אשף התקנה* — אשף ההתקנה של הגשר ב-Windows (setup.cmd)
+- `C:/Users/walla/wa-work-2811/tools/shmulik.py` · *(ללא תרגום עדיין)* — שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).
+- `C:/Users/walla/wa-work-2811/tools/sign_form_link.py` · *(ללא תרגום עדיין)* — קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).
+- `C:/Users/walla/wa-work-2811/tools/sms_send.py` · *שליחת SMS* — שליחת SMS מהטלפון רק דרך טיוטה ואישור יקיר (17.11)
+- `C:/Users/walla/wa-work-2811/tools/sms_sync.py` · *גשר SMS* — קורא את תיבת ה-SMS בטלפון דרך adb (קריאה בלבד) ושומר מטא-דאטה (17.11)
+- `C:/Users/walla/wa-work-2811/tools/suit_form.py` · *(ללא תרגום עדיין)* — טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.
+- `C:/Users/walla/wa-work-2811/tools/sync_job.py` · *משימת סנכרון שעתית* — סנכרון דו-כיווני בין שני המחשבים בכל שעה עגולה (23.11 13:55)
+- `C:/Users/walla/wa-work-2811/tools/toolbox.py` · *(ללא תרגום עדיין)* — ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
+- `C:/Users/walla/wa-work-2811/tools/toolbox_sync.py` · *(ללא תרגום עדיין)* — איחוד ארגז הכלים (יקיר 27.11.2026): סורק את כל מקומות הכלים של הגשר ורושם אותם ב-tools/toolbox.json (רישום אחד
+- `C:/Users/walla/wa-work-2811/tools/uniform_bulk_draft.py` · *(ללא תרגום עדיין)* — טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 
+- `C:/Users/walla/wa-work-2811/tools/update.py` · *עדכון גרסה* — מעדכן גשר מותקן לגרסה האחרונה עם חזרה אוטומטית אחורה
+- `C:/Users/walla/wa-work-2811/tools/versioning.py` · *חוק מספור הגרסאות* — חוק מספור הגרסאות של הגשר במקום אחד (14.11)
+- `C:/Users/walla/wa-work-2811/tools/video_frames.py` · *(ללא תרגום עדיין)* — פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.
+- `C:/Users/walla/wa-work-2811/tools/wa_admin.py` · *קריאה לנקודת ניהול בגשר* — קריאה בטוחה ל-endpoint ניהולי; JSON ב-UTF-8 מקובץ
+- `C:/Users/walla/wa-work-2811/tools/wa_draft_cancel.py` · *ביטול טיוטות* — ביטול טיוטות ממתינות בהוראת יקיר, למשל 24 25 30-42
+- `C:/Users/walla/wa-work-2811/tools/wa_draft_card.py` · *פרסום מחדש של כרטיס טיוטה* — מפרסם שוב את כרטיס האישור של טיוטה ממתינה (נוסח מלא וקובץ)
+- `C:/Users/walla/wa-work-2811/tools/wa_history.py` · *טעינת היסטוריה מהטלפון* — טוען היסטוריה ישנה של שיחה מהטלפון עמוד אחרי עמוד עד שהיא שלמה
+- `C:/Users/walla/wa-work-2811/tools/wa_learn.py` · *העדפות נלמדות* — העדפות של יקיר שנלמדו מתיקוני התנהגות בטקסט חופשי (17.11)
+- `C:/Users/walla/wa-work-2811/tools/wa_push.py` · *התראת פוש לטלפון* — מכניס לתור התראה לטלפון של יקיר
+- `C:/Users/walla/wa-work-2811/tools/wa_remind.py` · *תזכורות* — תזכורת ליקיר: add / list / done / cancel / snooze
+- `C:/Users/walla/wa-work-2811/tools/wa_rich.py` · *הודעות עשירות* — אירוע, אזכור ומיקום (event / mention / location)
+- `C:/Users/walla/wa-work-2811/tools/wa_send.py` · *שליחה לאחרים* — שליחה לאדם אחר; במצב טיוטה נוצר כרטיס אישור
+- `C:/Users/walla/wa-work-2811/tools/watchdog.py` · *כלב שמירה עם חזרה אחורה* — אם הגשר לא עולה אחרי שינוי, חוזר לגרסה הקודמת (18.11)
+- `C:/Users/walla/wa-work-2811/tools/weather_forecast.py` · *תחזית יומית* — תחזית לארגמן (בקעת הירדן), 3 ימים (22.11)
+- `C:/Users/walla/wa-work-2811/tools/web_view.py` · *(ללא תרגום עדיין)* — צפייה באתר דרך Chrome של המחשב (headless): צילום מסך מלא + טקסט + כותרות.
+- `C:/Users/walla/wa-work-2811/tools/y_remote.py` · *כונן Y מהלפטופ* — גישה לקריאה בלבד לכונן Y של הנייח מהלפטופ דרך ssh ybhw: רשימה, קריאה, הורדה
 
 ## הסוכן — agent/
 
-- `C:/Users/walla/whatsapp-mcp/agent/COST-CHANGES.md` · *יומן שינויי עלות ותצוגה* — שינויים שהשפיעו על עלות הריצות ועל הודעת המצב, לפי תאריך
-- `C:/Users/walla/whatsapp-mcp/agent/agent.py` · *הסוכן הראשי* — הסוכן שרץ תמיד לצד גשר הווצאפ: מקבל הודעות, מפעיל בינות ומשיב
-- `C:/Users/walla/whatsapp-mcp/agent/answer_guard.py` · *(ללא תרגום עדיין)* — The bridge's guard over a provider's answer (owner 25.11, the day's report). Pure software, no AI, imports not
-- `C:/Users/walla/whatsapp-mcp/agent/asks.py` · *נושאים פתוחים* — מנגנון לנושאים שיקיר מעלה ולא מתממשים בקוד מכל סיבה (19.11)
-- `C:/Users/walla/whatsapp-mcp/agent/attach.py` · *קבצים מצורפים* — קובץ מצורף להודעה או לטיוטה (16.11, בקוד מ-23.11)
-- `C:/Users/walla/whatsapp-mcp/agent/branches.py` · *(ללא תרגום עדיין)* — Topic branches (ענפי עניינים) — owner 24.11.
-- `C:/Users/walla/whatsapp-mcp/agent/bridge_direct.py` · *הגשר מדבר ישירות עם ספק* — הגשר מדבר בעצמו עם ספק בינה (21.11, OWNER-SPEC 1-5, 14)
-- `C:/Users/walla/whatsapp-mcp/agent/config.example.json` · *דוגמת הגדרות* — תבנית config.json להתקנה חדשה, בלי סודות
-- `C:/Users/walla/whatsapp-mcp/agent/config.json` · *הגדרות הסוכן* — הגדרות הסוכן (שינוי נכנס לתוקף אחרי הפעלה מחדש)
-- `C:/Users/walla/whatsapp-mcp/agent/context_index.py` · *מנגנון ניסוח ההקשר* — תוכני העניינים לפי סוג (כלים, קוד, קבוצות, מידע אישי, מקרא יכולות, מה רץ עכשיו) והחיפוש בהם
-- `C:/Users/walla/whatsapp-mcp/agent/dictlearn.py` · *למידת מילון הקלדה* — למידה מתיקוני יקיר בהקלדה/הכתבה (10.11, 14.11)
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_contexts_extra.json` · *הקשרים לאייקונים* — הקשר עברי לכל 4,255 האייקונים
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_groups.json` · *קבוצות הקשר לאייקונים* — לכל אחד מ-4,255 האייקונים חמש קבוצות הקשר בעברית: מילולי, פעולה, רגש, מצב, ביטוי (23.11 16:47)
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_he.json` · *שמות עבריים לאייקונים* — שם עברי לכל אייקון
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_icons.py` · *אייקונים בהודעות (🔥)* — 🔥 על הודעה של יקיר מוסיף אייקונים מתאימים אחרי המילים שלהם; שכבות: טבלה ידנית, CLDR, הקשרים וקבוצות הקשר
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_legend.json` · *מקרא האייקונים* — אייקון ← מילים עבריות שמתארות אותו
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_legend.md` · *מקרא האייקונים לקריאה* — המקרא בעברית לקריאה
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_translate_en.json` · *תרגומי מילים אנגליות* — 5,084 תרגומים של מילים אנגליות בהקשרי האייקונים
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_unicode.json` · *שכבת יוניקוד* — הנתונים הרשמיים של יוניקוד לאייקונים
-- `C:/Users/walla/whatsapp-mcp/agent/engine.json` · *המנוע שנבחר* — מנוע הבינה שנבחר במחשב הזה, עם שעה
-- `C:/Users/walla/whatsapp-mcp/agent/groups.json` · *קבוצות שהסוכן מאזין להן* — לכל קבוצה סשן, הוראות, מודל ותקרה משלה
-- `C:/Users/walla/whatsapp-mcp/agent/history.py` · *זיכרון ארוך טווח בכונן Y* — הזיכרון ארוך הטווח של כל בינה בכונן Y (22.11, CONTINUITY-SPEC חלק ב')
-- `C:/Users/walla/whatsapp-mcp/agent/model_catalog.json` · *קטלוג המודלים החי* — רשימת המודלים שכל ספק החזיר בבדיקה האחרונה, עם שעה
-- `C:/Users/walla/whatsapp-mcp/agent/model_limits.json` · *גודל הקשר ותשובה לכל מודל* — כמה טוקנים כל מודל מקבל ומחזיר, כפי שהספק פרסם
-- `C:/Users/walla/whatsapp-mcp/agent/model_override.json` · *המודל שנקבע* — המודל שנבחר בפקודה (/מודל) — כללי ולכל קבוצה, עם תוקף
-- `C:/Users/walla/whatsapp-mcp/agent/models.json` · *מדריך מודלים* — מדריך בחירת מודל
-- `C:/Users/walla/whatsapp-mcp/agent/models_live.json` · *רשימות מודלים במחשב הזה* — רשימות מודלים חיות לכל ספק במחשב הזה (לא בגיט); גוברות על providers.json
-- `C:/Users/walla/whatsapp-mcp/agent/nas_backup_status.json` · *מצב הגיבוי ל-NAS* — הגיבוי האחרון ל-NAS: מתי, לאן ומה עבר בכל שלב
-- `C:/Users/walla/whatsapp-mcp/agent/owner_texts.json` · *(ללא תרגום עדיין)* — {
-- `C:/Users/walla/whatsapp-mcp/agent/owner_texts.py` · *(ללא תרגום עדיין)* — The owner's own wording for every text the bridge writes (owner 24.11: "open all the system messages, the prog
-- `C:/Users/walla/whatsapp-mcp/agent/peers.json` · *המחשבים השכנים* — המחשבים שהגשר מתאם איתם (סודי: מכיל אסימון)
-- `C:/Users/walla/whatsapp-mcp/agent/pending.json` · *שינויים שממתינים להפעלה* — שינויי קוד שנכנסים לתוקף רק בהפעלה מחדש של הסוכן (tools/pending.py)
-- `C:/Users/walla/whatsapp-mcp/agent/progress_bars.json` · *קטלוג פסי התקדמות* — נתוני פסי ההתקדמות
-- `C:/Users/walla/whatsapp-mcp/agent/progress_bars.md` · *קטלוג פסי ההתקדמות (קריא)* — כל פסי ההתקדמות עם הסבר, הקשרים ודוגמאות; נבנה ב-tools/build_progress_bars.py
-- `C:/Users/walla/whatsapp-mcp/agent/progress_bars.py` · *פסי התקדמות* — קטלוג פסי התקדמות/טעינה (22.11)
-- `C:/Users/walla/whatsapp-mcp/agent/provider.json` · *הספק שנבחר* — הספק שנבחר בפקודה (/ספק) — כללי ולכל קבוצה
-- `C:/Users/walla/whatsapp-mcp/agent/provider_names.json` · *שמות וסדר הספקים* — הטבלה של יקיר: מילים לכל ספק ומספרי הפקודות (/1, /2 ...)
-- `C:/Users/walla/whatsapp-mcp/agent/provider_wizard.py` · *אשף הוספת ספק* — /הוספת ספק חדש — שם, כתובת, מפתח, בדיקת מודלים ותשובה, ושמירה; תוכנה בלי בינה
-- `C:/Users/walla/whatsapp-mcp/agent/providers.json` · *ספקי בינה* — הגדרות ספקי הבינה
-- `C:/Users/walla/whatsapp-mcp/agent/providers_removed.json` · *ספקים שהוסרו* — רשומות ספקים שהוצאו מ-providers.json, שמורות להחזרה
-- `C:/Users/walla/whatsapp-mcp/agent/selftest.json` · *תוצאות הבדיקה העצמית* — התוצאה האחרונה של tools/selftest.py, בדיקה בדיקה
-- `C:/Users/walla/whatsapp-mcp/agent/state_he.py` · *תרגום מצבים לעברית* — טבלה אחת שמתרגמת כל מצב (סיבות ספק, סוגי ספק) לעברית (19.11)
-- `C:/Users/walla/whatsapp-mcp/agent/translate.py` · *כלי תרגום של הגשר* — תרגום אנגלית ← עברית ככלי של הגשר (22.11, ACTION-PLAN 2.3)
-- `C:/Users/walla/whatsapp-mcp/agent/update_check.json` · *בדיקת עדכון* — הגרסה הנוכחית והאחרונה שפורסמה, עם הערות הגרסה
-- `C:/Users/walla/whatsapp-mcp/agent/wa_format.py` · *עיצוב טקסט בווצאפ* — עיצוב טקסט ווצאפ ככלים של הגשר (17.11)
-- `C:/Users/walla/whatsapp-mcp/agent/watchdog.json` · *מצב כלב השמירה* — הקומיט התקין האחרון שאליו חוזרים אם הסוכן נופל אחרי עדכון
+- `C:/Users/walla/wa-work-2811/agent/COST-CHANGES.md` · *יומן שינויי עלות ותצוגה* — שינויים שהשפיעו על עלות הריצות ועל הודעת המצב, לפי תאריך
+- `C:/Users/walla/wa-work-2811/agent/agent.py` · *הסוכן הראשי* — הסוכן שרץ תמיד לצד גשר הווצאפ: מקבל הודעות, מפעיל בינות ומשיב
+- `C:/Users/walla/wa-work-2811/agent/answer_guard.py` · *(ללא תרגום עדיין)* — The bridge's guard over a provider's answer (owner 25.11, the day's report). Pure software, no AI, imports not
+- `C:/Users/walla/wa-work-2811/agent/asks.py` · *נושאים פתוחים* — מנגנון לנושאים שיקיר מעלה ולא מתממשים בקוד מכל סיבה (19.11)
+- `C:/Users/walla/wa-work-2811/agent/attach.py` · *קבצים מצורפים* — קובץ מצורף להודעה או לטיוטה (16.11, בקוד מ-23.11)
+- `C:/Users/walla/wa-work-2811/agent/branches.py` · *(ללא תרגום עדיין)* — Topic branches (ענפי עניינים) — owner 24.11.
+- `C:/Users/walla/wa-work-2811/agent/bridge_direct.py` · *הגשר מדבר ישירות עם ספק* — הגשר מדבר בעצמו עם ספק בינה (21.11, OWNER-SPEC 1-5, 14)
+- `C:/Users/walla/wa-work-2811/agent/config.example.json` · *דוגמת הגדרות* — תבנית config.json להתקנה חדשה, בלי סודות
+- `C:/Users/walla/wa-work-2811/agent/context_index.py` · *מנגנון ניסוח ההקשר* — תוכני העניינים לפי סוג (כלים, קוד, קבוצות, מידע אישי, מקרא יכולות, מה רץ עכשיו) והחיפוש בהם
+- `C:/Users/walla/wa-work-2811/agent/dictlearn.py` · *למידת מילון הקלדה* — למידה מתיקוני יקיר בהקלדה/הכתבה (10.11, 14.11)
+- `C:/Users/walla/wa-work-2811/agent/emoji_contexts_extra.json` · *הקשרים לאייקונים* — הקשר עברי לכל 4,255 האייקונים
+- `C:/Users/walla/wa-work-2811/agent/emoji_groups.json` · *קבוצות הקשר לאייקונים* — לכל אחד מ-4,255 האייקונים חמש קבוצות הקשר בעברית: מילולי, פעולה, רגש, מצב, ביטוי (23.11 16:47)
+- `C:/Users/walla/wa-work-2811/agent/emoji_he.json` · *שמות עבריים לאייקונים* — שם עברי לכל אייקון
+- `C:/Users/walla/wa-work-2811/agent/emoji_icons.py` · *אייקונים בהודעות (🔥)* — 🔥 על הודעה של יקיר מוסיף אייקונים מתאימים אחרי המילים שלהם; שכבות: טבלה ידנית, CLDR, הקשרים וקבוצות הקשר
+- `C:/Users/walla/wa-work-2811/agent/emoji_legend.json` · *מקרא האייקונים* — אייקון ← מילים עבריות שמתארות אותו
+- `C:/Users/walla/wa-work-2811/agent/emoji_legend.md` · *מקרא האייקונים לקריאה* — המקרא בעברית לקריאה
+- `C:/Users/walla/wa-work-2811/agent/emoji_translate_en.json` · *תרגומי מילים אנגליות* — 5,084 תרגומים של מילים אנגליות בהקשרי האייקונים
+- `C:/Users/walla/wa-work-2811/agent/emoji_unicode.json` · *שכבת יוניקוד* — הנתונים הרשמיים של יוניקוד לאייקונים
+- `C:/Users/walla/wa-work-2811/agent/history.py` · *זיכרון ארוך טווח בכונן Y* — הזיכרון ארוך הטווח של כל בינה בכונן Y (22.11, CONTINUITY-SPEC חלק ב')
+- `C:/Users/walla/wa-work-2811/agent/models.json` · *מדריך מודלים* — מדריך בחירת מודל
+- `C:/Users/walla/wa-work-2811/agent/owner_texts.json` · *(ללא תרגום עדיין)* — {
+- `C:/Users/walla/wa-work-2811/agent/owner_texts.py` · *(ללא תרגום עדיין)* — The owner's own wording for every text the bridge writes (owner 24.11: "open all the system messages, the prog
+- `C:/Users/walla/wa-work-2811/agent/progress_bars.json` · *קטלוג פסי התקדמות* — נתוני פסי ההתקדמות
+- `C:/Users/walla/wa-work-2811/agent/progress_bars.md` · *קטלוג פסי ההתקדמות (קריא)* — כל פסי ההתקדמות עם הסבר, הקשרים ודוגמאות; נבנה ב-tools/build_progress_bars.py
+- `C:/Users/walla/wa-work-2811/agent/progress_bars.py` · *פסי התקדמות* — קטלוג פסי התקדמות/טעינה (22.11)
+- `C:/Users/walla/wa-work-2811/agent/provider_names.json` · *שמות וסדר הספקים* — הטבלה של יקיר: מילים לכל ספק ומספרי הפקודות (/1, /2 ...)
+- `C:/Users/walla/wa-work-2811/agent/provider_wizard.py` · *אשף הוספת ספק* — /הוספת ספק חדש — שם, כתובת, מפתח, בדיקת מודלים ותשובה, ושמירה; תוכנה בלי בינה
+- `C:/Users/walla/wa-work-2811/agent/providers.json` · *ספקי בינה* — הגדרות ספקי הבינה
+- `C:/Users/walla/wa-work-2811/agent/providers_removed.json` · *ספקים שהוסרו* — רשומות ספקים שהוצאו מ-providers.json, שמורות להחזרה
+- `C:/Users/walla/wa-work-2811/agent/state_he.py` · *תרגום מצבים לעברית* — טבלה אחת שמתרגמת כל מצב (סיבות ספק, סוגי ספק) לעברית (19.11)
+- `C:/Users/walla/wa-work-2811/agent/translate.py` · *כלי תרגום של הגשר* — תרגום אנגלית ← עברית ככלי של הגשר (22.11, ACTION-PLAN 2.3)
+- `C:/Users/walla/wa-work-2811/agent/wa_format.py` · *עיצוב טקסט בווצאפ* — עיצוב טקסט ווצאפ ככלים של הגשר (17.11)
 
 ## בית הבינה — agent/home/
 
-- `C:/Users/walla/whatsapp-mcp/agent/home/AI-KNOWLEDGE.md` · *ידע משותף לכל בינה* — ידע שעד 15.11 ידע רק Claude: טיוטות, טפסים, כללי פיתוח, שני המחשבים
-- `C:/Users/walla/whatsapp-mcp/agent/home/CLAUDE.md` · *הוראות Claude* — הוראות העוזר שרץ ברקע (עותק מקומי, לא בגיט)
-- `C:/Users/walla/whatsapp-mcp/agent/home/DEAD-FEATURES.md` · *פיצ'רים שהושבתו* — פיצ'רים שהושבתו או בוטלו ולמה (תיעוד בלבד, לא להחיות)
-- `C:/Users/walla/whatsapp-mcp/agent/home/DOCS-GAPS.md` · *(ללא תרגום עדיין)* — פערים בין תוכן העניינים והמקרא לבין הקוד
-- `C:/Users/walla/whatsapp-mcp/agent/home/FILES-INDEX.md` · *תוכן עניינים של הקבצים* — הקובץ הזה; נבנה ב-tools/build_file_index.py
-- `C:/Users/walla/whatsapp-mcp/agent/home/LUNCH-RULES.md` · *כללי הזמנת האוכל* — הכללים של יקיר לבדיקת הזמנת ארוחת הצהריים של מקטע D
-- `C:/Users/walla/whatsapp-mcp/agent/home/MACHINES.md` · *מחשבי הגשר* — טבלת מכונות וסנכרון (17.11)
-- `C:/Users/walla/whatsapp-mcp/agent/home/OWNER-PROMPT.md` · *הפרומט הקבוע של יקיר* — מי הוא, מה הוא בונה ומה הוא מצפה — לכל בינה (/פרומט)
-- `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-CHECK-20261120.md` · *צ'ק-ליסט ספקים 20.11* — בדיקת ספקי הבינה במחשבים ב-20.11
-- `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-STATUS.md` · *מצב ספקים* — צ'ק-ליסט ספקי בינה בכל המחשבים
-- `C:/Users/walla/whatsapp-mcp/agent/home/SESSION-TASKS.md` · *משימות הסשן* — זיכרון ארוך טווח של משימות לפי נושא (נוצר 23.11)
-- `C:/Users/walla/whatsapp-mcp/agent/home/SHEET-KNOWLEDGE.md` · *(ללא תרגום עדיין)* — ידע על קובץ החברה (גיליון מקטע D) — כך שלא בודקים אותו מחדש
-- `C:/Users/walla/whatsapp-mcp/agent/home/SHMULIK.md` · *(ללא תרגום עדיין)* — שמוליק — מצב המקרא ותוכני העניינים
-- `C:/Users/walla/whatsapp-mcp/agent/home/SYNC-LOG.md` · *יומן סנכרון* — כל סנכרון וכל שינוי קוד, עם הצלחה/כשלון וסיבה
-- `C:/Users/walla/whatsapp-mcp/agent/home/SYSTEM-MAP.md` · *מפת המערכת* — מזהים, נתיבים ותצורה אישית של יקיר; סעיף "מפת נתונים וקבצי עזר"
-- `C:/Users/walla/whatsapp-mcp/agent/home/audit_2026-11-09.md` · *בדיקת דרישות 09.11* — בדיקת דרישות יקיר מ-09.11
-- `C:/Users/walla/whatsapp-mcp/agent/home/bridge_rules.md` · *כללי הגשר* — כללי הבסיס של כל הגשר (לא בגיט)
-- `C:/Users/walla/whatsapp-mcp/agent/home/day_tasks_2026-11-11.md` · *משימות יום 11.11* — רשימת משימות מ-11.11 (ארכיון)
-- `C:/Users/walla/whatsapp-mcp/agent/home/dictionary.md` · *מילון תמלול* — טעויות מוכרות בהקלדה הקולית של יקיר: טעות ← נכון
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-120363431750.md` · *תקציר סשן קבוצה* — סיכום משיחה קודמת של קבוצה אחת
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-dev.md` · *תקציר סשן פיתוח* — סיכום משיחת הפיתוח הקודמת
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-log.md` · *יומן התקצירים* — התקצירים הקודמים של הסשן, לפי תאריך וספק
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-tasks.md` · *(ללא תרגום עדיין)* — תקציר משימות פתוחות דחופות (מעודכן ל-25.11.2026)
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff.md` · *תקציר סשן* — סיכום מהשיחה הקודמת
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff_from_laptop_4MD.md` · *העברה מהלפטופ 4M-D* — העברה מהלפטופ מקבוצת אוטומציה 4M-D (10.11)
-- `C:/Users/walla/whatsapp-mcp/agent/home/learned.md` · *מה נלמד* — העדפות והבהרות שנלמדו
-- `C:/Users/walla/whatsapp-mcp/agent/home/night_plans_2026-11-11.md` · *תוכניות לילה 11.11* — תוכניות עבודת לילה מ-11.11 (ארכיון)
-- `C:/Users/walla/whatsapp-mcp/agent/home/night_tasks_2026-11-11.md` · *משימות לילה 11.11* — משימות לילה מ-11.11 (ארכיון)
-- `C:/Users/walla/whatsapp-mcp/agent/home/recycle_log.md` · *(ללא תרגום עדיין)* — יומן מחיקות סופיות (tools/recycle_guard.py purge)
-- `C:/Users/walla/whatsapp-mcp/agent/home/rules_retired.md` · *(ללא תרגום עדיין)* — כללים שיקיר ביטל — לא חוזרים במיזוג בין המחשבים (peer_sync)
-- `C:/Users/walla/whatsapp-mcp/agent/home/shared-sync.md` · *קובץ סנכרון משותף* — קובץ סנכרון משותף לשני סשנים של Claude
-- `C:/Users/walla/whatsapp-mcp/agent/home/tzipora_billing.md` · *חשבון חודשי לציפורה* — חשבון חודשי לציפורה (10.11)
-- `C:/Users/walla/whatsapp-mcp/agent/home/whatsapp-capabilities.md` · *יכולות ווצאפ מול הגשר* — מה ווצאפ מאפשר ומה הגשר מממש (08.11), עם מקורות
+- `C:/Users/walla/wa-work-2811/agent/home/DOCS-GAPS.md` · *(ללא תרגום עדיין)* — פערים בין תוכן העניינים והמקרא לבין הקוד
+- `C:/Users/walla/wa-work-2811/agent/home/FILES-INDEX.md` · *תוכן עניינים של הקבצים* — הקובץ הזה; נבנה ב-tools/build_file_index.py
+- `C:/Users/walla/wa-work-2811/agent/home/SHMULIK.md` · *(ללא תרגום עדיין)* — שמוליק — מצב המקרא ותוכני העניינים
 
 ## מחקר ופרויקטים — research/
 
-- `C:/Users/walla/whatsapp-mcp/research/rita_msgs.txt` · 49KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/PROJECT-INDEX.md` · 4KB · נתיב ייעודי — קורס EOD 1+2+3 מקטע D
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/README.md` · 4KB · EOD 1+2+3 מקטע D — בטא 1.3 להפצה
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/TOC.md` · 1KB · תוכן עניינים — EOD 1+2+3 מקטע D (בטא 1.2)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/build_course.py` · 15KB · Builds course/index.html (single file) from stages.json + template.html, applying the QA corrections (25.11.20
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/index.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_eod1_rich.py` · 43KB · בונה פרק EOD 1 עשיר בקורס ומחליף את ה-STAGES/EOD1 ב-index.html.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_eod23_rich.py` · 63KB · בונה פרקי EOD 2 ו-EOD 3 עשירים בקורס ומחליף את הבלוקים ב-index.html.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_flow.py` · 5KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_game.py` · 6KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/stages.json` · 113KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/template.html` · 31KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/update_toc.py` · 1KB · Merge exported EOD course result JSON files into data/toc-results.json.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/eod_suit_1.jpg` · 185KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/jordan_valley_bg.jpg` · 487KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/manifest.json` · 3KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_m15_diagram.jpg` · 181KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_pfm1.jpg` · 176KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_pmn2.jpg` · 150KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_tm62_1.jpg` · 163KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_vs50.jpg` · 279KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mortar_120mm.jpg` · 39KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mortar_60mm.jpg` · 44KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mortar_81mm_action.jpg` · 187KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/data/course-data.json` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/data/toc-results.json` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/GICHD_Training_Catalogue_2025_2026.pdf` · 6072KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_04.10_Ed2_Am13_Glossary.pdf` · 873KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_06.10_Ed2_Management_of_Training.pdf` · 362KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_09.30_Ed2_Am6_EOD.pdf` · 217KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_10.10_Ed2_OHS_General_Requirements.pdf` · 208KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_10.50_Ed4_Storage_Transport_Handling_Explosives.pdf` · 458KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf` · 1574KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/README.md` · 0KB · פורמט ותבניות
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/course-schema-notes.md` · 1KB · הערות סכמת קורס (course-data.json)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/dev-notes-template.md` · 0KB · תבנית הערות למפתח — Beta
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/page-template.html` · 1KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/README.md` · 0KB · קורסים מלאים
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__course__v1.5-beta__2026-11-25.pdf` · 2100KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__course__v1.7-beta__2026-11-25.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.0-beta__2026-11-25.zip` · 7978KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.3-beta__2026-11-25.zip` · 43KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.4-beta__2026-11-25.zip` · 1453KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/FEEDBACK-1.7.md` · 0KB · הערות נבחנים על 1.7 (להתייחס לכולן לפני הגרסה הסופית)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/RESEARCH-1.8-similar-courses.md` · 6KB · מחקר ל-1.8: קורסים אונליין דומים (25.11.2026)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/_annex_stats.py` · 2KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix-clean.json` · 288KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix-clean.md` · 1KB · נספח B - מטריצה נקייה (מומלצת לעבודה) מתוך T&EP 09.30/01/2022 Ed.2
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix.json` · 353KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix.md` · 1KB · נספח B - מטריצת כשירויות (חילוץ טקסטואלי מ-T&EP 09.30/01/2022 Ed.2)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-raw.txt` · 188KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/clean_annex_b_v2.py` · 5KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/clean_annex_b_v3.py` · 5KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/extract_annex_b.py` · 7KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/imas-09-30-full.txt` · 31KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/research-log.md` · 9KB · מחקר קורס EOD רמות 1-2-3 (IMAS/רלפ"ם) - יומן מחקר
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/tep-eod2-eod3-extract.txt` · 196KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/bg/Hamra0365.jpg` · 726KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/bg/Hamra0372.jpg` · 487KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/bg/Hamra0377.jpg` · 1091KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/bg/Hamra0380.jpg` · 847KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/extra_test.py` · 5KB · Extra QA: question-bank integrity, answer-position/length bias, accessibility, external requests, perfect/zero
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/phone_test.py` · 2KB · Chromium mobile-device emulation (touch, DPR, mobile UA) of the course; screenshots + overflow/tap-target chec
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/questions_dump.txt` · 18KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/stages_dump.txt` · 93KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/study_dump.txt` · 65KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/ui_test.py` · 3KB · Real-Chromium UI test of course/index.html: overflow at 4 window sizes, full exam flow, encrypted result decry
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/before_1280_full.png` · 110KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/before_1280_top.png` · 86KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/before_390_full.png` · 128KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/before_390_top.png` · 48KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/dl_1280.html` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/dl_1920.html` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/dl_390.html` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/dl_768.html` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_chapter.png` · 808KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_fb.png` · 1470KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_learn.png` · 974KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_q.png` · 1171KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_chapter.png` · 587KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_fb.png` · 571KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_learn.png` · 648KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_q.png` · 755KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_chapter.png` · 553KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_fb.png` · 564KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_learn.png` · 654KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_q.png` · 610KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_chapter.png` · 498KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_fb.png` · 487KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_learn.png` · 520KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_q.png` · 539KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_result.png` · 479KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_results.png` · 538KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_chapter.png` · 1167KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_fb.png` · 1172KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_learn.png` · 1122KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_q.png` · 1141KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_result.png` · 1100KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_results.png` · 1286KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_chapter.png` · 133KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_fb.png` · 119KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_learn.png` · 135KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_q.png` · 130KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_result.png` · 120KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_results.png` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_chapter.png` · 242KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_fb.png` · 197KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_learn.png` · 228KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_q.png` · 247KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_result.png` · 198KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_results.png` · 250KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v3_390_chapter_el.png` · 222KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v3_390_tep.png` · 85KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/gichd-eore/shot.png` · 349KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/gichd-eore/text.txt` · 2KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/contact.jpg` · 339KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f00_001s.png` · 292KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f01_009s.png` · 624KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f02_017s.png` · 597KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f03_025s.png` · 659KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f04_033s.png` · 605KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f05_041s.png` · 101KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f06_049s.png` · 147KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f07_057s.png` · 236KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f08_065s.png` · 458KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f09_073s.png` · 201KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f10_081s.png` · 268KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f11_089s.png` · 255KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f12_097s.png` · 141KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f13_105s.png` · 370KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f14_113s.png` · 25KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/contact.jpg` · 294KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f00_001s.png` · 553KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f01_009s.png` · 266KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f02_017s.png` · 346KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f03_025s.png` · 163KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f04_033s.png` · 327KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f05_041s.png` · 437KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f06_049s.png` · 198KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f07_057s.png` · 98KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f08_065s.png` · 87KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f09_073s.png` · 472KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f10_081s.png` · 271KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f11_089s.png` · 864KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f12_097s.png` · 52KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f13_105s.png` · 6KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/contact.jpg` · 337KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f00_001s.png` · 543KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f01_009s.png` · 507KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f02_017s.png` · 334KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f03_025s.png` · 114KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f04_033s.png` · 402KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f05_041s.png` · 321KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f06_049s.png` · 190KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f07_057s.png` · 361KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f08_065s.png` · 138KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f09_073s.png` · 285KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f10_081s.png` · 1024KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f11_089s.png` · 98KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f12_097s.png` · 65KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f13_105s.png` · 89KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f14_113s.png` · 35KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/GICHD_Training_Catalogue_2025_2026.txt` · 100KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_04.10_Glossary.txt` · 152KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_06.10_Ed2_Management_of_Training.txt` · 63KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_09.30_Ed2_Am6_EOD.txt` · 39KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_10.10_Ed2_OHS_General_Requirements.txt` · 28KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_10.50_Ed4_Storage_Transport_Handling_Explosives.txt` · 116KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.txt` · 459KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/publish/README.md` · 2KB · פרסום ואיסוף — EOD 1+2+3 מקטע D (בטא 1.0)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/publish/collect_exam.py` · 5KB · Collect submitted EOD exam results into local repo and optionally close the cloud link.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/publish/publish_exam.py` · 4KB · Publish an EOD exam as a temporary cloud link and collect results locally.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Dolev_Hajbi_beta.pdf` · 2333KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Noam_Cresanti_beta.pdf` · 2311KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Yakir_Haim_beta.pdf` · 2311KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Zion_Yimra_beta.pdf` · 2312KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/INDEX.md` · 0KB · מה יצא ב-25.11.2026 (EOD 1+2+3 מקטע D, בטא 1.7)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-avichai-111bdd.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-dolev-4deab6.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-noam-81fcc2.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-yakir-4e2c49.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-zion-4f020e.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_avichai_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_dolev_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_msg.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_noam_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_yakir_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_zion_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod_link_msg.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod_link_msg_1_7.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/sources-index.md` · 6KB · מקורות - קורס EOD רמות 1-3
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/7Fx29_Agk64.info.json` · 47KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/95xThk9582A.info.json` · 48KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/v-8Ytfm4qGo.info.json` · 503KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/versions/CHANGELOG.md` · 6KB · יומן גרסאות — EOD 1+2+3 מקטע D
-- `C:/Users/walla/whatsapp-mcp/research/pini/_cats.py` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_contact.png` · 1470KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_dl.py` · 1KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_fetch_imgs.py` · 1KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_msgs.txt` · 89KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_owner.txt` · 10KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_token.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_wp.py` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_wp2.py` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_105×617mmR.txt` · 1KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_120×570mm_NATO.txt` · 3KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_M829.txt` · 7KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_M829_(ammunition).txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_M829_(cartridge).txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/pini_research.html` · 66KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c19.png` · 35KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c25.png` · 33KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c26.png` · 37KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c27.png` · 11KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c5.png` · 30KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/chk.png` · 196KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/d19.png` · 33KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/d25.png` · 43KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n1.png` · 24KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n10.png` · 32KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n11.png` · 27KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n12.png` · 30KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n13.png` · 26KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n14.png` · 26KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n15.png` · 25KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n16.png` · 33KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n17.png` · 26KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n18.png` · 33KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n19.png` · 32KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n2.png` · 25KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n20.png` · 35KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n21.png` · 28KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n22.png` · 29KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n23.png` · 38KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n24.png` · 29KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n25.png` · 25KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n26.png` · 52KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n27.png` · 47KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n28.png` · 24KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n29.png` · 31KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n3.png` · 20KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n30.png` · 22KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n4.png` · 31KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n5.png` · 27KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n6.png` · 31KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n7.png` · 25KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n8.png` · 27KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/n9.png` · 24KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/p1.png` · 53KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/p10.png` · 80KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/p5.png` · 82KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/sheet0.png` · 395KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/sheet1.png` · 428KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/sheet2.png` · 274KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/105_mm_APAM_Cartridge.jpg` · 58KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/105mm_HEAT_MP.jpg` · 130KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/105mm_HEP_typeB.jpg` · 166KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/120mm_M829A2_APFSDS_T.jpg` · 44KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/125mm_BM_42_APFSDS.jpg` · 30KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/125mm_Bm15_APFSDS.jpg` · 40KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/Ammunition_Bunkers_Hawthorne_Army_Depot_.jpg` · 124KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/Ammunition_latrun_exhibition_2.jpg` · 160KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/Arjuntankammo.jpg` · 78KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/Bulgarians_Land_Forces_Fire_120mm_Tank_R.jpg` · 94KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/CNC_water_jet_cutter.jpg` · 70KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/Charge_of_125mm_T_72_Tank_shell_49203953.jpg` · 624KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/Hatzav_120mm_tank_cartridge.jpg` · 338KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/RL_83_HESH_round.jpg` · 87KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/ROCA_Tank_Gun_Ammunitions_Display_201303.jpg` · 187KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/Strong_Europe_Tank_Challenge_2018_420564.jpg` · 244KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/Tank_ammunition_APDS_HEAT_HESH_for_Leopa.jpg` · 312KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/U_S_Army_M1_Abrams_105_mm_rounds_laid_ou.jpg` · 222KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/VoraGerdecAlbaniaExplosions.jpg` · 299KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/Waterjet_cutting_machine.jpg` · 182KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/img/meta.json` · 6KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/old/מחקר עבור פיני.pdf` · 131KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/105×617mmR.txt` · 1KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/120×570mm_NATO.txt` · 3KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/125_mm_smoothbore_ammunition.txt` · 19KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/2A46_125_mm_gun.txt` · 10KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/3BK14M.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/3BM-15.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/3BM-42.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Ammunition_demilitarization.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Armour-piercing_fin-stabilized_discarding_sabot.txt` · 9KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/DM12.txt` · 10KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/DM53.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/DM63.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Dynasafe.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Gërdec_explosions.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Hatzav.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/High-explosive_squash_head.txt` · 6KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/List_of_accidents_and_disasters_involving_ammunition.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M1002.txt` · 9KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M256_120_mm_gun.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M393_HEP.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M456_HEAT.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M68_105_mm_gun.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M728_APDS.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M829.txt` · 7KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M830_HEAT-MP.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M900_APFSDS.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Open_burning_and_open_detonation.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Rheinmetall_120_mm_tank_gun.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Rheinmetall_L_44.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Royal_Ordnance_L7.txt` · 10KB · 
+- `C:/Users/walla/wa-work-2811/research/rita_msgs.txt` · 49KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/PROJECT-INDEX.md` · 4KB · נתיב ייעודי — קורס EOD 1+2+3 מקטע D
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/README.md` · 4KB · EOD 1+2+3 מקטע D — בטא 1.3 להפצה
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/TOC.md` · 1KB · תוכן עניינים — EOD 1+2+3 מקטע D (בטא 1.2)
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/build_course.py` · 15KB · Builds course/index.html (single file) from stages.json + template.html, applying the QA corrections (25.11.20
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/index.html` · 143KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/patch_eod1_rich.py` · 43KB · בונה פרק EOD 1 עשיר בקורס ומחליף את ה-STAGES/EOD1 ב-index.html.
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/patch_eod23_rich.py` · 64KB · בונה פרקי EOD 2 ו-EOD 3 עשירים בקורס ומחליף את הבלוקים ב-index.html.
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/patch_flow.py` · 5KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/patch_game.py` · 6KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/stages.json` · 115KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/template.html` · 31KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/update_toc.py` · 1KB · Merge exported EOD course result JSON files into data/toc-results.json.
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/eod_suit_1.jpg` · 185KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/jordan_valley_bg.jpg` · 487KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/manifest.json` · 3KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/mine_m15_diagram.jpg` · 181KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/mine_pfm1.jpg` · 176KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/mine_pmn2.jpg` · 150KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/mine_tm62_1.jpg` · 163KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/mine_vs50.jpg` · 279KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/mortar_120mm.jpg` · 39KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/mortar_60mm.jpg` · 44KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/assets/mortar_81mm_action.jpg` · 187KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/course/data/course-data.json` · 16KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/downloads/GICHD_Training_Catalogue_2025_2026.pdf` · 6072KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/downloads/IMAS_04.10_Ed2_Am13_Glossary.pdf` · 873KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/downloads/IMAS_06.10_Ed2_Management_of_Training.pdf` · 362KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/downloads/IMAS_09.30_Ed2_Am6_EOD.pdf` · 217KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/downloads/IMAS_10.10_Ed2_OHS_General_Requirements.pdf` · 208KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/downloads/IMAS_10.50_Ed4_Storage_Transport_Handling_Explosives.pdf` · 458KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf` · 1574KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/format/README.md` · 0KB · פורמט ותבניות
+- `C:/Users/walla/wa-work-2811/research/eod-course/format/course-schema-notes.md` · 1KB · הערות סכמת קורס (course-data.json)
+- `C:/Users/walla/wa-work-2811/research/eod-course/format/dev-notes-template.md` · 0KB · תבנית הערות למפתח — Beta
+- `C:/Users/walla/wa-work-2811/research/eod-course/format/page-template.html` · 1KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/full-courses/README.md` · 0KB · קורסים מלאים
+- `C:/Users/walla/wa-work-2811/research/eod-course/full-courses/eod-1-2-3-segment-d__course__v1.5-beta__2026-11-25.pdf` · 2100KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/full-courses/eod-1-2-3-segment-d__course__v1.7-beta__2026-11-25.html` · 143KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/FEEDBACK-1.7.md` · 0KB · הערות נבחנים על 1.7 (להתייחס לכולן לפני הגרסה הסופית)
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/RESEARCH-1.8-similar-courses.md` · 6KB · מחקר ל-1.8: קורסים אונליין דומים (25.11.2026)
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/_annex_stats.py` · 2KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/annex-b-matrix-clean.json` · 288KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/annex-b-matrix-clean.md` · 1KB · נספח B - מטריצה נקייה (מומלצת לעבודה) מתוך T&EP 09.30/01/2022 Ed.2
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/annex-b-matrix.json` · 353KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/annex-b-matrix.md` · 1KB · נספח B - מטריצת כשירויות (חילוץ טקסטואלי מ-T&EP 09.30/01/2022 Ed.2)
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/annex-b-raw.txt` · 188KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/clean_annex_b_v2.py` · 5KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/clean_annex_b_v3.py` · 5KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/extract_annex_b.py` · 7KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/imas-09-30-full.txt` · 31KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/research-log.md` · 9KB · מחקר קורס EOD רמות 1-2-3 (IMAS/רלפ"ם) - יומן מחקר
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/tep-eod2-eod3-extract.txt` · 196KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/bg/Hamra0365.jpg` · 726KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/bg/Hamra0372.jpg` · 487KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/bg/Hamra0377.jpg` · 1091KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/bg/Hamra0380.jpg` · 847KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/qa/extra_test.py` · 5KB · Extra QA: question-bank integrity, answer-position/length bias, accessibility, external requests, perfect/zero
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/qa/phone_test.py` · 2KB · Chromium mobile-device emulation (touch, DPR, mobile UA) of the course; screenshots + overflow/tap-target chec
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/qa/questions_dump.txt` · 18KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/qa/stages_dump.txt` · 93KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/qa/study_dump.txt` · 65KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/qa/ui_test.py` · 3KB · Real-Chromium UI test of course/index.html: overflow at 4 window sizes, full exam flow, encrypted result decry
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/before_1280_full.png` · 110KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/before_1280_top.png` · 86KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/before_390_full.png` · 128KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/before_390_top.png` · 48KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/dl_1280.html` · 16KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/dl_1920.html` · 16KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/dl_390.html` · 16KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/dl_768.html` · 16KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_GalaxyS9+_chapter.png` · 808KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_GalaxyS9+_fb.png` · 1470KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_GalaxyS9+_learn.png` · 974KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_GalaxyS9+_q.png` · 1171KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_Pixel7_chapter.png` · 587KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_Pixel7_fb.png` · 571KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_Pixel7_learn.png` · 648KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_Pixel7_q.png` · 755KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_iPhone13_chapter.png` · 553KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_iPhone13_fb.png` · 564KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_iPhone13_learn.png` · 654KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/ph_iPhone13_q.png` · 610KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1280_chapter.png` · 498KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1280_fb.png` · 487KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1280_learn.png` · 520KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1280_q.png` · 539KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1280_result.png` · 479KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1280_results.png` · 538KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1920_chapter.png` · 1167KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1920_fb.png` · 1172KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1920_learn.png` · 1122KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1920_q.png` · 1141KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1920_result.png` · 1100KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_1920_results.png` · 1286KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_390_chapter.png` · 133KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_390_fb.png` · 119KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_390_learn.png` · 135KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_390_q.png` · 130KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_390_result.png` · 120KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_390_results.png` · 143KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_768_chapter.png` · 242KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_768_fb.png` · 197KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_768_learn.png` · 228KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_768_q.png` · 247KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_768_result.png` · 198KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v2_768_results.png` · 250KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v3_390_chapter_el.png` · 222KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/v3_390_tep.png` · 85KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/gichd-eore/shot.png` · 349KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/gichd-eore/text.txt` · 2KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/contact.jpg` · 339KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f00_001s.png` · 292KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f01_009s.png` · 624KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f02_017s.png` · 597KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f03_025s.png` · 659KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f04_033s.png` · 605KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f05_041s.png` · 101KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f06_049s.png` · 147KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f07_057s.png` · 236KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f08_065s.png` · 458KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f09_073s.png` · 201KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f10_081s.png` · 268KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f11_089s.png` · 255KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f12_097s.png` · 141KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f13_105s.png` · 370KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-7Fx29_Agk64/f14_113s.png` · 25KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/contact.jpg` · 294KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f00_001s.png` · 553KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f01_009s.png` · 266KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f02_017s.png` · 346KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f03_025s.png` · 163KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f04_033s.png` · 327KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f05_041s.png` · 437KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f06_049s.png` · 198KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f07_057s.png` · 98KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f08_065s.png` · 87KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f09_073s.png` · 472KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f10_081s.png` · 271KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f11_089s.png` · 864KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f12_097s.png` · 52KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-95xThk9582A/f13_105s.png` · 6KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/contact.jpg` · 337KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f00_001s.png` · 543KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f01_009s.png` · 507KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f02_017s.png` · 334KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f03_025s.png` · 114KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f04_033s.png` · 402KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f05_041s.png` · 321KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f06_049s.png` · 190KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f07_057s.png` · 361KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f08_065s.png` · 138KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f09_073s.png` · 285KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f10_081s.png` · 1024KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f11_089s.png` · 98KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f12_097s.png` · 65KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f13_105s.png` · 89KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f14_113s.png` · 35KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/src/GICHD_Training_Catalogue_2025_2026.txt` · 100KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/src/IMAS_04.10_Glossary.txt` · 152KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/src/IMAS_06.10_Ed2_Management_of_Training.txt` · 63KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/src/IMAS_09.30_Ed2_Am6_EOD.txt` · 39KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/src/IMAS_10.10_Ed2_OHS_General_Requirements.txt` · 28KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/src/IMAS_10.50_Ed4_Storage_Transport_Handling_Explosives.txt` · 116KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/notes/src/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.txt` · 459KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/publish/README.md` · 2KB · פרסום ואיסוף — EOD 1+2+3 מקטע D (בטא 1.0)
+- `C:/Users/walla/wa-work-2811/research/eod-course/publish/collect_exam.py` · 5KB · Collect submitted EOD exam results into local repo and optionally close the cloud link.
+- `C:/Users/walla/wa-work-2811/research/eod-course/publish/publish_exam.py` · 4KB · Publish an EOD exam as a temporary cloud link and collect results locally.
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Dolev_Hajbi_beta.pdf` · 2333KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Noam_Cresanti_beta.pdf` · 2311KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Yakir_Haim_beta.pdf` · 2311KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Zion_Yimra_beta.pdf` · 2312KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/INDEX.md` · 0KB · מה יצא ב-25.11.2026 (EOD 1+2+3 מקטע D, בטא 1.7)
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17-avichai-111bdd.html` · 143KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17-dolev-4deab6.html` · 143KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17-noam-81fcc2.html` · 143KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17-yakir-4e2c49.html` · 143KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17-zion-4f020e.html` · 143KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17_avichai_draft.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17_dolev_draft.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17_msg.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17_noam_draft.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17_yakir_draft.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod17_zion_draft.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod_link_msg.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sent/2026-11-25/eod_link_msg_1_7.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sources/sources-index.md` · 6KB · מקורות - קורס EOD רמות 1-3
+- `C:/Users/walla/wa-work-2811/research/eod-course/sources/youtube/7Fx29_Agk64.info.json` · 47KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sources/youtube/95xThk9582A.info.json` · 48KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/sources/youtube/v-8Ytfm4qGo.info.json` · 503KB · 
+- `C:/Users/walla/wa-work-2811/research/eod-course/versions/CHANGELOG.md` · 6KB · יומן גרסאות — EOD 1+2+3 מקטע D
+- `C:/Users/walla/wa-work-2811/research/pini/_cats.py` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_contact.png` · 1470KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_dl.py` · 1KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_fetch_imgs.py` · 1KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_msgs.txt` · 89KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_owner.txt` · 10KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_wp.py` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_wp2.py` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_wp_105×617mmR.txt` · 1KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_wp_120×570mm_NATO.txt` · 3KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_wp_M829.txt` · 7KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_wp_M829_(ammunition).txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_wp_M829_(cartridge).txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/pini_research.html` · 66KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/c19.png` · 35KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/c25.png` · 33KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/c26.png` · 37KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/c27.png` · 11KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/c5.png` · 30KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/chk.png` · 196KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/d19.png` · 33KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/d25.png` · 43KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n1.png` · 24KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n10.png` · 32KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n11.png` · 27KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n12.png` · 30KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n13.png` · 26KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n14.png` · 26KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n15.png` · 25KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n16.png` · 33KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n17.png` · 26KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n18.png` · 33KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n19.png` · 32KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n2.png` · 25KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n20.png` · 35KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n21.png` · 28KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n22.png` · 29KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n23.png` · 38KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n24.png` · 29KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n25.png` · 25KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n26.png` · 52KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n27.png` · 47KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n28.png` · 24KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n29.png` · 31KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n3.png` · 20KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n30.png` · 22KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n4.png` · 31KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n5.png` · 27KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n6.png` · 31KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n7.png` · 25KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n8.png` · 27KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/n9.png` · 24KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/p1.png` · 53KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/p10.png` · 80KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/p5.png` · 82KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/sheet0.png` · 395KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/sheet1.png` · 428KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/_pini_prev/sheet2.png` · 274KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/105_mm_APAM_Cartridge.jpg` · 58KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/105mm_HEAT_MP.jpg` · 130KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/105mm_HEP_typeB.jpg` · 166KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/120mm_M829A2_APFSDS_T.jpg` · 44KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/125mm_BM_42_APFSDS.jpg` · 30KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/125mm_Bm15_APFSDS.jpg` · 40KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/Ammunition_Bunkers_Hawthorne_Army_Depot_.jpg` · 124KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/Ammunition_latrun_exhibition_2.jpg` · 160KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/Arjuntankammo.jpg` · 78KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/Bulgarians_Land_Forces_Fire_120mm_Tank_R.jpg` · 94KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/CNC_water_jet_cutter.jpg` · 70KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/Charge_of_125mm_T_72_Tank_shell_49203953.jpg` · 624KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/Hatzav_120mm_tank_cartridge.jpg` · 338KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/RL_83_HESH_round.jpg` · 87KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/ROCA_Tank_Gun_Ammunitions_Display_201303.jpg` · 187KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/Strong_Europe_Tank_Challenge_2018_420564.jpg` · 244KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/Tank_ammunition_APDS_HEAT_HESH_for_Leopa.jpg` · 312KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/U_S_Army_M1_Abrams_105_mm_rounds_laid_ou.jpg` · 222KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/VoraGerdecAlbaniaExplosions.jpg` · 299KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/Waterjet_cutting_machine.jpg` · 182KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/img/meta.json` · 6KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/old/מחקר עבור פיני.pdf` · 131KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/105×617mmR.txt` · 1KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/120×570mm_NATO.txt` · 3KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/125_mm_smoothbore_ammunition.txt` · 19KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/2A46_125_mm_gun.txt` · 10KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/3BK14M.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/3BM-15.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/3BM-42.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/Ammunition_demilitarization.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/Armour-piercing_fin-stabilized_discarding_sabot.txt` · 9KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/DM12.txt` · 10KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/DM53.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/DM63.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/Dynasafe.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/Gërdec_explosions.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/Hatzav.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/High-explosive_squash_head.txt` · 6KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/List_of_accidents_and_disasters_involving_ammunition.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/M1002.txt` · 9KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/M256_120_mm_gun.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/M393_HEP.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/M456_HEAT.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/M68_105_mm_gun.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/M728_APDS.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/M829.txt` · 7KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/M830_HEAT-MP.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/M900_APFSDS.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/Open_burning_and_open_detonation.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/Rheinmetall_120_mm_tank_gun.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/Rheinmetall_L_44.txt` · 0KB · 
+- `C:/Users/walla/wa-work-2811/research/pini/src_wp/Royal_Ordnance_L7.txt` · 10KB · 
