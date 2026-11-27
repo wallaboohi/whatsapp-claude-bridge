@@ -64,6 +64,35 @@ def display_name(key, _names=None):
     return (_names if _names is not None else names()).get(_digits(key)) or UNKNOWN
 
 
+def mobile_for(name):
+    """The WhatsApp mobile number (digits, 972...) of a person given by name; None when unknown or ambiguous.
+    Owner 27.11: a send goes to the person's mobile, never to a LID or another number. Master first, then the contacts layer."""
+    q = (name or "").strip()
+    if not q or _digits(q) == q:
+        return None
+    found = set()
+    for db, sql in ((SEG_DB, "SELECT phone, phone2 FROM people WHERE sheet_name=?1 OR contact_name=?1 OR nickname=?1"),
+                    (AGENT_DB, "SELECT phone, NULL FROM people WHERE contact_name=?1 OR push_name=?1 OR sheet_name=?1 OR nickname=?1")):
+        if not os.path.exists(db):
+            continue
+        try:
+            with sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=10) as c:
+                try:
+                    rows = c.execute(sql, (q,)).fetchall()
+                except sqlite3.Error:
+                    rows = c.execute(sql.replace(", phone2", ", NULL"), (q,)).fetchall()
+        except sqlite3.Error:
+            continue
+        for r in rows:
+            for ph in r:
+                d = _digits(ph)
+                if d.startswith("972") and len(d) == 12 and d[3] == "5":
+                    found.add(d)
+        if found:
+            break
+    return found.pop() if len(found) == 1 else None
+
+
 if __name__ == "__main__":
     q = " ".join(sys.argv[1:])
     if not q:

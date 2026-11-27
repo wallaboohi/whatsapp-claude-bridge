@@ -47,14 +47,15 @@ func TestDraftCardText(t *testing.T) {
 	if strings.Contains(lines[0], "#") || !strings.Contains(lines[0], "דני") {
 		t.Fatalf("first line: recipient, no draft number: %q", lines[0])
 	}
+	if !strings.HasPrefix(lines[1], "🔗") || !strings.HasPrefix(lines[2], "https://wa.me/972500000009?text=") {
+		t.Fatalf("the open-chat link comes right after the title: %q %q", lines[1], lines[2])
+	}
+	lines = append(lines[:1], lines[3:]...)
 	if lines[2] != "שלום עולם" {
 		t.Fatalf("the text to approve comes right after the title: %q", lines[2])
 	}
 	if !strings.Contains(lines[4], "לחיצה ארוכה") || !strings.Contains(lines[4], "✅") || !strings.Contains(lines[4], "❌") {
 		t.Fatalf("approval hint right after the text: %q", lines[4])
-	}
-	if !strings.HasPrefix(lines[len(lines)-1], "https://wa.me/") {
-		t.Fatalf("the link comes last: %q", lines[len(lines)-1])
 	}
 	if !strings.Contains(c, "https://wa.me/972500000009?text=%D7%A9%D7%9C%D7%95%D7%9D%20") {
 		t.Fatalf("missing wa.me link with %%20 spaces:\n%s", c)
@@ -65,7 +66,7 @@ func TestDraftCardText(t *testing.T) {
 	// owner 10.11: a long Hebrew text makes a link the phone cuts (~400 chars) -> no link, the text comes separately
 	long := strings.Repeat("ציון, בקובץ של החברה אין דיווח לינה. ", 3)
 	lc := draftCardText(22, "ציון", who, long, "")
-	if strings.Contains(lc, "?text=") || strings.Contains(lc, "להעתקה") || !needsCopyText(who, long, "") {
+	if strings.Contains(lc, "?text=") || !strings.Contains(lc, "wa.me/972500000009") || strings.Contains(lc, "להעתקה") || !needsCopyText(who, long, "") {
 		t.Fatalf("long text: no pre-typed link and no second copy (owner 11.11):\n%s", lc)
 	}
 	if needsCopyText(who, "שלום עולם", "") {

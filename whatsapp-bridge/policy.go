@@ -192,6 +192,11 @@ func draftCardText(draftID int64, name string, jid types.JID, message, mediaPath
 	_ = draftID
 	var card strings.Builder
 	card.WriteString(fmt.Sprintf("🤖 📝 *טיוטה → %s*\n", name))
+	// Owner 27.11: every draft to a person opens with a link that goes straight into the chat with the text
+	// pre-typed (edit and send yourself). The number is always the person's WhatsApp mobile (a LID is mapped to it).
+	if link := draftOpenLink(jid, message, mediaPath); link != "" {
+		card.WriteString("🔗 *לחיצה כאן ← פותח את השיחה עם הטקסט מוכן לעריכה:*\n" + link + "\n")
+	}
 	card.WriteString("━━━━━━━━━━\n" + message + "\n━━━━━━━━━━\n")
 	if strings.HasPrefix(message, bulkMarker) {
 		card.WriteString("👆 *לחיצה ארוכה ← ✅ לאישור* (פעם אחת: שולח לכל הרשימה, כל אחד את ההודעה האישית שלו) · ❌ לביטול\n")
@@ -202,19 +207,20 @@ func draftCardText(draftID int64, name string, jid types.JID, message, mediaPath
 	if mediaPath != "" {
 		card.WriteString("\n📎 הקובץ המצורף מוצג כאן בהודעה נפרדת.")
 	}
-	if jid.Server == types.DefaultUserServer {
-		// %20 instead of '+' (safer in wa.me); long links get cut by WhatsApp's link detection, so skip them
-		if !needsCopyText(jid, message, mediaPath) {
-			card.WriteString("\n\n🔗 לשליחה בעצמך (פותח את השיחה עם הטקסט מוכן):\n")
-			card.WriteString(waLink(jid, message))
-		} else {
-			// owner 10.11: WhatsApp on the phone cuts a tapped link at ~400 characters, so long texts get no
-			// pre-typed link. Owner 11.11: and no second copy of the text either (every draft arrived twice) — the
-			// text is in the card and ✅ sends it.
-			card.WriteString("\n\n🔗 השיחה: https://wa.me/" + jid.User)
-		}
-	}
 	return card.String()
+}
+
+// draftOpenLink: wa.me link for the top of a draft card. Private chats only; a LID is mapped to the phone number.
+// Text too long for the phone's link limit (or with a file) gets the bare chat link (the text is in the card).
+func draftOpenLink(jid types.JID, message, mediaPath string) string {
+	jid = normalizeChat(globalClient, jid)
+	if jid.Server != types.DefaultUserServer {
+		return ""
+	}
+	if needsCopyText(jid, message, mediaPath) {
+		return "https://wa.me/" + jid.User
+	}
+	return waLink(jid, message)
 }
 
 // waLinkMax: the longest wa.me?text= link WhatsApp on the phone opens whole (measured 10.11: cut at ~414 chars).

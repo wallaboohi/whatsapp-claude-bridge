@@ -5,6 +5,11 @@ import json, os, sys, urllib.error, urllib.request
 args = [a for a in sys.argv[1:] if not a.startswith("--quote=")]
 quote = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--quote=")), "")
 to, text_file = args[0], args[1]
+if "@" not in to and not to.isdigit():
+    # owner 27.11: a person given by name goes to the WhatsApp mobile number from the identity system (not a LID / other number)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    import identity
+    to = identity.mobile_for(to) or to
 body = {"recipient": to, "message": open(text_file, encoding="utf-8").read().strip()}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if len(args) > 2:
