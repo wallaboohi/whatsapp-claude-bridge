@@ -1860,7 +1860,7 @@ def explain_error(text, provider=None):
 
 CODE_HE = {400: "הבקשה נדחתה כי הפורמט לא מתאים לספק", 401: "המפתח או ההתחברות נדחו", 402: "אין יתרה או שיש בעיית חיוב",
            403: "אין הרשאה", 404: "המודל או הכתובת לא נמצאו", 408: "הספק לא ענה בזמן", 410: "המודל הוצא משימוש",
-           413: "הבקשה גדולה מדי למודל (מגבלת טוקנים)", 429: "יותר מדי בקשות, או שהמכסה נגמרה", 500: "תקלה פנימית אצל הספק",
+           413: "הבקשה גדולה מדי למודל (מגבלת טוקנים)", 429: "הספק מגביל קצב כרגע (יותר מדי בקשות), או שהמכסה היומית/החודשית נגמרה", 500: "תקלה פנימית אצל הספק",
            502: "הספק לא זמין כרגע", 503: "הספק עמוס או לא זמין", 504: "הספק לא ענה בזמן", 529: "הספק עמוס"}
 
 
@@ -8324,7 +8324,16 @@ def ai_status_report(arg):
     p = provs[name]
     out = [f"📊 *מצב {prov_short(name)} · נכון ל-{dt.datetime.now():%H:%M}*", ""]
     cool = kv_get("cool:" + name) or ""
-    out.append("• זמינה בגשר: " + ("כן" if provider_ready(name) else "לא כרגע" + (f" (מושהית עד {cool[11:16]})" if provider_cooled(name) else "")))
+    st_now = ai_state_get(name, fresh=False) or {}
+    reason_now = st_now.get("reason") or ""
+    if provider_ready(name):
+        avail = "כן"
+    elif provider_cooled(name):
+        label = "מוגבל קצב זמנית" if reason_now == "rate" else ("בהמתנה לאיפוס מכסה" if reason_now == "quota" else "לא זמין כרגע")
+        avail = f"{label}" + (f" (עד {cool[11:16]})" if cool else "")
+    else:
+        avail = "לא זמין כרגע"
+    out.append("• זמינה בגשר: " + avail)
     out.append(f"• עלות: {p.get('cost') or 'לא צוין'}" + (f" · מודל ברירת מחדל: {p['model']}" if p.get("model") else ""))
     if name == "codex":
         rl, at = codex_limits()
@@ -9780,6 +9789,11 @@ def mark_interrupted():
             db.execute("UPDATE commands SET status = ?, answered = ? WHERE id = ?",
                        ("pending" if again else "interrupted", None if again else now.isoformat(), cid))
             out.append((cid, mid, chat, src, sync, again))
+        # owner 28.11: a message pushed into a run that died with the restart was never answered: back to the queue (last 24h only)
+        cut = (now - dt.timedelta(hours=24)).strftime("%Y-%m-%d %H:%M")
+        n = db.execute("UPDATE commands SET status = 'pending' WHERE status = 'pushed' AND at >= ?", (cut,)).rowcount
+        if n:
+            log("startup: pushed messages without an answer, back to the queue:", n)
     for cid, *_, again in out:
         if again:
             kv_set(f"cut:{cid}", f"הפעלה מחדש / המחשב נרדם, {now:%H:%M}" if LANG == "he" else f"restart / the PC slept, {now:%H:%M}")
@@ -9789,11 +9803,6 @@ def mark_interrupted():
 def notify_interrupted(rows):
     """Tell the owner, in each conversation, that a command was cut off (waits for the bridge; runs in its own thread)."""
     if rows and not pc_rows_only(rows):
-        # owner 28.11: a message pushed into a run that died with the restart was never answered: back to the queue (last 24h only)
-        cut = (now - dt.timedelta(hours=24)).strftime("%Y-%m-%d %H:%M")
-        n = db.execute("UPDATE commands SET status = 'pending' WHERE status = 'pushed' AND at >= ?", (cut,)).rowcount
-        if n:
-            log("startup: pushed messages without an answer, back to the queue:", n)
         wait_bridge(300)
     for cid, mid, chat, src, sync, again in rows:
         _ctx.chat, _ctx.src, _ctx.sync = chat or PRIMARY, src or "wa", sync or 0
@@ -10347,15 +10356,6 @@ def run_command(row):
             answer, event_stream = unwrap_provider_event_stream(answer)
             if event_stream:
                 log("provider event stream was returned as text; sanitized before sending")
-            status.hold = bool(answer) and status.wa  # the answer is merged into the status message below (owner 17.11 15:15)
-        except LimitHit as e:
-            parked = True
-            wait_for_limit(cid, chat, mid, src, e.until, mid_run=True)
-            return
-        except AIDown as e:
-            if (e.reason or (classify_down(e.raw or "") or ("error", 0))[0]) != "bridge":  # owner 19.11 21:14: a bridge-side fault is not the AI's
-                ai_state_set(e.name, False, e.reason or (classify_down(e.raw or "") or ("error", 0))[0], e.raw)
-            reply(ai_down_text(e.name, e.why, e.raw, e.reason), quoted=mid if src == "wa" else None)
             if answer and PROMISE_ONLY.search(answer) and len(answer) < 500 and not guest and not stopped_now(chat):
                 # owner 28.11: "אעדכן" and never does: an answer that is only a promise is sent back once, demanding the work itself
                 log("answer is only a promise to update; asking once for the real answer", chat)
@@ -10368,6 +10368,15 @@ def run_command(row):
                         answer = again
                 except Exception as e2:
                     log("promise retry failed", e2)
+            status.hold = bool(answer) and status.wa  # the answer is merged into the status message below (owner 17.11 15:15)
+        except LimitHit as e:
+            parked = True
+            wait_for_limit(cid, chat, mid, src, e.until, mid_run=True)
+            return
+        except AIDown as e:
+            if (e.reason or (classify_down(e.raw or "") or ("error", 0))[0]) != "bridge":  # owner 19.11 21:14: a bridge-side fault is not the AI's
+                ai_state_set(e.name, False, e.reason or (classify_down(e.raw or "") or ("error", 0))[0], e.raw)
+            reply(ai_down_text(e.name, e.why, e.raw, e.reason), quoted=mid if src == "wa" else None)
             react(mid, "⚠️")
             return
         finally:
