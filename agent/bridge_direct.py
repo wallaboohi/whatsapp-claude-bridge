@@ -148,14 +148,16 @@ def write_index(provider_names):
 class McpStdio:
     """The bridge's own WhatsApp tool server, spoken to with plain JSON-RPC over stdio (no packages). One process, restarted when it dies."""
 
-    def __init__(self, server_dir=None, python=None):
+    def __init__(self, server_dir=None, python=None, env=None):
+        self.env = env  # owner 28.11: a private group's server sees only its own chat (WA_CHAT_SCOPE)
         self.dir = server_dir or os.path.join(ROOT, "whatsapp-mcp-server")
         self.python = python or os.path.join(self.dir, ".venv", "Scripts", "python.exe")
         self.proc, self.lines, self.lock, self.n, self._tools = None, None, threading.Lock(), 0, None
 
     def _start(self):
         self.proc = subprocess.Popen([self.python, "main.py"], cwd=self.dir, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                     stderr=subprocess.DEVNULL, text=True, encoding="utf-8", creationflags=NO_WINDOW)
+                                     stderr=subprocess.DEVNULL, text=True, encoding="utf-8", creationflags=NO_WINDOW,
+                                     env=dict(os.environ, **self.env) if self.env else None)
         self.lines = queue.Queue()
 
         def pump(p, q):
@@ -213,6 +215,48 @@ class McpStdio:
 
 
 MCP = McpStdio()
+_SCOPED = {}
+
+
+def mcp_for(chat):
+    """Owner 28.11 (Rita: "every tool of the bridge, but not my messages, my contacts or my mail"): the tool server of a private
+    group runs with WA_CHAT_SCOPE, so every WhatsApp read sees that group's chat only."""
+    if chat not in _SCOPED:
+        _SCOPED[chat] = McpStdio(env={"WA_CHAT_SCOPE": chat})
+    return _SCOPED[chat]
+
+
+# What a private group may not reach: the owner's messages (other chats, the long-term history, the session notes), his contacts and
+# people, his phone (calls, SMS, recordings) and his mail. Everything else of the bridge stays open to it.
+PRIVATE_TOOLS = re.compile(r"^(phone_\w+|history_search|search_all|get_contact|search_contacts|list_chats|get_chat|get_direct_chat\w*|"
+                           r"get_contact_chats|get_last_interaction|index_search)$")
+PRIVATE_SCRIPTS = re.compile(r"^(phone\w*|people|identity|sms\w*|gmail|contacts?|asks|branches|bridge_recording|history\w*|calendar\w*|"
+                             r"segment\w*|wa_\w+|peer_sync|nas\w*)$")
+PRIVATE_PATHS = re.compile(r"(?i)(secrets|\.db\b|\.sqlite|whatsapp-bridge[\\/]store|phone|sms|gmail|contact|people|identit|handoff|segment|"
+                           r"history|asks|[\\/]now\.md|learned\.md|memory[\\/]|^y:|[\\/]y:[\\/]|ClaudeGuests(?![\\/]rita))")
+
+
+def private_refusal(name, args):
+    """'' = allowed; else why a private group may not use this tool (in Hebrew, for the AI to tell the user)."""
+    if not CTX.get("private"):
+        return ""
+    why = "בקבוצה הזו אין גישה להודעות של יקיר, לאנשי הקשר שלו, לטלפון שלו ולמייל שלו (הגדרת יקיר 28.11)."
+    if name == "run_command":
+        return "שורת פקודה פתוחה לא זמינה בקבוצה הזו (היא פותחת את כל המחשב). " + why
+    if PRIVATE_TOOLS.match(str(name)):
+        return why
+    path, _head = _script(name)
+    if path and PRIVATE_SCRIPTS.match(os.path.splitext(os.path.basename(path))[0]):
+        return why
+    if name in ("read_file", "write_file", "edit_file", "list_files", "search_text"):
+        target = str((args or {}).get("path") or "")
+        if not target and name in ("list_files", "search_text"):
+            return "בקבוצה הזו חיפוש קבצים רק בתיקייה של הקבוצה: תן path."
+        if PRIVATE_PATHS.search(target.replace("\\", "/")):
+            return why
+    if name == "draft_message" and not str((args or {}).get("to") or "") in ("", CTX.get("chat")):
+        return "בקבוצה הזו טיוטה רק לקבוצה עצמה. " + why
+    return ""
 
 
 # ---------------------------------------------------------------- the bridge's general tools (like Claude Code's, owned by the bridge)
@@ -598,6 +642,9 @@ def run_script(path, argv, timeout=120):
 
 
 def call_tool(provider, name, args, mcp=None):
+    refused = private_refusal(name, args)
+    if refused:
+        return refused
     if name in BRIDGE_TOOLS:
         try:
             return str(BRIDGE_TOOLS[name][0](**(args or {})))
@@ -1031,6 +1078,8 @@ def related_rules(user_text, rule_items, n=2, min_words=3):
 def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, mcp=None):
     """The whole exchange with one provider: the request, every tool round, the final answer. {"text", "in", "out", "tools"}."""
     always, rule_items = split_rules(system_text)
+    if CTX.get("private"):
+        mcp = mcp_for(CTX.get("chat") or "")
     if p.get("lean"):  # owner 22.11: a provider with a small per-minute budget (Groq 8000 tokens) gets the base rules as a table too
         base_items = [(t, full) for t, full in (split_rules_all(always) or [])]
         always = ("כללי הבסיס (חובה — קרא את המלאים ב-agent/home/bridge_rules.md או bridge_rules <מספר>):\n"

@@ -4840,13 +4840,20 @@ def guest_cfg(chat):
     confined to that folder, no CLAUDE.md / memory / MCP / Chrome), only the slash commands in GUEST_CMDS, no owner data
     in the prompt. "guests" = the phone / LID numbers whose messages are answered (the owner's too)."""
     g = load_groups().get(chat) if chat and chat != PRIMARY and chat != LOCAL else None
-    return g if g and g.get("guest") and g.get("home") else None
+    return g if g and g.get("guest") and g.get("home") and not g.get("private") else None
+
+
+def private_chat(chat):
+    """Owner 28.11 (Rita): "private": true = every tool and option of the bridge, on the direct providers, without the owner's messages,
+    contacts, phone or mail (bridge_direct.private_refusal + a tool server scoped to this chat). It replaces "guest" for that group."""
+    g = load_groups().get(chat) if chat and chat != PRIMARY and chat != LOCAL else None
+    return bool(g and g.get("private"))
 
 
 def whatsapp_scope(chat):
     """Owner 15.11: conversations configured with whatsapp_scope expose only their own WhatsApp chat to MCP tools."""
     g = load_groups().get(chat) if chat and chat != PRIMARY and chat != LOCAL else None
-    return chat if g and g.get("whatsapp_scope") else None
+    return chat if g and (g.get("whatsapp_scope") or g.get("private")) else None
 
 
 def is_guest_sender(chat, sender):
@@ -4860,6 +4867,7 @@ def is_group_responder(chat, sender):
     g = load_groups().get(chat) if chat and chat != PRIMARY and chat != LOCAL else None
     who = (sender or "").split("@")[0].split(":")[0]
     allowed = (g or {}).get("responders") or []
+    allowed = list(allowed) + (list(g.get("guests") or []) if (g or {}).get("private") else [])
     return bool(g and who) and who in {str(x) for x in allowed}
 
 
@@ -6306,7 +6314,7 @@ def conversation_pack(chat, n=None, name=None, current=None):
                          + "\n".join(f"• {tidy(t)[:200]}" for t in others[:5]))
     except Exception as e:
         log("running-elsewhere note failed", e)
-    block = branches_block(current)
+    block = "" if private_chat(chat) else branches_block(current)  # owner 28.11: people facts are the owner's, not a private group's
     if block:  # owner 24.11: concise, current facts from calls / voice notes about who and what this message is about
         parts.append(block)
         _ctx.pack_parts["ענפי עניינים"] = len(block)
@@ -7085,7 +7093,7 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             m = alt
     system = "" if probe else ((group_prompt(chat) or "") + "\n\n" + HEBREW_RULE).strip()
     # owner 22.11: the bridge's own tools follow this conversation's automations (draft_message adds 🤖 and the signature by itself)
-    bd.CTX.update(chat=chat or PRIMARY, automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []),
+    bd.CTX.update(private=private_chat(chat), chat=chat or PRIMARY, automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []),
                   provider=name, history_dir=CFG.get("history_dir") or "")
     tool_banner = ""
     if not probe:
@@ -7196,6 +7204,9 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
     if (providers().get(getattr(_ctx, "provider_used", None)) or {}).get("kind") == "opencode" and not guest and tools != "":
         eng = _ctx.engine_used = "opencode"
     _pc = providers().get(getattr(_ctx, "provider_used", None)) or {}
+    if private_chat(chat) and not (_pc.get("kind") == "anthropic" and _pc.get("upstream")):
+        # owner 28.11: a private group never runs where a shell or file tool sees the whole computer; the next provider is tried
+        raise ProviderDown(getattr(_ctx, "provider_used", None) or "claude", "bridge", 0, raw="קבוצה פרטית: רק ספקים ישירים")
     if _pc.get("kind") == "anthropic" and _pc.get("upstream") and not guest and tools != "":  # owner 21.11: no Claude Code, no translator
         _ctx.engine_used = "direct"
         return _run_direct(_ctx.provider_used, _pc, prompt, pmodel or None, chat, on_stage, timeout)
