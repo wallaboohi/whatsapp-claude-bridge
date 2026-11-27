@@ -127,7 +127,7 @@
   "kind": "anthropic",
   "base_url": "https://openrouter.ai/api",
   "key_file": "openrouter.key",
-  "model": "inclusionai/ling-3.2-flash:free",
+  "model": "nvidia/nemotron-3.5-lightning:free",
   "daily_limit": 50,
   "daily_limit_note": "50 בקשות ביום בשכבה החינמית (1,000 אחרי רכישת קרדיט). הגשר יורד בדירוג ב-80% ניצול.",
   "models": [
@@ -136,8 +136,7 @@
    "nvidia/nemotron-3.5-lightning:free",
    "google/gemma-4-31b-it:free",
    "google/gemma-4-26b-a4b-it:free",
-   "baidu/ernie-5.5-flash-preview:free",
-   "inclusionai/ling-3.2-flash:free"
+   "baidu/ernie-5.5-flash-preview:free"
   ],
   "skip_models": [
    "thinkingmachines/inkling-2-small:free"
@@ -600,7 +599,6 @@
    "nvidia/nemotron-3.5-lightning:free",
    "baidu/ernie-5.5-flash-preview:free",
    "recursive/flint-v1.0:free",
-   "inclusionai/ling-3.2-flash:free",
    "reflection/beam-free",
    "openrouter/free"
   ],
