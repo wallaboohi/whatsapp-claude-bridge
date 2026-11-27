@@ -637,7 +637,7 @@ def gmail_attachments(message_id: str) -> Any:
 
 @mcp.tool()
 def gmail_draft(to: str, subject: str, body: str) -> Any:
-    """טיוטת מייל בתיבה של יקיר — לא נשלחת. יקיר שולח בעצמו מג'ימייל, או מאשר בווצאפ. אף פעם אל תכתוב שהמייל נשלח."""
+    """טיוטת מייל בתיבה של יקיר — לא נשלחת. הגשר מפרסם עליה כרטיס אישור בווצאפ, והיא נשלחת רק כשיקיר עונה לכרטיס 'שלח'. אף פעם אל תכתוב שהמייל נשלח."""
     import os, tempfile
     f = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
     f.write(body or "")

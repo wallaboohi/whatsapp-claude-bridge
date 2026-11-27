@@ -14344,6 +14344,93 @@ def intake_failed(chat, mid, reason):
 
 SCHED_RE = re.compile(r"(?:שלח|תשלח|send)?\s*(מחר|tomorrow)?\s*(?:ב-?\s*|בשעה\s*|at\s*)?(\d{1,2})(?::(\d{2}))?\s*(מחר|tomorrow)?")
 CANCEL_WORDS = ("בטל", "ביטול", "בטל תזמון", "cancel")
+MAIL_SEND_WORDS = ("שלח", "שלח מייל", "כן", "מאשר", "אשר", "בצע", "send")
+
+
+def _gmail_cli(*args, timeout=120):
+    r = subprocess.run(["uv", "run", "-q", "--no-project", "--with", "google-auth-oauthlib", "--with", "google-api-python-client", "python",
+                        "-I", "-X", "utf8", os.path.join(ROOT, "tools", "gmail.py"), *args], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=timeout, cwd=ROOT, creationflags=NO_WINDOW)
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+def mail_card_text(row):
+    rid, account, _d, to, subject, body = row
+    short = body if len(body) <= 1500 else body[:1500] + "…"
+    return (f"📧 *טיוטת מייל #{rid}* · מתיבת {account}\n*אל:* {to}\n*נושא:* {subject}\n\n{short}\n\n"
+            "↩️ השב לכרטיס הזה בציטוט: *שלח* = נשלח עכשיו · *בטל* = לא נשלח (הטיוטה נשארת בג'ימייל)")
+
+
+def mail_cards_post():
+    """Owner 28.11: every new mail draft (tools/gmail.py draft, by any AI or tool) gets a WhatsApp approval card in the main group."""
+    try:
+        with adb() as db:
+            db.execute("CREATE TABLE IF NOT EXISTS mail_drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT, draft_id TEXT, recipient TEXT, "
+                       "subject TEXT, body TEXT, status TEXT DEFAULT 'new', card_mid TEXT, created TEXT, decided TEXT)")
+            rows = db.execute("SELECT id, account, draft_id, recipient, subject, body FROM mail_drafts WHERE status = 'new' ORDER BY id").fetchall()
+    except sqlite3.Error as e:
+        log("mail cards read failed", e)
+        return
+    for row in rows:
+        try:
+            mid = send(PRIMARY, mail_card_text(row), card_chat=PRIMARY, want_id=True)
+        except Exception as e:
+            log("mail card post failed", row[0], e)
+            continue
+        if not mid:
+            continue  # the bridge did not take it (down / draft policy): the card is tried again in 20 s
+        with adb() as db:
+            db.execute("UPDATE mail_drafts SET status = 'pending', card_mid = ? WHERE id = ?", (str(mid or ""), row[0]))
+
+
+def mail_from_reply(chat, mid, content):
+    """The owner answered a mail card: "שלח" sends that Gmail draft, "בטל" leaves it unsent. True = handled (no AI run)."""
+    txt = (content or "").strip().rstrip(".!")
+    if txt not in MAIL_SEND_WORDS and txt not in CANCEL_WORDS:
+        return False
+    card = quoted_of(chat, mid)
+    if not card:
+        return False
+    with adb() as db:
+        db.execute("CREATE TABLE IF NOT EXISTS mail_drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT, draft_id TEXT, recipient TEXT, "
+                   "subject TEXT, body TEXT, status TEXT DEFAULT 'new', card_mid TEXT, created TEXT, decided TEXT)")
+        row = db.execute("SELECT id, account, draft_id, recipient, status FROM mail_drafts WHERE card_mid = ?", (card,)).fetchone()
+    if not row:
+        return False
+    rid, account, draft_id, to, status = row
+    _ctx.chat, _ctx.src, _ctx.sync = chat, "wa", 0
+    try:
+        if status != "pending":
+            reply(f"📧 טיוטת המייל #{rid} כבר {'נשלחה' if status == 'sent' else 'בוטלה'}.", quoted=mid)
+            return True
+        now = dt.datetime.now().isoformat(timespec="seconds")
+        if txt in CANCEL_WORDS:
+            with adb() as db:
+                db.execute("UPDATE mail_drafts SET status = 'cancelled', decided = ? WHERE id = ?", (now, rid))
+            reply(f"📧 בוטל: המייל #{rid} לא נשלח. הטיוטה נשארה בג'ימייל.", quoted=mid)
+            react(mid, "✅")
+            return True
+        code, out = _gmail_cli("send_draft", account, draft_id)
+        if code:
+            reply(f"⚠️ המייל #{rid} לא נשלח: {out.strip()[-200:]}", quoted=mid)
+            return True
+        with adb() as db:
+            db.execute("UPDATE mail_drafts SET status = 'sent', decided = ? WHERE id = ?", (now, rid))
+        reply(f"📧 נשלח: המייל #{rid} אל {to}.", quoted=mid)
+        react(mid, "✅")
+        return True
+    finally:
+        _ctx.chat = None
+
+
+def mail_cards_loop():
+    """Every 20 s: cards for new mail drafts."""
+    while True:
+        try:
+            mail_cards_post()
+        except Exception as e:
+            log("mail cards loop failed", e)
+        time.sleep(20)
 
 
 def parse_send_time(text, now=None):
@@ -14752,7 +14839,7 @@ def handle(row):
             work.put(file_cmd)
         elif content:
             try:
-                if not guest_cfg(cj) and schedule_from_reply(cj, mid, content):
+                if not guest_cfg(cj) and not private_chat(cj) and (mail_from_reply(cj, mid, content) or schedule_from_reply(cj, mid, content)):
                     return
             except Exception as e:
                 log("schedule from reply failed", e)
@@ -16414,7 +16501,7 @@ if __name__ == "__main__":
         failover_resume()  # backup machine still holding another machine's plugins
     except Exception:
         log("failover resume failed", traceback.format_exc())
-    for target in [worker, slow_worker, command_worker, scheduler, event_listener, watchdog, tunnel_keeper, tunnel_watchdog, peer_watch, chain_watch, local_health_watch, push_loop, keep_awake, chrome_keeper, adb_keeper, sms_sync_loop, phone_db_loop, branches_loop] + list(_threads):
+    for target in [worker, slow_worker, command_worker, scheduler, event_listener, watchdog, tunnel_keeper, tunnel_watchdog, peer_watch, chain_watch, local_health_watch, push_loop, keep_awake, chrome_keeper, adb_keeper, sms_sync_loop, phone_db_loop, branches_loop, mail_cards_loop] + list(_threads):
         threading.Thread(target=target, daemon=True).start()
     if _defer:
         threading.Thread(target=deferred_plugins, daemon=True).start()

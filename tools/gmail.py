@@ -75,6 +75,25 @@ def body_text(part):
     return ""
 
 
+AGENT_DB = os.path.join(ROOT, "agent", "agent.db")
+
+
+def record_draft(account, draft_id, to, subject, body):
+    """Owner 28.11 ("כרטיס אישור בווצאפ למייל"): the bridge posts a card for every mail draft; the owner answers it "שלח" / "בטל"."""
+    import sqlite3
+    import datetime as dt
+    db = sqlite3.connect(AGENT_DB, timeout=30)
+    try:
+        db.execute("CREATE TABLE IF NOT EXISTS mail_drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT, draft_id TEXT, recipient TEXT, "
+                   "subject TEXT, body TEXT, status TEXT DEFAULT 'new', card_mid TEXT, created TEXT, decided TEXT)")
+        cur = db.execute("INSERT INTO mail_drafts (account, draft_id, recipient, subject, body, created) VALUES (?,?,?,?,?,?)",
+                         (account, draft_id, to, subject, body, dt.datetime.now().isoformat(timespec="seconds")))
+        db.commit()
+        return cur.lastrowid
+    finally:
+        db.close()
+
+
 def calendar(a):
     """Owner 28.11: Google Calendar on the same sign-in as the mail."""
     import datetime as dt
@@ -145,7 +164,9 @@ def main():
         msg["To"], msg["Subject"], msg["Date"] = a[2], a[3], email.utils.formatdate(localtime=True)
         raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
         d = svc.users().drafts().create(userId="me", body={"message": {"raw": raw}}).execute()
-        print(json.dumps({"draft_id": d["id"], "note": "draft only — not sent"}))
+        n = record_draft(a[1], d["id"], a[2], a[3], body)
+        print(json.dumps({"draft_id": d["id"], "card": n, "note": "draft only — not sent. The bridge posts an approval card in WhatsApp; "
+                                                                   "it is sent only when Yakir answers the card 'שלח'."}, ensure_ascii=False))
     elif cmd in ("events", "add_event"):
         return calendar(a)
     elif cmd == "send_draft":

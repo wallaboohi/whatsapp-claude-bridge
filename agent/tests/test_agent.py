@@ -3587,3 +3587,24 @@ def test_a_paid_model_402_leaves_the_list_like_404(agent):
     assert "paid-pro" in mod._merge_models(p, live, "px")[0]
     mod.kv_set("model_failed:px:paid-pro", "2026-11-23T01:30:00")  # an ordinary failure: stays on the list
     assert "paid-pro" in mod._merge_models(p, live, "px")[0]
+
+
+def test_a_mail_draft_gets_a_whatsapp_card_and_is_sent_only_on_the_owners_answer(agent, monkeypatch):
+    """Owner 28.11: "בנה לשליחה במייל כרטיס אישור בווצאפ"."""
+    mod, _ = agent
+    sent, cli = [], []
+    monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "CARD1")
+    monkeypatch.setattr(mod, "reply", lambda text, quoted=None: sent.append(text))
+    monkeypatch.setattr(mod, "react", lambda *a, **k: None)
+    monkeypatch.setattr(mod, "_gmail_cli", lambda *a, **k: cli.append(a) or (0, "{}"))
+    monkeypatch.setattr(mod, "quoted_of", lambda chat, mid: "CARD1" if mid != "plain" else None)
+    with mod.adb() as db:
+        db.execute("CREATE TABLE IF NOT EXISTS mail_drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT, draft_id TEXT, recipient TEXT, "
+                   "subject TEXT, body TEXT, status TEXT DEFAULT 'new', card_mid TEXT, created TEXT, decided TEXT)")
+        db.execute("INSERT INTO mail_drafts (account, draft_id, recipient, subject, body) VALUES ('personal','r-1','a@b.co','נושא','גוף')")
+    mod.mail_cards_post()
+    assert "טיוטת מייל" in sent[0] and "a@b.co" in sent[0] and not cli, "a card, nothing sent"
+    assert not mod.mail_from_reply(mod.PRIMARY, "plain", "שלח"), "not a reply to the card: an ordinary message"
+    assert not mod.mail_from_reply(mod.PRIMARY, "m2", "מה שלומך"), "other words: an ordinary message"
+    assert mod.mail_from_reply(mod.PRIMARY, "m3", "שלח") and cli == [("send_draft", "personal", "r-1")]
+    assert mod.mail_from_reply(mod.PRIMARY, "m4", "שלח") and len(cli) == 1, "never twice"
