@@ -7,6 +7,7 @@
   uv run -q --no-project python -I -X utf8 tools/people.py extra <phone|lid> <utf8-file with free text / JSON>
   uv run -q --no-project python -I -X utf8 tools/people.py sync-segment [--dry]   (role + sheet name from segment D, see below)
   uv run -q --no-project python -I -X utf8 tools/people.py report                 (who in the company sheet is not resolved)
+  uv run -q --no-project python -I -X utf8 tools/people.py merge-to-segment [--dry]  (one source: bring agent.db-only identities into segment_d.db)
   uv run -q --no-project python -I -X utf8 tools/people.py refresh
 
 Columns: contact_name (owner's phone contacts), push_name (what the person calls himself in WhatsApp), nickname = כינוי (owner's),
@@ -17,6 +18,11 @@ sync-segment copies, per phone, from C:/Users/walla/ppe-tracker/segment_d_state/
 automations work on): sheet_name when empty, role when empty (the segment role wins; the company sheet's "תפקיד" column
 (tab משכורות, copy in agent/home/sheet_roles.json, see agent/home/SHEET-KNOWLEDGE.md) is only a fallback, marked in `extra`).
 It never touches segment_d.db and never guesses.
+
+ONE SOURCE OF IDENTITY (owner 27.11 16:50): segment_d.db `people` is the master (sheet_name, role, nickname, phone, phone2, extra).
+agent.db `people` keeps the contacts/LID layer (contact_name, push_name) and receives role/sheet_name from the master via sync-segment.
+New identity: `people.py add <json file>` (writes the master, then syncs). `merge-to-segment` is the one-time (idempotent) bridge
+for identities that existed only in agent.db; it adds missing rows, never overwrites the master. `who`/`find` print the master record.
 """
 import json
 import os
@@ -42,6 +48,57 @@ def _seg():
         return {}
     with sqlite3.connect(f"file:{SEG_DB}?mode=ro", uri=True, timeout=10) as s:
         return {r[0]: r for r in s.execute("SELECT sheet_name, contact_name, nickname, phone, role, confirmed FROM people")}
+
+
+def seg_ensure(s):
+    have = {r[1] for r in s.execute("PRAGMA table_info(people)")}
+    for c in ("phone2", "extra"):
+        if c not in have:
+            s.execute(f"ALTER TABLE people ADD COLUMN {c} TEXT")
+
+
+def seg_lookup(q):
+    """Master record(s) of the segment identity table matching a name / phone / nickname."""
+    if not os.path.exists(SEG_DB):
+        return []
+    like = f"%{q}%"
+    with sqlite3.connect(f"file:{SEG_DB}?mode=ro", uri=True, timeout=10) as s:
+        have = {r[1] for r in s.execute("PRAGMA table_info(people)")}
+        p2 = "phone2" if "phone2" in have else "NULL"
+        return s.execute(f"SELECT sheet_name, contact_name, nickname, phone, {p2}, role, confirmed FROM people WHERE sheet_name LIKE ? "
+                         f"OR contact_name LIKE ? OR nickname LIKE ? OR phone LIKE ? OR {p2} LIKE ?", (like,) * 5).fetchall()
+
+
+def merge_to_segment(db, dry=False):
+    """agent.db rows with a sheet_name that the master lacks -> master (add only)."""
+    out = []
+    with sqlite3.connect(SEG_DB, timeout=30) as s:
+        seg_ensure(s)
+        known = s.execute("SELECT sheet_name, phone, phone2 FROM people").fetchall()
+        names = {k[0] for k in known}
+        phones = {x for k in known for x in k[1:] if x}
+        for pid, phone, contact, nick, role, sheet, extra in db.execute(
+                "SELECT id, phone, contact_name, nickname, role, sheet_name, extra FROM people WHERE coalesce(sheet_name,'')<>''").fetchall():
+            if sheet in names:
+                if phone and phone not in phones:  # second number of the same person
+                    out.append(f"{sheet}: טלפון נוסף נרשם (phone2)")
+                    phones.add(phone)
+                    if not dry:
+                        s.execute("UPDATE people SET phone2=coalesce(phone2,?) WHERE sheet_name=?", (phone, sheet))
+                continue
+            if phone and phone in phones:
+                row = s.execute("SELECT sheet_name FROM people WHERE phone=? OR phone2=?", (phone, phone)).fetchone()
+                out.append(f"{sheet}: כבר במאסטר בשם '{row[0]}' (כתיב נוסף, לא נוסף)")
+                continue
+            out.append(f"{sheet}: נוסף למאסטר (תפקיד: {role or '-'}, טלפון: {'יש' if phone else 'אין'})")
+            if not dry:
+                s.execute("INSERT INTO people (sheet_name, contact_name, nickname, phone, role, source, confirmed, updated, extra) "
+                          "VALUES (?,?,?,?,?,?,0,datetime('now','localtime'),?)",
+                          (sheet, contact if (contact or '').strip(". +\u200f\u202a\u202c") and not (contact or '').startswith(("\u200f", "+")) else None,
+                          nick, phone, role, "merged from agent.db 27.11 (one identity source)", extra))
+                names.add(sheet)
+                phones.add(phone) if phone else None
+    return out
 
 
 def _sheet_roles():
@@ -157,6 +214,8 @@ def main(a):
                 print("  השוואה: " + " | ".join(f"{lab}: {n or '-'}" for lab, n in srcs) + (f" | תפקיד: {role}" if role else ""))
                 if notes_of(_id):
                     print("  הערות: " + notes_of(_id))
+                for m in seg_lookup(phone or _id):
+                    print(f"  מאסטר הזהויות (segment_d.people): {m[0]} | כינוי: {m[2] or '-'} | תפקיד: {m[5] or '-'} | {'מאושר' if m[6] else 'לא אושר'}")
             return 0
         if a[0] in ("nick", "role", "extra", "notes") and len(a) > 2:
             col = {"nick": "nickname", "role": "role", "extra": "extra", "notes": "notes"}[a[0]]
@@ -171,6 +230,31 @@ def main(a):
             print("\n".join("- " + d for d in done))
             if miss:
                 print("לא עודכנו:\n" + "\n".join("- " + m for m in miss))
+            return 0
+        if a[0] == "merge-to-segment":
+            dry = "--dry" in a
+            out = merge_to_segment(db, dry)
+            print(("(dry) " if dry else "") + "\n".join("- " + o for o in out) if out else "אין מה להוסיף")
+            return 0
+        if a[0] == "add" and len(a) > 1:
+            d = json.load(open(a[1], encoding="utf-8"))  # {"sheet_name","contact_name","nickname","phone","phone2","role","extra"}
+            with sqlite3.connect(SEG_DB, timeout=30) as s:
+                seg_ensure(s)
+                ex = s.execute("SELECT sheet_name FROM people WHERE sheet_name=? OR (phone<>'' AND phone IN (?,?)) OR phone2 IN (?,?)",
+                               (d["sheet_name"], d.get("phone") or "x", d.get("phone2") or "x", d.get("phone") or "x", d.get("phone2") or "x")).fetchone()
+                if ex:
+                    s.execute("UPDATE people SET contact_name=coalesce(?,contact_name), nickname=coalesce(?,nickname), "
+                              "phone=coalesce(?,phone), phone2=coalesce(?,phone2), role=coalesce(?,role), extra=coalesce(?,extra), "
+                              "source=coalesce(?,source), confirmed=coalesce(?,confirmed), updated=datetime('now','localtime') WHERE sheet_name=?",
+                              (d.get("contact_name"), d.get("nickname"), d.get("phone"), d.get("phone2"), d.get("role"), d.get("extra"),
+                               d.get("source"), d.get("confirmed"), ex[0]))
+                    print("עודכן:", ex[0])
+                else:
+                    s.execute("INSERT INTO people (sheet_name, contact_name, nickname, phone, phone2, role, source, confirmed, updated, extra) "
+                              "VALUES (?,?,?,?,?,?,?,?,datetime('now','localtime'),?)",
+                              (d["sheet_name"], d.get("contact_name"), d.get("nickname"), d.get("phone"), d.get("phone2"), d.get("role"),
+                               d.get("source") or "owner", d.get("confirmed", 1), d.get("extra")))
+                    print("נוסף:", d["sheet_name"])
             return 0
         if a[0] == "report":
             report(db)
