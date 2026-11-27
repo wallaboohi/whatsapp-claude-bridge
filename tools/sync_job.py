@@ -38,6 +38,35 @@ def log(step, ok, detail):
     with open(MD, "a", encoding="utf-8") as f:
         f.write(f"- {now} [{HOST}->{ps.PEER}] {step}: {'✅' if ok else '❌'} {detail}\n")
     print(f"{step}: {'ok' if ok else 'FAIL'} {detail}")
+    if not ok:
+        _fault(step, detail)
+
+
+def _fault(step, detail):
+    """הגשר עצמו רושם כשל סנכרון ביומן התקלות (יקיר 27.11): לא בינה ולא ידנית."""
+    try:
+        subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "fault_log.py"), "add", "bridge",
+                        f"sync_job {step}: {detail}"[:300], "--machine", HOST, "--details", "tools/sync_job.py"],
+                       cwd=ROOT, capture_output=True, timeout=30)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def blocking_untracked(out):
+    """קבצים לא מנוהלים שחוסמים משיכה (git: 'untracked working tree files would be overwritten')"""
+    if "untracked working tree files would be overwritten" not in out:
+        return []
+    names, on = [], False
+    for l in out.splitlines():
+        if "untracked working tree files would be overwritten" in l:
+            on = True
+            continue
+        if on:
+            if l.startswith(("	", "    ")) and l.strip():
+                names.append(l.strip())
+            else:
+                break
+    return names
 
 
 def git(args, cwd=ROOT):
@@ -64,6 +93,15 @@ def code_here():
         return log("code-here", False, f"diverged (behind {behind}, ahead {ahead}) — stopped, not forced; the owner/session decides")
     if behind:
         rc, out = git(["pull", "--ff-only", "hub", "main"])
+        bl = blocking_untracked(out) if rc else []
+        if bl:
+            bk = os.path.join(ROOT, "agent", "tmp", "sync_backup", dt.datetime.now().strftime("%Y%m%d-%H%M%S"))
+            for n in bl:
+                dst = os.path.join(bk, n)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                os.replace(os.path.join(ROOT, n), dst)
+            rc, out = git(["pull", "--ff-only", "hub", "main"])
+            out = f"(moved {len(bl)} blocking untracked file(s) to backup {bk}) " + out
         return log("code-here", rc == 0, f"pulled {behind} commit(s)" if rc == 0 else "pull blocked (local changes?): " + out[-150:])
     if ahead:
         rc, out = git(["push", "hub", "HEAD:main"])
@@ -89,6 +127,17 @@ def code_peer():
         before = ps.ssh(g + "rev-parse HEAD").strip()
         o = ps.ssh(g + "pull --ff-only hub main")
         after = ps.ssh(g + "rev-parse HEAD").strip()
+        bl = blocking_untracked(o) if before == after else []
+        if bl:
+            stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+            bk = f"{ps.PEER_ROOT}/agent/tmp/sync_backup/{stamp}"
+            for n in bl:
+                cmd = ("New-Item -ItemType Directory -Force '%s/%s' | Out-Null; Move-Item -Force '%s/%s' '%s/%s'"
+                       % (bk, os.path.dirname(n), ps.PEER_ROOT, n, bk, n))
+                ps.ssh('powershell -NoProfile -Command "' + cmd + '"')
+            o = ps.ssh(g + "pull --ff-only hub main")
+            after = ps.ssh(g + "rev-parse HEAD").strip()
+            log("code-peer-heal", before != after, f"moved {len(bl)} blocking untracked file(s) on the peer to {bk}")
         if before == after:
             return log("code-peer", False, "peer pull did not move: " + o[-150:])
         go = ps.ssh(g + f"diff --name-only {before} {after} -- whatsapp-bridge")

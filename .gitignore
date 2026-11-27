@@ -116,3 +116,5 @@ agent/token_usage.jsonl
 agent/continuity_log.jsonl
 agent/supervision.log
 agent/recordings/
+agent/sync_log.jsonl
+research/pini/_token.txt
