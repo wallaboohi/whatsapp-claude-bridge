@@ -75,13 +75,17 @@ def sync_segment(db, dry=False):
         seen[phone] = name
         if not cur_sheet:
             sets["sheet_name"] = name
-        new_role, src = (role or "").strip(), "segment_d"
+        # owner 27.11 14:38: the company file's role column (tab משכורות) is the source; the segment role is only a fallback
+        new_role, src = sroles.get(name, ""), "משכורות"
         if not new_role:
-            new_role, src = sroles.get(name, ""), "משכורות"
-        if new_role and not (cur_role or "").strip():
+            new_role, src = (role or "").strip(), "segment_d"
+        if new_role and (cur_role or "").strip() != new_role:
             sets["role"] = new_role
-            if src != "segment_d":
-                sets["extra"] = ((extra + " | ") if extra else "") + "תפקיד מקובץ החברה (משכורות) 27.11, טרם אושר"
+            tag = f"תפקיד מקובץ החברה (משכורות) 27.11" if src == "משכורות" else ""
+            if (cur_role or "").strip():
+                tag = (tag or "תפקיד עודכן") + f"; היה: {cur_role.strip()}"
+            if tag:
+                sets["extra"] = ((extra + " | ") if extra else "") + tag
         if sets:
             done.append(f"{name}: " + ", ".join(f"{k}={v}" for k, v in sets.items() if k != "extra"))
             if not dry:
