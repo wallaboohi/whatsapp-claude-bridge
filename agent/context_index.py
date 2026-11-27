@@ -1,4 +1,4 @@
-"""מנגנון ניסוח ההקשר (owner 23.11 evening) — the tables of contents by KIND, so a hosted AI picks the one it needs instead of
+﻿"""מנגנון ניסוח ההקשר (owner 23.11 evening) — the tables of contents by KIND, so a hosted AI picks the one it needs instead of
 receiving everything: tools / code / groups / personal. Pure software, no AI.
 
 The owner: "providers that cannot find files, or do not know where they are — a sign of an inaccurate table of contents. Tools,
