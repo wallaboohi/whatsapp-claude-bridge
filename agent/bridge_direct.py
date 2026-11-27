@@ -7,7 +7,7 @@ The provider gets three small tools and reaches every bridge tool through them:
   bridge_call   - run a tool by name
   save_tool     - save a tool the provider downloaded or wrote into its own toolbox, to use it next time
 The tools belong to the bridge and never depend on a provider: the WhatsApp tools (the bridge's MCP server, spoken to over stdio),
-files / commands / web search / web pages, and each provider's own toolbox (agent/providers/<provider>/tools/<tool>/).
+files / commands / web search / web pages, and each provider's own toolbox (tools/box/<provider>/<tool>/; shared: tools/box/shared/).
 Every request and every tool use is logged per provider (agent/providers/<provider>/requests.log, tools.log).
 This module imports nothing from agent.py; agent.py calls run() and turns DirectError into its own provider errors."""
 import fnmatch
@@ -75,7 +75,14 @@ def provider_dir(name):
 
 
 def toolbox_dir(name):
-    return os.path.join(PROVIDERS_DIR, SHARED if name == SHARED else _safe_name(name), "tools")
+    """Owner 27.11: every provider toolbox lives under tools/box/<provider>/<tool>/ (one tree with all of the bridge tools)."""
+    root = os.path.dirname(os.path.dirname(PROVIDERS_DIR))
+    return os.path.join(root, "tools", "box", SHARED if name == SHARED else _safe_name(name))
+
+
+def _rel(path):
+    root = os.path.dirname(os.path.dirname(PROVIDERS_DIR))
+    return os.path.relpath(path, root).replace("\\", "/")
 
 
 def ensure_folders(provider_names):
@@ -88,8 +95,10 @@ def ensure_folders(provider_names):
         tb = toolbox_dir(name)
         if not os.path.isdir(tb):
             os.makedirs(tb, exist_ok=True)
-            made.append(os.path.dirname(tb))
-        readme = os.path.join(os.path.dirname(tb), "README.md")
+            made.append(tb)
+        pd = os.path.join(PROVIDERS_DIR, SHARED if name == SHARED else _safe_name(name))
+        os.makedirs(pd, exist_ok=True)
+        readme = os.path.join(pd, "README.md")
         if name != SHARED and not os.path.exists(readme):
             with open(readme, "w", encoding="utf-8") as f:
                 f.write(f"# {name}\n\nהקבצים וההוראות של הספק הזה בגשר. ארגז הכלים שלו: `tools/`. "
@@ -122,9 +131,10 @@ def write_index(provider_names):
         if name in CLAUDE_HOME_PROVIDERS:
             lines.append(f"| {name} | `agent/home` (נשאר במקומו) | — | `agent/home` |")
             continue
-        rel = os.path.relpath(os.path.dirname(toolbox_dir(name)), ROOT).replace("\\", "/")
+        rel = _rel(os.path.join(PROVIDERS_DIR, SHARED if name == SHARED else _safe_name(name)))
+        box_rel = _rel(toolbox_dir(name))
         tools = ", ".join(t.get("name", "?") for t in _box_tools(toolbox_dir(name))) or "—"
-        lines.append(f"| {name} | `{rel}` | {tools} | `{rel}/tools/`, `{rel}/tools.log`, `{rel}/requests.log` |")
+        lines.append(f"| {name} | `{rel}` | {tools} | `{box_rel}/`, `{rel}/tools.log`, `{rel}/requests.log` |")
     try:
         os.makedirs(PROVIDERS_DIR, exist_ok=True)
         with open(os.path.join(PROVIDERS_DIR, "INDEX.md"), "w", encoding="utf-8") as f:
@@ -665,9 +675,9 @@ def cli_rules_text(name, chat, rules):
     """Owner 21.11 19:05: a CLI provider gets the bridge's way like the others: what the bridge is, where its toolbox is, the rules the
     owner marked "כלל בסיס" in full, every other rule as one line of contents — and the full text in a file it reads when needed."""
     always, items = split_rules(rules)
-    rel = os.path.relpath(os.path.dirname(toolbox_dir(name)), ROOT).replace("\\", "/")
+    rel = _rel(toolbox_dir(name))
     intro = (f"אתה בינה שמתארחת בגשר ווצאפ של יקיר (YB גשר AI לווצאפ). הגשר הוא תוכנה עצמאית: הוא מקבל את ההודעות ומפרסם את התשובה שלך. "
-             f"כלי הווצאפ של הגשר זמינים לך דרך שרת ה-MCP 'whatsapp'. ארגז הכלים שלך בגשר: {rel}/tools/ (כלי שהורדת או כתבת — שמור שם; "
+             f"כלי הווצאפ של הגשר זמינים לך דרך שרת ה-MCP 'whatsapp'. ארגז הכלים שלך בגשר: {rel}/ (כלי שהורדת או כתבת — שמור שם; "
              f"תוכן כל ארגזי הכלים: agent/providers/INDEX.md). התשובה הסופית שלך נשלחת לקבוצה אוטומטית.")
     if not items:
         return intro + "\n\n" + always
@@ -763,13 +773,14 @@ _LAST_ANSWERS = {}  # (provider, model, chat) -> the last 4 answers, for the rep
 
 
 def connection_text(provider):
-    rel = os.path.relpath(os.path.dirname(toolbox_dir(provider)), ROOT).replace("\\", "/")
+    rel = _rel(os.path.join(PROVIDERS_DIR, _safe_name(provider)))
+    box = _rel(toolbox_dir(provider))
     return (f"אתה בינה שמתארחת בגשר ווצאפ של יקיר (YB גשר AI לווצאפ). הגשר הוא תוכנה עצמאית: הוא מקבל את ההודעות, שולח לך אותן "
             f"ומפרסם את התשובה שלך בווצאפ. לגשר יש כלים משלו (ווצאפ, קבצים, פקודות, חיפוש ברשת וקריאת דפים) ואתה מפעיל אותם דרכו: "
             f"הכלים הנפוצים ניתנים לך ישירות (אם הספק מאפשר); לכל השאר: bridge_tools בלי שם = תוכן העניינים, bridge_tools עם שם = הגדרה, "
             f"bridge_call = הפעלה. כשצריך מידע או פעולה — הפעל כלי, אל תשער. אחרי התשובה שלך שום דבר לא ממשיך לרוץ: "
             f"אין 'מתחיל' ואין 'אעדכן', רק מה שבוצע בפועל. "
-            f"כלי שאין בגשר או שלא עובד לך — הורד או כתוב אותו ושמור עם save_tool; הוא יישמר בארגז הכלים שלך ({rel}/tools/). "
+            f"כלי שאין בגשר או שלא עובד לך — הורד או כתוב אותו ושמור עם save_tool; הוא יישמר בארגז הכלים שלך ({box}/). "
             f"כללי הגשר: הכללים המסומנים 'כלל בסיס' מופיעים כאן במלואם; לשאר יש תוכן עניינים — לפני פעולה שנוגעת לכלל, קרא אותו עם "
             f"bridge_rules ומספר. התשובה הסופית שלך נשלחת לקבוצה אוטומטית. "
             # owner 22.11 (מנגנון ההקשר המתמשך): the AI must always know where its continuing context lives
@@ -779,7 +790,7 @@ def connection_text(provider):
             f"כשיקיר כותב 'תזכר', 'שכחת', 'אמרתי לך', 'פנה לזיכרון ארוך הטווח' או מפנה למשהו קודם — חפש עם bridge_call "
             f"history_search לפי מילים, נושא, קבוצה וזמן, לפני שאתה עונה. "
             f"ההקשר המתמשך שלך בקבצים (קרא עם bridge_call read_file כשצריך): תקציר הסשן של כל שיחה ב-agent/home/handoff*.md "
-            f"(פתוח לכל ספק); הזיכרון שלך — ההודעות המכווצות ומה שהכלים מצאו — ב-{rel}/memory/; ארגז הכלים שלך ב-{rel}/tools/. "
+            f"(פתוח לכל ספק); הזיכרון שלך — ההודעות המכווצות ומה שהכלים מצאו — ב-{rel}/memory/; ארגז הכלים שלך ב-{box}/. "
             f"הנתיבים המדויקים של השיחה הנוכחית כתובים בסוף ההקשר. אם קובץ לא נמצא או לא נפתח — כתוב זאת בתשובה, אל תנחש.")
 
 

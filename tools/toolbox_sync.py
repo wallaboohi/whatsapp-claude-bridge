@@ -1,5 +1,5 @@
 """איחוד ארגז הכלים (יקיר 27.11.2026): סורק את כל מקומות הכלים של הגשר ורושם אותם ב-tools/toolbox.json (רישום אחד).
-מקומות: tools/*.py · agent/providers/<ספק>/tools/<כלי>/tool.json (כולל shared). הקבצים נשארים במקומם (הטוען של הגשר, save_tool,
+מקומות: tools/*.py · tools/box/<ספק>/<כלי>/tool.json (כולל shared). הקבצים נשארים במקומם (הטוען של הגשר, save_tool,
 קורא מהם); הרישום מאוחד. הרצה: python -X utf8 tools/toolbox_sync.py [--dry]. אידמפוטנטי: רק רשומות עם auto=true נכתבות מחדש.
 """
 import ast
@@ -31,16 +31,16 @@ def scan():
         he = first_line(doc) or p.stem
         out.append({"id": "script:" + p.stem, "he": he, "kind": "bridge", "probe": p.name, "paths": [str(p).replace("\\", "/")],
                     "status": "installed", "use": "tools/" + p.name, "why": he, "kw": p.stem.replace("_", " "), "auto": True})
-    for tj in sorted((ROOT / "agent" / "providers").glob("*/tools/*/tool.json")):
+    for tj in sorted((ROOT / "tools" / "box").glob("*/*/tool.json")):
         try:
             m = json.loads(tj.read_text(encoding="utf-8"))
         except Exception:
             continue
-        prov, name = tj.parent.parent.parent.name, tj.parent.name
+        prov, name = tj.parent.parent.name, tj.parent.name
         desc = m.get("description", "") or name
         out.append({"id": f"provider:{prov}/{name}", "he": desc, "kind": "bridge", "probe": name,
                     "paths": [str(tj.parent / "main.py").replace("\\", "/")], "status": "installed",
-                    "use": f"agent/providers/{prov}/tools/{name}/main.py", "why": desc, "kw": f"{prov} {name}", "auto": True})
+                    "use": f"tools/box/{prov}/{name}/main.py", "why": desc, "kw": f"{prov} {name}", "auto": True})
     return out
 
 

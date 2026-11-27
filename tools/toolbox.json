@@ -1869,10 +1869,10 @@
    "kind": "bridge",
    "probe": "get_weather_haifa",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/agent/providers/kilo/tools/get_weather_haifa/main.py"
+    "C:/Users/walla/whatsapp-mcp/tools/box/kilo/get_weather_haifa/main.py"
    ],
    "status": "installed",
-   "use": "agent/providers/kilo/tools/get_weather_haifa/main.py",
+   "use": "tools/box/kilo/get_weather_haifa/main.py",
    "why": "Get current weather for Haifa",
    "kw": "kilo get_weather_haifa",
    "auto": true
@@ -1883,10 +1883,10 @@
    "kind": "bridge",
    "probe": "ask_done_485",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/agent/providers/shared/tools/ask_done_485/main.py"
+    "C:/Users/walla/whatsapp-mcp/tools/box/shared/ask_done_485/main.py"
    ],
    "status": "installed",
-   "use": "agent/providers/shared/tools/ask_done_485/main.py",
+   "use": "tools/box/shared/ask_done_485/main.py",
    "why": "Mark topic #485 as done",
    "kw": "shared ask_done_485",
    "auto": true
@@ -1897,10 +1897,10 @@
    "kind": "bridge",
    "probe": "get_weather",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/agent/providers/shared/tools/get_weather/main.py"
+    "C:/Users/walla/whatsapp-mcp/tools/box/shared/get_weather/main.py"
    ],
    "status": "installed",
-   "use": "agent/providers/shared/tools/get_weather/main.py",
+   "use": "tools/box/shared/get_weather/main.py",
    "why": "מזג אוויר עכשיו ותחזית לכל מקום (עברית או אנגלית) — Open-Meteo · Weather now and forecast for any place",
    "kw": "shared get_weather",
    "auto": true

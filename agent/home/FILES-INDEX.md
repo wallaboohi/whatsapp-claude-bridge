@@ -62,6 +62,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/gov_israel.py` · *מאגרי מידע ישראליים* — שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/gsheet.py` · *גיליון מקטע D (קריאה)* — קריאה בלבד מהגיליון של מקטע D
 - `C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py` · *גיליון מקטע D (כתיבה)* — כתיבה לתאים רק אחרי אישור יקיר על הנוסח הממוספר המדויק
+- `C:/Users/walla/whatsapp-mcp/tools/identity.py` · *נתיב זהויות אחד* — שם מוצג לכל אדם בגשר: שם בקובץ החברה, אחרת איש קשר בטלפון, אחרת שם בווצאפ; אף פעם לא מספר
 - `C:/Users/walla/whatsapp-mcp/tools/legal_net_mishpat.py` · *נט המשפט והתיק המשפטי* — מעקב תיקים פעילים (69904-08-26, 23735-10-26), דואר בית משפט, ובדיקות פקיד הגשות (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/media_editor.py` · *עריכת מדיה ווידאו* — מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון

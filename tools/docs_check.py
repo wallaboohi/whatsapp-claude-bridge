@@ -4,7 +4,7 @@ Run on every bridge restart (agent.docs_check_loop) and by hand:
     uv run -q --no-project python -I -X utf8 tools/docs_check.py [--fix] [--json]
 
 What it compares (the code is the truth, the documents follow):
-  1. every tool file in tools/ and every shared tool in agent/providers/shared/tools/ is mentioned in the documents
+  1. every tool file in tools/ and every shared tool in tools/box/shared/ is mentioned in the documents
   2. every bridge API endpoint registered in whatsapp-bridge/*.go is mentioned in the documents
   3. every path the documents point at (`tools/x.py`, `agent/...`) really exists (a stale entry = a document gap too)
 --fix first rebuilds the machine-built index (tools/build_file_index.py), so only real gaps remain.
@@ -45,9 +45,9 @@ def tool_files():
         if n in SKIP_TOOLS or n.startswith(("_", "test_")) or n.endswith((".json", ".pyc", ".md")) or ".local-" in n:
             continue
         out.append("tools/" + n)
-    st = os.path.join(ROOT, "agent", "providers", "shared", "tools")
+    st = os.path.join(ROOT, "tools", "box", "shared")
     if os.path.isdir(st):
-        out += ["agent/providers/shared/tools/" + n for n in sorted(os.listdir(st)) if os.path.isdir(os.path.join(st, n)) and not n.startswith("_")]
+        out += ["tools/box/shared/" + n for n in sorted(os.listdir(st)) if os.path.isdir(os.path.join(st, n)) and not n.startswith("_")]
     return out
 
 

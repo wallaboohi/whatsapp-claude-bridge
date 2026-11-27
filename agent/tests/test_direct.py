@@ -43,7 +43,7 @@ class FakeMcp:
 def test_folders_for_every_provider_but_1_and_12_and_the_index(box):
     made = bd.ensure_folders(["claude", "auto", "gemini", "groq", "claude_work"])
     prov = box / "agent" / "providers"
-    assert (prov / "gemini" / "tools").is_dir() and (prov / "groq" / "README.md").exists() and (prov / "shared" / "tools").is_dir()
+    assert (box / "tools" / "box" / "gemini").is_dir() and (prov / "groq" / "README.md").exists() and (box / "tools" / "box" / "shared").is_dir()
     assert not (prov / "claude").exists() and not (prov / "claude_work").exists() and not (prov / "auto").exists()
     index = (prov / "INDEX.md").read_text(encoding="utf-8")
     assert "agent/home" in index and "| gemini |" in index and len(made) == 3
