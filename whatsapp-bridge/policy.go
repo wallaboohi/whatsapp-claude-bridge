@@ -194,8 +194,12 @@ func draftCardText(draftID int64, name string, jid types.JID, message, mediaPath
 	card.WriteString(fmt.Sprintf("🤖 📝 *טיוטה → %s*\n", name))
 	// Owner 27.11: every draft to a person opens with a link that goes straight into the chat with the text
 	// pre-typed (edit and send yourself). The number is always the person's WhatsApp mobile (a LID is mapped to it).
-	if link := draftOpenLink(jid, message, mediaPath); link != "" {
-		card.WriteString("🔗 *לחיצה כאן ← פותח את השיחה עם הטקסט מוכן לעריכה:*\n" + link + "\n")
+	if link, prefilled := draftOpenLink(jid, message, mediaPath); link != "" {
+		if prefilled {
+			card.WriteString("🔗 *לחיצה כאן ← פותח את השיחה עם הטקסט מוכן לעריכה:*\n" + link + "\n")
+		} else {
+			card.WriteString("🔗 *לחיצה כאן ← פותח את השיחה* (הטקסט להעתקה בהודעה הבאה, הדבק ושלח):\n" + link + "\n")
+		}
 	}
 	card.WriteString("━━━━━━━━━━\n" + message + "\n━━━━━━━━━━\n")
 	if strings.HasPrefix(message, bulkMarker) {
@@ -210,17 +214,34 @@ func draftCardText(draftID int64, name string, jid types.JID, message, mediaPath
 	return card.String()
 }
 
-// draftOpenLink: wa.me link for the top of a draft card. Private chats only; a LID is mapped to the phone number.
-// Text too long for the phone's link limit (or with a file) gets the bare chat link (the text is in the card).
-func draftOpenLink(jid types.JID, message, mediaPath string) string {
+// draftOpenLink: link for the top of a draft card, and whether the text is pre-typed in it.
+// Private chat: wa.me (a LID is mapped to the phone number); text too long for the phone's link limit (a Hebrew letter is 6
+// characters in a link) -> bare chat link, the text follows in a separate copy message. Group: its invite link (no text possible).
+func draftOpenLink(jid types.JID, message, mediaPath string) (string, bool) {
 	jid = normalizeChat(globalClient, jid)
+	if jid.Server == types.GroupServer && globalClient != nil {
+		if l, err := globalClient.GetGroupInviteLink(contextBG(), jid, false); err == nil && l != "" {
+			return l, false
+		}
+		return "", false
+	}
 	if jid.Server != types.DefaultUserServer {
-		return ""
+		return "", false
 	}
 	if needsCopyText(jid, message, mediaPath) {
-		return "https://wa.me/" + jid.User
+		return "https://wa.me/" + jid.User, false
 	}
-	return waLink(jid, message)
+	return waLink(jid, message), true
+}
+
+// postDraftCopy: for a text that cannot ride in the link, post it alone right under the card so a long-press copies exactly it.
+func postDraftCopy(client *whatsmeow.Client, chat string, jid types.JID, message, mediaPath, kind string) {
+	if kind != "" || strings.TrimSpace(message) == "" || strings.HasPrefix(message, bulkMarker) {
+		return
+	}
+	if needsCopyText(normalizeChat(client, jid), message, mediaPath) {
+		sendWhatsAppMessage(client, chat, message, "")
+	}
 }
 
 // waLinkMax: the longest wa.me?text= link WhatsApp on the phone opens whole (measured 10.11: cut at ~414 chars).
@@ -273,6 +294,9 @@ func makeDraftKind(client *whatsmeow.Client, p SendPolicy, jid types.JID, messag
 	if ok && mediaPath != "" {
 		sendWhatsAppMessage(client, card, "🤖 📎 קובץ לטיוטה → "+name, mediaPath)
 	}
+	if ok {
+		postDraftCopy(client, card, jid, message, mediaPath, kind)
+	}
 	// owner 22.11 10:03 + 10:11: apart from the draft card of the relevant group, every draft also goes to the log group, and a
 	// ✅/❌ on either card decides the same draft (one approval = one message: decideDraft claims it atomically).
 	if ok && p.LogGroup != "" && p.LogGroup != card {
@@ -285,6 +309,9 @@ func makeDraftKind(client *whatsmeow.Client, p SendPolicy, jid types.JID, messag
 		}
 		if mediaPath != "" {
 			sendWhatsAppMessage(client, p.LogGroup, "🤖 📎 קובץ לטיוטה → "+name, mediaPath)
+		}
+		if logOK {
+			postDraftCopy(client, p.LogGroup, jid, message, mediaPath, kind)
 		}
 	}
 	if !ok {
