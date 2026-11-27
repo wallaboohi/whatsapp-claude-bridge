@@ -1706,7 +1706,17 @@ def active_provider(chat=None):
     if g and g.get("provider") in providers():
         return g["provider"], g.get("model") or None
     name = o.get("provider") if o.get("provider") in providers() else "claude"
+    if chat and private_chat(chat) and not _direct_kind(name):
+        # owner 28.11: a private group (Rita) runs only on a direct provider; none of its own -> the first ready direct one of the ladder
+        alt = next((n for n in auto_ladder() if _direct_kind(n) and provider_ready(n)), None)
+        if alt:
+            return alt, None
     return name, o.get("model") or None
+
+
+def _direct_kind(name):
+    p = providers().get(name) or {}
+    return p.get("kind") == "anthropic" and bool(p.get("upstream")) and not p.get("disabled")
 
 
 def set_provider(name, model=None, chat=None):
