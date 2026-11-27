@@ -66,6 +66,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/media_editor.py` · *(ללא תרגום עדיין)* — סוכן משנה וכלי עריכת מדיה ווידאו ברמה גבוהה עבור הגשר:
 - `C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון
 - `C:/Users/walla/whatsapp-mcp/tools/nas_backup.py` · *גיבוי ל-NAS* — הגיבוי היומי המלא של הגשר ל-TrueNAS (21.11)
+- `C:/Users/walla/whatsapp-mcp/tools/nikud.py` · *(ללא תרגום עדיין)* — Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 ("ניקוד מלא בווצאפ כחלק ממנגנון ה🛞").
 - `C:/Users/walla/whatsapp-mcp/tools/oai_proxy.py` · *מתרגם Anthropic ל-OpenAI* — ממיר בקשות Anthropic Messages לפורמט OpenAI Chat Completions (13.11)
 - `C:/Users/walla/whatsapp-mcp/tools/pdf_read.py` · *(ללא תרגום עדיין)* — כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.
 - `C:/Users/walla/whatsapp-mcp/tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
@@ -77,6 +78,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
 - `C:/Users/walla/whatsapp-mcp/tools/provider_check_all.py` · *בדיקת ספקים בכל המחשבים* — צ'ק-ליסט חי של ספקי הבינה בכל מחשב (18.11)
 - `C:/Users/walla/whatsapp-mcp/tools/provider_inventory.py` · *מצאי ספקים וחשבונות* — רישום אחד של הספקים והחשבונות בכל מחשב (18.11)
+- `C:/Users/walla/whatsapp-mcp/tools/publish_pini.py` · *(ללא תרגום עדיין)* — מפרסם את 'מחקר עבור פיני דגן' כצפייה בלבד ב-GitHub Pages (שקפים כתמונות, בלי קישור להורדה).
 - `C:/Users/walla/whatsapp-mcp/tools/recycle_guard.py` · *שומר סל מיחזור* — check/purge --reason: בודק שלא אבד דבר לפני מחיקה סופית (26.11)
 - `C:/Users/walla/whatsapp-mcp/tools/release.py` · *שחרור גרסה* — בונה ומפרסם גרסה חדשה של הגשר (למתחזק)
 - `C:/Users/walla/whatsapp-mcp/tools/release_dash.py` · *שחרור לוח הבקרה* — בונה ומפרסם גרסה חדשה של WhatsAppDash.exe
@@ -195,6 +197,7 @@
 
 ## מחקר ופרויקטים — research/
 
+- `C:/Users/walla/whatsapp-mcp/research/rita_msgs.txt` · 49KB · 
 - `C:/Users/walla/whatsapp-mcp/research/eod-course/PROJECT-INDEX.md` · 4KB · נתיב ייעודי — קורס EOD 1+2+3 מקטע D
 - `C:/Users/walla/whatsapp-mcp/research/eod-course/course/README.md` · 4KB · EOD 1+2+3 מקטע D — בטא 1.3 להפצה
 - `C:/Users/walla/whatsapp-mcp/research/eod-course/course/TOC.md` · 1KB · תוכן עניינים — EOD 1+2+3 מקטע D (בטא 1.2)
@@ -389,9 +392,21 @@
 - `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/95xThk9582A.info.json` · 48KB · 
 - `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/v-8Ytfm4qGo.info.json` · 503KB · 
 - `C:/Users/walla/whatsapp-mcp/research/eod-course/versions/CHANGELOG.md` · 6KB · יומן גרסאות — EOD 1+2+3 מקטע D
+- `C:/Users/walla/whatsapp-mcp/research/pini/_cats.py` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_contact.png` · 1470KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_dl.py` · 1KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_fetch_imgs.py` · 1KB · 
 - `C:/Users/walla/whatsapp-mcp/research/pini/_pini_msgs.txt` · 89KB · 
 - `C:/Users/walla/whatsapp-mcp/research/pini/_pini_owner.txt` · 10KB · 
-- `C:/Users/walla/whatsapp-mcp/research/pini/pini_research.html` · 46KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_token.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_wp.py` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_wp2.py` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_105×617mmR.txt` · 1KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_120×570mm_NATO.txt` · 3KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_M829.txt` · 7KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_M829_(ammunition).txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/_wp_M829_(cartridge).txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/pini_research.html` · 66KB · 
 - `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c19.png` · 35KB · 
 - `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c25.png` · 33KB · 
 - `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/c26.png` · 37KB · 
@@ -436,4 +451,55 @@
 - `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/sheet0.png` · 395KB · 
 - `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/sheet1.png` · 428KB · 
 - `C:/Users/walla/whatsapp-mcp/research/pini/_pini_prev/sheet2.png` · 274KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/105_mm_APAM_Cartridge.jpg` · 58KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/105mm_HEAT_MP.jpg` · 130KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/105mm_HEP_typeB.jpg` · 166KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/120mm_M829A2_APFSDS_T.jpg` · 44KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/125mm_BM_42_APFSDS.jpg` · 30KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/125mm_Bm15_APFSDS.jpg` · 40KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/Ammunition_Bunkers_Hawthorne_Army_Depot_.jpg` · 124KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/Ammunition_latrun_exhibition_2.jpg` · 160KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/Arjuntankammo.jpg` · 78KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/Bulgarians_Land_Forces_Fire_120mm_Tank_R.jpg` · 94KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/CNC_water_jet_cutter.jpg` · 70KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/Charge_of_125mm_T_72_Tank_shell_49203953.jpg` · 624KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/Hatzav_120mm_tank_cartridge.jpg` · 338KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/RL_83_HESH_round.jpg` · 87KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/ROCA_Tank_Gun_Ammunitions_Display_201303.jpg` · 187KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/Strong_Europe_Tank_Challenge_2018_420564.jpg` · 244KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/Tank_ammunition_APDS_HEAT_HESH_for_Leopa.jpg` · 312KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/U_S_Army_M1_Abrams_105_mm_rounds_laid_ou.jpg` · 222KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/VoraGerdecAlbaniaExplosions.jpg` · 299KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/Waterjet_cutting_machine.jpg` · 182KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/img/meta.json` · 6KB · 
 - `C:/Users/walla/whatsapp-mcp/research/pini/old/מחקר עבור פיני.pdf` · 131KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/105×617mmR.txt` · 1KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/120×570mm_NATO.txt` · 3KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/125_mm_smoothbore_ammunition.txt` · 19KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/2A46_125_mm_gun.txt` · 10KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/3BK14M.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/3BM-15.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/3BM-42.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Ammunition_demilitarization.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Armour-piercing_fin-stabilized_discarding_sabot.txt` · 9KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/DM12.txt` · 10KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/DM53.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/DM63.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Dynasafe.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Gërdec_explosions.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Hatzav.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/High-explosive_squash_head.txt` · 6KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/List_of_accidents_and_disasters_involving_ammunition.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M1002.txt` · 9KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M256_120_mm_gun.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M393_HEP.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M456_HEAT.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M68_105_mm_gun.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M728_APDS.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M829.txt` · 7KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M830_HEAT-MP.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/M900_APFSDS.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Open_burning_and_open_detonation.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Rheinmetall_120_mm_tank_gun.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Rheinmetall_L_44.txt` · 0KB · 
+- `C:/Users/walla/whatsapp-mcp/research/pini/src_wp/Royal_Ordnance_L7.txt` · 10KB · 

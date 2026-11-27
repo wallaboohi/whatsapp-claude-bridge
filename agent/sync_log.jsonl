@@ -136,3 +136,60 @@
 {"at": "2026-11-26 09:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
 {"at": "2026-11-26 09:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
 {"at": "2026-11-26 09:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 10:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 10:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 10:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 11:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 11:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 11:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 12:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 12:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 12:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 13:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 13:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 13:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 14:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 14:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 14:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 15:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 15:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 15:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 16:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 16:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 16:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 17:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 17:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 17:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 18:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 18:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 18:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 19:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 19:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "cannot compare on the peer"}
+{"at": "2026-11-26 19:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "RuntimeError: scp failed: scp: Connection closed"}
+{"at": "2026-11-26 19:34", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 19:44", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "TimeoutExpired: Command '['ssh', '-o', 'ConnectTimeout=10', '4-MINE', 'git -C C:/Users/walla/whatsapp-mcp fetch hub']' timed out after 600 seconds"}
+{"at": "2026-11-26 19:54", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": false, "detail": "TimeoutExpired: Command '['ssh', '-o', 'ConnectTimeout=10', '4-MINE', 'copy /Y \"C:\\\\Users\\\\walla\\\\whatsapp-mcp\\\\agent\\\\groups.json\" \"C:\\\\Users\\\\walla\\\\whatsapp-mcp\\\\a"}
+{"at": "2026-11-26 20:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 20:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "peer pull did not move: e overwritten by merge:\n\tagent/providers/shared/tools/ask_done_485/main.py\n\tagent/sync_log.jsonl\nPlease move or remove them before you merge.\nAborting"}
+{"at": "2026-11-26 20:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": true, "detail": "agent/config.json: +0 keys here (), +0 on the peer (existing values untouched); agent/groups.json: +0 keys here (), +1 on the peer (existing values untouched); agent/home/bridge_rules.md: +0 here, +3 on the peer (backups *.bak-20261126-2000-peersync); agent/home/learned.md: +0 here, +3 on the peer ("}
+{"at": "2026-11-26 20:15", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 20:15", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "peer pull did not move: e overwritten by merge:\n\tagent/providers/shared/tools/ask_done_485/main.py\n\tagent/sync_log.jsonl\nPlease move or remove them before you merge.\nAborting"}
+{"at": "2026-11-26 20:15", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": true, "detail": "agent/config.json: +0 keys here (), +0 on the peer (existing values untouched); agent/groups.json: +0 keys here (), +1 on the peer (existing values untouched)"}
+{"at": "2026-11-26 21:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 21:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "peer pull did not move: e overwritten by merge:\n\tagent/providers/shared/tools/ask_done_485/main.py\n\tagent/sync_log.jsonl\nPlease move or remove them before you merge.\nAborting"}
+{"at": "2026-11-26 21:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": true, "detail": "agent/config.json: +0 keys here (), +0 on the peer (existing values untouched); agent/groups.json: +0 keys here (), +1 on the peer (existing values untouched)"}
+{"at": "2026-11-26 22:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 22:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "peer pull did not move: e overwritten by merge:\n\tagent/providers/shared/tools/ask_done_485/main.py\n\tagent/sync_log.jsonl\nPlease move or remove them before you merge.\nAborting"}
+{"at": "2026-11-26 22:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": true, "detail": "agent/config.json: +0 keys here (), +0 on the peer (existing values untouched); agent/groups.json: +0 keys here (), +1 on the peer (existing values untouched); agent/home/learned.md: +0 here, +1 on the peer (backups *.bak-20261126-2200-peersync)"}
+{"at": "2026-11-26 23:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-26 23:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "peer pull did not move: e overwritten by merge:\n\tagent/providers/shared/tools/ask_done_485/main.py\n\tagent/sync_log.jsonl\nPlease move or remove them before you merge.\nAborting"}
+{"at": "2026-11-26 23:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": true, "detail": "agent/config.json: +0 keys here (), +0 on the peer (existing values untouched); agent/groups.json: +0 keys here (), +1 on the peer (existing values untouched)"}
+{"at": "2026-11-27 00:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-27 00:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "peer pull did not move: e overwritten by merge:\n\tagent/providers/shared/tools/ask_done_485/main.py\n\tagent/sync_log.jsonl\nPlease move or remove them before you merge.\nAborting"}
+{"at": "2026-11-27 00:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": true, "detail": "agent/config.json: +0 keys here (), +0 on the peer (existing values untouched); agent/groups.json: +0 keys here (), +1 on the peer (existing values untouched)"}
+{"at": "2026-11-27 01:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-27 01:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "peer pull did not move: e overwritten by merge:\n\tagent/providers/shared/tools/ask_done_485/main.py\n\tagent/sync_log.jsonl\nPlease move or remove them before you merge.\nAborting"}
+{"at": "2026-11-27 01:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": true, "detail": "agent/config.json: +0 keys here (), +0 on the peer (existing values untouched); agent/groups.json: +0 keys here (), +1 on the peer (existing values untouched)"}
+{"at": "2026-11-27 02:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-here", "ok": true, "detail": "in step with hub"}
+{"at": "2026-11-27 02:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "code-peer", "ok": false, "detail": "peer pull did not move: e overwritten by merge:\n\tagent/providers/shared/tools/ask_done_485/main.py\n\tagent/sync_log.jsonl\nPlease move or remove them before you merge.\nAborting"}
+{"at": "2026-11-27 02:00", "from": "YB-PC-HW", "peer": "4-MINE", "step": "files", "ok": true, "detail": "agent/config.json: +0 keys here (), +0 on the peer (existing values untouched); agent/groups.json: +0 keys here (), +1 on the peer (existing values untouched)"}

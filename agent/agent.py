@@ -1497,9 +1497,12 @@ def live_names():
 
 
 def chat_title(chat):
-    """The conversation's display name: the live WhatsApp name, else groups.json, else the id."""
+    """The conversation's display name: the live WhatsApp name, else people DB, else groups.json, else the id."""
     if chat == LOCAL:
         return (load_groups().get(LOCAL) or {}).get("name") or "שיחה מקומית"
+    # Yakir 26.11: always resolve private JID to person name from the identity DB
+    if str(chat).endswith("@s.whatsapp.net"):
+        return person_name(chat) or live_names().get(chat) or str(chat)
     return live_names().get(chat) or (load_groups().get(chat) or {}).get("name") or str(chat)
 
 
