@@ -15443,24 +15443,18 @@ def people_refresh(force=False):
 
 
 def _contact_names():
-    """Owner 09.11/18.11: people are named, never shown as a number or LID. From the `people` DB: nickname, else the
-    owner's contact name, else the name the person gives himself in WhatsApp — keyed by phone AND by LID."""
+    """Owner 27.11: ONE identity path (tools/identity.py): name as in the company file (segment_d.db people), else the owner's
+    phone contact, else the WhatsApp name - keyed by phone AND LID. Never a number. (nickname = lookup alias only.)"""
     people_refresh()
-    names = {}
     try:
-        with adb() as db:
-            people_ensure(db)
-            for pid, phone, lid, contact, push, nick in db.execute(
-                    "SELECT id, phone, lid, contact_name, push_name, nickname FROM people"):
-                n = nick or contact or push
-                if not n:
-                    continue
-                for k in (pid, phone, lid):
-                    if k:
-                        names.setdefault(str(k), n)
-    except sqlite3.Error:
-        pass
-    return names
+        import importlib.util as _iu
+        _sp = _iu.spec_from_file_location("identity", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "identity.py"))
+        _m = _iu.module_from_spec(_sp)
+        _sp.loader.exec_module(_m)
+        return _m.names()
+    except Exception as e:  # noqa: BLE001
+        log("identity names", e)
+        return {}
 
 
 UNKNOWN_CONTACT = "איש קשר לא מזוהה"

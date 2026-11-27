@@ -72,6 +72,14 @@ def find_card_id(text):
 
 
 def label_for(number):
+    try:  # owner 27.11: one identity path (tools/identity.py)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import identity
+        n = identity.display_name(number)
+        if n != identity.UNKNOWN:
+            return n
+    except Exception:  # noqa: BLE001
+        pass
     try:
         r = ro("whatsapp.db").execute("SELECT COALESCE(NULLIF(full_name,''), push_name) FROM whatsmeow_contacts WHERE their_jid = ?",
                                       (number.lstrip("+") + "@s.whatsapp.net",)).fetchone()

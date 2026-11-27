@@ -1192,6 +1192,20 @@
    "auto": true
   },
   {
+   "id": "script:identity",
+   "he": "ONE identity path for the whole bridge (owner 27.11.2026 20:47).",
+   "kind": "bridge",
+   "probe": "identity.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/identity.py"
+   ],
+   "status": "installed",
+   "use": "tools/identity.py",
+   "why": "ONE identity path for the whole bridge (owner 27.11.2026 20:47).",
+   "kw": "identity",
+   "auto": true
+  },
+  {
    "id": "script:legal_net_mishpat",
    "he": "סוכן משנה וכלי משפטי — נט המשפט והתיק המשפטי של יקיר",
    "kind": "bridge",

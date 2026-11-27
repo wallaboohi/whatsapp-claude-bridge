@@ -1104,6 +1104,14 @@ def names():
     for r in rows(p["wa"], "SELECT lid, pn FROM whatsmeow_lid_map"):
         if r["pn"] in nm:
             nm[r["lid"]] = nm[r["pn"]]
+    try:  # owner 27.11: one identity path (tools/identity.py): name as in the company file, else contact, else WhatsApp name
+        import importlib.util as _iu
+        _sp = _iu.spec_from_file_location("identity", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "identity.py"))
+        _m = _iu.module_from_spec(_sp)
+        _sp.loader.exec_module(_m)
+        nm.update(_m.names())
+    except Exception:  # noqa: BLE001
+        pass
     for r in rows(p["msg"], "SELECT jid, name FROM chats WHERE jid LIKE '%@g.us'"):
         nm[r["jid"].split("@")[0]] = r["name"]
     return nm

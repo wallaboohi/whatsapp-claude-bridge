@@ -22,3 +22,8 @@
 - קובץ חדש `ppe-tracker/sandwich_sync.py` + `tests/test_sandwich_sync.py`; קריאה ב-`segment_d_auto.daily_summary_tick` (20:05). כתיבה רק ל-`segment_d.db` (גיבוי: `segment_d.db.bak_sandwich_2711`). קריאה בלבד מקובץ החברה.
 - `sheet_dump` מוסיף כינוי: הלשונית שונתה ל"א.צהריים" והקוד קרא "א.בוקר".
 - החזרה: להסיר את הבלוק `sandwich_sync` מ-`daily_summary_tick` ואת הכינוי מ-`sheet_dump`.
+
+## 27.11.2026 20:50 — נתיב זהויות אחד (#929, #926, #928)
+- חדש: `tools/identity.py` (`names()`, `display_name()`): מאסטר `segment_d.db` people (sheet_name) ← איש קשר בטלפון ← שם בווצאפ ← 'איש קשר לא מזוהה'. מחובר ל-`agent._contact_names`, `dash/server.py names`, `tools/sms_send.py label_for`, `ppe-tracker/segment_d_auto.py name_of`. הכינוי של יקיר כבר לא שם מוצג.
+- תיקון: `tools/wa_push.py` בלפטופ כתב לתור של מסד הלפטופ (עותק ישן) ולכן התראות לטלפון לא הגיעו; עכשיו מועבר לנייח דרך ssh (טקסט ב-stdin). חזרה: `WA_PUSH_LOCAL=1`.
+- החזרה: למחוק את `tools/identity.py` ולהחזיר את גוף `_contact_names` מהקומיט הקודם.
