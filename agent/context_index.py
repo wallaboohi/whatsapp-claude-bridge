@@ -689,6 +689,8 @@ def coverage_report(root=None):
     # toolbox consistency
     try:
         tbox = json.load(open(os.path.join(base, "tools", "toolbox.json"), encoding="utf-8"))
+        # owner 28.11: since 27.11 the scripts live in tools/ and tools/box/<provider>/<tool>/ — a bare probe name is looked for there too
+        boxed = {f for _d, _s, fs in os.walk(os.path.join(base, "tools", "box")) for f in fs}
         for t in tbox.get("tools", []):
             st = t.get("status")
             if st not in ("installed", "proposed"):
@@ -696,7 +698,8 @@ def coverage_report(root=None):
             probe = (t.get("probe") or "").strip()
             if st == "installed" and probe and (probe.endswith(".py") or probe.endswith(".exe") or "/" in probe or "\\" in probe):
                 pp = os.path.join(base, probe.replace("/", os.sep))
-                if not os.path.exists(pp) and not os.path.exists(probe):
+                if not (os.path.exists(pp) or os.path.exists(probe) or os.path.exists(os.path.join(base, "tools", probe.replace("/", os.sep)))
+                        or os.path.basename(probe) in boxed):
                     issues.append(f"toolbox installed probe missing: {t.get('id')} -> {probe}")
     except Exception as e:
         issues.append(f"toolbox read failed: {e}")
