@@ -696,7 +696,15 @@ META_TOOLS = [
 # their own. Through bridge_tools -> bridge_call the small models called nothing at all (Mistral: 0 tools in 15 runs of the day).
 # A provider with a tiny minute budget ("lean", Groq) keeps the four; providers.json "direct_tools": false turns it off for one.
 DIRECT_TOOLS = ("capabilities", "list_messages", "search_all", "recent_messages", "history_search", "phone_who", "web_search", "fetch_url",
-                "browser_open", "read_file", "run_command", "draft_message", "send_file")
+                "browser_open", "read_file", "run_command", "draft_message", "send_file",
+                "gov_vehicle", "gov_company", "gov_disabled_badge", "gov_shabbat",
+                "phone_tap", "phone_swipe", "phone_key", "phone_type", "phone_click_text", "phone_open_app", "phone_kill_app", "phone_call", "phone_end_call", "phone_set_torch",
+                "legal_cases", "legal_court_mail", "legal_prefile_check", "legal_search",
+                "media_sticker", "media_cut_video", "media_extract_audio", "media_auto_subtitle",
+                "doc_render_typst", "doc_render_card",
+                "audio_speak", "audio_briefing",
+                "calendar_create_ics", "calendar_add_reminder", "calendar_list_reminders",
+                "desktop_search_files", "context_recommend_tools", "context_health_audit")
 META_NAMES = {x["function"]["name"] for x in META_TOOLS}
 
 

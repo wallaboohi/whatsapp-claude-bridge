@@ -16,6 +16,12 @@ TOOLBOX_JSON = os.path.join(ROOT, "tools", "toolbox.json")
 INDEX_DIR = os.path.join(ROOT, "agent", "home", "index")
 LOG_PATH = os.path.join(ROOT, "agent", "actions.log")
 
+STOPWORDS = {
+    'מה', 'של', 'את', 'זה', 'כל', 'עם', 'על', 'אל', 'לא', 'כן', 'לי', 'לו', 'לה', 'איך', 'מי',
+    'יש', 'רק', 'עוד', 'אם', 'גם', 'שלי', 'שלו', 'שלה', 'אותו', 'אותה', 'אותי', 'אבל', 'כדי',
+    'רוצה', 'צריך', 'אפשר', 'תעשה', 'תבדוק', 'בבקשה', 'הנה', 'כאן', 'שם', 'טוב', 'מאוד'
+}
+
 def _load_tools() -> List[Dict[str, Any]]:
     if not os.path.exists(TOOLBOX_JSON):
         return []
@@ -25,7 +31,7 @@ def _load_tools() -> List[Dict[str, Any]]:
     except Exception:
         return []
 
-def recommend_tools(query: str, top_k: int = 5) -> Dict[str, Any]:
+def recommend_tools(query: str, top_k: int = 3) -> Dict[str, Any]:
     """מציע את הכלים הרלוונטיים ביותר מתוך ארגז הכלים של הגשר עבור בקשה או משימה נתונה.
     
     Args:
@@ -34,23 +40,36 @@ def recommend_tools(query: str, top_k: int = 5) -> Dict[str, Any]:
     """
     tools = _load_tools()
     if not tools:
-        return {"error": "קובץ toolbox.json לא נמצא"}
-        
-    q_words = [w.lower() for w in re.findall(r"[\w\u0590-\u05fe]+", query) if len(w) > 1]
-    if not q_words:
         return {"recommendations": []}
         
+    raw_words = [w.lower() for w in re.findall(r"[\w\u0590-\u05fe]+", query) if len(w) > 1 and w.lower() not in STOPWORDS]
+    if not raw_words:
+        return {"recommendations": []}
+        
+    expanded = set(raw_words)
+    for w in raw_words:
+        if len(w) > 3 and w[0] in ('ה', 'ב', 'ל', 'מ', 'כ', 'ש', 'ו', 'ת'):
+            expanded.add(w[1:])
+            
     scored = []
     for t in tools:
         score = 0
-        search_blob = f"{t.get('id', '')} {t.get('he', '')} {t.get('why', '')} {t.get('kw', '')} {t.get('use', '')}".lower()
-        for w in q_words:
-            if w in search_blob:
-                score += 3
-            # בונוס להתאמה ישירה במילות מפתח או כותרת
-            if w in str(t.get('kw', '')).lower() or w in str(t.get('he', '')).lower():
+        kw_list = set(re.findall(r"[\w\u0590-\u05fe]+", str(t.get('kw', '')).lower()))
+        he_list = set(re.findall(r"[\w\u0590-\u05fe]+", str(t.get('he', '')).lower()))
+        id_str = t.get('id', '').lower()
+        blob_words = set(re.findall(r"[\w\u0590-\u05fe]+", f"{t.get('why', '')} {t.get('use', '')}".lower()))
+        
+        for w in expanded:
+            if w in kw_list:
+                score += 25
+            if w in he_list:
+                score += 20
+            if w == id_str or w in id_str:
+                score += 30
+            if w in blob_words:
                 score += 5
-        if score > 0:
+                
+        if score >= 15:
             scored.append({
                 "id": t.get("id"),
                 "name_he": t.get("he"),
@@ -64,13 +83,13 @@ def recommend_tools(query: str, top_k: int = 5) -> Dict[str, Any]:
     
     tips = []
     for m in top_matches:
-        tips.append(f"💡 כלי מומלץ: [{m['name_he']}] (`{m['id']}`) - {m['why']}\n   הפעלה: `{m['use_example']}`")
+        tips.append(f"💡 כלי ייעודי: [{m['name_he']}] (`{m['id']}`) - {m['why']}\n   הפעלה: `{m['use_example']}`")
         
     return {
         "query": query,
         "count": len(top_matches),
         "recommendations": top_matches,
-        "formatted_advice": "\n".join(tips) if tips else "לא אותרו כלים ייעודיים מתאימים ישירות."
+        "formatted_advice": "\n".join(tips) if tips else ""
     }
 
 def audit_context_health() -> Dict[str, Any]:

@@ -33,7 +33,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_243.py` · *הקשרים ל-243 אייקונים* — הקשרים בעברית ל-243 האייקונים הבסיסיים האחרונים שהיו בלי הקשר ידני (23.11)
 - `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_rest.py` · *הקשרים לשאר האייקונים* — הקשר בעברית לכל שאר האייקונים (גווני עור, דגלים, רצפי ZWJ) (23.11)
 - `C:/Users/walla/whatsapp-mcp/tools/asks.py` · *נושאים פתוחים (שורת פקודה)* — מנגנון הנושאים הפתוחים של יקיר משורת הפקודה, לכל בינה שעובדת בגשר
-- `C:/Users/walla/whatsapp-mcp/tools/audio_digest.py` · *(ללא תרגום עדיין)* — הקראה חיה עבור הגשר ומהדורת שמע יומית (Voice Digest & Audio Briefing):
+- `C:/Users/walla/whatsapp-mcp/tools/audio_digest.py` · *הקראה חיה ומהדורת שמע* — קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן וסיכומים כהודעה קולית לווצאפ (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/bridge_read.py` · *(ללא תרגום עדיין)* — Runs on the desktop (where the live bridge is). Reads a JSON request from stdin, calls the local bridge API an
 - `C:/Users/walla/whatsapp-mcp/tools/bridge_recording.py` · *הקלטת הגשר* — 24 שעות של התנהגות הגשר: תקלות ופעולות (23.11)
 - `C:/Users/walla/whatsapp-mcp/tools/build_emoji_he.py` · *בניית שמות עבריים לאייקונים* — טבלת הקשרים אפשריים לכל האייקונים, גם שעוד לא בשימוש (19.11)
@@ -42,15 +42,15 @@
 - `C:/Users/walla/whatsapp-mcp/tools/build_pini_research.py` · *(ללא תרגום עדיין)* — בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).
 - `C:/Users/walla/whatsapp-mcp/tools/build_progress_bars.py` · *בניית קטלוג פסי התקדמות* — שכבת קטלוג של פסי התקדמות/טעינה לצד מקרא האייקונים (22.11)
 - `C:/Users/walla/whatsapp-mcp/tools/build_unicode_layer.py` · *שכבת יוניקוד רשמית* — השכבה הרשמית של יוניקוד למקרא האייקונים (22.11)
-- `C:/Users/walla/whatsapp-mcp/tools/calendar_reminders.py` · *(ללא תרגום עדיין)* — יומן פגישות, זימונים ותזכורות חי עבור הגשר:
+- `C:/Users/walla/whatsapp-mcp/tools/calendar_reminders.py` · *זימוני פגישות ותזכורות חי* — יצירת קבצי זימון פגישה iCalendar (.ics) שנפתחים בלחיצה ביומן, ומנוע תזכורות חי ב-SQLite (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/chain_config.py` · *הגדרות שרשרת המחשבים* — שרשרת הגיבוי של 4 המחשבים במקום אחד (18.11; הסוויצ'ר כבוי מ-21.11)
 - `C:/Users/walla/whatsapp-mcp/tools/chain_relay.py` · *העברת הפעלה לאורך השרשרת* — העברת הפעלה מחדש לאורך שרשרת 4 המחשבים, כל מחשב שיכול להחזיק את הגשר (20.11)
 - `C:/Users/walla/whatsapp-mcp/tools/chain_update.py` · *עדכון מתגלגל בשרשרת* — הפעלה מחדש לפי סדר השרשרת, מחשב אחרי מחשב (18.11)
 - `C:/Users/walla/whatsapp-mcp/tools/compress_server.py` · *שרת הכיווץ* — LLMLingua-2 בכונן Y: מכווץ תשובות קודמות של הבינה בהקשר (ניסוי, Groq), נתיבים ותאריכים לא מתכווצים; פורט 8797
-- `C:/Users/walla/whatsapp-mcp/tools/context_optimizer.py` · *(ללא תרגום עדיין)* — סוכן מיטוב הקשר, המלצת כלים פרואקטיבית ודירוג ביצועים (Context Optimizer & Tool Concierge):
+- `C:/Users/walla/whatsapp-mcp/tools/context_optimizer.py` · *סוכן מיטוב הקשר והמלצת כלים* — מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק בריאות הקשר ומדווח על כלים לא מנוצלים (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/desktop_ai.py` · *בינות בשולחן העבודה* — שיחה עם אפליקציות הבינה בשולחן העבודה (Claude, ChatGPT, Copilot, Grok ועוד)
-- `C:/Users/walla/whatsapp-mcp/tools/desktop_search.py` · *(ללא תרגום עדיין)* — חיפוש מהיר בכל קבצי המחשב (Desktop Search Engine):
-- `C:/Users/walla/whatsapp-mcp/tools/doc_twins.py` · *(ללא תרגום עדיין)* — מחולל מסמכים ודוחות מתקדם — שילוב שני מנועים משלימים (Document Twin Engines):
+- `C:/Users/walla/whatsapp-mcp/tools/desktop_search.py` · *חיפוש קבצים במחשב* — איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר (25.11)
+- `C:/Users/walla/whatsapp-mcp/tools/doc_twins.py` · *מחולל מסמכים כפול* — Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/docs_check.py` · *(ללא תרגום עדיין)* — Docs-vs-code check (owner Yakir, 24.11.2026): the tables of contents and the legend must match the code that r
 - `C:/Users/walla/whatsapp-mcp/tools/emoji_audit.py` · *(ללא תרגום עדיין)* — Audit of the icon engine on real messages (owner 25.11): every (word -> icon) pick, with the layer it came fro
 - `C:/Users/walla/whatsapp-mcp/tools/emoji_contexts.py` · *הקשרי אייקונים* — כלי: איזה אייקון מתאים להקשר, הקשרים של אייקון, הוספת הקשר
@@ -59,11 +59,11 @@
 - `C:/Users/walla/whatsapp-mcp/tools/fix_hebrew_pdf.py` · *(ללא תרגום עדיין)* — המרת markdown של המחקר ל-PDF בעברית קריאה.
 - `C:/Users/walla/whatsapp-mcp/tools/forms_bundle.py` · *(ללא תרגום עדיין)* — חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).
 - `C:/Users/walla/whatsapp-mcp/tools/gmail.py` · *ג'ימייל* — קריאה, חיפוש וטיוטות בתיבות של יקיר (10.11)
-- `C:/Users/walla/whatsapp-mcp/tools/gov_israel.py` · *(ללא תרגום עדיין)* — מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal) עבור הגשר
+- `C:/Users/walla/whatsapp-mcp/tools/gov_israel.py` · *מאגרי מידע ישראליים* — שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/gsheet.py` · *גיליון מקטע D (קריאה)* — קריאה בלבד מהגיליון של מקטע D
 - `C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py` · *גיליון מקטע D (כתיבה)* — כתיבה לתאים רק אחרי אישור יקיר על הנוסח הממוספר המדויק
-- `C:/Users/walla/whatsapp-mcp/tools/legal_net_mishpat.py` · *(ללא תרגום עדיין)* — סוכן משנה וכלי משפטי — נט המשפט והתיק המשפטי של יקיר
-- `C:/Users/walla/whatsapp-mcp/tools/media_editor.py` · *(ללא תרגום עדיין)* — סוכן משנה וכלי עריכת מדיה ווידאו ברמה גבוהה עבור הגשר:
+- `C:/Users/walla/whatsapp-mcp/tools/legal_net_mishpat.py` · *נט המשפט והתיק המשפטי* — מעקב תיקים פעילים (69904-08-26, 23735-10-26), דואר בית משפט, ובדיקות פקיד הגשות (25.11)
+- `C:/Users/walla/whatsapp-mcp/tools/media_editor.py` · *עריכת מדיה ווידאו* — מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון
 - `C:/Users/walla/whatsapp-mcp/tools/nas_backup.py` · *גיבוי ל-NAS* — הגיבוי היומי המלא של הגשר ל-TrueNAS (21.11)
 - `C:/Users/walla/whatsapp-mcp/tools/nikud.py` · *(ללא תרגום עדיין)* — Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 ("ניקוד מלא בווצאפ כחלק ממנגנון ה🛞").
@@ -72,7 +72,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
 - `C:/Users/walla/whatsapp-mcp/tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
 - `C:/Users/walla/whatsapp-mcp/tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_control.py` · *(ללא תרגום עדיין)* — שליטה מלאה במכשיר הטלפון הנייד (Android Full Control via ADB) ללא מגבלות:
+- `C:/Users/walla/whatsapp-mcp/tools/phone_control.py` · *שליטה מלאה בטלפון* — שליטה בלתי מוגבלת באנדרואיד: לחיצה, הקלדה בעברית, חיוג, ניתוק, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/phone_db.py` · *קטלוג נתוני הטלפון* — מקום אחד שבו כל בינה מוצאת אנשי קשר ונתוני טלפון (19.11)
 - `C:/Users/walla/whatsapp-mcp/tools/phone_net.py` · *רשת הטלפון לפי דרישה* — הגשר מדליק את Tailscale בטלפון לפי צורך (18.11)
 - `C:/Users/walla/whatsapp-mcp/tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
@@ -173,6 +173,7 @@
 - `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-CHECK-20261120.md` · *צ'ק-ליסט ספקים 20.11* — בדיקת ספקי הבינה במחשבים ב-20.11
 - `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-STATUS.md` · *מצב ספקים* — צ'ק-ליסט ספקי בינה בכל המחשבים
 - `C:/Users/walla/whatsapp-mcp/agent/home/SESSION-TASKS.md` · *משימות הסשן* — זיכרון ארוך טווח של משימות לפי נושא (נוצר 23.11)
+- `C:/Users/walla/whatsapp-mcp/agent/home/SHEET-KNOWLEDGE.md` · *(ללא תרגום עדיין)* — ידע על קובץ החברה (גיליון מקטע D) — כך שלא בודקים אותו מחדש
 - `C:/Users/walla/whatsapp-mcp/agent/home/SHMULIK.md` · *(ללא תרגום עדיין)* — שמוליק — מצב המקרא ותוכני העניינים
 - `C:/Users/walla/whatsapp-mcp/agent/home/SYNC-LOG.md` · *יומן סנכרון* — כל סנכרון וכל שינוי קוד, עם הצלחה/כשלון וסיבה
 - `C:/Users/walla/whatsapp-mcp/agent/home/SYSTEM-MAP.md` · *מפת המערכת* — מזהים, נתיבים ותצורה אישית של יקיר; סעיף "מפת נתונים וקבצי עזר"

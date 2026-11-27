@@ -6515,8 +6515,17 @@ def _run_cli_core(name, p, prompt, model, append, chat, on_stage, timeout, sess=
         import bridge_direct as bd
         append = bd.cli_rules_text(name, chat or PRIMARY, append or "")
     append = (HEBREW_RULE if resuming else ((append or "") + "\n\n" + HEBREW_RULE)).strip()  # owner 14.11: the CLIs never got the Hebrew rule (they leave before it is added)
+    tool_banner = ""
+    if not resuming and not getattr(_ctx, "probe", False):
+        try:
+            import context_optimizer
+            recs = context_optimizer.recommend_tools(prompt)
+            if recs.get("formatted_advice"):
+                tool_banner = f"[💡 ארגז הכלים של הגשר — כלי מומלץ לבקשה זו (הפעל ישירות או הצע ליקיר):\n{recs['formatted_advice']}]\n\n"
+        except Exception:
+            tool_banner = ""
     pack = "" if resuming or getattr(_ctx, "probe", False) else conversation_pack(chat or PRIMARY, name=name, current=prompt) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n"
-    full = ((append + "\n\n") if append else "") + pack + prompt + HEBREW_TAIL
+    full = ((append + "\n\n") if append else "") + pack + tool_banner + prompt + HEBREW_TAIL
     cli_args = list(c.get("args") or [])
     cmd = [exe] if remote else npm_direct(exe)
     spec = (sess or {}).get("spec") or {}
@@ -6968,7 +6977,16 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
     # owner 22.11: the bridge's own tools follow this conversation's automations (draft_message adds 🤖 and the signature by itself)
     bd.CTX.update(chat=chat or PRIMARY, automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []),
                   provider=name, history_dir=CFG.get("history_dir") or "")
-    user = (prompt if probe else conversation_pack(chat or PRIMARY, name=name, current=prompt) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + prompt + HEBREW_TAIL)
+    tool_banner = ""
+    if not probe:
+        try:
+            import context_optimizer
+            recs = context_optimizer.recommend_tools(prompt)
+            if recs.get("formatted_advice"):
+                tool_banner = f"[💡 ארגז הכלים של הגשר — כלי מומלץ לבקשה זו (הפעל ישירות או הצע ליקיר להשתמש בו):\n{recs['formatted_advice']}]\n\n"
+        except Exception:
+            tool_banner = ""
+    user = (prompt if probe else conversation_pack(chat or PRIMARY, name=name, current=prompt) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + tool_banner + prompt + HEBREW_TAIL)
     if on_stage:
         on_stage(f"🧠 {AI_HE.get(name) or p.get('short') or name} חושב", "")
 
