@@ -8,6 +8,9 @@ Usage (CLI):
   ... gsheet.py revisions | activity [N]        -> who edited when
 Import: from gsheet import Sheet; s = Sheet(); s.values("משכורות")
 
+Run it plainly (`python tools/gsheet.py tabs`): when google-auth / requests are missing the script re-launches itself through
+uv with `--with google-auth --with requests` (owner 27.11.2026: the bridge must work without any AI remembering the flags).
+
 Only read-only OAuth scopes are requested, so this module cannot modify the sheet even by mistake.
 The spreadsheet id is in config (agent/config.json "gsheet_id") or the default below; the sheet name changes monthly.
 """
@@ -16,6 +19,26 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def ensure_deps():
+    """CLI entry only: if google-auth / requests are missing, re-run this very command under uv with the flags (once)."""
+    if os.environ.get("GSHEET_BOOTSTRAPPED") or os.path.basename(sys.argv[0]) not in ("gsheet.py", "gsheet_write.py"):
+        return
+    try:
+        import google.oauth2.service_account  # noqa: F401
+        import requests  # noqa: F401
+        return
+    except ImportError:
+        pass
+    import subprocess
+    os.environ["GSHEET_BOOTSTRAPPED"] = "1"
+    cmd = ["uv", "run", "-q", "--no-project", "--with", "google-auth", "--with", "requests",
+           "python", "-I", "-X", "utf8", os.path.abspath(sys.argv[0])] + sys.argv[1:]
+    sys.exit(subprocess.call(cmd))
+
+
+ensure_deps()
 KEY = os.path.join(ROOT, "secrets", "google-sa.json")
 DEFAULT_ID = "1OmyUU7W87L3vagVZHk-30_3h9NxjvUa4ZmwTJUWG2lU"
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly",
