@@ -47,3 +47,7 @@
 - מיזוג `deep/rita-whatsapp-scope`: התחימה (`WA_CHAT_SCOPE`) הוחלה מחדש מעל שכבת הקריאה דרך הגשר ב-`whatsapp-mcp-server/whatsapp.py` ו-`extras.py`; בדיקות עודכנו. החזרה: `git revert` של קומיט המיזוג.
 - `tools/build_pini_research.py` נכתב מחדש (HTML→PDF דרך Chrome); אין עלות ספק.
 - אייקונים: קטגוריית `owner` בטבלה הידנית + הקשרים ב-`emoji_contexts_extra.json`. החזרה: להסיר את הבלוק.
+
+## 27.11.2026 — עמודות זהות (תפקיד/שם בקובץ/נוסף)
+- `agent/agent.py`: `PEOPLE_SQL` + `people_ensure` מוסיפים role, sheet_name, extra (ALTER אוטומטי). `tools/people.py`: פקודות role/extra/sync-segment/report; `agent/home/sheet_roles.json` = העתק עמודת התפקיד מלשונית משכורות; `agent/home/SHEET-KNOWLEDGE.md`.
+- החזרה: העמודות הנוספות לא מזיקות; להחזיר קובץ people.py/agent.py מהקומיט הקודם.

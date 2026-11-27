@@ -164,7 +164,7 @@ def fault_digest():
     text = f"🧯 *תקלות בשעה האחרונה ({sum(f['n'] for _, f in items)}):*\n" + "\n".join(lines) + \
            (f"\n_ועוד {len(items) - 12} סוגים — agent/agent.log_" if len(items) > 12 else "")
     try:
-        broadcast_system_notice(text)
+        broadcast_system_notice(text, translate=False)  # owner 27.11: machine translation garbled the digest frame ("האמא הגדולה")
     except Exception as e:
         print("fault digest send failed", e, flush=True)
     return text
@@ -5085,9 +5085,9 @@ def system_chat():
     return CFG.get("log_group") or PRIMARY
 
 
-def broadcast_system_notice(text):
+def broadcast_system_notice(text, translate=True):
     """Send machine-wide maintenance notices to the bridge-log group (owner 21.11); without one, to every enabled group."""
-    if len(text) > 150 and hebrew_share(text) < 0.35:  # owner 17.11: machine notices are Hebrew too, English is translated first
+    if translate and len(text) > 150 and hebrew_share(text) < 0.35:  # owner 17.11: machine notices are Hebrew too, English is translated first
         text = ensure_hebrew(text)
     body = italic(text.strip()) if CFG.get("reply_italic", True) else text.strip()
     message = CFG["reply_prefix"] + body
@@ -15328,7 +15328,20 @@ PEOPLE_SQL = """CREATE TABLE IF NOT EXISTS people (
     contact_name TEXT,            -- the name in the owner's phone contacts
     push_name TEXT,               -- the name the person gives himself in WhatsApp
     nickname TEXT,                -- the owner's own nickname for him (tools/people.py nick), never overwritten by a refresh
-    updated_at TEXT)"""
+    updated_at TEXT,
+    role TEXT,                    -- owner 27.11: the person's role (e.g. סגן מנהל אתר); never overwritten by a refresh
+    sheet_name TEXT,              -- the name as it appears in the company sheet (segment D)
+    extra TEXT)                   -- spare column for future data (JSON or free text), never overwritten by a refresh"""
+PEOPLE_COLS = (("role", "TEXT"), ("sheet_name", "TEXT"), ("extra", "TEXT"))
+
+
+def people_ensure(db):
+    """Create the people table and add the columns older databases lack (owner 27.11)."""
+    db.execute(PEOPLE_SQL)
+    have = {r[1] for r in db.execute("PRAGMA table_info(people)")}
+    for c, t in PEOPLE_COLS:
+        if c not in have:
+            db.execute(f"ALTER TABLE people ADD COLUMN {c} {t}")
 _people_at = 0.0
 
 
@@ -15369,7 +15382,7 @@ def people_refresh(force=False):
     now = dt.datetime.now().astimezone().isoformat(timespec="seconds")
     try:
         with adb() as db:
-            db.execute(PEOPLE_SQL)
+            people_ensure(db)
             db.executemany(
                 "INSERT INTO people (id, phone, lid, contact_name, push_name, updated_at) VALUES (?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT(id) DO UPDATE SET phone=COALESCE(excluded.phone, phone), lid=COALESCE(excluded.lid, lid), "
@@ -15387,7 +15400,7 @@ def _contact_names():
     names = {}
     try:
         with adb() as db:
-            db.execute(PEOPLE_SQL)
+            people_ensure(db)
             for pid, phone, lid, contact, push, nick in db.execute(
                     "SELECT id, phone, lid, contact_name, push_name, nickname FROM people"):
                 n = nick or contact or push
