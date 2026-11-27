@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.environ.get("WA_AGENT_DB") or os.path.join(ROOT, "agent", "agent.db")
 SEG_DB = os.environ.get("WA_SEGMENT_DB") or "C:/Users/walla/ppe-tracker/segment_d_state/segment_d.db"
 SALARY_ROLES = os.path.join(ROOT, "agent", "home", "sheet_roles.json")  # [[role, name, note], ...] company sheet, tab משכורות
-COLS = (("role", "TEXT"), ("sheet_name", "TEXT"), ("extra", "TEXT"))
+COLS = (("role", "TEXT"), ("sheet_name", "TEXT"), ("extra", "TEXT"), ("notes", "TEXT"))  # notes = הערות הקשר של יקיר (27.11)
 
 
 def ensure(db):
@@ -125,6 +125,7 @@ def main(a):
     with sqlite3.connect(DB, timeout=10) as db:
         ensure(db)
         cols = "id, phone, lid, contact_name, push_name, nickname, role"
+        notes_of = lambda i: (db.execute("SELECT notes FROM people WHERE id = ?", (i,)).fetchone() or [""])[0] or ""
         if a[0] == "find" and len(a) > 1:
             q = f"%{a[1]}%"
             for r in db.execute(f"SELECT {cols} FROM people WHERE id LIKE ? OR phone LIKE ? OR lid LIKE ? OR contact_name LIKE ? "
@@ -150,9 +151,11 @@ def main(a):
                 main = next(((n, lab) for lab, n in srcs if n), None)
                 print(f"שם עיקרי: {main[0]} (מקור: {main[1]})" if main else "איש קשר לא מזוהה")
                 print("  השוואה: " + " | ".join(f"{lab}: {n or '-'}" for lab, n in srcs) + (f" | תפקיד: {role}" if role else ""))
+                if notes_of(_id):
+                    print("  הערות: " + notes_of(_id))
             return 0
-        if a[0] in ("nick", "role", "extra") and len(a) > 2:
-            col = {"nick": "nickname", "role": "role", "extra": "extra"}[a[0]]
+        if a[0] in ("nick", "role", "extra", "notes") and len(a) > 2:
+            col = {"nick": "nickname", "role": "role", "extra": "extra", "notes": "notes"}[a[0]]
             val = open(a[2], encoding="utf-8").read().strip()
             n = db.execute(f"UPDATE people SET {col} = ? WHERE id = ? OR phone = ? OR lid = ?", (val, a[1], a[1], a[1])).rowcount
             print(f"updated {n}")

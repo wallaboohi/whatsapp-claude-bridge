@@ -51,3 +51,5 @@
 ## 27.11.2026 — עמודות זהות (תפקיד/שם בקובץ/נוסף)
 - `agent/agent.py`: `PEOPLE_SQL` + `people_ensure` מוסיפים role, sheet_name, extra (ALTER אוטומטי). `tools/people.py`: פקודות role/extra/sync-segment/report; `agent/home/sheet_roles.json` = העתק עמודת התפקיד מלשונית משכורות; `agent/home/SHEET-KNOWLEDGE.md`.
 - החזרה: העמודות הנוספות לא מזיקות; להחזיר קובץ people.py/agent.py מהקומיט הקודם.
+
+- 27.11.2026: עמודת `notes` (הערות הקשר) בטבלת `people` ב-agent.db + `people.py notes <טלפון> <קובץ>`, מוצגת ב-`who`. `gsheet_write.py` בודק את רשימת הבחירה (dataValidation) של כל תא לפני כתיבה ומדלג עם "⛔"; `lunch_sheet_fill` מדווח תאים שדולגו. החזרה: git revert של הקומיט.

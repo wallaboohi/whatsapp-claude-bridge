@@ -32,6 +32,28 @@ def a1(c):
     return f"'{c['tab']}'!{c['cell']}"
 
 
+def validation_block(s, sid, c):
+    """27.11 owner: before writing a cell check its dropdown (dataValidation). Returns a reason if the value is not allowed there."""
+    r = s.get(f"https://sheets.googleapis.com/v4/spreadsheets/{sid}", params={
+        "ranges": a1(c), "includeGridData": "true", "fields": "sheets(data(rowData(values(dataValidation))))"}, timeout=60)
+    r.raise_for_status()
+    try:
+        dv = r.json()["sheets"][0]["data"][0]["rowData"][0]["values"][0].get("dataValidation")
+    except (KeyError, IndexError):
+        dv = None
+    if not dv:
+        return ""
+    cond = dv.get("condition") or {}
+    t = cond.get("type")
+    if t == "ONE_OF_LIST":
+        allowed = [v.get("userEnteredValue", "") for v in cond.get("values", [])]
+        if str(c["value"]) not in allowed:
+            return "רשימת הבחירה של התא לא כוללת את הערך: " + ", ".join(allowed[:6])
+    elif t == "ONE_OF_RANGE":
+        return "רשימת הבחירה של התא מטווח; לא נבדקה, לא נכתב"
+    return ""
+
+
 def main(argv):
     approved = "--approved" in argv
     args = [a for a in argv if not a.startswith("--")]
@@ -44,6 +66,18 @@ def main(argv):
         changes = [{"tab": c["tab"], "cell": c["cell"], "value": c["old"]} for c in changes]
     sid = gsheet.sheet_id()
     s = session()
+    if not undo:
+        ok = []
+        for c in changes:
+            why = validation_block(s, sid, c)
+            if why:
+                print(f"⛔ {c['tab']} {c['cell']}: לא נכתב. {why}")
+            else:
+                ok.append(c)
+        changes = ok
+        if not changes:
+            print("אין תאים לכתיבה")
+            return 0
     base = f"https://sheets.googleapis.com/v4/spreadsheets/{sid}/values"
     r = s.get(base + ":batchGet", params={"ranges": [a1(c) for c in changes], "valueRenderOption": "FORMATTED_VALUE"}, timeout=60)
     r.raise_for_status()
