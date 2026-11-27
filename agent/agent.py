@@ -2429,6 +2429,10 @@ def model_answer_matrix(timeout=120):
         if p.get("kind") in ("claude", "auto", "desktop-app") or not provider_ready(name):  # desktop apps: no typing on the owner's screen
             continue
         models =(openrouter_free_models() if p.get("free_list") == "openrouter" else p.get("models")) or ([p.get("model")] if p.get("model") else [])
+        try:  # owner 28.11: the check covers every model /מודל lists (the provider's live list), not only the configured ones
+            models = list(dict.fromkeys(list(models) + [m for m in live_ordered(name) if m]))[:int(CFG.get("model_catalog_max", 60))]
+        except Exception:
+            pass
         jobs += [(name, p, m) for m in models if m]
     with cf.ThreadPoolExecutor(max_workers=6) as ex:
         done = list(ex.map(lambda j: (j, _probe_model(*j, timeout=timeout)), jobs))
@@ -3259,6 +3263,8 @@ def ai_state_set(name, ok, reason="", raw="", seconds=None, model="", src="run")
     """Owner 16.11: what the bridge last saw of each AI (answered / failed and why), so the switch message can group them truthfully."""
     if not name:
         return
+    if not ok and not model and getattr(_ctx, "failed_provider", None) == name:
+        model = getattr(_ctx, "failed_model", "") or ""  # owner 28.11: auto learns which MODEL failed, not only which provider
     if src != "state":
         journal_add(name, ok, reason, error_code(raw), seconds, model, src)
     try:
@@ -3505,6 +3511,19 @@ def model_flag(name, m):
     return ""
 
 
+def model_mark(name, m):
+    """Owner 28.11: the mark of every model on /מודל — answers / failed since / never answered / not checked yet."""
+    f = model_flag(name, m)
+    if f:
+        return " ⚠️" if "כרגע" in f else " ⚪"
+    if model_answers_now(name, m):
+        return " ✅"
+    return " ❔"
+
+
+MARK_LEGEND = "✅ ענה בבדיקה או בשיחה · ⚠️ נכשל מאז שענה · ⚪ מעולם לא ענה · ❔ עוד לא נבדק. הגשר בוחר לבד רק מ-✅ (ואם אין, מ-❔)."
+
+
 def model_answers_now(name, m):
     """The bridge saw this model answer (its record, the last good one, the daily check) and it has not failed since."""
     if kv_get(f"model_failed:{name}:{m}"):
@@ -3532,6 +3551,8 @@ def _try_next_model(e):
     done = list(getattr(_ctx, "models_tried", None) or [])
     cur = getattr(_ctx, "force_model", None) or p.get("model") or ms[0]
     left = [m for m in ms if m != cur and m not in done]
+    # owner 28.11: "auto does not move me to a model that does work" - answering models first, never-answered / failed ones last
+    left = sorted(left, key=lambda m: (0 if model_answers_now(name, m) else 2 if model_flag(name, m) else 1, ms.index(m)))
     if not left:
         return False
     _ctx.models_tried = done + [cur]
@@ -4074,7 +4095,7 @@ def _switch_provider(name, model=None, chat=None):
     note_owner_correction(chat, name, model)
     ms = [x for x in MODELS if x != "auto"] if name == "claude" else list(c.get("models") or [])
     num = provider_number(name)
-    mlines = _model_lines(ms, num)  # owner 17.11: the models on entering a provider, each starting with its command
+    mlines = _model_lines(ms, num, cap=60, name=None if name == "claude" else name)  # owner 28.11: all, marked; owner 17.11: the models on entering a provider, each starting with its command
     details = (f"\n\n{RLM}*המודלים כאן* (הפקודה בתחילת כל שורה):\n" + "\n".join(mlines) if mlines else "\nהספק מביא מודל משלו.") + routing_note(name) + f"\nפקודות: {' '.join(provider_switch_words(name))}"
     return ((f"✅ ספק {scope}: *{ps[name]['label']}*" + (f" · מודל {cm or ps[name].get('model')}" if name != "claude" and (cm or ps[name].get('model')) else "")
             + (". חזרה לספק המחשב: /ספק כאן איפוס" if chat else ". כל השיחות עוברות דרכו מההודעה הבאה (חוץ מקבוצות עם ספק משלהן). חזרה: /ספק מחשב claude"))
@@ -7108,8 +7129,10 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             r = bd.run(name, p, key, m, system, user, on_tool=on_tool, timeout=timeout or 600)
     except bd.DirectError as e:
         reason, minutes = classify_down(e.raw) or (("unreachable", 5) if e.code == 0 else ("error", 15))
-        _ctx.failed_model = m  # owner 22.11: the "did not answer" message names the model and offers the ones that answer
+        _ctx.failed_model, _ctx.failed_provider = m, name  # owner 22.11: the "did not answer" message names the model and offers the ones that answer
         if not probe:
+            # owner 28.11: the fallback that failed too is marked like the first one, so auto does not pick it next time
+            kv_set(f"model_failed:{name}:{m}", (f"{e.code}:" if e.code in (402, 404) else "") + dt.datetime.now().isoformat(timespec="seconds"))
             try:
                 supervision_note(name, m, chat or PRIMARY, prompt, None, server_error_text(e.raw) or e.raw)
             except Exception:
@@ -8899,10 +8922,11 @@ def models_guide(chat=None):
     lines = [f"🎚️ *המודלים של {label}*" + (f" · עכשיו: {_model_name_he(now)}" if now else ""), ""]
     if not ms:
         lines.append(f"ל-{label} אין בחירת מודל: הוא מביא מודל משלו.")
-    for i, m in enumerate(ms[:15], 1):
+    for i, m in enumerate(ms, 1):  # owner 28.11: all of them, not the first 15
         d = model_desc(m)
-        lines.append(f"{'👉 ' if m == now else ''}*/מודל {i}* ← {_model_name_he(m)}" + (f" — {d}" if d else "") + model_flag(_cur_p, m))
-    lines += ["", "⚠️ = נכשל מאז שענה לאחרונה · ⚪ = מעולם לא ענה. הגשר לא בוחר בהם לבד.", "החלפת ספק: /ספק"]
+        lines.append(f"{'👉 ' if m == now else ''}*/מודל {i}* ← {_model_name_he(m)}" + (f" — {d}" if d else "") + model_mark(_cur_p, m))
+    at = (kv_get("model_answers_at") or "").replace("T", " ")
+    lines += ["", MARK_LEGEND, f"בדיקה אחרונה של כל המודלים: {at[8:10]}.{at[5:7]} {at[11:16]}" if at else "", "החלפת ספק: /ספק"]
     return "\n".join(lines)
 
 

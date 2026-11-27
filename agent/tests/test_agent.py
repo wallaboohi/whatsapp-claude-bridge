@@ -3000,6 +3000,22 @@ def test_auto_model_by_complexity_inside_a_provider(agent):
     assert "מצב אוטו" in mod.routing_note("groq") and "/רמות" in mod.commands_index()
 
 
+def test_after_a_failure_the_next_model_is_one_that_answers_and_the_journal_names_the_model(agent, monkeypatch):
+    """Owner 28.11: "auto does not move me to a model that does work"; the 36 failed runs since 26.11 had no model in the journal."""
+    mod, _ = agent
+    monkeypatch.setattr(mod, "providers", lambda: {"px": {"models": ["a", "never", "b", "good"], "model": "a"}})
+    monkeypatch.setattr(mod, "model_record", lambda name, m: (5, 1.0, 2.0) if m == "good" else None)
+    mod.kv_set("model_answers", '{"px": {"never": {"ok": false}}}')
+    mod._ctx.provider_used, mod._ctx.models_tried, mod._ctx.force_model = "px", [], None
+    assert mod._try_next_model(mod.ProviderDown("px", "rate", 5)) and mod._ctx.force_model == "good"
+    assert [mod.model_mark("px", m) for m in ("good", "never", "b")] == [" ✅", " ⚪", " ❔"]
+    mod._ctx.failed_model, mod._ctx.failed_provider = "b", "px"
+    mod.ai_state_set("px", False, "rate")
+    with mod.adb() as db:
+        assert db.execute("SELECT model FROM ai_journal WHERE provider='px' ORDER BY rowid DESC").fetchone()[0] == "b"
+    mod._ctx.provider_used = mod._ctx.force_model = mod._ctx.failed_provider = None
+
+
 def test_markdown_becomes_whatsapp_formatting_and_rules_disappear(agent):
     """Owner 17.11 07:54: no ** or # or horizontal rules in WhatsApp; code blocks stay as written."""
     import wa_format
