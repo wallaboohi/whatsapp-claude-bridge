@@ -91,3 +91,23 @@ def test_every_path_of_the_code_subjects_exists():
         for part in v.split(" · "):
             p = re.match(r"[\w./-]+\.\w+", part.strip()).group(0)
             assert os.path.exists(os.path.join(ROOT, p)) or p.endswith("providers.json"), (k, p)
+
+
+def test_a_private_group_has_every_tool_but_the_owners_messages_contacts_phone_and_mail(monkeypatch):
+    """Owner 28.11 (Rita): "לגשת לכל הכלים בגשר תמיד ... לא לגשת להודעות שלי לאנשי הקשר ולמיילים"."""
+    monkeypatch.setitem(bd.CTX, "private", True)
+    monkeypatch.setitem(bd.CTX, "chat", "120363412798748056@g.us")
+    no = [("history_search", {}), ("phone_call_log", {}), ("search_contacts", {}), ("legal_search", {}), ("sms_search", {}), ("call_transcript", {}), ("topic_branch", {}), ("list_drafts", {}), ("desktop_search_files", {}), ("run_command", {"command": "dir"}),
+          ("tools/people.py who", {}), ("gmail", {}), ("read_file", {"path": "C:/Users/walla/whatsapp-mcp/agent/agent.db"}),
+          ("read_file", {"path": "agent/home/handoff.md"}), ("read_file", {"path": r"C:\Users\walla\whatsapp-mcp\secrets\gemini.key"}),
+          ("draft_message", {"to": "972500000000", "text": "x"})]
+    for name, a in no:
+        assert bd.private_refusal(name, a), name
+    yes = [("web_search", {"query": "x"}), ("list_messages", {}), ("fetch_url", {"url": "https://x.co"}), ("tools/toolbox.py", {}),
+           ("read_file", {"path": "C:/ClaudeGuests/rita/memory.md"}), ("write_file", {"path": "C:/ClaudeGuests/rita/outbox/a.txt"}),
+           ("draft_message", {"to": "120363412798748056@g.us", "text": "x"}), ("capabilities", {})]
+    for name, a in yes:
+        assert not bd.private_refusal(name, a), name
+    monkeypatch.setitem(bd.CTX, "private", False)
+    assert not bd.private_refusal("run_command", {"command": "dir"}), "an ordinary conversation is not touched"
+    assert bd.mcp_for("c@g.us").env == {"WA_CHAT_SCOPE": "c@g.us"} and bd.mcp_for("c@g.us") is bd.mcp_for("c@g.us")
