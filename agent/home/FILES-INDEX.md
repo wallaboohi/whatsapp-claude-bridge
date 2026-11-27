@@ -93,6 +93,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/suit_form.py` · *(ללא תרגום עדיין)* — טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.
 - `C:/Users/walla/whatsapp-mcp/tools/sync_job.py` · *משימת סנכרון שעתית* — סנכרון דו-כיווני בין שני המחשבים בכל שעה עגולה (23.11 13:55)
 - `C:/Users/walla/whatsapp-mcp/tools/toolbox.py` · *(ללא תרגום עדיין)* — ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
+- `C:/Users/walla/whatsapp-mcp/tools/toolbox_sync.py` · *(ללא תרגום עדיין)* — איחוד ארגז הכלים (יקיר 27.11.2026): סורק את כל מקומות הכלים של הגשר ורושם אותם ב-tools/toolbox.json (רישום אחד
 - `C:/Users/walla/whatsapp-mcp/tools/uniform_bulk_draft.py` · *(ללא תרגום עדיין)* — טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 
 - `C:/Users/walla/whatsapp-mcp/tools/update.py` · *עדכון גרסה* — מעדכן גשר מותקן לגרסה האחרונה עם חזרה אוטומטית אחורה
 - `C:/Users/walla/whatsapp-mcp/tools/versioning.py` · *חוק מספור הגרסאות* — חוק מספור הגרסאות של הגשר במקום אחד (14.11)
