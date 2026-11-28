@@ -9886,6 +9886,11 @@ def mark_interrupted():
             out.append((cid, mid, chat, src, sync, again))
         # owner 28.11: a message pushed into a run that died with the restart was never answered: back to the queue (last 24h only)
         cut = (now - dt.timedelta(hours=24)).strftime("%Y-%m-%d %H:%M")
+        # owner 28.11 03:10: not when a run of that chat finished OK after the message — its combined reply already answered it
+        # (three old messages were answered again at 02:57); that row is closed as done instead
+        db.execute("UPDATE commands SET status = 'done', answered = ? WHERE status = 'pushed' AND EXISTS "
+                   "(SELECT 1 FROM claude_runs r WHERE r.chat = commands.chat_jid AND r.ok = 1 "
+                   "AND replace(substr(r.at, 1, 16), 'T', ' ') > commands.at)", (now.isoformat(),))
         n = db.execute("UPDATE commands SET status = 'pending' WHERE status = 'pushed' AND at >= ?", (cut,)).rowcount
         if n:
             log("startup: pushed messages without an answer, back to the queue:", n)
