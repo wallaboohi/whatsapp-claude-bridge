@@ -41,7 +41,7 @@ def test_a_made_up_summary_is_refused_and_one_is_built_in_software():
 def test_a_request_too_big_for_the_minute_is_cut_to_fit():
     body = {"messages": [{"role": "system", "content": "s" * 4000}, {"role": "user", "content": "א" * 9000 + "ההודעה הנוכחית"}], "max_tokens": 2048}
     raw = "Request too large on tokens per minute (TPM): Limit 8000, Requested 8601, please reduce"
-    assert bd.fit_refused(body, "max_tokens", raw) and body["max_tokens"] == 2048 - 721 and len(body["messages"][1]["content"]) > 9000
+    assert bd.fit_refused(body, "max_tokens", raw) and body["max_tokens"] == 2048 - 1001 and len(body["messages"][1]["content"]) > 9000
     assert bd.fit_refused(body, "max_tokens", raw.replace("8601", "9500")) and body["max_tokens"] == 800
     assert body["messages"][1]["content"].startswith("[…הקשר ישן קוצר") and body["messages"][1]["content"].endswith("ההודעה הנוכחית")
     assert not bd.fit_refused(body, "max_tokens", "Limit 8000, Used 6000, Requested 3000"), "a full minute window is a wait, not a cut"

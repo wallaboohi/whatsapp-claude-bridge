@@ -800,7 +800,7 @@ def fit_refused(body, field, raw):
     m = re.search(r"Limit (\d+),(?: Used \d+,)? Requested (\d+)", raw or "")
     if not m or int(m.group(2)) <= int(m.group(1)):
         return False  # not "this one request is too big" (a full minute window is a wait, not a cut)
-    over = int(m.group(2)) - int(m.group(1)) + 120
+    over = int(m.group(2)) - int(m.group(1)) + 400  # owner 28.11: +120 left Groq at 8078 of 8000 after three cuts
     cap = int(body.get(field) or 0)
     give = min(max(0, cap - 800), over)
     if give:
@@ -1148,7 +1148,7 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
                 out = _post(name, p, key, body, timeout=max(30, min(300, end - time.time())))
                 break
             except DirectError as e:
-                if fits < 3 and e.code in (413, 429) and fit_refused(body, field, e.raw):
+                if fits < 5 and e.code in (413, 429) and fit_refused(body, field, e.raw):
                     fits += 1
                     continue
                 raise
