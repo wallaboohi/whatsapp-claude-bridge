@@ -7,6 +7,8 @@ bridge's own model) and writes the day's digest. Pure code; the AI only comes in
     python tools/pyenv.py run tools/phone_audio.py start [name] [--source mic|output|voice-call]   a recording (dictaphone) until `stop`
     python tools/pyenv.py run tools/phone_audio.py stop [id|all]
     python tools/pyenv.py run tools/phone_audio.py watch                    a loop: when a call starts (cellular or WhatsApp/VoIP) it records both sides; stops when it ends
+    python tools/pyenv.py run tools/phone_audio.py listen [--hours 07-23]   continuous speech capture in 2-minute chunks: noise is deleted at once, speech kept + transcribed
+    python tools/pyenv.py run tools/phone_audio.py purge [days]             audio older than 14 days is deleted (transcripts stay)
     python tools/pyenv.py run tools/phone_audio.py transcribe [id|pending]  clean the noise (ffmpeg) and transcribe; the transcript is saved next to the audio
     python tools/pyenv.py run tools/phone_audio.py digest [YYYY-MM-DD]      the day's file: every recording with its full transcript, candidate tasks / reminders
     python tools/pyenv.py run tools/phone_audio.py status                   what is recording now, what is waiting for a transcript
@@ -205,6 +207,100 @@ def digest(day=None):
     return {"day": day, "recordings": len(rows), "candidates": len(cands), "file": p}
 
 
+RETENTION_DAYS = 14   # owner 28.11: the audio of a recording is deleted after 14 days; the transcript stays
+MIN_SPEECH_SECONDS = 2.0
+
+
+def _chunk(source, seconds, kind="LISTEN"):
+    """One self-closing capture of `seconds` (scrcpy ends by itself, so the file is always valid). Returns (row id, process)."""
+    now = dt.datetime.now()
+    d = f"{STORE}/{now:%Y-%m-%d}"
+    os.makedirs(d, exist_ok=True)
+    f = f"{d}/{now:%H%M%S}-listen-{source}.opus"
+    cmd = [scrcpy_exe(), "-s", pa.DEVICE, "--no-video", "--no-window", "--no-control", "--no-playback", f"--audio-source={source}", f"--record={f}", f"--time-limit={int(seconds)}"]
+    p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
+    c = db()
+    cur = c.execute("INSERT INTO rec (day, started, kind, source, file, pid) VALUES (?,?,?,?,?,?)", (f"{now:%Y-%m-%d}", now.isoformat(timespec="seconds"), kind, source, f, p.pid))
+    c.commit()
+    return cur.lastrowid, p
+
+
+def judge(rid):
+    """Transcribes a finished chunk with the voice-activity filter. Speech under MIN_SPEECH_SECONDS or an empty text = noise: the audio is deleted at once
+    (owner 28.11: "להקליט רק מילים ושיחות ולא סתם"). Real speech stays with its transcript."""
+    global _WHISPER
+    c = db()
+    row = c.execute("SELECT file FROM rec WHERE id = ?", (rid,)).fetchone()
+    if not row or not os.path.exists(row[0]) or os.path.getsize(row[0]) < 2000:
+        c.execute("UPDATE rec SET status = 'empty' WHERE id = ?", (rid,))
+        c.commit()
+        return "empty"
+    f = row[0]
+    cfg = json.load(open(ROOT + "/agent/config.json", encoding="utf-8"))
+    if _WHISPER is None:
+        from faster_whisper import WhisperModel
+        _WHISPER = WhisperModel(cfg.get("whisper_model", "large-v3"), device="cpu", compute_type="int8")
+    segs, info = _WHISPER.transcribe(decode_audio(clean(f)), language=cfg.get("whisper_language", "he"), vad_filter=True, beam_size=1)
+    items = [{"start": round(s.start, 1), "end": round(s.end, 1), "text": s.text.strip(), "p": round(s.avg_logprob, 2)} for s in segs if s.text.strip()]
+    speech = float(getattr(info, "duration_after_vad", 0) or 0)
+    text = " ".join(i["text"] for i in items)
+    wav = f.rsplit(".", 1)[0] + ".clean.wav"
+    if speech < MIN_SPEECH_SECONDS or not text:
+        for x in (f, wav):
+            if os.path.exists(x):
+                os.remove(x)
+        c.execute("UPDATE rec SET status = 'discarded', seconds = ? WHERE id = ?", (round(speech, 1), rid))
+        c.commit()
+        return "discarded"
+    base = f.rsplit(".", 1)[0]
+    open(base + ".txt", "w", encoding="utf-8").write(text + "\n")
+    json.dump(items, open(base + ".json", "w", encoding="utf-8"), ensure_ascii=False)
+    if os.path.exists(wav):
+        os.remove(wav)  # the cleaned copy was only for the transcriber
+    c.execute("UPDATE rec SET status = 'transcribed', transcript = ?, seconds = ? WHERE id = ?", (text, round(speech, 1), rid))
+    c.commit()
+    return "kept"
+
+
+def listen(chunk=120, sources=("mic", "output"), hours="00-24", max_hours=24):
+    """Continuous speech capture, all processing on the PC: every `chunk` seconds each source is a closed file on Y: (written there in real time, nothing
+    stays on the phone), judged by speech detection; noise is deleted. Pauses during a call (the call watcher owns those) and outside `hours` (HH-HH)."""
+    import threading
+    h0, h1 = [int(x) for x in hours.split("-")]
+    t_end = time.time() + max_hours * 3600
+    while time.time() < t_end:
+        try:
+            hour = dt.datetime.now().hour
+            mode, cs = audio_mode()
+            if mode in ("IN_CALL", "IN_COMMUNICATION") or cs == 2 or not (h0 <= hour < h1 or (h1 == 24 and hour >= h0)):
+                time.sleep(15)
+                continue
+            jobs = [_chunk(s, chunk) for s in sources]
+            for rid, proc in jobs:
+                proc.wait(timeout=chunk + 60)
+            for rid, proc in jobs:
+                threading.Thread(target=lambda r=rid: print("chunk", r, judge(r), flush=True), daemon=True).start()
+        except Exception as e:
+            print("listen error", type(e).__name__, str(e)[:100], flush=True)
+            time.sleep(10)
+
+
+def purge(days=RETENTION_DAYS):
+    """Audio older than `days` is deleted (the transcript and the index row stay); unjudged leftovers of a stopped listener are judged first."""
+    c = db()
+    for rid, in c.execute("SELECT id FROM rec WHERE status IN ('recorded','recording') AND kind = 'LISTEN'").fetchall():
+        judge(rid)
+    cutoff = (dt.datetime.now() - dt.timedelta(days=days)).isoformat(timespec="seconds")
+    n = 0
+    for rid, f in c.execute("SELECT id, file FROM rec WHERE started < ? AND file != ''", (cutoff,)).fetchall():
+        if f and os.path.exists(f):
+            os.remove(f)
+            n += 1
+            c.execute("UPDATE rec SET note = coalesce(note, '') || ' audio deleted after retention' WHERE id = ?", (rid,))
+    c.commit()
+    return {"audio_deleted": n, "retention_days": days}
+
+
 def status():
     c = db()
     return {"recording": c.execute("SELECT id, kind, source, started FROM rec WHERE status = 'recording'").fetchall(),
@@ -223,6 +319,10 @@ if __name__ == "__main__":
         print(json.dumps(stop(a[1] if len(a) > 1 else "all"), ensure_ascii=False))
     elif cmd == "watch":
         watch()
+    elif cmd == "listen":
+        listen(hours=a[a.index("--hours") + 1] if "--hours" in a else "00-24")
+    elif cmd == "purge":
+        print(json.dumps(purge(int(a[1]) if len(a) > 1 else RETENTION_DAYS)))
     elif cmd == "transcribe":
         print(json.dumps(transcribe(a[1] if len(a) > 1 else "pending"), ensure_ascii=False))
     elif cmd == "digest":
