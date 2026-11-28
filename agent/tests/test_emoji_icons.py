@@ -108,6 +108,7 @@ def test_fire_edits_a_fresh_own_message(agent, monkeypatch):
     monkeypatch.setattr(mod, "bridge", lambda path, body=None, timeout=180, tok=None: calls.append((path, body)) or {"success": True})
     monkeypatch.setattr(mod, "send", lambda *a, **k: sent.append((a, k)) or True)
     monkeypatch.setattr(mod, "fire_ai", lambda p: "")
+    monkeypatch.setitem(mod.CFG, "fire_nikud", False)  # the icons alone; niqqud and bold are checked by the next test with a stub
     chat = "972500000001@s.whatsapp.net"
     _own(db, "F1", chat, "מחר ב-8 פגישה עם הספק על המשאית", 2)
     mod.fire_icons(chat, "F1")
@@ -116,12 +117,30 @@ def test_fire_edits_a_fresh_own_message(agent, monkeypatch):
     assert mod.fire_is_ours(chat, "F1")
 
 
+def test_fire_edit_gets_bold_and_niqqud_like_every_outgoing_message(agent, monkeypatch):
+    """Owner 28.11 night: "במנגנון הלהבה יש ניקוד אבל לא נוסף בולד": the 🔥 edit goes through the same bold + niqqud step as send()."""
+    mod, db = agent
+    calls = []
+    monkeypatch.setattr(mod, "bridge", lambda path, body=None, timeout=180, tok=None: calls.append((path, body)) or {"success": True})
+    monkeypatch.setattr(mod, "send", lambda *a, **k: True)
+    monkeypatch.setattr(mod, "fire_ai", lambda p: "")
+    monkeypatch.setitem(mod.CFG, "fire_nikud", True)
+    seen = []
+    monkeypatch.setattr(mod, "_nikud_out", lambda recipient, text: seen.append((recipient, text)) or "<" + text + ">")
+    chat = "972500000001@s.whatsapp.net"
+    _own(db, "F2", chat, "מחר ב-8 פגישה עם הספק על המשאית", 2)
+    mod.fire_icons(chat, "F2")
+    assert seen and seen[0][0] == chat  # the shared outgoing step (bold + niqqud) ran on the iconized text
+    assert calls[0][1]["text"].startswith("<") and calls[0][1]["text"].endswith(">")
+
+
 def test_fire_old_message_is_answered_not_edited(agent, monkeypatch):
     mod, db = agent
     calls, sent = [], []
     monkeypatch.setattr(mod, "bridge", lambda path, body=None, timeout=180, tok=None: calls.append(path) or {"success": True})
     monkeypatch.setattr(mod, "send", lambda *a, **k: sent.append((a, k)) or True)
     monkeypatch.setattr(mod, "fire_ai", lambda p: "")
+    monkeypatch.setitem(mod.CFG, "fire_nikud", False)
     monkeypatch.setattr(mod, "chat_title", lambda c: "דני")
     other = "972500000001@s.whatsapp.net"
     _own(db, "F2", other, "פגישה עם הספק", 40)
