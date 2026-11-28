@@ -230,12 +230,66 @@ def _fill(t, kw):
     return t
 
 
-def day_block(data, i, D):
+# הודעה חכמה: כל שורה נוצרת מנוסח שניתן לעריכה בעורך (יקיר 28.11: "אני לא מצליח לערוך את הנכתב"); המשתנים בסוגריים מסולסלים, הבולד על הנתון
+SMART_TEXTS = {
+    "summary_alert": "⚠️ *שימו לב:* {items}",
+    "summary_calm": "🙂 *ימים רגועים, בלי חריגות*",
+    "temp": "🌡️ *{min}°* עד *{max}°* · עכשיו *{now}°* · 💧 לחות *{hum}%*",
+    "temp_other": "🌡️ *{min}°* עד *{max}°* · 💧 לחות *{hum}%*",
+    "sun": "🌅 זריחה *{rise}* · שקיעה *{set}*",
+    "rain": "🌧️ גשם: {bar} *{rain}%*{mm_part}",
+    "uv": "☀️ קרינה חזקה: UV *{uv}*",
+    "wind": "💨 רוח חזקה: עד *{wind}* קמ\"ש",
+    "hot": "🔥 חם מאוד: עד *{max}°*",
+    "cold": "🥶 קר: עד *{min}°*",
+    "feels": "🥵 מורגש כמו *{fmax}°* (בפועל {max}°)",
+    "warming": "📈 התחממות: *{diff}°* יותר מהיום הקודם",
+    "cooling": "📉 התקררות: *{diff}°* פחות מהיום הקודם",
+    "pressure": "🧭 שינוי חד בלחץ האוויר: {dir} של *{diff}* הקטו-פסקל",
+    "vis": "🌫️ ראות נמוכה: *{km}* ק\"מ",
+}
+DESIGN["smart_texts"] = SMART_TEXTS
+SMART_LABELS = {
+    "summary_alert": ("סיכום החריגות (בראש ההודעה)", "{items} רשימת החריגות והימים"),
+    "summary_calm": ("סיכום כשאין חריגות", ""),
+    "temp": ("שורת הטמפרטורה של היום", "{min} {max} {now} {hum}"),
+    "temp_other": ("שורת הטמפרטורה של שאר הימים", "{min} {max} {hum}"),
+    "sun": ("זריחה ושקיעה", "{rise} {set}"),
+    "rain": ("חריגה: גשם", "{bar} הפס · {rain} האחוז · {mm_part} כמות המשקעים (אם יש)"),
+    "uv": ("חריגה: קרינה חזקה", "{uv}"),
+    "wind": ("חריגה: רוח חזקה", "{wind}"),
+    "hot": ("חריגה: חום", "{max}"),
+    "cold": ("חריגה: קור", "{min}"),
+    "feels": ("חריגה: טמפרטורה מורגשת", "{fmax} מורגשת · {max} בפועל"),
+    "warming": ("חריגה: התחממות", "{diff}"),
+    "cooling": ("חריגה: התקררות", "{diff}"),
+    "pressure": ("חריגה: שינוי בלחץ האוויר", "{dir} ירידה/עלייה · {diff}"),
+    "vis": ("חריגה: ראות נמוכה", "{km}"),
+}
+
+
+def smart_texts(D):
+    x = dict(SMART_TEXTS)
+    x.update({k: v for k, v in (D.get("smart_texts") or {}).items() if k in SMART_TEXTS})
+    return x
+
+
+def _lines(text, src):
+    """[(שורה, מזהה הכרטיס שממנו היא באה)] — כך המראה בעורך יודע לאיזה שדה לקפוץ בלחיצה על שורה."""
+    return [(x, src) for x in str(text).split(NL)]
+
+
+def day_pairs(data, i, D):
     d = data["daily"]
     dt = datetime.strptime(d["time"][i], "%Y-%m-%d")
     name = ("היום, " if i == 0 else "") + f"יום {DAYS_HE[dt.weekday()]} {dt.day}.{dt.month}"
-    out = [_fill(D["day_title"], {"day": name, "cond": CODES.get(d["weather_code"][i], ""), "heb": hebrew_date(d["time"][i])})]
-    out = ["\n".join(x for x in out[0].split("\n") if x.strip())]  # no empty line when the Hebrew date is unreachable
+    title = _fill(D["day_title"], {"day": name, "cond": CODES.get(d["weather_code"][i], ""), "heb": hebrew_date(d["time"][i])})
+    out = [(x, "day_title") for x in title.split(NL) if x.strip()]  # בלי שורה ריקה כשהתאריך העברי לא זמין
+    return out
+
+
+def day_block(data, i, D):
+    out = day_pairs(data, i, D)
     for s in D["sections"]:
         if not s.get("on", True):
             continue
@@ -248,9 +302,9 @@ def day_block(data, i, D):
         w = max(4, int(D.get("line_width") or 32) - 4) if w == "full" else int(w or D.get("width") or 7)
         kw["bar"] = pb.render(s.get("bar") or "blocks", pct, w)
         if s.get("title"):
-            out.append(_fill(s["title"], kw))
-        out.append(_fill(line, kw))
-    return "\n".join(out)
+            out += _lines(_fill(s["title"], kw), "sec:" + s["id"])
+        out += _lines(_fill(line, kw), "sec:" + s["id"])
+    return out
 
 
 def _metrics(data, i):
@@ -263,85 +317,102 @@ def _metrics(data, i):
             "kpa": day_avg(h, "surface_pressure", date) / 10, "vis": day_avg(h, "visibility", date) / 1000}
 
 
-def notable(data, i, T):
-    """[(short tag for the summary, line)] — only extremes or sharp changes vs the previous day; nothing when normal."""
+def notable(data, i, T, X=None):
+    """[(תגית לסיכום, שורה, מזהה הנוסח)] — רק קיצוניות או שינוי חד מול היום הקודם; כלום כשהכל רגיל. הנוסח של כל שורה מ-smart_texts."""
+    X = X or SMART_TEXTS
     m, prev = _metrics(data, i), (_metrics(data, i - 1) if i else None)
-    W, out = int(7), []
+    out = []
+    f = lambda sid, **kw: _fill(X[sid], kw)
     if m["rain"] >= T["rain_pct"] or m["mm"] >= 0.5:
-        mm = f" · {m['mm']:.1f} מ\"מ" if m["mm"] >= 0.5 else ""
-        out.append(("גשם", f"🌧️ *גשם:* {pb.render('sq_blue', m['rain'], W)} {m['rain']:.0f}%{mm}"))
+        mm = f" · *{m['mm']:.1f}* מ\"מ" if m["mm"] >= 0.5 else ""
+        out.append(("גשם", f("rain", bar=pb.render("sq_blue", m["rain"], 7), rain=f"{m['rain']:.0f}", mm_part=mm), "rain"))
     if m["uv"] >= T["uv"]:
-        out.append(("קרינה", f"☀️ *קרינה חזקה:* UV {m['uv']:.0f}"))
+        out.append(("קרינה", f("uv", uv=f"{m['uv']:.0f}"), "uv"))
     if m["wind"] >= T["wind"] or (prev and m["wind"] - prev["wind"] >= T["d_wind"]):
-        out.append(("רוח", f"💨 *רוח חזקה:* עד {m['wind']:.0f} קמ\"ש"))
+        out.append(("רוח", f("wind", wind=f"{m['wind']:.0f}"), "wind"))
     if m["max"] >= T["hot"]:
-        out.append(("חום", f"🔥 *חם מאוד:* עד {m['max']:.0f}°"))
+        out.append(("חום", f("hot", max=f"{m['max']:.0f}"), "hot"))
     elif m["min"] <= T["cold"]:
-        out.append(("קור", f"🥶 *קר:* עד {m['min']:.0f}°"))
+        out.append(("קור", f("cold", min=f"{m['min']:.0f}"), "cold"))
     elif m["fmax"] is not None and abs(m["fmax"] - m["max"]) >= T["feels_gap"]:
-        out.append(("מורגשת", f"🥵 *מורגש כמו {m['fmax']:.0f}°* (בפועל {m['max']:.0f}°)"))
+        out.append(("מורגשת", f("feels", fmax=f"{m['fmax']:.0f}", max=f"{m['max']:.0f}"), "feels"))
     if prev and abs(m["max"] - prev["max"]) >= T["d_temp"]:
-        out.append(("שינוי טמפרטורה", f"{'📈' if m['max'] > prev['max'] else '📉'} *{'התחממות' if m['max'] > prev['max'] else 'התקררות'}:* "
-                    f"{abs(m['max'] - prev['max']):.0f}° {'יותר' if m['max'] > prev['max'] else 'פחות'} מהיום הקודם"))
+        up = m["max"] > prev["max"]
+        out.append(("שינוי טמפרטורה", f("warming" if up else "cooling", diff=f"{abs(m['max'] - prev['max']):.0f}"), "warming" if up else "cooling"))
     if prev and abs(m["kpa"] - prev["kpa"]) >= T["d_pressure"]:
-        out.append(("לחץ", f"🧭 *שינוי חד בלחץ האוויר:* {'ירידה' if m['kpa'] < prev['kpa'] else 'עלייה'} של {abs(m['kpa'] - prev['kpa']) * 10:.0f} הקטו-פסקל"))
+        out.append(("לחץ", f("pressure", dir="ירידה" if m["kpa"] < prev["kpa"] else "עלייה", diff=f"{abs(m['kpa'] - prev['kpa']) * 10:.0f}"), "pressure"))
     if m["vis"] and m["vis"] < T["vis_km"]:
-        out.append(("ראות", f"🌫️ *ראות נמוכה:* {m['vis']:.0f} ק\"מ"))
-    return out  # humidity is always shown on the temperature line (owner 24.11)
+        out.append(("ראות", f("vis", km=f"{m['vis']:.0f}"), "vis"))
+    return out  # הלחות מוצגת תמיד בשורת הטמפרטורה (יקיר 24.11)
 
 
 def _hf(t, D, data):
-    """Header / footer variables: {sep} the separator line, {sources} where the numbers come from."""
+    """משתני הכותרת והשורה התחתונה: {sep} הקו המפריד, {sources} מקור הנתונים."""
     return t.replace("{sep}", sep(D)).replace("{sources}", data.get("_sources", "Open-Meteo"))
 
 
-def build_smart(data, D):
-    d, T = data["daily"], D["smart"]
+def smart_pairs(data, D):
+    d, T, X = data["daily"], D["smart"], smart_texts(D)
     n = min(int(D.get("days") or 3), len(d["time"]))
-    blocks, tags = [], []
+    S = sep(D)
+    days, tags = [], []
     for i in range(n):
         dt = datetime.strptime(d["time"][i], "%Y-%m-%d")
         dn = f"יום {DAYS_HE[dt.weekday()]}"
-        name = ("היום, " if i == 0 else "") + f"{dn} {dt.day}.{dt.month}"
-        mx, mn = d["temperature_2m_max"][i], d["temperature_2m_min"][i]
-        t = f"🌡️ {mn:.0f}° עד {mx:.0f}°"
-        if i == 0 and data.get("current"):
-            t += f" · עכשיו {data['current']['temperature_2m']:.0f}°"
-        hum = d.get("relative_humidity_2m_mean", [None] * (i + 1))[i]
-        if hum is not None:
-            t += f" · 💧 לחות {hum:.0f}%"
-        lines = [f"📅 *{name}*"] + ([hebrew_date(d["time"][i])] if hebrew_date(d["time"][i]) else []) + [CODES.get(d["weather_code"][i], ""), t]
-        for tag, ln in notable(data, i, T):
-            lines.append(ln)
+        hum = (d.get("relative_humidity_2m_mean") or [None] * (i + 1))[i]
+        kw = {"min": f"{d['temperature_2m_min'][i]:.0f}", "max": f"{d['temperature_2m_max'][i]:.0f}", "hum": f"{hum:.0f}" if hum is not None else "—"}
+        today = i == 0 and data.get("current")
+        if today:
+            kw["now"] = f"{data['current']['temperature_2m']:.0f}"
+        block = day_pairs(data, i, D) + _lines(_fill(X["temp" if today else "temp_other"], kw), "smart:" + ("temp" if today else "temp_other"))
+        for tag, ln, sid in notable(data, i, T, X):
+            block += _lines(ln, "smart:" + sid)
             tags.append((tag, dn if i else "היום"))
-        blocks.append(NL.join(lines))
+        days.append(block)
     if tags:
         by = {}
         for tag, day in tags:
             by.setdefault(tag, []).append(day)
-        summary = "⚠️ *שימו לב:* " + " · ".join(f"{k} ({' ו'.join(v)})" for k, v in by.items())
+        summary = _lines(_fill(X["summary_alert"], {"items": " · ".join(f"{k} ({' ו'.join(v)})" for k, v in by.items())}), "smart:summary_alert")
     else:
-        summary = "🙂 *ימים רגועים, בלי חריגות*"
-    sun = f"🌅 זריחה {d['sunrise'][0][11:16]} · שקיעה {d['sunset'][0][11:16]}"
+        summary = _lines(X["summary_calm"], "smart:summary_calm")
+    hd = _hf(D["header"], D, data)
+    pairs = _lines(hd, "header") + summary + [("", "")]
+    for block in days:
+        pairs += [(S, "header")] + block
+    pairs += [(S, "header"), ("", "")]
+    pairs += _lines(_fill(X["sun"], {"rise": d["sunrise"][0][11:16], "set": d["sunset"][0][11:16]}), "smart:sun")
+    if D.get("footer"):
+        pairs += _lines(_hf(D["footer"], D, data), "footer")
+    return pairs
+
+
+def full_pairs(data, D):
+    n = min(int(D.get("days") or 3), len(data["daily"]["time"]))
     S = sep(D)
-    return _hf(D["header"], D, data) + NL + summary + NL + NL + S + NL + (NL + S + NL).join(blocks) + NL + S + NL + NL + sun + (NL + _hf(D["footer"], D, data) if D.get("footer") else "")
+    hd = _hf(D["header"], D, data)
+    pairs = _lines(hd, "header")
+    for i in range(n):
+        if not (i == 0 and hd.rstrip().endswith(S)):
+            pairs.append((S, "header"))
+        pairs += day_block(data, i, D)
+    pairs.append((S, "header"))
+    if D.get("footer"):
+        pairs += _lines(_hf(D["footer"], D, data), "footer")
+    return pairs
+
+
+def build_mapped(data=None, design_override=None):
+    """(הטקסט המלא, מערך מזהי כרטיסים באורך מספר השורות). כל שורה מתחילה ב-RLM כדי שכל ההודעה תהיה פסקה אחת מימין לשמאל
+    (שורה שהאות הראשונה בה לטינית, כמו "UV 4", התיישרה שמאלה); טווחים במילה עד ולא במקף (המקף מתהפך)."""
+    D = design(design_override)
+    data = data or fetch(D)
+    pairs = smart_pairs(data, D) if D.get("mode", "smart") == "smart" else full_pairs(data, D)
+    return NL.join((RLM + ln if ln.strip() else ln) for ln, _ in pairs), [src for _, src in pairs]
 
 
 def build(data=None, design_override=None):
-    D = design(design_override)
-    data = data or fetch(D)
-    if D.get("mode", "smart") == "smart":
-        text = build_smart(data, D)
-        return NL.join((RLM + ln if ln.strip() else ln) for ln in text.split(NL))
-    n = min(int(D.get("days") or 3), len(data["daily"]["time"]))
-    blocks = [day_block(data, i, D) for i in range(n)]
-    S = sep(D)
-    hd = _hf(D["header"], D, data)
-    text = hd + "\n" + "\n".join(("" if (i == 0 and hd.rstrip().endswith(S)) else S + "\n") + b for i, b in enumerate(blocks)) + "\n" + S +("\n" + _hf(D["footer"], D, data) if D.get("footer") else "")
-    # owner 24.11: every line starts with RLM so the whole message is one right-to-left paragraph (a line whose first strong
-    # letter was Latin, like "UV 4" / "kPa", rendered left-aligned with the bar reversed); ranges use a Hebrew word, not a dash
-    # (a dash between numbers flips them in RTL: "19°–27°" showed as 27–19)
-    return "\n".join(("‏" + ln if ln.strip() else ln) for ln in text.split("\n"))
+    return build_mapped(data, design_override)[0]
 
 
 if __name__ == "__main__":
