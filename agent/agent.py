@@ -7372,7 +7372,7 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
         if private_claude:  # owner 28.11: the group's own context (its memory file + the facts of its own conversation) rides with the tool note
             append = "\n\n".join(x for x in (append, PRIVATE_CLAUDE_NOTE, private_context(chat, prompt)) if x)
         if append:
-            cmd += ["--append-system-prompt", append]
+            cmd += append_prompt_args(append)
         if guest:
             cmd += ["--restricted", "--safe-mode", "--strict-mcp-config", "--tools", GUEST_TOOLS if tools is None else tools,
                     "--allowedTools", GUEST_TOOLS if tools is None else tools]
@@ -7860,6 +7860,29 @@ def ctx_session_full(chat, sid):
     if m.get("window"):
         cap = min(cap, int(m["window"] * 0.6))
     return m.get("ctx", 0) >= cap
+
+
+def append_prompt_args(append, limit=6000):
+    """The system-prompt addition as Claude Code arguments. Windows refuses a command line over about 32K characters ("[WinError 206] The filename or
+    extension is too long" stopped every Claude run on 28.11 19:44 once the rules and context legend grew), so a long text goes through a file
+    (--append-system-prompt-file) and only a short one stays on the command line."""
+    if len(append) <= limit:
+        return ["--append-system-prompt", append]
+    import hashlib
+    d = os.path.join(HERE, "run_tmp")
+    os.makedirs(d, exist_ok=True)
+    f = os.path.join(d, "append-" + hashlib.sha1(append.encode("utf-8")).hexdigest()[:16] + ".txt")
+    if not os.path.exists(f):
+        with open(f, "w", encoding="utf-8") as fh:
+            fh.write(append)
+        for old in os.listdir(d):  # files of changed rules/context: not kept more than a day
+            q = os.path.join(d, old)
+            try:
+                if old.startswith("append-") and time.time() - os.path.getmtime(q) > 86400:
+                    os.remove(q)
+            except OSError:
+                pass
+    return ["--append-system-prompt-file", f]
 
 
 def claude(prompt, model=None, session=True, timeout=900, on_stage=None, chat=None, raw=None, tools=None, max_budget=None,
