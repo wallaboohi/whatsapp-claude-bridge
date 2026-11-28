@@ -17150,6 +17150,56 @@ def sms_sync_loop():
         time.sleep(300)
 
 
+def identity_learn_round(now=None):
+    """Owner 28.11 ("מערכת הזהויות תתעדכן בזמן אמת מהודעות מאנשי קשר, מהכל, משיחות מוקלטות ושיחות חולין"): tools/identity_learn.py run —
+    every new WhatsApp message (private and groups, both sides), call transcript and voice note since the last round, plus the owner's
+    explicit words. What was learned is collected and told to the owner at most once an hour, in one line. Returns the learn result."""
+    r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "identity_learn.py"), "run"], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", timeout=600, cwd=ROOT, creationflags=NO_WINDOW)
+    res = _last_json(r.stdout)
+    news = [f"{x['alias']} ← {x['person']}" for x in res.get("learned") or []]
+    news += [f"{x.get('person')}" for x in res.get("explicit") or [] if x.get("added") and x.get("person")]
+    if news:
+        _IDENT["people"] = None
+        pending = json.loads(kv_get("identity_news", "[]") or "[]") + news
+        kv_set("identity_news", json.dumps(pending[-100:], ensure_ascii=False))
+    now = now or time.time()
+    pending = json.loads(kv_get("identity_news", "[]") or "[]")
+    if pending and now - float(kv_get("identity_news_sent", "0") or 0) >= 3600:
+        if send(PRIMARY, "🪪 *מקרא הזהויות למד:* " + " · ".join(dict.fromkeys(pending)) +
+                "\nטעות? כתוב לי \"הסר את הכינוי X\" ואסיר."):
+            kv_set("identity_news", "[]")
+            kv_set("identity_news_sent", now)
+    return res
+
+
+def identity_legend_loop():
+    """Owner 28.11: the living identity legend. Every 2 minutes the new material is learned from (identity_learn_round, real time);
+    every 30 minutes all the names of every person in the bridge (except the owner) are merged again from every source
+    (tools/identity.py rebuild -> agent/identity_aliases.json + agent/home/IDENTITIES.md; learned names are kept).
+    Config "identity_legend": {"enabled": true, "learn_minutes": 2, "minutes": 30}."""
+    ic = CFG.get("identity_legend") or {}
+    if not ic.get("enabled", True):
+        return
+    time.sleep(150)
+    last_rebuild = 0
+    while True:
+        if not failover_standby():
+            if time.time() - last_rebuild >= 60 * int(ic.get("minutes", 30)):
+                last_rebuild = time.time()
+                try:
+                    subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "identity.py"), "rebuild"], capture_output=True,
+                                   timeout=900, cwd=ROOT, creationflags=NO_WINDOW)
+                    _IDENT["people"] = None
+                except Exception as e:
+                    log("identity rebuild failed", e)
+            try:
+                identity_learn_round()
+            except Exception as e:
+                log("identity learn failed", e)
+        time.sleep(60 * float(ic.get("learn_minutes", 2)))
+
+
 def branches_loop():
     """Owner 24.11 (ענפי עניינים): file every new call transcript and voice-note transcript into its person / topic branch
     (agent/branches.py -> agent/branches.db) every 15 minutes. Config "branches": {"enabled": true, "minutes": 15, "inject": true}."""
@@ -17416,7 +17466,7 @@ if __name__ == "__main__":
         failover_resume()  # backup machine still holding another machine's plugins
     except Exception:
         log("failover resume failed", traceback.format_exc())
-    for target in [worker, slow_worker, command_worker, scheduler, event_listener, watchdog, tunnel_keeper, tunnel_watchdog, peer_watch, chain_watch, local_health_watch, push_loop, keep_awake, chrome_keeper, adb_keeper, sms_sync_loop, phone_db_loop, branches_loop, mail_cards_loop, phone_audio_supervisor, phone_photos_loop] + list(_threads):
+    for target in [worker, slow_worker, command_worker, scheduler, event_listener, watchdog, tunnel_keeper, tunnel_watchdog, peer_watch, chain_watch, local_health_watch, push_loop, keep_awake, chrome_keeper, adb_keeper, sms_sync_loop, phone_db_loop, branches_loop, mail_cards_loop, phone_audio_supervisor, phone_photos_loop, identity_legend_loop] + list(_threads):
         threading.Thread(target=target, daemon=True).start()
     if _defer:
         threading.Thread(target=deferred_plugins, daemon=True).start()
