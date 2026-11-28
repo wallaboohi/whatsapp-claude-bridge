@@ -55,6 +55,19 @@ def db():
     return d
 
 
+def single(name):
+    """One instance per mode: the bridge restarts, the old listener may still run. Exits with code 3 when another live one holds the lock."""
+    os.makedirs(STORE, exist_ok=True)
+    lock = f"{STORE}/.{name}.pid"
+    try:
+        pid = int(open(lock).read().strip())
+        if pid != os.getpid() and _alive(pid):
+            sys.exit(3)
+    except (OSError, ValueError):
+        pass
+    open(lock, "w").write(str(os.getpid()))
+
+
 def start(kind="MANUAL", source="mic", name="", call_id=""):
     """One scrcpy audio capture in the background. Returns the row id."""
     now = dt.datetime.now()
@@ -318,8 +331,10 @@ if __name__ == "__main__":
     elif cmd == "stop":
         print(json.dumps(stop(a[1] if len(a) > 1 else "all"), ensure_ascii=False))
     elif cmd == "watch":
+        single("watch")
         watch()
     elif cmd == "listen":
+        single("listen")
         listen(hours=a[a.index("--hours") + 1] if "--hours" in a else "00-24")
     elif cmd == "purge":
         print(json.dumps(purge(int(a[1]) if len(a) > 1 else RETENTION_DAYS)))

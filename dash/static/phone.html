@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הטלפון — שליטה</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { margin: 0; padding: 10px; }
+  .wrap { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .screen { position: relative; width: min(94vw, 340px); border: 2px solid var(--line); border-radius: 18px; overflow: hidden; background: #000; touch-action: none; }
+  .screen img { display: block; width: 100%; cursor: crosshair; user-select: none; -webkit-user-drag: none; }
+  .panel { display: flex; flex-direction: column; gap: 8px; min-width: 250px; max-width: 420px; flex: 1; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn { padding: 7px 11px; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 9px; font: inherit; cursor: pointer; }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+  input[type=text] { flex: 1; min-width: 120px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); font: inherit; }
+  #log { font-size: 12px; color: var(--muted); min-height: 1.4em; }
+  .stat { font-size: 13px; line-height: 1.7; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="screen"><img id="scr" alt="מסך הטלפון" draggable="false"></div>
+  <div class="panel">
+    <h1>📱 הטלפון (POCO) — שליטה מהגשר</h1>
+    <div class="stat card" id="stat">טוען…</div>
+    <div class="row">
+      <button class="btn" data-key="back">◀ חזרה</button><button class="btn" data-key="home">⭘ בית</button><button class="btn" data-key="recents">▢ אחרונות</button>
+      <button class="btn" data-nav="drawer">🗂️ מגש אפליקציות</button><button class="btn" data-nav="notifications">🔔 התראות</button><button class="btn" data-nav="quicksettings">⚙️ הגדרות מהירות</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" data-do="unlock">🔓 הדלק ופתח</button><button class="btn" data-do="wake">💡 הדלק מסך</button>
+      <button class="btn" data-key="power">⏻ כיבוי מסך</button>
+      <button class="btn" data-key="vol_up">🔊 +</button><button class="btn" data-key="vol_down">🔉 −</button>
+    </div>
+    <div class="row"><input type="text" id="txt" placeholder="הקלד טקסט לשדה שבמסך (עברית נתמכת)"><button class="btn" id="send">שלח</button><button class="btn" data-key="enter">↵ Enter</button><button class="btn" data-key="del">⌫</button></div>
+    <div class="row">
+      <button class="btn primary" data-do="mirror">🖥️ מראה בחלון (scrcpy)</button>
+      <button class="btn" data-do="photo">📷 צלם</button>
+      <button class="btn" id="speak">🗣️ הקרא בטלפון</button>
+      <label class="btn"><input type="checkbox" id="live" checked> רענון חי</label>
+    </div>
+    <div id="log"></div>
+    <div class="note tight" style="font-size:12px">לחיצה על התמונה = לחיצה בטלפון. גרירה = החלקה. הכל עובר דרך אותה דלת של הגשר (tools/phone_access.py), כך שגם ספקי הבינה משתמשים בה.</div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id), log = t => { $("log").textContent = t; };
+let busy = false, t0 = null;
+async function act(d) {
+  try { const r = await fetch("/phone/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) }); const j = await r.json(); log((j.ok === false ? "⚠️ " : "✅ ") + (j.out || j.did || j.error || j.step || "")); return j; }
+  catch (e) { log("⚠️ " + e); }
+}
+function frame() {
+  if (!$("live").checked || busy || document.hidden) return;
+  busy = true; const im = new Image();
+  im.onload = () => { $("scr").src = im.src; busy = false; }; im.onerror = () => { busy = false; };
+  im.src = "/phone/screen.jpg?t=" + Date.now();
+}
+setInterval(frame, 1300); frame();
+function frac(e) { const r = $("scr").getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+$("scr").addEventListener("pointerdown", e => { t0 = { p: frac(e), t: Date.now() }; e.preventDefault(); });
+$("scr").addEventListener("pointerup", async e => {
+  if (!t0) return; const p = frac(e), d = Math.hypot(p[0] - t0.p[0], p[1] - t0.p[1]);
+  if (d < 0.02) await act({ do: "tap", x: p[0], y: p[1] }); else await act({ do: "swipe", x1: t0.p[0], y1: t0.p[1], x2: p[0], y2: p[1], ms: Math.max(150, Math.min(900, Date.now() - t0.t)) });
+  t0 = null; setTimeout(frame, 350);
+});
+document.querySelectorAll("[data-key]").forEach(b => b.onclick = async () => { await act({ do: "key", name: b.dataset.key }); setTimeout(frame, 350); });
+document.querySelectorAll("[data-nav]").forEach(b => b.onclick = async () => { await act({ do: "nav", what: b.dataset.nav }); setTimeout(frame, 500); });
+document.querySelectorAll("[data-do]").forEach(b => b.onclick = async () => { await act({ do: b.dataset.do }); setTimeout(frame, 800); });
+$("send").onclick = async () => { const s = $("txt").value; if (s) { await act({ do: "text", s }); $("txt").value = ""; setTimeout(frame, 400); } };
+$("txt").addEventListener("keydown", e => { if (e.key === "Enter") $("send").click(); });
+$("speak").onclick = () => { const s = prompt("מה להקריא בטלפון?"); if (s) act({ do: "speak", s }); };
+async function stat() {
+  try {
+    const s = await (await fetch("/phone/status")).json(), p = s.phone || {};
+    $("stat").innerHTML = `סוללה ${p.battery ?? "?"}%${p.charging ? " ⚡" : ""} · חום מעבד ${p.soc_c ? Math.round(p.soc_c) : "?"}° · אחסון פנוי ${p.storage_free_pct ?? "?"}%<br>`
+      + `Termux ${p.termux ? "✅" : "❌"} · Tailscale ${p.tailscale ? "✅" : "❌"} · Shizuku ${p.shizuku ? "✅" : "❌"}${(p.alerts || []).length ? "<br>⚠️ " + p.alerts.join(" · ") : ""}`;
+  } catch (e) {}
+}
+stat(); setInterval(stat, 30000);
+</script>
+</body>
+</html>

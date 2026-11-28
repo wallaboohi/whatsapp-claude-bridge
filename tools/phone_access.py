@@ -130,16 +130,16 @@ def unlock():
         bounds = DEFAULT_BOUNDS
     for attempt in range(2):  # at most two tries: five wrong patterns in a row lock the phone for 30 seconds
         pts = [_centres(bounds)[n] for n in pat]
-        # the swipe starts at y=2200: from 2500 it falls in the system gesture zone at the bottom edge and does not open the pattern screen
+        # the SECOND swipe is at x=40, outside the pattern grid (x 115-1104): at x=610 it drew the middle column on the open pattern screen = a wrong code on every unlock (owner 28.11). The swipe starts at y=2200: from 2500 it falls in the system gesture zone at the bottom edge and does not open the pattern screen
         # (owner 28.11); two swipes up, then the drawing, all in one shell command (verified live: this exact sequence unlocked the phone)
         adb("shell", "; ".join(["input keyevent 224", "sleep 1", "input swipe 610 2200 610 700 250", "sleep 2",
-                                "input swipe 610 2200 610 600 350", "sleep 2.5"] + _draw_cmds(pts)), timeout=60)
+                                "input swipe 40 2200 40 600 350", "sleep 2.5"] + _draw_cmds(pts)), timeout=60)
         time.sleep(1.5)
         s = screen()
         if s.get("answers") and not s.get("locked"):
             return {"ok": True, **s}
         # not open: measure the real grid once and retry with it
-        adb("shell", "input keyevent 224; sleep 1; input swipe 610 2200 610 700 250; sleep 2; input swipe 610 2200 610 600 350; sleep 2; "
+        adb("shell", "input keyevent 224; sleep 1; input swipe 610 2200 610 700 250; sleep 2; input swipe 40 2200 40 600 350; sleep 2; "
                      "uiautomator dump /data/local/tmp/_lock.xml >/dev/null 2>&1")
         g = _grid()
         if g:
@@ -365,6 +365,17 @@ def extra(what, arg=""):
         rc, o = adb("install", "-r", arg, timeout=300)
         return {"ok": rc == 0 and "Success" in o, "out": o[-150:]}
     return {"ok": False, "error": "vibrate|speak|photo|battery|location|install"}
+
+
+def lan_serial():
+    """The phone's address on the home network (adb over Wi-Fi), far faster than Tailscale for big transfers; "" when it is not reachable from here."""
+    rc, o = adb("shell", "ip -4 addr show wlan0 | grep -o 'inet [0-9.]*' | cut -d' ' -f2", timeout=20)
+    ip = (o or "").strip().splitlines()[-1].strip() if o and o.strip() else ""
+    if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", ip):
+        return ""
+    serial = f"{ip}:5555"
+    r = subprocess.run([phone_sync.adb_exe(), "connect", serial], capture_output=True, timeout=15, creationflags=NO_WINDOW)
+    return serial if b"connected" in r.stdout else ""
 
 
 def channels():

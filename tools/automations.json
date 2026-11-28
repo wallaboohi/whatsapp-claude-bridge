@@ -905,6 +905,18 @@
    "sends": "no (direct)",
    "sends_basis": "static scan of the function body (agent.py)",
    "seen": true
+  },
+  {
+   "id": "plugin:segment_d:room_sunday_bump",
+   "kind": "weekly",
+   "what": "הקפצת הודעת ההחתמה על החדר (תזכורת + קישור הטופס עם ההסבר) לכל מי שעוד לא חתם, ביום ראשון ב-15:00. אותם טקסטים וקישורים של תזכורת 20:30.",
+   "when": "Sunday 15:00 (segment_d.json rooms.sunday_bump)",
+   "code": "C:/Users/walla/ppe-tracker/rooms/flow.py::daily",
+   "group": "HW OpenCode YB אוטומציה 4M-D",
+   "approval": "exempt from draft approval (owner 23.11 10:01), mirrored to the bridge-log group",
+   "sends": "yes (the people who have not signed)",
+   "sends_basis": "owner 28.11 request; simulated Sunday/Monday/disabled",
+   "seen": true
   }
  ]
 }

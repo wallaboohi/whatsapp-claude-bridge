@@ -22,6 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # phone_api.py (owner 28.11)
 
 PKG = getattr(sys, "_MEIPASS", None) and os.path.join(sys._MEIPASS, "dash") or os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(PKG, "static")
@@ -2806,6 +2807,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(peers_status())
             except Exception as e:
                 return self.send_json({"error": str(e)}, 500)
+        if path == "/phone/screen.jpg":  # owner 28.11: the live phone screen (tools/phone_access.py is the one door)
+            try:
+                import phone_api
+                b, ct = phone_api.screen_jpeg()
+                return self.send_bytes(b, ct) if b else self.send_bytes(b"", "text/plain", 503)
+            except Exception as e:
+                return self.send_json({"error": str(e)}, 500)
+        if path == "/phone/status":
+            try:
+                import phone_api
+                return self.send_json(phone_api.status())
+            except Exception as e:
+                return self.send_json({"error": str(e)}, 500)
         pi, rest = self._peer_index(path)
         if pi is not None:  # the other machine's dashboard, through the tunnel (data / brief / its files)
             q = urllib.parse.urlsplit(self.path).query
@@ -2858,6 +2872,12 @@ class Handler(BaseHTTPRequestHandler):
             if self.client_address[0] != "127.0.0.1" or not host.startswith("127.0.0.1:") or not origin:
                 return self.send_json({"error": "forbidden"}, 403)
             return self.send_json({"text": read_clipboard()})
+        if self.path.split("?")[0] == "/phone/act":  # owner 28.11: control the phone from the dashboard
+            try:
+                import phone_api
+                return self.send_json(phone_api.act(json.loads(self.rfile.read(n) or b"{}")))
+            except Exception as e:
+                return self.send_json({"ok": False, "error": str(e)[:200]}, 500)
         pi, rest = self._peer_index(self.path.split("?")[0])
         if pi is not None:  # actions / uploads for the other machine
             body = self.rfile.read(n) if n else b""

@@ -14852,6 +14852,71 @@ def mail_watch(now=None):
                 log(job.__name__, acc, e)
 
 
+# ---- owner 28.11: the phone's ears and camera roll, supervised by the bridge itself (no AI provider involved) ----
+# tools/phone_audio.py: `listen` (speech only, noise deleted at once) and `watch` (both sides of every call); tools/phone_photos.py: the camera roll to drive Y:;
+# tools/phone_evening.py: the evening report. Config "phone_audio": {"enabled": true, "hours": "00-24"}, "phone_photos": {"enabled": true}, "phone_evening_time": "22:00".
+
+def _phone_tool(script, *args):
+    py = os.path.join(ROOT, "agent", ".venv", "Scripts", "python.exe")
+    return [py if os.path.exists(py) else sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", script), *args]
+
+
+def phone_audio_supervisor():
+    """Keeps `phone_audio.py watch` and `listen` running (a mode that ends is started again; a second copy of a mode exits by itself with code 3)."""
+    pc = CFG.get("phone_audio") or {}
+    if not pc.get("enabled", True) or not os.path.exists(os.path.join(ROOT, "tools", "phone_audio.py")):
+        return
+    time.sleep(150)
+    procs, fails = {}, {}
+    while True:
+        for mode in ("watch", "listen"):
+            p = procs.get(mode)
+            if p is not None and p.poll() is None:
+                continue
+            if p is not None and p.returncode != 3:
+                fails[mode] = fails.get(mode, 0) + 1
+                log("phone audio", mode, "ended", p.returncode, "restart", fails[mode])
+            if fails.get(mode, 0) > 30:
+                continue  # something is really wrong: stop restarting; the evening report and Shmulik show it
+            try:
+                extra = ["--hours", pc.get("hours", "00-24")] if mode == "listen" else []
+                procs[mode] = subprocess.Popen(_phone_tool("phone_audio.py", mode, *extra), cwd=ROOT, creationflags=NO_WINDOW, stdout=open(os.path.join(ROOT, "agent", f"phone_audio_{mode}.log"), "a"),
+                                               stderr=subprocess.STDOUT)
+            except Exception as e:
+                log("phone audio start failed", mode, e)
+        time.sleep(90)
+
+
+def phone_photos_loop():
+    """Every 15 minutes: the camera roll of the phone to Y: (verified copy, then the phone is freed; see tools/phone_photos.py)."""
+    if not (CFG.get("phone_photos") or {}).get("enabled", True) or not os.path.exists(os.path.join(ROOT, "tools", "phone_photos.py")):
+        return
+    time.sleep(240)
+    while True:
+        try:
+            r = subprocess.run(_phone_tool("phone_photos.py", "sync"), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=7200, creationflags=NO_WINDOW, cwd=ROOT)
+            out = (r.stdout or "").strip().splitlines()
+            if out and '"copied": 0' not in out[-1]:
+                log("phone photos:", out[-1][:200])
+        except Exception as e:
+            log("phone photos failed", type(e).__name__, str(e)[:120])
+        time.sleep(900)
+
+
+def phone_evening_report():
+    """Daily 22:00: what the listener caught, the calls, the photos moved, what came in on every channel, the phone's state (tools/phone_evening.py)."""
+    r = subprocess.run(_phone_tool("phone_evening.py"), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600, creationflags=NO_WINDOW, cwd=ROOT)
+    text = (r.stdout or "").strip()
+    if not text:
+        log("phone evening report empty", (r.stderr or "")[-200:])
+        return
+    _ctx.chat = PRIMARY
+    try:
+        reply(text)
+    finally:
+        _ctx.chat = None
+
+
 def mail_cards_loop():
     """Every 20 s: cards for new mail drafts and trash proposals; every 5 minutes: important new mail + the daily inbox tidy."""
     last_watch = 0
@@ -16805,7 +16870,8 @@ def scheduler():
                          (CFG.get("auto_update_time", "23:50"), "auto_update", auto_update),
                          (CFG.get("monthly_jobs_time", "02:00"), "monthly_jobs", monthly_jobs),
                          (CFG.get("health_report_time", "08:00"), "weekly_health", weekly_health),
-                         (CFG.get("engine_probe_time", "06:00"), "engine_response_probe", daily_engine_probe)]  # owner 22.11: once a day, 06:00 (the 18:00 run removed)
+                         (CFG.get("engine_probe_time", "06:00"), "engine_response_probe", daily_engine_probe),
+                         (CFG.get("phone_evening_time", "22:00"), "phone_evening", phone_evening_report)]  # owner 22.11: once a day, 06:00 (the 18:00 run removed)
                 # owner 11.11: the PC slept in the middle of the 03:00 backup and the day was already marked: retry
                 # until it really finished today (backup_done), at most every 30 minutes
                 if (now.strftime("%H:%M") >= CFG["backup_time"] and (kv_get("backup_done") or "")[:10] != today
@@ -16941,7 +17007,7 @@ if __name__ == "__main__":
         failover_resume()  # backup machine still holding another machine's plugins
     except Exception:
         log("failover resume failed", traceback.format_exc())
-    for target in [worker, slow_worker, command_worker, scheduler, event_listener, watchdog, tunnel_keeper, tunnel_watchdog, peer_watch, chain_watch, local_health_watch, push_loop, keep_awake, chrome_keeper, adb_keeper, sms_sync_loop, phone_db_loop, branches_loop, mail_cards_loop] + list(_threads):
+    for target in [worker, slow_worker, command_worker, scheduler, event_listener, watchdog, tunnel_keeper, tunnel_watchdog, peer_watch, chain_watch, local_health_watch, push_loop, keep_awake, chrome_keeper, adb_keeper, sms_sync_loop, phone_db_loop, branches_loop, mail_cards_loop, phone_audio_supervisor, phone_photos_loop] + list(_threads):
         threading.Thread(target=target, daemon=True).start()
     if _defer:
         threading.Thread(target=deferred_plugins, daemon=True).start()

@@ -11,12 +11,12 @@
    700
   ],
   "swipe_up_2": [
-   610,
+   40,
    2200,
-   610,
+   40,
    600
   ],
-  "why": "a swipe starting at y>=2500 is inside the bottom system-gesture zone and does not open the pattern screen",
+  "why": "a swipe starting at y>=2500 is inside the bottom system-gesture zone and does not open the pattern screen The second swipe must start OUTSIDE the pattern grid (x=40): at x=610 it draws the middle column = a wrong code (owner 28.11).",
   "pattern_bounds": [
    115,
    1404,
