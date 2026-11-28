@@ -151,9 +151,17 @@ def rules_file():
     return [], props, []
 
 
+def context_tree():
+    """עץ ההקשרים (tools/context_nodes.py): כלל בלי צומת, מפתח יתום, חריגה מתקציב, צומת בלי מקרא או תוכן עניינים. כל ממצא הוא פער אמיתי (כלל שלא יוזרק לאף אחד),
+    והתיקון עובר דרך הצעה לשמוליק/ליקיר לפי agent/home/SHMULIK-CONTEXT.md."""
+    import context_nodes
+    f = context_nodes.lint()
+    return [f"עץ ההקשרים: {x}" for x in f], (["הנחיות התחזוקה: agent/home/SHMULIK-CONTEXT.md"] if f else []), ["agent/home/CONTEXT-ARCHITECTURE.md", "agent/home/SHMULIK-CONTEXT.md"]
+
+
 def run_all(live=True):
     gaps, props, docs = [], [], []
-    for name, fn in (("טלפון", lambda: phone_access(live)), ("אוטומציות", automations), ("סביבת Python", python_env), ("חוקים", rules_file)):
+    for name, fn in (("טלפון", lambda: phone_access(live)), ("אוטומציות", automations), ("סביבת Python", python_env), ("חוקים", rules_file), ("הקשרים", context_tree)):
         try:
             g, p, d = fn()
         except Exception as e:

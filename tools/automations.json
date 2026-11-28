@@ -954,6 +954,42 @@
    "sends": "yes",
    "sends_basis": "static scan of the function body (agent.py)",
    "seen": true
+  },
+  {
+   "id": "agent:identity_legend_loop",
+   "kind": "loop",
+   "what": "Owner 28.11: the living identity legend. Every 2 minutes the new material is learned from (identity_learn_round, real time);",
+   "when": "continuous",
+   "code": "agent/agent.py::identity_legend_loop",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:kiosk_daily",
+   "kind": "daily",
+   "what": "Owner 28.11: every Sunday-Thursday at 07:50 (config kiosk_daily_time) each kiosk group gets its daily summary: use, balance, a warm line.",
+   "when": "daily 07:50",
+   "code": "agent/agent.py::kiosk_daily",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:nextcloud_mirror",
+   "kind": "daily",
+   "what": "Daily 03:40 (owner 28.11): copies what is new on the owner's Nextcloud server to Y: (read-only on the server) until the bridge replaces it. Silent unless someth",
+   "when": "daily 03:40",
+   "code": "agent/agent.py::nextcloud_mirror_daily",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
   }
  ]
 }
