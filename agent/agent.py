@@ -17574,6 +17574,14 @@ def scheduler():
                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
                     except Exception as e:  # noqa: BLE001
                         log("announcer tick failed", str(e)[:100])
+                _hc = (_narr_cfg() or {}).get("hourly") or {"enabled": True, "from": 5, "to": 17}  # owner 28.11: the round hour, 05:00-17:00 every day, spoken on the phone
+                if _hc.get("enabled", True) and now.minute <= 1 and int(_hc.get("from", 5)) <= now.hour <= int(_hc.get("to", 17)) and kv_get("hourly_tick") != now.strftime("%Y%m%d%H"):
+                    kv_set("hourly_tick", now.strftime("%Y%m%d%H"))  # once per hour even if the loop sees minute 0 and 1
+                    try:
+                        subprocess.Popen([os.path.join(HERE, ".venv", "Scripts", "python.exe"), "-X", "utf8", os.path.join(os.path.dirname(HERE), "tools", "phone_announcer.py"), "run", "hourly-time"],
+                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
+                    except Exception as e:  # noqa: BLE001
+                        log("hourly tick failed", str(e)[:100])
                 rn = kv_get("run_now")  # owner 28.11: automation = a tool with a button; tools/automation_run.py run <key> sets this, the job runs once through the slow queue
                 if rn:
                     kv_set("run_now", "")

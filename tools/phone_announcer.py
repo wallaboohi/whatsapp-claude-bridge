@@ -85,11 +85,11 @@ def whatsapp_matches(c, since):
     return {"important": imp, "keywords": kw}
 
 
-def gather(c=None):
+def gather(c=None, since=None):
     """מה חדש מאז ההכרזה הקודמת: מספרים בלבד (בלי תוכן הודעות)."""
     c = c or conf()
     a = c["announce"]
-    since = _since(c)
+    since = since or _since(c)
     db = sqlite3.connect(INBOX)
     cnt = lambda ch: db.execute("SELECT COUNT(*) FROM events WHERE channel = ? AND direction = 'in' AND ts > ?", (ch, since)).fetchone()[0]
     out = {"mail_personal": 0, "mail_work": 0, "sms": cnt("sms") if a.get("sms") else 0, "whatsapp_important": 0, "whatsapp_keywords": 0, "alerts": 0}
@@ -152,6 +152,33 @@ def play(text, volume=None, engine=None, voice=None, nid="free"):
     return eng, ok
 
 
+def urgent_push(c, now):
+    """שעות שקט (יקיר 28.11): אין הכרזה קולית. הדחוף (הודעה מאדם חשוב, מילת מפתח או אזכור, התראת הקלטה) עובר בצלצול הרגיל של הטלפון דרך מנגנון ה-push של הגשר
+    (שורה מסוג fault: המנגנון היחיד שעובר בשעות שקט). לא יותר מפעם בכמה דקות, וכל הודעה מדווחת פעם אחת."""
+    g = gather(c, c.get("last_urgent_at") or _since(c))  # מצביע נפרד לדחוף: כל דחוף מדווח פעם אחת בלילה
+    n = g["whatsapp_important"] + g.get("whatsapp_keywords", 0) + g["alerts"]
+    if not n:
+        return {"ok": False, "why": "שעות שקט, ואין דחוף"}
+    if c.get("last_urgent_at") and (now - dt.datetime.fromisoformat(c["last_urgent_at"])).total_seconds() < c["min_interval_min"] * 60:
+        return {"ok": False, "why": "שעות שקט, דחוף כבר דווח לאחרונה"}
+    parts = []
+    if g["whatsapp_important"]:
+        parts.append(f"{g['whatsapp_important']} מאנשים חשובים")
+    if g.get("whatsapp_keywords"):
+        parts.append(f"{g['whatsapp_keywords']} עם מילת מפתח או אזכור")
+    if g["alerts"]:
+        parts.append(f"{g['alerts']} התראות מההקלטות")
+    text = "🔔 דחוף בלילה: " + ", ".join(parts)
+    db = sqlite3.connect(ROOT + "/agent/agent.db", timeout=30)
+    db.execute("INSERT INTO push_queue (created, chat, kind, text) VALUES (?, NULL, 'fault', ?)", (now.isoformat(timespec="seconds"), text))
+    db.commit()
+    db.close()
+    c = conf()
+    c["last_urgent_at"] = now.isoformat(timespec="seconds")  # בבוקר ההכרזה הרגילה תסכם הכל מאז ההכרזה הקודמת, כולל הדחוף
+    nr.save(c)
+    return {"ok": True, "pushed": text}
+
+
 def announce(force=False):
     c = conf()
     now = dt.datetime.now()
@@ -160,7 +187,7 @@ def announce(force=False):
         if not c["enabled"] or not n.get("enabled", True):
             return {"ok": False, "why": "כבוי בהגדרות"}
         if _quiet(c, now):
-            return {"ok": False, "why": "שעות שקט"}
+            return urgent_push(c, now)
         if c["last_at"] and (now - dt.datetime.fromisoformat(c["last_at"])).total_seconds() < c["min_interval_min"] * 60:
             return {"ok": False, "why": "עוד לא עבר המרווח מההכרזה הקודמת"}
         try:

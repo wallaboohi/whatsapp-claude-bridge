@@ -25,6 +25,17 @@ class RenderTests(unittest.TestCase):
             self.assertEqual(nr.WEEKDAYS[d.weekday()], name)
 
 
+class HourlyTests(unittest.TestCase):
+    def test_hour_is_round_even_when_late(self):
+        v = nr.variables()
+        self.assertRegex(v["hour"], r"^\d\d:00$")
+
+    def test_hourly_default_window(self):
+        h = nr.load()["hourly"]
+        self.assertEqual((h["from"], h["to"]), (5, 17))
+        self.assertIn("{hour}", nr.load()["narrations"]["hourly-time"]["template"])
+
+
 class ComposeTests(unittest.TestCase):
     G = {"mail_personal": 0, "mail_work": 0, "sms": 0, "whatsapp_important": 0, "whatsapp_keywords": 0, "alerts": 0}
     C = {"template_open": "יקיר, "}

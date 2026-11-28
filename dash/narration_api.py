@@ -49,7 +49,7 @@ def state():
                     "voices": [{"id": i, "label": l} for i, l in VOICE_OPTIONS.get(e["id"], [])]})
     out = {"engines": eng, "order": c["order"], "effective_order": nr.engine_order(c), "gemini_models": models,
            "announcer": {k: c[k] for k in ("enabled", "volume", "min_interval_min", "check_every_min", "quiet", "announce", "keywords", "mention_names", "template_open", "last_at")},
-           "narrations": c["narrations"], "history": nr.history(15), "variables": ["date", "time", "weekday", "name", "mail_personal", "mail_work", "whatsapp_important", "whatsapp_keywords", "alerts", "sms"]}
+           "narrations": c["narrations"], "history": nr.history(15), "variables": ["date", "time", "hour", "weekday", "name", "mail_personal", "mail_work", "whatsapp_important", "whatsapp_keywords", "alerts", "sms"]}
     try:
         out["now"] = _now_text()
     except Exception as e:  # noqa: BLE001
@@ -110,7 +110,7 @@ def act(d):
              "volume": d.get("volume", old.get("volume")), "enabled": bool(d.get("enabled", old.get("enabled", True)))}
         if n["kind"] == "template":
             try:
-                nr.render(n["template"], {"date": "", "time": "", "weekday": "", "name": "", "mail_personal": 0, "mail_work": 0, "whatsapp_important": 0, "whatsapp_keywords": 0, "alerts": 0, "sms": 0})
+                nr.render(n["template"], {"date": "", "time": "", "weekday": "", "name": "", "hour": "", "mail_personal": 0, "mail_work": 0, "whatsapp_important": 0, "whatsapp_keywords": 0, "alerts": 0, "sms": 0})
             except ValueError as e:
                 return {"ok": False, "error": str(e)}
         c["narrations"][nid] = n

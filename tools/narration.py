@@ -42,9 +42,11 @@ DEFAULT = {
     # המריע: ברירות המחדל של יקיר 28.11 (כל 20 דקות רק אם יש חדש שלא נפתח, עוצמה 10, בשעות שקט שקט וההתראות הדחופות בצלצול הרגיל)
     "enabled": True, "volume": 10, "min_interval_min": 20, "check_every_min": 5, "quiet": "23:00-07:00",
     "announce": {"mail_personal": True, "mail_work": True, "whatsapp_important": True, "whatsapp_keywords": True, "alerts": True, "sms": False},
+    "hourly": {"enabled": True, "from": 5, "to": 17},  # השעה העגולה בקול, כל יום (יקיר 28.11)
     "keywords": [], "mention_names": ["יקיר"], "template_open": "יקיר, ", "last_ts": "", "last_at": "",
     "narrations": {
         "announcer": {"title": "מריע ההודעות החדשות", "kind": "dynamic", "template": "", "engine": "", "voice": "", "volume": None, "enabled": True},
+        "hourly-time": {"title": "השעה העגולה", "kind": "template", "template": "השעה {hour}.", "engine": "", "voice": "", "volume": None, "enabled": True},
         "date-time": {"title": "מה התאריך והשעה", "kind": "template", "template": "היום יום {weekday}, {date}, והשעה {time}.", "engine": "", "voice": "", "volume": None, "enabled": True},
     },
 }
@@ -77,7 +79,7 @@ def save(c):
 def patch(changes):
     """שינוי חלקי מהממשק; רק מפתחות מוכרים. מחזיר את ההגדרות החדשות."""
     c = load()
-    ok = {"order", "disabled", "voices", "enabled", "volume", "min_interval_min", "check_every_min", "quiet", "announce", "keywords", "mention_names", "template_open"}
+    ok = {"order", "disabled", "voices", "enabled", "volume", "min_interval_min", "check_every_min", "quiet", "announce", "keywords", "mention_names", "template_open", "hourly"}
     for k, v in (changes or {}).items():
         if k not in ok:
             continue
@@ -117,7 +119,8 @@ def variables():
     now = dt.datetime.now()
     from phone_announcer import gather  # נטען כאן כדי למנוע תלות מעגלית
     g = gather()
-    v = {"date": now.strftime("%d.%m.%Y"), "time": now.strftime("%H:%M"), "weekday": WEEKDAYS[now.weekday()], "name": "יקיר"}
+    v = {"date": now.strftime("%d.%m.%Y"), "time": now.strftime("%H:%M"), "weekday": WEEKDAYS[now.weekday()], "name": "יקיר",
+         "hour": (now + dt.timedelta(minutes=30)).strftime("%H:00")}  # השעה העגולה הקרובה ביותר (גם אם ההפעלה התעכבה דקה)
     v.update({k: val for k, val in g.items() if not k.startswith("_")})
     return v
 
