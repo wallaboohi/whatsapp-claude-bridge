@@ -25,6 +25,7 @@ def main(day=None):
         pg = phone_audio.purge()
         import phone_packs
         phone_packs.build(day)  # אריזות הקשר עם סיכום ושורה תחתונה (יקיר 28.11)
+        phone_packs.facts(day)  # פענוח לעובדות ובדיקת סתירות (יקיר 28.11)
     except Exception as e:
         dg, pg = {"error": str(e)[:80]}, {}
     try:

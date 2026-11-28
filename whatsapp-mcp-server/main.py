@@ -886,7 +886,7 @@ def phone_audio(action: str = "status", arg: str = "") -> Any:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     a = (action or "status").strip().lower()
     venv = os.path.join(root, "agent", ".venv", "Scripts", "python.exe")
-    if a in ("search", "summary", "build", "reindex"):  # אינדקס ואריזות הקשר מהקלטות (tools/phone_packs.py), יקיר 28.11
+    if a in ("search", "summary", "build", "reindex", "facts", "contradictions"):  # אינדקס ואריזות הקשר מהקלטות (tools/phone_packs.py), יקיר 28.11
         cmd = [venv if os.path.exists(venv) else _sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "phone_packs.py"), a] + ([arg] if arg else [])
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         return {"output": (r.stdout or "").strip()[-5000:], "error": (r.stderr or "")[-300:] if r.returncode else ""}

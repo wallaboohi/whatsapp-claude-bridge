@@ -518,6 +518,30 @@ def automation_summary(name, lines, group=None):
     send(log_group, f"🤖 🧾 *סיכום אוטומציה · {name}* ({dt.datetime.now():%d.%m %H:%M})\n" + "\n".join(lines))
 
 
+def _record_automation_run(name, rec, exc):
+    """Owner 28.11: every automation run leaves a record (agent/home/context/automation_runs.jsonl) and, the first time, a runbook "automation-<name>" whose
+    script (tools/automation_run.py) runs the same job again by itself, with no AI and without loading any tool. Never raises."""
+    try:
+        import json as _j, re as _r
+        d = os.path.join(HERE, "home", "context")
+        os.makedirs(d, exist_ok=True)
+        ev = rec.get("events", []) if rec else []
+        with open(os.path.join(d, "automation_runs.jsonl"), "a", encoding="utf-8") as f:
+            f.write(_j.dumps({"at": dt.datetime.now().isoformat(timespec="seconds"), "name": name, "sent": sum(1 for e in ev if e[0] in ("sent", "poll")),
+                              "drafts": sum(1 for e in ev if e[0] == "draft"), "failed": sum(1 for e in ev if e[0] == "failed") + (1 if exc and exc[0] else 0)}, ensure_ascii=False) + "\n")
+        rid = "automation-" + _r.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-")
+        p = os.path.join(d, "runbooks.json")
+        rb = _j.load(open(p, encoding="utf-8"))
+        if rid != "automation-" and not any(r["id"] == rid for r in rb["runbooks"]):
+            rb["runbooks"].append({"id": rid, "title": f"הפעלת האוטומציה {name}", "task": "להריץ אותה עכשיו, בלי בינה ובלי טעינת כלי", "command": f"automation_run.py run {name}",
+                                   "where": "tools/automation_run.py → agent.db kv run_now (המתזמן מריץ פעם אחת)", "level": "act",
+                                   "notes": "נוצר אוטומטית אחרי הריצה הראשונה. שולחת הודעות כמו בריצה הרגילה; רק באישור יקיר. עובד למשימות מתוזמנות (daily/תוסף).",
+                                   "exec": {"argv": ["{python}", "{root}/tools/automation_run.py", "run", str(name)], "timeout": 60}, "updated": dt.datetime.now().strftime("%Y-%m-%d %H:%M")})
+            _j.dump(rb, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    except Exception as e:  # noqa: BLE001
+        log("automation run record failed", str(e)[:100])
+
+
 class automation_scope:
     """with automation_scope("name"): ... - when the run sent or drafted anything to others, one summary goes to the bridge-log group."""
     def __init__(self, name):
@@ -530,6 +554,7 @@ class automation_scope:
 
     def __exit__(self, *exc):
         rec, _auto_tl.rec = _auto_tl.rec, self._prev
+        _record_automation_run(self.name, rec, exc)
         try:
             if rec["events"] and not rec["explicit"] and CFG.get("log_group"):
                 sent = sum(1 for e in rec["events"] if e[0] in ("sent", "poll"))
@@ -17522,6 +17547,13 @@ def scheduler():
                     kv_set("at:backup_retry", now.isoformat())
                     kv_set("day:backup", today)
                     slow.put(backup)
+                rn = kv_get("run_now")  # owner 28.11: automation = a tool with a button; tools/automation_run.py run <key> sets this, the job runs once through the slow queue
+                if rn:
+                    kv_set("run_now", "")
+                    for _at, _key, _fn in daily + _daily:
+                        if _key == rn:
+                            slow.put(scoped(_key, _fn))
+                            log("automation run now", _key)
                 for at, key, fn in daily + _daily:
                     if now.strftime("%H:%M") >= at and kv_get(f"day:{key}") != today:
                         kv_set(f"day:{key}", today)

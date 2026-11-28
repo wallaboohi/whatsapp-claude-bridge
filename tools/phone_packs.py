@@ -31,6 +31,8 @@ NL = chr(10)
 def con():
     c = pa.db()
     c.execute("CREATE VIRTUAL TABLE IF NOT EXISTS rec_fts USING fts5(transcript, kind UNINDEXED, day UNINDEXED, tokenize='unicode61')")
+    c.execute("""CREATE TABLE IF NOT EXISTS fact (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT, pack_id INTEGER, subject TEXT, claim TEXT, value TEXT, who TEXT, created TEXT,
+                 UNIQUE(pack_id, subject, claim))""")
     c.execute("""CREATE TABLE IF NOT EXISTS pack (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT, kind TEXT, start TEXT, end TEXT, rec_ids TEXT UNIQUE,
                  words INTEGER, summary TEXT, bottom TEXT, alert INTEGER DEFAULT 0, alerted INTEGER DEFAULT 0, created TEXT)""")
     return c
@@ -136,6 +138,59 @@ def build(day=None):
     return {"day": day, "new_packs": made}
 
 
+def _norm(s):
+    return " ".join(re.sub(r"[^\u05d0-\u05eaA-Za-z0-9 ]", " ", s or "").split())
+
+
+def facts(day=None):
+    """פענוח האריזות לעובדות (יקיר 28.11): לכל אריזה עד 5 עובדות מובנות: נושא, מה נטען, ערך (מספר, תאריך, שעה, סכום), ומי אמר. מודל מקומי (local_llm), בלי ספק ענן.
+    רק אריזות עם מלל ענייני. שמות אנשים לא מומצאים: מה שנאמר כלשונו."""
+    import local_llm
+    day = day or dt.date.today().isoformat()
+    c = con()
+    made = 0
+    for pid, text_ids, summ in c.execute("SELECT id, rec_ids, summary FROM pack WHERE day = ? AND id NOT IN (SELECT DISTINCT pack_id FROM fact)", (day,)).fetchall():
+        ids = [int(x) for x in text_ids.split(",") if x]
+        text = " ".join((c.execute("SELECT transcript FROM rec WHERE id = ?", (i,)).fetchone() or [""])[0] or "" for i in ids)
+        if len(_words(text)) < 12:
+            continue
+        prompt = ("מהתמלול הבא חלץ עד 5 עובדות ברורות בלבד. החזר רשימת JSON של אובייקטים עם המפתחות: subject (על מה מדובר, 1-3 מילים), claim (מה נטען, משפט קצר), "
+                  "value (מספר, תאריך, שעה או סכום אם יש, אחרת ריק), who (מי אמר, אם נאמר). אל תמציא; אם אין עובדות ברורות החזר [].")
+        try:
+            out, _w = local_llm.generate("fast", prompt + NL + NL + "תמלול:" + NL + text[:3500], num_predict=400, timeout=120)
+            m = re.search(r"\[.*\]", out, re.S)
+            rows = json.loads(m.group(0)) if m else []
+        except Exception:  # noqa: BLE001
+            continue
+        for r in rows[:5]:
+            if not isinstance(r, dict) or not r.get("subject") or not r.get("claim"):
+                continue
+            c.execute("INSERT OR IGNORE INTO fact (day, pack_id, subject, claim, value, who, created) VALUES (?,?,?,?,?,?,?)",
+                      (day, pid, _norm(str(r["subject"]))[:60], str(r["claim"])[:200], str(r.get("value") or "")[:60], str(r.get("who") or "")[:40], dt.datetime.now().isoformat(timespec="seconds")))
+            made += 1
+    c.commit()
+    return {"day": day, "new_facts": made}
+
+
+def contradictions(days=14):
+    """סתירות: אותו נושא עם ערך שונה בעובדות שונות (מספר, שעה, סכום, תאריך) בטווח ימים. כל סתירה עם שני המקורות, לבדיקה אנושית. לא קובעים מי צודק."""
+    c = con()
+    since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    rows = c.execute("SELECT id, day, subject, claim, value, pack_id FROM fact WHERE day >= ? AND value != '' ORDER BY subject, day", (since,)).fetchall()
+    by = {}
+    for r in rows:
+        by.setdefault(r[2], []).append(r)
+    out = []
+    for subj, items in by.items():
+        vals = {}
+        for r in items:
+            vals.setdefault(_norm(r[4]), r)
+        if len(vals) >= 2:
+            a, b = list(vals.values())[:2]
+            out.append({"subject": subj, "a": {"day": a[1], "claim": a[3], "value": a[4], "pack": a[5]}, "b": {"day": b[1], "claim": b[3], "value": b[4], "pack": b[5]}})
+    return out
+
+
 def summary(day=None):
     day = day or dt.date.today().isoformat()
     c = con()
@@ -143,13 +198,13 @@ def summary(day=None):
     reg = c.execute("SELECT COUNT(DISTINCT call_id) FROM rec WHERE day = ? AND kind = 'IN_CALL' AND call_id != ''", (day,)).fetchone()[0]
     bg = sum(1 for cl in clusters(day) if cl["kind"] == "LISTEN" and substantive(cl["text"]))
     att = c.execute("SELECT COUNT(*) FROM pack WHERE day = ? AND alert = 1", (day,)).fetchone()[0]
-    return {"day": day, "whatsapp_calls": wa, "regular_calls": reg, "background_substantive": bg, "needs_attention": att}
+    return {"day": day, "whatsapp_calls": wa, "regular_calls": reg, "background_substantive": bg, "needs_attention": att, "contradictions": len(contradictions())}
 
 
 def lean_text(day=None):
     s = summary(day)
     return (f"🎙️ הקלטות {s['day'][8:]}.{s['day'][5:7]}: {s['whatsapp_calls']} שיחות ווצאפ · {s['regular_calls']} שיחות רגילות · "
-            f"{s['background_substantive']} קטעי רקע עם מלל ענייני · {s['needs_attention']} דורשים התייחסות")
+            f"{s['background_substantive']} קטעי רקע עם מלל ענייני · {s['needs_attention']} דורשים התייחסות" + (f" · {s['contradictions']} סתירות לבדיקה" if s["contradictions"] else ""))
 
 
 def _log_group():
@@ -194,6 +249,11 @@ if __name__ == "__main__":
             print(f"#{x['id']} {x['at'][5:16]} {x['kind']} {x['seconds']}s | {x['snippet']}")
     elif a[0] == "build":
         print(json.dumps(build(a[1] if len(a) > 1 else None), ensure_ascii=False))
+    elif a[0] == "facts":
+        print(json.dumps(facts(a[1] if len(a) > 1 else None), ensure_ascii=False))
+    elif a[0] == "contradictions":
+        for x in contradictions():
+            print(f"סתירה בנושא {x['subject']}: {x['a']['day']} {x['a']['value']} ({x['a']['claim']}) מול {x['b']['day']} {x['b']['value']} ({x['b']['claim']})")
     elif a[0] == "summary":
         print(lean_text(a[1] if len(a) > 1 else None))
     elif a[0] == "post-log":
