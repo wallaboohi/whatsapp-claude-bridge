@@ -32,6 +32,13 @@ SCOPES = ["https://www.googleapis.com/auth/gmail.modify", "https://www.googleapi
           "https://www.googleapis.com/auth/calendar"]
 
 
+def client_path(account):
+    """owner 28.11: one OAuth client per mailbox (work and personal are different Google projects):
+    secrets/gmail-client-<account>.json, falling back to the shared gmail-client.json."""
+    own = os.path.join(SECRETS, f"gmail-client-{account}.json")
+    return own if os.path.exists(own) else CLIENT
+
+
 def token_path(account):
     return os.path.join(SECRETS, f"gmail-{account}.json")
 
@@ -52,10 +59,11 @@ def service(account):
 
 def auth(account):
     from google_auth_oauthlib.flow import InstalledAppFlow
-    if not os.path.exists(CLIENT):
-        sys.exit(f"missing {CLIENT}: download the OAuth client (Desktop app) JSON from Google Cloud and save it there")
+    cp = client_path(account)
+    if not os.path.exists(cp):
+        sys.exit(f"missing {cp}: download the OAuth client (Desktop app) JSON from Google Cloud and save it there")
     os.makedirs(SECRETS, exist_ok=True)
-    creds = InstalledAppFlow.from_client_secrets_file(CLIENT, SCOPES).run_local_server(port=0, open_browser=True)
+    creds = InstalledAppFlow.from_client_secrets_file(cp, SCOPES).run_local_server(port=0, open_browser=True)
     open(token_path(account), "w", encoding="utf-8").write(creds.to_json())
     prof = service(account).users().getProfile(userId="me").execute()
     print(json.dumps({"account": account, "email": prof.get("emailAddress"), "messages": prof.get("messagesTotal")}, ensure_ascii=False))
@@ -129,8 +137,8 @@ def main():
     if cmd == "auth":
         return auth(a[1])
     if cmd == "accounts":
-        names = sorted(f[6:-5] for f in os.listdir(SECRETS) if f.startswith("gmail-") and f.endswith(".json") and f != "gmail-client.json") if os.path.isdir(SECRETS) else []
-        print(json.dumps({"client": os.path.exists(CLIENT), "accounts": names}, ensure_ascii=False))
+        names = sorted(f[6:-5] for f in os.listdir(SECRETS) if f.startswith("gmail-") and f.endswith(".json") and not f.startswith("gmail-client")) if os.path.isdir(SECRETS) else []
+        print(json.dumps({"client": os.path.exists(CLIENT), "clients": sorted(f[13:-5] for f in os.listdir(SECRETS) if f.startswith("gmail-client-") and f.endswith(".json")) if os.path.isdir(SECRETS) else [], "accounts": names}, ensure_ascii=False))
         return
     svc = service(a[1])
     if cmd == "search":
