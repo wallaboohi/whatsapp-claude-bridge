@@ -11148,7 +11148,9 @@ def fire_icons(chat, mid):
         log("fire iconize failed", e)
         return
     if CFG.get("fire_nikud", True):  # owner 28.11 15:44: 🔥 also adds niqqud (icons stay; an "only niqqud" marker comes later when he marks it)
-        nk = nikud_text(new)
+        nk = _nikud_out(chat, new)  # owner 28.11 night: the 🔥 edit gets the same bold + niqqud as every outgoing message (it edited through /edit_message, which skips send())
+        if nk == new:  # the resident server failed or did nothing: the older direct tool
+            nk = nikud_text(new)
         if nk:
             new = nk
     if new == content:

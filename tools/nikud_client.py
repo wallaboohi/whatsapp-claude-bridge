@@ -84,6 +84,34 @@ def _cfg(key, default=True):
         return default
 
 
+RULES = [re.compile(p) for p in (
+    r"עד (?:יום )?(?:[א-ת]{2,10}|\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?)(?: בשעה \d{1,2}(?::\d{2})?)?",  # מועד: "עד יום חמישי", "עד 5.12"
+    r"\d[\d,.]*\s?(?:₪|ש\"ח|שקלים|שקל|דולר|אירו)",  # סכום
+    r"(?:בשעה |ב-?)\d{1,2}:\d{2}",  # שעה
+)]
+
+
+def _rule_picks(text, n):
+    out = []
+    for rx in RULES:
+        for m in rx.finditer(text):
+            s = m.group(0).strip()
+            if 2 <= len(s) <= 40 and s not in out:
+                out.append(s)
+    return out[:n]
+
+
+def _wrap(text, picks):
+    done = 0
+    for s in picks:
+        i = text.find(s)
+        if i < 0 or text[max(0, i - 1):i] == "*" or "://" in text[max(0, i - 12):i + len(s) + 12]:
+            continue
+        text = text[:i] + "*" + s + "*" + text[i + len(s):]
+        done += 1
+    return text
+
+
 def emphasize(text):
     """בולד על המילים החשובות שחותמות את המסר (יקיר 28.11): מועד, סכום, פעולה נדרשת או מסקנה. מעט ובלבד: עד 1 להודעה קצרה, 2 לבינונית, 3 לארוכה.
     הבחירה במודל מקומי קטן (tools/local_llm.py, ללא ספק ענן) והאימות בקוד: כל ביטוי חייב להיות תת-מחרוזת מדויקת, קצר, לא בתוך קישור או בולד קיים.
@@ -91,6 +119,9 @@ def emphasize(text):
     if not text or not _cfg("outgoing_bold") or len(text) < 25 or text.count("*") >= 2 or not HEB.search(text):
         return text
     n = 1 if len(text) < 140 else 2 if len(text) < 380 else 3
+    ruled = _rule_picks(text, n)
+    if ruled:  # מועד, סכום או שעה: כלל בקוד (יציב ומהיר); המודל רק כשאין כאלה
+        return _wrap(text, ruled)
     try:
         sys.path.insert(0, ROOT + "/tools")
         import local_llm
