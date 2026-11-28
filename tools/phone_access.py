@@ -83,7 +83,7 @@ def pattern_from_file():
 
 def _grid():
     """Centres of the 3x3 pattern nodes from the live lock screen; None when the pattern view is not shown."""
-    rc, xml = adb("shell", "cat /sdcard/_lock.xml")
+    rc, xml = adb("shell", "cat /data/local/tmp/_lock.xml")
     m = re.search(r'resource-id="[^"]*lockPatternView"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml or "")
     if not m:
         return None
@@ -140,7 +140,7 @@ def unlock():
             return {"ok": True, **s}
         # not open: measure the real grid once and retry with it
         adb("shell", "input keyevent 224; sleep 1; input swipe 610 2200 610 700 250; sleep 2; input swipe 610 2200 610 600 350; sleep 2; "
-                     "uiautomator dump /sdcard/_lock.xml >/dev/null 2>&1")
+                     "uiautomator dump /data/local/tmp/_lock.xml >/dev/null 2>&1")
         g = _grid()
         if g:
             xs = sorted({v[0] for v in g.values()})
@@ -183,8 +183,8 @@ def calibrate():
 
 def tap_text(text, exact=False):
     """Tap the first node whose text or description contains `text` (works at any size/language; no fixed coordinates)."""
-    adb("shell", "uiautomator dump /sdcard/_ui.xml >/dev/null 2>&1")
-    rc, xml = adb("shell", "cat /sdcard/_ui.xml")
+    adb("shell", "uiautomator dump /data/local/tmp/_ui.xml >/dev/null 2>&1")
+    rc, xml = adb("shell", "cat /data/local/tmp/_ui.xml")
     for m in re.finditer(r'<node [^>]*?text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml or ""):
         t, d = m.group(1), m.group(2)
         if (text == t or text == d) if exact else (text in t or text in d):
@@ -266,7 +266,7 @@ def nav(what, arg=""):
         if arg in ("up", "down"):
             adb("shell", f"input keyevent {24 if arg == 'up' else 25}")
         elif str(arg).isdigit():
-            adb("shell", f"cmd media_session volume --stream {stream} --set {int(arg)}")
+            adb("shell", f"cmd audio set-volume {stream} {int(arg)}")  # media_session --set does not change the volume on HyperOS (measured 28.11)
         rc, o = adb("shell", f"cmd media_session volume --stream {stream} --get")
         m = re.search(r"volume is (\d+)(?: in range \[(\d+)\.\.(\d+)\])?", o or "")
         return {"ok": rc == 0, "volume": m.group(1) if m else o[-80:], "range": [m.group(2), m.group(3)] if m and m.group(2) else None}
@@ -303,8 +303,20 @@ def notifications(limit=30):
 
 def termux(cmd, timeout=60):
     """A command in Termux over ssh (Termux:API commands live there). Raises the phone's Termux up first when ssh is down."""
-    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       timeout=timeout, creationflags=NO_WINDOW)
+    try:
+        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout, creationflags=NO_WINDOW)
+    except subprocess.TimeoutExpired:
+        if cmd.startswith("termux-") and not cmd.startswith("termux-api-start"):
+            # the Termux:API service sleeps after an app update or a long idle: wake it (KeepAliveService) and try once more
+            try:
+                subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", "termux-api-start"], capture_output=True, timeout=30, creationflags=NO_WINDOW)
+                r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                   timeout=timeout, creationflags=NO_WINDOW)
+                return r.returncode, (r.stdout or "") + (r.stderr or "")
+            except subprocess.TimeoutExpired:
+                pass
+        return 124, "timeout: the command on the phone did not answer"
     if r.returncode == 255:
         termux_up()
         r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -336,11 +348,17 @@ def extra(what, arg=""):
         except ValueError:
             return {"ok": False, "out": o[-150:]}
     if w == "location":
-        rc, o = termux("termux-location -p network -r once", timeout=60)
+        rc, o = termux("termux-location -p network -r once", timeout=30)
         try:
-            return {"ok": True, **json.loads(o)}
+            return {"ok": True, "source": "termux-api", **json.loads(o)}
         except ValueError:
-            return {"ok": False, "out": o[-150:]}
+            pass
+        # fallback: the system's last known fix (fresh GPS needs the sky; this is what Android itself holds)
+        rc2, o2 = adb("shell", "dumpsys location | grep -m1 'last location=Location.fused'", timeout=40)
+        m = re.search(r"Location\[fused ([\d.]+),([\d.]+) hAcc=([\d.]+)", o2 or "")
+        if m:
+            return {"ok": True, "source": "system last known fix (age unknown)", "latitude": float(m.group(1)), "longitude": float(m.group(2)), "accuracy_m": float(m.group(3))}
+        return {"ok": False, "out": (o or o2)[-150:]}
     if w == "install":
         if not (arg and os.path.exists(arg) and arg.lower().endswith(".apk")):
             return {"ok": False, "error": "arg must be the path of an .apk on this PC"}
