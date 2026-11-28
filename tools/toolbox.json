@@ -1,2113 +1,2248 @@
 {
-  "_about": "ארגז הכלים של הגשר (יקיר 24.11.2026): רישום אחד לכל כלי חיצוני (ספרייה / תוכנה) שהגשר והבינות מסתמכים עליו. כלי חדש = tools/toolbox.py add, ואחריו tools/toolbox.py check. הורדה של כלי proposed רק באישור יקיר.",
-  "tools": [
-    {
-      "id": "pymupdf",
-      "he": "קריאת PDF ותמונות עמודים",
-      "kind": "py",
-      "probe": "pymupdf",
-      "status": "installed",
-      "use": "tools/pdf_read.py info|text|render|images",
-      "why": "לראות כמה טקסט בכל עמוד, להפוך עמוד לתמונה, לחלץ תמונות מוטמעות",
-      "kw": "pdf קריאה עמוד תמונה render סרוק"
-    },
-    {
-      "id": "pypdf",
-      "he": "מיזוג, פיצול וסיבוב PDF",
-      "kind": "py",
-      "probe": "pypdf",
-      "status": "installed",
-      "use": "python: from pypdf import PdfReader, PdfWriter",
-      "why": "לחבר טפסים לחבילה אחת, לחתוך עמודים, לסובב, להצפין",
-      "kw": "pdf מיזוג פיצול חיבור חבילה סיבוב"
-    },
-    {
-      "id": "pdfplumber",
-      "he": "חילוץ טבלאות וטקסט עם מיקום מ-PDF",
-      "kind": "py",
-      "probe": "pdfplumber",
-      "status": "installed",
-      "use": "python: import pdfplumber",
-      "why": "הוצאת טבלאות מדוחות PDF לשורות ועמודות",
-      "kw": "pdf טבלה טבלאות חילוץ דוח"
-    },
-    {
-      "id": "pikepdf",
-      "he": "תיקון ושינוי מבנה PDF",
-      "kind": "py",
-      "probe": "pikepdf",
-      "status": "installed",
-      "use": "python: import pikepdf (תלות של ocrmypdf)",
-      "why": "תיקון PDF פגום, הסרת סיסמה, דחיסה",
-      "kw": "pdf תיקון דחיסה פגום"
-    },
-    {
-      "id": "ocrmypdf",
-      "he": "הפיכת PDF סרוק לחיפושי (OCR בעברית)",
-      "kind": "py",
-      "probe": "ocrmypdf",
-      "status": "installed",
-      "use": "python -m ocrmypdf -l heb+eng --force-ocr in.pdf out.pdf (PATH חייב לכלול C:/Program Files/Tesseract-OCR)",
-      "why": "טפסים סרוקים נעשים בני חיפוש והעתקה. נבדק 24.11: עובד בלי Ghostscript; איכות העברית נמוכה על כתב יד וחותמות",
-      "kw": "ocr סרוק עברית חיפוש טופס"
-    },
-    {
-      "id": "tesseract",
-      "he": "מנוע OCR (עברית + אנגלית)",
-      "kind": "exe",
-      "probe": "tesseract",
-      "paths": [
-        "C:/Program Files/Tesseract-OCR/tesseract.exe"
-      ],
-      "status": "installed",
-      "use": "tesseract <תמונה> out -l heb+eng; נתוני שפה גם ב-C:/Users/walla/tools/tessdata",
-      "why": "קריאת טקסט מתמונה. נתוני עברית ו-osd הועתקו לתוכנה בנייח ב-24.11",
-      "kw": "ocr תמונה עברית טקסט"
-    },
-    {
-      "id": "poppler",
-      "he": "כלי PDF בשורת פקודה (pdftotext, pdftoppm, pdfimages)",
-      "kind": "exe",
-      "probe": "pdftotext",
-      "paths": [
-        "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-26.09.0/Library/bin/pdftotext.exe"
-      ],
-      "status": "installed",
-      "use": "pdftotext -layout in.pdf out.txt ; pdftoppm -r 150 -png in.pdf pre",
-      "why": "טקסט עם שמירת פריסה והמרה מהירה של עמודים לתמונות",
-      "kw": "pdf טקסט המרה תמונה"
-    },
-    {
-      "id": "pillow",
-      "he": "עיבוד תמונות",
-      "kind": "py",
-      "probe": "PIL",
-      "status": "installed",
-      "use": "python: from PIL import Image",
-      "why": "שינוי גודל, חיתוך, הדבקת חתימה, המרת פורמטים",
-      "kw": "תמונה חתימה חיתוך גודל"
-    },
-    {
-      "id": "ghostscript",
-      "he": "דחיסת PDF והמרות",
-      "kind": "exe",
-      "probe": "gswin64c",
-      "status": "installed",
-      "install": "הותקן 25.11 בלי מתקין ובלי ממשק: פתיחת gs10080w64.exe עם 7z.exe המלא (C:/Program Files (x86)/EasyVMS/7z.exe x ... -oC:/Users/walla/tools/gs10080) והוספת ...\\gs10080\bin ל-PATH של המשתמש. ההרצה השקטה /S של המתקין נתקעת בלי חלון (NSIS) - לא להשתמש בה",
-      "why": "להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו",
-      "kw": "pdf דחיסה גודל",
-      "paths": [
-        "C:/Users/walla/tools/gs10080/bin/gswin64c.exe"
-      ],
-      "use": "gswin64c -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -o out.pdf in.pdf"
-    },
-    {
-      "id": "hebrew-font",
-      "he": "גופן עברית Noto Sans Hebrew",
-      "kind": "data",
-      "status": "installed",
-      "why": "ocrmypdf מזהיר שבלעדיו שכבת הטקסט העברית נסתרת (נשארת חיפושית)",
-      "kw": "גופן עברית ocr",
-      "paths": [
-        "C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
-      ],
-      "use": "מותקן למשתמש (HKCU Fonts) מ-C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
-    },
-    {
-      "id": "tessdata-best-heb",
-      "he": "מודל עברית מדויק יותר ל-Tesseract",
-      "kind": "data",
-      "status": "installed",
-      "why": "האיכות הנוכחית על טפסי החתמה נמוכה; המודל הכבד קורא דפוס טוב יותר",
-      "kw": "ocr עברית דיוק",
-      "paths": [
-        "C:/Users/walla/tools/tessdata/heb.traineddata"
-      ],
-      "use": "הקובץ C:/Users/walla/tools/tessdata/heb.traineddata זהה בבייטים לגרסת tessdata_best (נבדק 25.11 מול GitHub); אין מודל כבד יותר לעברית"
-    },
-    {
-      "id": "office-libs",
-      "he": "קריאה וכתיבה של וורד, אקסל ופאוורפוינט",
-      "kind": "py",
-      "probe": "openpyxl",
-      "status": "installed",
-      "why": "דוחות ואקסלים בלי לפתוח תוכנה; הקובץ המשלים של מקטע D",
-      "kw": "וורד אקסל מצגת דוח",
-      "use": "python: import docx, openpyxl, pptx (python-docx, openpyxl, python-pptx; נבדק 25.11)"
-    },
-    {
-      "id": "libreoffice",
-      "he": "המרת וורד/אקסל/מצגת ל-PDF בלי ממשק",
-      "kind": "exe",
-      "probe": "soffice",
-      "status": "installed",
-      "use": "C:/Users/walla/tools/libreoffice/program/soffice.exe --headless --convert-to pdf --outdir <תיקייה> <קובץ> (גרסה 26.8.2, חולץ בלי הרשאת מנהל; נבדק 25.11 המרת HTML ל-PDF)",
-      "why": "כל מסמך משרדי הופך ל-PDF אחד לשליחה",
-      "kw": "המרה pdf וורד אקסל",
-      "paths": [
-        "C:/Users/walla/tools/libreoffice/program/soffice.exe"
-      ]
-    },
-    {
-      "id": "pandoc",
-      "he": "המרת מסמכי טקסט בין פורמטים",
-      "kind": "exe",
-      "probe": "pandoc",
-      "status": "installed",
-      "why": "Markdown / HTML / וורד",
-      "kw": "המרה מסמך",
-      "paths": [
-        "C:/Users/walla/tools/bin/pandoc.exe"
-      ],
-      "use": "C:/Users/walla/tools/bin/pandoc.exe in.md -o out.docx (גרסה 3.14)"
-    },
-    {
-      "id": "rapidfuzz",
-      "he": "השוואת שמות מטושטשת",
-      "kind": "py",
-      "probe": "rapidfuzz",
-      "status": "installed",
-      "why": "הצעת התאמה בין שם מתומלל/מכתב יד לאיש קשר, תמיד באישור יקיר ולא ניחוש",
-      "kw": "שם התאמה איש קשר",
-      "use": "python: from rapidfuzz import process, fuzz (תמיד באישור יקיר, לא ניחוש)"
-    },
-    {
-      "id": "playwright",
-      "he": "דפדפן אוטומטי וצילום מסך של אתרים",
-      "kind": "py",
-      "probe": "playwright",
-      "status": "installed",
-      "why": "אתרים שדורשים דפדפן אמיתי, בדיקת טופס החתימה באתר",
-      "kw": "דפדפן אתר צילום",
-      "use": "python: from playwright.sync_api import sync_playwright ; chromium מותקן ב-%LOCALAPPDATA%/ms-playwright (נבדק 25.11: טעינת דף והחזרת טקסט)"
-    },
-    {
-      "id": "pyzbar",
-      "he": "קריאת ברקוד ו-QR",
-      "kind": "py",
-      "probe": "pyzbar",
-      "status": "installed",
-      "install": "הותקן 25.11 בשני המחשבים: pip install pyzbar + מקבץ Visual C++ 2013 x64 (חתום מיקרוסופט, vcredist_x64). נבדק: from pyzbar import pyzbar",
-      "why": "ברקודים בתעודות משלוח ובתמונות",
-      "kw": "ברקוד qr משלוח"
-    },
-    {
-      "id": "exiftool",
-      "he": "נתוני צילום (זמן, מיקום) מתמונה",
-      "kind": "exe",
-      "probe": "exiftool",
-      "status": "installed",
-      "why": "מתי ואיפה צולמה תמונה שנשלחה",
-      "kw": "תמונה מיקום זמן",
-      "paths": [
-        "C:/Users/walla/tools/bin/exiftool.exe"
-      ],
-      "use": "C:/Users/walla/tools/bin/exiftool.exe <תמונה> (גרסה 13.64; התיקייה exiftool_files חייבת להישאר לידו)"
-    },
-    {
-      "id": "7zip",
-      "he": "ארכיונים (zip/7z/rar)",
-      "kind": "exe",
-      "probe": "7za",
-      "paths": [
-        "C:/Users/walla/tools/bin/7za.exe"
-      ],
-      "status": "installed",
-      "why": "פתיחת קבצים דחוסים שמגיעים בווצאפ",
-      "kw": "zip rar ארכיון",
-      "use": "C:/Users/walla/tools/bin/7za.exe x <ארכיון> -o<תיקייה> (7-Zip 26.06; zip/7z/rar ועוד)"
-    },
-    {
-      "id": "ripgrep",
-      "he": "חיפוש מהיר בקבצים ויומנים",
-      "kind": "exe",
-      "probe": "rg",
-      "status": "installed",
-      "why": "חיפוש בקוד וביומנים גדולים (כלל קריאה חסכונית)",
-      "kw": "חיפוש grep",
-      "paths": [
-        "C:/Users/walla/tools/bin/rg.exe"
-      ],
-      "use": "C:/Users/walla/tools/bin/rg.exe -n \"<מילה>\" <תיקייה> (גרסה 16.0.0)"
-    },
-    {
-      "id": "emoji_contexts",
-      "he": "הקשרי אייקונים — איזה אייקון מתאים להקשר",
-      "kind": "data",
-      "status": "installed",
-      "use": "tools/emoji_contexts.py for|show|word|add|stats",
-      "why": "למצוא אייקון לפי תיאור או מילה, לראות את ההקשרים של אייקון, ולהוסיף הקשר חדש (emoji_contexts_extra.json); אותו מנגנון שבוחר אייקונים בהודעת המצב",
-      "kw": "אייקון אייקונים אימוג'י emoji הקשר הקשרים מצב הודעת מצב legend"
-    },
-    {
-      "id": "web_view",
-      "he": "צפייה באתר דרך Chrome",
-      "kind": "tool",
-      "probe": "web_view",
-      "status": "installed",
-      "install": "",
-      "why": "צילום מסך וטקסט של כל אתר דרך Chrome אמיתי (כולל אתרים שנטענים ב-JavaScript): כותב shot.png ו-text.txt. נבדק 25.11 על example.com",
-      "kw": "chrome,אתר,צילום מסך,screenshot,עיצוב",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/web_view.py"
-      ],
-      "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/web_view.py <url> <outdir> [--wait שניות] [--full]"
-    },
-    {
-      "id": "video_frames",
-      "he": "פריימים מסרטון",
-      "kind": "tool",
-      "probe": "video_frames",
-      "status": "installed",
-      "install": "",
-      "why": "פריימים מסרטון mp4 דרך Chrome בלי ffmpeg, כדי \"לראות\" סרטון. הורדת סרטון: yt-dlp -f 136 <url>",
-      "kw": "וידאו,יוטיוב,youtube,פריימים,video",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/video_frames.py"
-      ],
-      "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/video_frames.py <mp4> <outdir> [כל_כמה_שניות=6]"
-    },
-    {
-      "id": "yt-dlp",
-      "he": "הורדת סרטונים ושמע מיוטיוב ואתרים",
-      "kind": "tool",
-      "probe": "yt-dlp",
-      "paths": [
-        "C:/Users/walla/.local/bin/yt-dlp.EXE"
-      ],
-      "status": "installed",
-      "install": "",
-      "use": "yt-dlp -f 136 <url> (וידאו בלבד); yt-dlp -x <url> (שמע)",
-      "why": "להוריד סרטון להדרכה/מחקר ואז לנתח אותו עם video_frames; כתוביות: --write-auto-subs",
-      "kw": "יוטיוב youtube סרטון וידאו הורדה כתוביות"
-    },
-    {
-      "id": "ffmpeg",
-      "he": "ffmpeg — חיתוך והמרת וידאו ושמע",
-      "kind": "tool",
-      "probe": "ffmpeg",
-      "paths": [
-        "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe"
-      ],
-      "status": "installed",
-      "install": "",
-      "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe -i in.mp4 -vn out.mp3",
-      "why": "חילוץ שמע, חיתוך והמרת סרטונים (winget Gyan.FFmpeg, נבדק 25.11)",
-      "kw": "וידאו שמע המרה חיתוך mp4 mp3"
-    },
-    {
-      "id": "faster-whisper",
-      "he": "תמלול שמע ווידאו (Whisper)",
-      "kind": "py",
-      "probe": "faster_whisper",
-      "status": "installed",
-      "install": "",
-      "use": "python: from faster_whisper import WhisperModel; WhisperModel(\"small\",device=\"cpu\",compute_type=\"int8\").transcribe(file,language=\"he\")",
-      "why": "תמלול אופליין בעברית ואנגלית. נטען ופועל 25.11 (הסרטון שנבדק בלי שמע). דורש av==16.1.0 (גרסה 19 שוברת)",
-      "kw": "תמלול שמע ווידאו (Whisper)"
-    },
-    {
-      "id": "trafilatura",
-      "he": "חילוץ טקסט נקי מדפי אינטרנט",
-      "kind": "py",
-      "probe": "trafilatura",
-      "status": "installed",
-      "install": "",
-      "use": "python: import trafilatura; trafilatura.extract(trafilatura.fetch_url(url))",
-      "why": "טקסט ללא פרסומות ותפריטים; נבדק 25.11 על example.com",
-      "kw": "חילוץ טקסט נקי מדפי אינטרנט"
-    },
-    {
-      "id": "rembg",
-      "he": "הסרת רקע מתמונות",
-      "kind": "py",
-      "probe": "rembg",
-      "status": "installed",
-      "install": "",
-      "use": "python: from rembg import remove",
-      "why": "איורים בלי רקע לקורס; הותקן 25.11, המודל יורד בשימוש ראשון",
-      "kw": "הסרת רקע מתמונות"
-    },
-    {
-      "id": "av",
-      "he": "av — ספריית קריאת שמע ווידאו (PyAV)",
-      "kind": "py",
-      "probe": "av",
-      "status": "installed",
-      "install": "pip install \"av==16.1.0\"",
-      "use": "תלות של faster-whisper; לא מפעילים ישירות",
-      "why": "faster-whisper 1.2.1 נשבר עם av 19 (שגיאת metadata_errors). חייבים להצמיד av==16.1.0; נבדק 25.11",
-      "kw": "av pyav שמע וידאו תלות גרסה"
-    },
-    {
-      "id": "onnxruntime",
-      "he": "onnxruntime — מנוע מודלים",
-      "kind": "py",
-      "probe": "onnxruntime",
-      "status": "installed",
-      "install": "pip install onnxruntime",
-      "use": "תלות של rembg",
-      "why": "מריץ את מודל הסרת הרקע ואחרים",
-      "kw": "onnx מודל תלות"
-    },
-    {
-      "id": "markitdown",
-      "he": "המרת מסמכים ל-Markdown",
-      "kind": "py",
-      "probe": "markitdown",
-      "status": "installed",
-      "install": "",
-      "use": "python: from markitdown import MarkItDown; MarkItDown().convert(path).text_content",
-      "why": "PDF, וורד, אקסל ומצגת לטקסט נקי וקצר לקריאה חסכונית בטוקנים. נבדק 25.11 על PDF",
-      "kw": "המרת מסמכים ל-Markdown markitdown"
-    },
-    {
-      "id": "docling",
-      "he": "פענוח מסמכים מורכבים (IBM Docling)",
-      "kind": "py",
-      "probe": "docling",
-      "status": "installed",
-      "install": "",
-      "use": "python: from docling.document_converter import DocumentConverter",
-      "why": "טבלאות ופריסה מורכבת ב-PDF, איטי ומדויק יותר מ-markitdown. הותקן 25.11, המודלים יורדים בשימוש ראשון",
-      "kw": "פענוח מסמכים מורכבים (IBM Docling) docling"
-    },
-    {
-      "id": "piper",
-      "he": "Piper — הקראה אופליין",
-      "kind": "py",
-      "probe": "piper",
-      "status": "installed",
-      "install": "",
-      "use": "python -m piper",
-      "why": "הקראה מקומית. הערה: לא אומת קול עברי; הקראת עברית נשארת במנגנון הגלגל הקיים",
-      "kw": "Piper — הקראה אופליין piper"
-    },
-    {
-      "id": "sqlite-utils",
-      "he": "sqlite-utils — עבודה עם SQLite",
-      "kind": "py",
-      "probe": "sqlite_utils",
-      "status": "installed",
-      "install": "",
-      "use": "python: import sqlite_utils",
-      "why": "שאילתות ויצוא של בסיסי הנתונים של הגשר",
-      "kw": "sqlite-utils — עבודה עם SQLite sqlite-utils"
-    },
-    {
-      "id": "datasette",
-      "he": "Datasette — דפדפן לבסיסי נתונים",
-      "kind": "py",
-      "probe": "datasette",
-      "status": "installed",
-      "install": "",
-      "use": "python -m datasette <db> --port 8001",
-      "why": "צפייה בבסיסי הנתונים בדפדפן, קריאה בלבד: datasette -i",
-      "kw": "Datasette — דפדפן לבסיסי נתונים datasette"
-    },
-    {
-      "id": "axe-playwright",
-      "he": "בדיקת נגישות בדפדפן (axe)",
-      "kind": "py",
-      "probe": "axe_playwright_python",
-      "status": "installed",
-      "install": "",
-      "use": "python: from axe_playwright_python.sync_playwright import Axe",
-      "why": "בדיקת נגישות וקריאות של טפסי הקורס והחתמה",
-      "kw": "בדיקת נגישות בדפדפן (axe) axe-playwright"
-    },
-    {
-      "id": "pdf2image",
-      "he": "pdf2image — עמוד PDF לתמונה",
-      "kind": "py",
-      "probe": "pdf2image",
-      "status": "installed",
-      "install": "",
-      "use": "python: from pdf2image import convert_from_path",
-      "why": "בדיקה חזותית של דוחות PDF (משתמש ב-poppler)",
-      "kw": "pdf2image — עמוד PDF לתמונה pdf2image"
-    },
-    {
-      "id": "argostranslate",
-      "he": "תרגום אופליין",
-      "kind": "py",
-      "probe": "argostranslate",
-      "status": "installed",
-      "install": "",
-      "use": "python: import argostranslate.translate",
-      "why": "תרגום אנגלית-עברית לחומרי מחקר; חבילות שפה יורדות בשימוש ראשון",
-      "kw": "תרגום אופליין argostranslate"
-    },
-    {
-      "id": "betterleaks",
-      "he": "Betterleaks — סריקת סודות",
-      "kind": "tool",
-      "probe": "betterleaks",
-      "status": "installed",
-      "install": "",
-      "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe git .",
-      "why": "סריקת סודות לפני פרסום. Gitleaks הוקפא (security patches בלבד), Betterleaks הוא ממשיכו מאותו מחבר; גרסה 1.10.1 (winget). נבדק 25.11",
-      "kw": "Betterleaks — סריקת סודות betterleaks",
-      "paths": [
-        "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
-      ]
-    },
-    {
-      "id": "ivrit-whisper",
-      "he": "תמלול עברית משופר (ivrit-ai Whisper)",
-      "kind": "py",
-      "probe": "faster_whisper",
-      "status": "installed",
-      "install": "py -3.13 -m pip install faster-whisper",
-      "use": "WhisperModel('ivrit-ai/whisper-large-v3-turbo-ct2',device='cpu',compute_type='int8').transcribe(f,language='he')",
-      "why": "מודל מכוון לעברית; הורד ונבדק 25.11 (משפט עברי תומלל נכון, ~1.6GB, ראשון איטי בגלל הורדה)",
-      "kw": "תמלול עברית whisper ivrit הקלטה"
-    },
-    {
-      "id": "phonikud-onnx",
-      "he": "ניקוד אוטומטי להקראה (Phonikud)",
-      "kind": "py",
-      "probe": "phonikud_onnx",
-      "status": "installed",
-      "install": "py -3.13 -m pip install phonikud-onnx huggingface_hub",
-      "use": "from phonikud_onnx import Phonikud; Phonikud(hf_hub_download('thewh1teagle/phonikud-onnx','phonikud-1.0.int8.onnx')).add_diacritics(text)",
-      "why": "מנקד עברית עם סימוני הטעמה לשיפור הגייה בהקראת הגלגל; נבדק 25.11. לא חובר עדיין ל-tts_ogg (edge_tts לא תמיד מתייחס לניקוד)",
-      "kw": "ניקוד הקראה tts גלגל הגייה עברית"
-    },
-    {
-      "id": "paddleocr",
-      "he": "OCR (PaddleOCR) — אין עברית",
-      "kind": "py",
-      "probe": "paddleocr",
-      "status": "installed",
-      "install": "py -3.13 -m pip install paddlepaddle paddleocr",
-      "use": "PaddleOCR(lang='en',enable_mkldnn=False).predict(img)",
-      "why": "עובד לאנגלית/מספרים (עם enable_mkldnn=False); אין מודל עברי, לכן לעברית נשאר tools/ocr.ps1 (Tesseract)",
-      "kw": "ocr paddle טופס אנגלית"
-    },
-    {
-      "id": "h5p-server",
-      "he": "קורס אינטראקטיבי H5P (שרת @lumieducation)",
-      "kind": "node",
-      "probe": "C:/Users/walla/tools/h5p/node_modules/@lumieducation/h5p-server",
-      "status": "installed",
-      "install": "cd C:/Users/walla/tools/h5p && npm i @lumieducation/h5p-server",
-      "use": "require('@lumieducation/h5p-server') — מנוע H5P (חידונים, גרירה, וידאו אינטראקטיבי)",
-      "why": "נטען ונבדק 25.11 (v10.0.4). זו ספריית שרת בלבד; עורך Lumi הוא אפליקציית שולחן עבודה נפרדת שלא הותקנה",
-      "kw": "h5p lumi קורס מבחן אינטראקטיבי כיפי"
-    },
-    {
-      "id": "typst",
-      "he": "מחולל מסמכים ודוחות טיפוגרפי מתקדם (PDF)",
-      "kind": "exe",
-      "probe": "typst",
-      "paths": [
-        "C:/Users/walla/tools/bin/typst.exe"
-      ],
-      "status": "installed",
-      "use": "C:/Users/walla/tools/bin/typst.exe compile doc.typ doc.pdf",
-      "why": "הפקת מסמכים, דוחות, חוזים ומכתבים רשמיים ב-PDF מעוצב ומהיר עם תמיכה מלאה בעברית",
-      "kw": "מסמך דוח חוזה pdf typst טיפוגרפיה עימוד עברית"
-    },
-    {
-      "id": "gov_israel",
-      "he": "מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal)",
-      "kind": "py",
-      "probe": "gov_israel",
-      "status": "installed",
-      "use": "python tools/gov_israel.py vehicle|company|disabled|shabbat",
-      "why": "שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע",
-      "kw": "רכב חברה חפ תו נכה שבת פרשת שבוע מאגר ממשלתי gov"
-    },
-    {
-      "id": "phone_control",
-      "he": "שליטה מלאה במכשיר הטלפון (Android Full Control)",
-      "kind": "py",
-      "probe": "phone_control",
-      "status": "installed",
-      "use": "python tools/phone_control.py tap|swipe|key|type|click_text|open|call|endcall|torch",
-      "why": "שליטה בלתי מוגבלת באנדרואיד: לחיצות, הקלדה בעברית, חיוג, ניתוק שיחות, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט",
-      "kw": "טלפון אנדרואיד adb לחיצה הקלדה חיוג אפליקציה שיחה פנס"
-    },
-    {
-      "id": "legal_net_mishpat",
-      "he": "סוכן משנה נט המשפט והתיק המשפטי של יקיר",
-      "kind": "py",
-      "probe": "legal_net_mishpat",
-      "status": "installed",
-      "use": "python tools/legal_net_mishpat.py cases|mail|prefile|search",
-      "why": "מעקב תיקים פעילים (69904-08-26, 23735-10-26), הודעות דואר מבית המשפט, ובדיקות פקיד הגשות למניעת הגשות שגויות",
-      "kw": "משפטי נט המשפט בית משפט תיק תביעה הגשה החלטה"
-    },
-    {
-      "id": "media_editor",
-      "he": "עריכת מדיה, וידאו ותמונות (Stickers, Subtitles, Cut)",
-      "kind": "py",
-      "probe": "media_editor",
-      "status": "installed",
-      "use": "python tools/media_editor.py sticker|cut|audio",
-      "why": "יצירת מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית עם Whisper",
-      "kw": "מדבקה סטיקר וידאו כתוביות חיתוך שמע ffmpeg"
-    },
-    {
-      "id": "doc_twins",
-      "he": "מחולל מסמכים כפול (Typst + HTML Card)",
-      "kind": "py",
-      "probe": "doc_twins",
-      "status": "installed",
-      "use": "python tools/doc_twins.py typst|card",
-      "why": "שילוב שני מנועים: Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ",
-      "kw": "מסמך דוח כרטיס אינפוגרפיקה typst playwright"
-    },
-    {
-      "id": "audio_digest",
-      "he": "הקראה חיה עבור הגשר ומהדורת שמע יומית",
-      "kind": "py",
-      "probe": "audio_digest",
-      "status": "installed",
-      "use": "python tools/audio_digest.py speak|briefing",
-      "why": "קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן יומי וסיכומים ישירות כהודעה קולית לווצאפ",
-      "kw": "הקראה קולית tts דיבור מהדורה briefing שמע אודיו תקריא הקראה בקול קול קולי קריינות"
-    },
-    {
-      "id": "calendar_reminders",
-      "he": "זימוני פגישות iCalendar (.ics) ומנוע תזכורות חי",
-      "kind": "py",
-      "probe": "calendar_reminders",
-      "status": "installed",
-      "use": "python tools/calendar_reminders.py ics|add|list|check",
-      "why": "יצירת קבצי זימון פגישה שנפתחים בלחיצה ביומן של המקבל, ומנוע תזכורות SQLite להתראות מתוזמנות",
-      "kw": "יומן פגישה זימון ics תזכורת לוז calendar"
-    },
-    {
-      "id": "desktop_search",
-      "he": "חיפוש מהיר בכל קבצי המחשב (Desktop Search)",
-      "kind": "py",
-      "probe": "desktop_search",
-      "status": "installed",
-      "use": "python tools/desktop_search.py <query>",
-      "why": "איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר",
-      "kw": "חיפוש קובץ קבצים everything דיסק מחשב desktop"
-    },
-    {
-      "id": "context_optimizer",
-      "he": "סוכן מיטוב הקשר והמלצת כלים פרואקטיבית",
-      "kind": "py",
-      "probe": "context_optimizer",
-      "status": "installed",
-      "use": "python tools/context_optimizer.py recommend|health|unused",
-      "why": "מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק את בריאות ההקשר המוזרק ומדווח על כלים לא מנוצלים",
-      "kw": "הקשר בריאות המלצת כלים ציון אופטימיזציה context"
-    },
-    {
-      "id": "qrcode",
-      "he": "יצירת קודי QR",
-      "kind": "py",
-      "probe": "qrcode",
-      "status": "installed",
-      "install": "py -3.13 -m pip install qrcode[pil]",
-      "use": "python: import qrcode; qrcode.make('https://...').save('qr.png')",
-      "why": "יצירת QR לקישורים, טפסים ופרטי קשר לשליחה בווצאפ; חבילה מותקנת בפועל (נבדק 26.11)",
-      "kw": "qr קוד סריקה לינק ווצאפ"
-    },
-    {
-      "id": "python-barcode",
-      "he": "יצירת ברקוד",
-      "kind": "py",
-      "probe": "barcode",
-      "status": "installed",
-      "install": "py -3.13 -m pip install python-barcode[images]",
-      "use": "python: from barcode import EAN13; EAN13('5901234123457').save('bar')",
-      "why": "יצירת ברקודים לתוויות/ציוד; חבילה מותקנת בפועל (נבדק 26.11)",
-      "kw": "ברקוד barcode ean ציוד תווית"
-    },
-    {
-      "id": "beautifulsoup4",
-      "he": "פענוח HTML (BeautifulSoup)",
-      "kind": "py",
-      "probe": "bs4",
-      "status": "installed",
-      "install": "py -3.13 -m pip install beautifulsoup4",
-      "use": "python: from bs4 import BeautifulSoup; BeautifulSoup(html,'html.parser')",
-      "why": "חילוץ נתונים מדפי HTML; חבילה מותקנת בפועל (נבדק 26.11)",
-      "kw": "html scraping bs4 דף אינטרנט"
-    },
-    {
-      "id": "lxml",
-      "he": "פענוח XML/HTML מהיר (lxml)",
-      "kind": "py",
-      "probe": "lxml",
-      "status": "installed",
-      "install": "py -3.13 -m pip install lxml",
-      "use": "python: from lxml import etree, html",
-      "why": "פרסור מהיר ויציב של HTML/XML; חבילה מותקנת בפועל (נבדק 26.11)",
-      "kw": "xml html parser lxml"
-    },
-    {
-      "id": "selenium",
-      "he": "אוטומציית דפדפן (Selenium)",
-      "kind": "py",
-      "probe": "selenium",
-      "status": "installed",
-      "install": "py -3.13 -m pip install selenium",
-      "use": "python: from selenium import webdriver",
-      "why": "אוטומציה לאתרים מורכבים שדורשים דפדפן; יש גם playwright מותקן. חבילה מותקנת בפועל (נבדק 26.11)",
-      "kw": "selenium דפדפן אוטומציה אתרים"
-    },
-    {
-      "id": "pyautogui",
-      "he": "אוטומציית מקלדת ועכבר (PyAutoGUI)",
-      "kind": "py",
-      "probe": "pyautogui",
-      "status": "installed",
-      "install": "py -3.13 -m pip install pyautogui",
-      "use": "python: import pyautogui; pyautogui.screenshot('s.png')",
-      "why": "שליטה במסך/מקלדת/עכבר לאוטומציות שולחן עבודה; חבילה מותקנת בפועל (נבדק 26.11). שימוש בזהירות ובאישור בלבד",
-      "kw": "מסך עכבר מקלדת אוטומציה שולחן עבודה screenshot"
-    },
-    {
-      "id": "pyperclip",
-      "he": "לוח העתקה (pyperclip)",
-      "kind": "py",
-      "probe": "pyperclip",
-      "status": "installed",
-      "install": "py -3.13 -m pip install pyperclip",
-      "use": "python: import pyperclip; pyperclip.copy('טקסט'); pyperclip.paste()",
-      "why": "קריאה/כתיבה של לוח ההעתקה; חבילה מותקנת בפועל (נבדק 26.11)",
-      "kw": "clipboard לוח העתקה copy paste"
-    },
-    {
-      "id": "google-api-python-client",
-      "he": "לקוח Google API (Gmail/Drive/Sheets)",
-      "kind": "py",
-      "probe": "googleapiclient",
-      "status": "installed",
-      "install": "py -3.13 -m pip install google-api-python-client google-auth-oauthlib google-auth-httplib2",
-      "use": "python: from googleapiclient.discovery import build",
-      "why": "ספריות גישה ל-APIs של גוגל; חבילות מותקנות בפועל (נבדק 26.11). חיבור Gmail בפועל דורש OAuth/credentials של יקיר",
-      "kw": "gmail google api drive sheets oauth מייל"
-    },
-    {
-      "id": "google-auth-oauthlib",
-      "he": "אימות OAuth לגוגל",
-      "kind": "py",
-      "probe": "google_auth_oauthlib",
-      "status": "installed",
-      "install": "py -3.13 -m pip install google-auth-oauthlib",
-      "use": "python: from google_auth_oauthlib.flow import InstalledAppFlow",
-      "why": "זרימת OAuth לחיבור חשבון גוגל; חבילה מותקנת בפועל (נבדק 26.11). דורש הגדרת credentials",
-      "kw": "oauth google auth gmail"
-    },
-    {
-      "id": "nakdimon-onnx",
-      "he": "ניקוד עברי (Nakdimon ONNX)",
-      "kind": "py",
-      "probe": "nakdimon",
-      "status": "installed",
-      "install": "py -3.12 -m pip install nakdimon  (חבילת nakdimon כוללת את המודל; nakdimon-onnx דורשת מודל נפרד ופייתון עד 3.12)",
-      "use": "py -3.12 -X utf8 C:/Users/walla/whatsapp-mcp/tools/nikud.py <קובץ UTF-8> — מדפיס את הטקסט מנוקד; בגלגל 🛞 על הקלטה התמלול נשלח מנוקד (agent.nikud_text, כיבוי: wheel_nikud=false ב-config.json)",
-      "why": "ניקוד עברי מלא; הותקן בפועל בנייח על פייתון 3.12 ונבדק (26.11); הרישום הקודם 'מותקן' היה שגוי. יש גם phonikud-onnx להקראה",
-      "kw": "ניקוד עברית nakdimon"
-    },
-    {
-      "id": "recycle_guard",
-      "he": "שומר סל מיחזור",
-      "kind": "py",
-      "probe": "recycle_guard",
-      "status": "installed",
-      "install": "",
-      "why": "בודק שלא אבד דבר לפני מחיקה סופית; tools/recycle_guard.py check/purge --reason",
-      "kw": "מחיקה,סל מיחזור,recycle,purge,delete"
-    },
-    {
-      "id": "pini_research_pdf",
-      "he": "בונה את מצגת PDF 'מחקר עבור פיני דגן' (עברית RTL, Chrome headless)",
-      "kind": "py",
-      "probe": "pini_research_pdf",
-      "status": "proposed",
-      "install": "",
-      "why": "הפקת מסמך מחקר כמצגת PDF בכתב גדול עם זכויות יוצרים בכל עמוד; פלט outbox/מחקר עבור פיני דגן.pdf",
-      "kw": "פיני מחקר מצגת pdf"
-    },
-    {
-      "id": "script:adb_keeper",
-      "he": "Keeps the phone's adb link up (owner 11.11: \"make sure someone brings adb back up when it drops\").",
-      "kind": "bridge",
-      "probe": "adb_keeper.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/adb_keeper.py"
-      ],
-      "status": "installed",
-      "use": "tools/adb_keeper.py",
-      "why": "Keeps the phone's adb link up (owner 11.11: \"make sure someone brings adb back up when it drops\").",
-      "kw": "adb keeper",
-      "auto": true
-    },
-    {
-      "id": "script:add_emoji_contexts_243",
-      "he": "Owner 23.11.2026 12:15: Hebrew contexts for the last 243 base emoji that had no hand-written context.",
-      "kind": "bridge",
-      "probe": "add_emoji_contexts_243.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_243.py"
-      ],
-      "status": "installed",
-      "use": "tools/add_emoji_contexts_243.py",
-      "why": "Owner 23.11.2026 12:15: Hebrew contexts for the last 243 base emoji that had no hand-written context.",
-      "kw": "add emoji contexts 243",
-      "auto": true
-    },
-    {
-      "id": "script:add_emoji_contexts_rest",
-      "he": "Owner 23.11.2026 12:25: Hebrew context for ALL remaining icons (skin tones, flags, ZWJ sequences, the rest),",
-      "kind": "bridge",
-      "probe": "add_emoji_contexts_rest.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_rest.py"
-      ],
-      "status": "installed",
-      "use": "tools/add_emoji_contexts_rest.py",
-      "why": "Owner 23.11.2026 12:25: Hebrew context for ALL remaining icons (skin tones, flags, ZWJ sequences, the rest),",
-      "kw": "add emoji contexts rest",
-      "auto": true
-    },
-    {
-      "id": "script:asks",
-      "he": "Owner 19.11.2026 21:14: the open-topics mechanism from the command line (for any AI working for the owner).",
-      "kind": "bridge",
-      "probe": "asks.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/asks.py"
-      ],
-      "status": "installed",
-      "use": "tools/asks.py",
-      "why": "Owner 19.11.2026 21:14: the open-topics mechanism from the command line (for any AI working for the owner).",
-      "kw": "asks",
-      "auto": true
-    },
-    {
-      "id": "script:audio_digest",
-      "he": "הקראה חיה עבור הגשר ומהדורת שמע יומית (Voice Digest & Audio Briefing):",
-      "kind": "bridge",
-      "probe": "audio_digest.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/audio_digest.py"
-      ],
-      "status": "installed",
-      "use": "tools/audio_digest.py",
-      "why": "הקראה חיה עבור הגשר ומהדורת שמע יומית (Voice Digest & Audio Briefing):",
-      "kw": "audio digest",
-      "auto": true
-    },
-    {
-      "id": "script:bridge_read",
-      "he": "Runs on the desktop (where the live bridge is). Reads a JSON request from stdin, calls the local bridge API and prints the JSON answer.",
-      "kind": "bridge",
-      "probe": "bridge_read.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/bridge_read.py"
-      ],
-      "status": "installed",
-      "use": "tools/bridge_read.py",
-      "why": "Runs on the desktop (where the live bridge is). Reads a JSON request from stdin, calls the local bridge API and prints the JSON answer.",
-      "kw": "bridge read",
-      "auto": true
-    },
-    {
-      "id": "script:bridge_recording",
-      "he": "The bridge's recording (owner 23.11): 24 hours of how the bridge behaved — faults, getting stuck, slowdowns, failures — gathered from",
-      "kind": "bridge",
-      "probe": "bridge_recording.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/bridge_recording.py"
-      ],
-      "status": "installed",
-      "use": "tools/bridge_recording.py",
-      "why": "The bridge's recording (owner 23.11): 24 hours of how the bridge behaved — faults, getting stuck, slowdowns, failures — gathered from",
-      "kw": "bridge recording",
-      "auto": true
-    },
-    {
-      "id": "script:build_emoji_he",
-      "he": "Owner 19.11.2026 11:23 (\"🔥: a table of possible contexts for ALL the icons, also those not used yet, almost guaranteed use\"):",
-      "kind": "bridge",
-      "probe": "build_emoji_he.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/build_emoji_he.py"
-      ],
-      "status": "installed",
-      "use": "tools/build_emoji_he.py",
-      "why": "Owner 19.11.2026 11:23 (\"🔥: a table of possible contexts for ALL the icons, also those not used yet, almost guaranteed use\"):",
-      "kw": "build emoji he",
-      "auto": true
-    },
-    {
-      "id": "script:build_emoji_legend",
-      "he": "Owner 19.11.2026 (the icon legend): builds agent/emoji_legend.json + agent/emoji_legend.md from the 🔥 tables: for every",
-      "kind": "bridge",
-      "probe": "build_emoji_legend.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/build_emoji_legend.py"
-      ],
-      "status": "installed",
-      "use": "tools/build_emoji_legend.py",
-      "why": "Owner 19.11.2026 (the icon legend): builds agent/emoji_legend.json + agent/emoji_legend.md from the 🔥 tables: for every",
-      "kw": "build emoji legend",
-      "auto": true
-    },
-    {
-      "id": "script:build_file_index",
-      "he": "Owner 23.11 17:02: a table of contents of every file of the bridge, with its Hebrew name and description, that any AI can pull.",
-      "kind": "bridge",
-      "probe": "build_file_index.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/build_file_index.py"
-      ],
-      "status": "installed",
-      "use": "tools/build_file_index.py",
-      "why": "Owner 23.11 17:02: a table of contents of every file of the bridge, with its Hebrew name and description, that any AI can pull.",
-      "kw": "build file index",
-      "auto": true
-    },
-    {
-      "id": "script:build_pini_research",
-      "he": "בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).",
-      "kind": "bridge",
-      "probe": "build_pini_research.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/build_pini_research.py"
-      ],
-      "status": "installed",
-      "use": "tools/build_pini_research.py",
-      "why": "בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).",
-      "kw": "build pini research",
-      "auto": true
-    },
-    {
-      "id": "script:build_progress_bars",
-      "he": "Owner 22.11.2026 12:16: a catalog layer of progress / loading bars next to the icon legend. Every bar has a name, the characters",
-      "kind": "bridge",
-      "probe": "build_progress_bars.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/build_progress_bars.py"
-      ],
-      "status": "installed",
-      "use": "tools/build_progress_bars.py",
-      "why": "Owner 22.11.2026 12:16: a catalog layer of progress / loading bars next to the icon legend. Every bar has a name, the characters",
-      "kw": "build progress bars",
-      "auto": true
-    },
-    {
-      "id": "script:build_unicode_layer",
-      "he": "Owner 22.11.2026 12:16: the official Unicode layer for the icon legend. Reads agent/unicode_data/ (emoji-test.txt = official",
-      "kind": "bridge",
-      "probe": "build_unicode_layer.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/build_unicode_layer.py"
-      ],
-      "status": "installed",
-      "use": "tools/build_unicode_layer.py",
-      "why": "Owner 22.11.2026 12:16: the official Unicode layer for the icon legend. Reads agent/unicode_data/ (emoji-test.txt = official",
-      "kw": "build unicode layer",
-      "auto": true
-    },
-    {
-      "id": "script:calendar_reminders",
-      "he": "יומן פגישות, זימונים ותזכורות חי עבור הגשר:",
-      "kind": "bridge",
-      "probe": "calendar_reminders.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/calendar_reminders.py"
-      ],
-      "status": "installed",
-      "use": "tools/calendar_reminders.py",
-      "why": "יומן פגישות, זימונים ותזכורות חי עבור הגשר:",
-      "kw": "calendar reminders",
-      "auto": true
-    },
-    {
-      "id": "script:chain_config",
-      "he": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
-      "kind": "bridge",
-      "probe": "chain_config.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/chain_config.py"
-      ],
-      "status": "installed",
-      "use": "tools/chain_config.py",
-      "why": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
-      "kw": "chain config",
-      "auto": true
-    },
-    {
-      "id": "script:chain_relay",
-      "he": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
-      "kind": "bridge",
-      "probe": "chain_relay.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/chain_relay.py"
-      ],
-      "status": "installed",
-      "use": "tools/chain_relay.py",
-      "why": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
-      "kw": "chain relay",
-      "auto": true
-    },
-    {
-      "id": "script:chain_update",
-      "he": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
-      "kind": "bridge",
-      "probe": "chain_update.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/chain_update.py"
-      ],
-      "status": "installed",
-      "use": "tools/chain_update.py",
-      "why": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
-      "kw": "chain update",
-      "auto": true
-    },
-    {
-      "id": "script:compress_server",
-      "he": "Compression of the AI's own earlier answers for the context (owner 23.11 evening: \"you can compress the AI's text a lot, so",
-      "kind": "bridge",
-      "probe": "compress_server.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/compress_server.py"
-      ],
-      "status": "installed",
-      "use": "tools/compress_server.py",
-      "why": "Compression of the AI's own earlier answers for the context (owner 23.11 evening: \"you can compress the AI's text a lot, so",
-      "kw": "compress server",
-      "auto": true
-    },
-    {
-      "id": "script:context_optimizer",
-      "he": "סוכן מיטוב הקשר, המלצת כלים פרואקטיבית ודירוג ביצועים (Context Optimizer & Tool Concierge):",
-      "kind": "bridge",
-      "probe": "context_optimizer.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/context_optimizer.py"
-      ],
-      "status": "installed",
-      "use": "tools/context_optimizer.py",
-      "why": "סוכן מיטוב הקשר, המלצת כלים פרואקטיבית ודירוג ביצועים (Context Optimizer & Tool Concierge):",
-      "kw": "context optimizer",
-      "auto": true
-    },
-    {
-      "id": "script:desktop_ai",
-      "he": "Talk to the AI *desktop apps* (Claude, ChatGPT, Copilot, Grok, ...) on this PC through Windows UI Automation.",
-      "kind": "bridge",
-      "probe": "desktop_ai.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/desktop_ai.py"
-      ],
-      "status": "installed",
-      "use": "tools/desktop_ai.py",
-      "why": "Talk to the AI *desktop apps* (Claude, ChatGPT, Copilot, Grok, ...) on this PC through Windows UI Automation.",
-      "kw": "desktop ai",
-      "auto": true
-    },
-    {
-      "id": "script:desktop_search",
-      "he": "חיפוש מהיר בכל קבצי המחשב (Desktop Search Engine):",
-      "kind": "bridge",
-      "probe": "desktop_search.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/desktop_search.py"
-      ],
-      "status": "installed",
-      "use": "tools/desktop_search.py",
-      "why": "חיפוש מהיר בכל קבצי המחשב (Desktop Search Engine):",
-      "kw": "desktop search",
-      "auto": true
-    },
-    {
-      "id": "script:doc_twins",
-      "he": "מחולל מסמכים ודוחות מתקדם — שילוב שני מנועים משלימים (Document Twin Engines):",
-      "kind": "bridge",
-      "probe": "doc_twins.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/doc_twins.py"
-      ],
-      "status": "installed",
-      "use": "tools/doc_twins.py",
-      "why": "מחולל מסמכים ודוחות מתקדם — שילוב שני מנועים משלימים (Document Twin Engines):",
-      "kw": "doc twins",
-      "auto": true
-    },
-    {
-      "id": "script:docs_check",
-      "he": "Docs-vs-code check (owner Yakir, 24.11.2026): the tables of contents and the legend must match the code that really exists.",
-      "kind": "bridge",
-      "probe": "docs_check.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/docs_check.py"
-      ],
-      "status": "installed",
-      "use": "tools/docs_check.py",
-      "why": "Docs-vs-code check (owner Yakir, 24.11.2026): the tables of contents and the legend must match the code that really exists.",
-      "kw": "docs check",
-      "auto": true
-    },
-    {
-      "id": "script:emoji_audit",
-      "he": "Audit of the icon engine on real messages (owner 25.11): every (word -> icon) pick, with the layer it came from.",
-      "kind": "bridge",
-      "probe": "emoji_audit.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/emoji_audit.py"
-      ],
-      "status": "installed",
-      "use": "tools/emoji_audit.py",
-      "why": "Audit of the icon engine on real messages (owner 25.11): every (word -> icon) pick, with the layer it came from.",
-      "kw": "emoji audit",
-      "auto": true
-    },
-    {
-      "id": "script:emoji_contexts",
-      "he": "הקשרי אייקונים (יקיר 24.11.2026) — כלי אחד לכל מי שעובד על הגשר: איזה אייקון מתאים להקשר, מה ההקשרים של אייקון, והוספת הקשר.",
-      "kind": "bridge",
-      "probe": "emoji_contexts.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/emoji_contexts.py"
-      ],
-      "status": "installed",
-      "use": "tools/emoji_contexts.py",
-      "why": "הקשרי אייקונים (יקיר 24.11.2026) — כלי אחד לכל מי שעובד על הגשר: איזה אייקון מתאים להקשר, מה ההקשרים של אייקון, והוספת הקשר.",
-      "kw": "emoji contexts",
-      "auto": true
-    },
-    {
-      "id": "script:emoji_legend_xlsx",
-      "he": "Owner 20.11: legend -> xlsx with an empty column for the owner's extra contexts (read back later to merge into emoji_legend).",
-      "kind": "bridge",
-      "probe": "emoji_legend_xlsx.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/emoji_legend_xlsx.py"
-      ],
-      "status": "installed",
-      "use": "tools/emoji_legend_xlsx.py",
-      "why": "Owner 20.11: legend -> xlsx with an empty column for the owner's extra contexts (read back later to merge into emoji_legend).",
-      "kw": "emoji legend xlsx",
-      "auto": true
-    },
-    {
-      "id": "script:fault_log",
-      "he": "לוג תקלות מרכזי של הגשר (יקיר 23.11 10:20-11:19).",
-      "kind": "bridge",
-      "probe": "fault_log.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/fault_log.py"
-      ],
-      "status": "installed",
-      "use": "tools/fault_log.py",
-      "why": "לוג תקלות מרכזי של הגשר (יקיר 23.11 10:20-11:19).",
-      "kw": "fault log",
-      "auto": true
-    },
-    {
-      "id": "script:fix_hebrew_pdf",
-      "he": "המרת markdown של המחקר ל-PDF בעברית קריאה.",
-      "kind": "bridge",
-      "probe": "fix_hebrew_pdf.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/fix_hebrew_pdf.py"
-      ],
-      "status": "installed",
-      "use": "tools/fix_hebrew_pdf.py",
-      "why": "המרת markdown של המחקר ל-PDF בעברית קריאה.",
-      "kw": "fix hebrew pdf",
-      "auto": true
-    },
-    {
-      "id": "script:forms_bundle",
-      "he": "חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).",
-      "kind": "bridge",
-      "probe": "forms_bundle.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/forms_bundle.py"
-      ],
-      "status": "installed",
-      "use": "tools/forms_bundle.py",
-      "why": "חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).",
-      "kw": "forms bundle",
-      "auto": true
-    },
-    {
-      "id": "script:gmail",
-      "he": "Gmail for the bridge (owner 10.11): read, search and drafts in the owner's mailboxes — personal and work — through the",
-      "kind": "bridge",
-      "probe": "gmail.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/gmail.py"
-      ],
-      "status": "installed",
-      "use": "tools/gmail.py",
-      "why": "Gmail for the bridge (owner 10.11): read, search and drafts in the owner's mailboxes — personal and work — through the",
-      "kw": "gmail",
-      "auto": true
-    },
-    {
-      "id": "script:gov_israel",
-      "he": "מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal) עבור הגשר",
-      "kind": "bridge",
-      "probe": "gov_israel.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/gov_israel.py"
-      ],
-      "status": "installed",
-      "use": "tools/gov_israel.py",
-      "why": "מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal) עבור הגשר",
-      "kw": "gov israel",
-      "auto": true
-    },
-    {
-      "id": "script:gsheet",
-      "he": "Read-only access to the Segment D Google Sheet (owner rule 09.11.2026: never write without a numbered summary + explicit approval).",
-      "kind": "bridge",
-      "probe": "gsheet.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/gsheet.py"
-      ],
-      "status": "installed",
-      "use": "tools/gsheet.py",
-      "why": "Read-only access to the Segment D Google Sheet (owner rule 09.11.2026: never write without a numbered summary + explicit approval).",
-      "kw": "gsheet",
-      "auto": true
-    },
-    {
-      "id": "script:gsheet_write",
-      "he": "Write cells in the company Google Sheet — ONLY after the owner approved the exact numbered changes (owner 10.11.2026).",
-      "kind": "bridge",
-      "probe": "gsheet_write.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py"
-      ],
-      "status": "installed",
-      "use": "tools/gsheet_write.py",
-      "why": "Write cells in the company Google Sheet — ONLY after the owner approved the exact numbered changes (owner 10.11.2026).",
-      "kw": "gsheet write",
-      "auto": true
-    },
-    {
-      "id": "script:identity",
-      "he": "ONE identity path for the whole bridge (owner 27.11.2026 20:47).",
-      "kind": "bridge",
-      "probe": "identity.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/identity.py"
-      ],
-      "status": "installed",
-      "use": "tools/identity.py",
-      "why": "ONE identity path for the whole bridge (owner 27.11.2026 20:47).",
-      "kw": "identity",
-      "auto": true
-    },
-    {
-      "id": "script:legal_net_mishpat",
-      "he": "סוכן משנה וכלי משפטי — נט המשפט והתיק המשפטי של יקיר",
-      "kind": "bridge",
-      "probe": "legal_net_mishpat.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/legal_net_mishpat.py"
-      ],
-      "status": "installed",
-      "use": "tools/legal_net_mishpat.py",
-      "why": "סוכן משנה וכלי משפטי — נט המשפט והתיק המשפטי של יקיר",
-      "kw": "legal net mishpat",
-      "auto": true
-    },
-    {
-      "id": "script:media_editor",
-      "he": "סוכן משנה וכלי עריכת מדיה ווידאו ברמה גבוהה עבור הגשר:",
-      "kind": "bridge",
-      "probe": "media_editor.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/media_editor.py"
-      ],
-      "status": "installed",
-      "use": "tools/media_editor.py",
-      "why": "סוכן משנה וכלי עריכת מדיה ווידאו ברמה גבוהה עבור הגשר:",
-      "kw": "media editor",
-      "auto": true
-    },
-    {
-      "id": "script:migrate_lid",
-      "he": "One-time migration: merge private chats stored under a LID (<lid>@lid) into the phone-number chat.",
-      "kind": "bridge",
-      "probe": "migrate_lid.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py"
-      ],
-      "status": "installed",
-      "use": "tools/migrate_lid.py",
-      "why": "One-time migration: merge private chats stored under a LID (<lid>@lid) into the phone-number chat.",
-      "kw": "migrate lid",
-      "auto": true
-    },
-    {
-      "id": "script:nas_backup",
-      "he": "The bridge's full daily backup to the TrueNAS (owner 21.11 20:45: \"everything, from every place — the only backup of the bridge and",
-      "kind": "bridge",
-      "probe": "nas_backup.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/nas_backup.py"
-      ],
-      "status": "installed",
-      "use": "tools/nas_backup.py",
-      "why": "The bridge's full daily backup to the TrueNAS (owner 21.11 20:45: \"everything, from every place — the only backup of the bridge and",
-      "kw": "nas backup",
-      "auto": true
-    },
-    {
-      "id": "script:nikud",
-      "he": "Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 (\"ניקוד מלא בווצאפ כחלק ממנגנון ה🛞\").",
-      "kind": "bridge",
-      "probe": "nikud.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/nikud.py"
-      ],
-      "status": "installed",
-      "use": "tools/nikud.py",
-      "why": "Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 (\"ניקוד מלא בווצאפ כחלק ממנגנון ה🛞\").",
-      "kw": "nikud",
-      "auto": true
-    },
-    {
-      "id": "script:oai_proxy",
-      "he": "Anthropic Messages API -> OpenAI Chat Completions translator (owner 13.11).",
-      "kind": "bridge",
-      "probe": "oai_proxy.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/oai_proxy.py"
-      ],
-      "status": "installed",
-      "use": "tools/oai_proxy.py",
-      "why": "Anthropic Messages API -> OpenAI Chat Completions translator (owner 13.11).",
-      "kw": "oai proxy",
-      "auto": true
-    },
-    {
-      "id": "script:pdf_read",
-      "he": "כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.",
-      "kind": "bridge",
-      "probe": "pdf_read.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/pdf_read.py"
-      ],
-      "status": "installed",
-      "use": "tools/pdf_read.py",
-      "why": "כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.",
-      "kw": "pdf read",
-      "auto": true
-    },
-    {
-      "id": "script:peer_sync",
-      "he": "Keep the two computers in step (run from the desktop; the laptop is the ssh host 4-MINE).",
-      "kind": "bridge",
-      "probe": "peer_sync.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/peer_sync.py"
-      ],
-      "status": "installed",
-      "use": "tools/peer_sync.py",
-      "why": "Keep the two computers in step (run from the desktop; the laptop is the ssh host 4-MINE).",
-      "kw": "peer sync",
-      "auto": true
-    },
-    {
-      "id": "script:pending",
-      "he": "The fixes in the pipe before a restart (owner 20.11 12:17): one list that every session, provider and computer working on the",
-      "kind": "bridge",
-      "probe": "pending.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/pending.py"
-      ],
-      "status": "installed",
-      "use": "tools/pending.py",
-      "why": "The fixes in the pipe before a restart (owner 20.11 12:17): one list that every session, provider and computer working on the",
-      "kw": "pending",
-      "auto": true
-    },
-    {
-      "id": "script:people",
-      "he": "Names DB (agent.db `people`, owner 18.11): who is behind a phone / LID.",
-      "kind": "bridge",
-      "probe": "people.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/people.py"
-      ],
-      "status": "installed",
-      "use": "tools/people.py",
-      "why": "Names DB (agent.db `people`, owner 18.11): who is behind a phone / LID.",
-      "kw": "people",
-      "auto": true
-    },
-    {
-      "id": "script:phone_control",
-      "he": "שליטה מלאה במכשיר הטלפון הנייד (Android Full Control via ADB) ללא מגבלות:",
-      "kind": "bridge",
-      "probe": "phone_control.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/phone_control.py"
-      ],
-      "status": "installed",
-      "use": "tools/phone_control.py",
-      "why": "שליטה מלאה במכשיר הטלפון הנייד (Android Full Control via ADB) ללא מגבלות:",
-      "kw": "phone control",
-      "auto": true
-    },
-    {
-      "id": "script:phone_db",
-      "he": "Phone-data catalog (owner 19.11): one place where every AI in the bridge finds people and phone content.",
-      "kind": "bridge",
-      "probe": "phone_db.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/phone_db.py"
-      ],
-      "status": "installed",
-      "use": "tools/phone_db.py",
-      "why": "Phone-data catalog (owner 19.11): one place where every AI in the bridge finds people and phone content.",
-      "kw": "phone db",
-      "auto": true
-    },
-    {
-      "id": "script:phone_net",
-      "he": "Phone network on demand (owner 18.11 23:16 / 23:58): the bridge turns the phone's Tailscale on when it needs the phone,",
-      "kind": "bridge",
-      "probe": "phone_net.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/phone_net.py"
-      ],
-      "status": "installed",
-      "use": "tools/phone_net.py",
-      "why": "Phone network on demand (owner 18.11 23:16 / 23:58): the bridge turns the phone's Tailscale on when it needs the phone,",
-      "kw": "phone net",
-      "auto": true
-    },
-    {
-      "id": "script:phone_sync",
-      "he": "The phone's data folder (owner 11.11): a local copy of the phone's WhatsApp media and documents, kept up to date once a",
-      "kind": "bridge",
-      "probe": "phone_sync.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/phone_sync.py"
-      ],
-      "status": "installed",
-      "use": "tools/phone_sync.py",
-      "why": "The phone's data folder (owner 11.11): a local copy of the phone's WhatsApp media and documents, kept up to date once a",
-      "kw": "phone sync",
-      "auto": true
-    },
-    {
-      "id": "script:provider_check_all",
-      "he": "Live checklist of AI providers on every bridge computer (owner 18.11.2026 13:06).",
-      "kind": "bridge",
-      "probe": "provider_check_all.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/provider_check_all.py"
-      ],
-      "status": "installed",
-      "use": "tools/provider_check_all.py",
-      "why": "Live checklist of AI providers on every bridge computer (owner 18.11.2026 13:06).",
-      "kw": "provider check all",
-      "auto": true
-    },
-    {
-      "id": "script:provider_inventory",
-      "he": "Provider / account inventory for every bridge computer (owner 18.11.2026: one registry for the 4 computers,",
-      "kind": "bridge",
-      "probe": "provider_inventory.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/provider_inventory.py"
-      ],
-      "status": "installed",
-      "use": "tools/provider_inventory.py",
-      "why": "Provider / account inventory for every bridge computer (owner 18.11.2026: one registry for the 4 computers,",
-      "kw": "provider inventory",
-      "auto": true
-    },
-    {
-      "id": "script:publish_pini",
-      "he": "מפרסם את 'מחקר עבור פיני דגן' כצפייה בלבד ב-GitHub Pages (שקפים כתמונות, בלי קישור להורדה).",
-      "kind": "bridge",
-      "probe": "publish_pini.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/publish_pini.py"
-      ],
-      "status": "installed",
-      "use": "tools/publish_pini.py",
-      "why": "מפרסם את 'מחקר עבור פיני דגן' כצפייה בלבד ב-GitHub Pages (שקפים כתמונות, בלי קישור להורדה).",
-      "kw": "publish pini",
-      "auto": true
-    },
-    {
-      "id": "script:recycle_guard",
-      "he": "Recycle-bin guard (owner Yakir, 26.11.2026): nothing is deleted for good before it is checked that nothing was lost.",
-      "kind": "bridge",
-      "probe": "recycle_guard.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/recycle_guard.py"
-      ],
-      "status": "installed",
-      "use": "tools/recycle_guard.py",
-      "why": "Recycle-bin guard (owner Yakir, 26.11.2026): nothing is deleted for good before it is checked that nothing was lost.",
-      "kw": "recycle guard",
-      "auto": true
-    },
-    {
-      "id": "script:release",
-      "he": "Release a new version of the YB AI Bridge for WhatsApp (maintainer).",
-      "kind": "bridge",
-      "probe": "release.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/release.py"
-      ],
-      "status": "installed",
-      "use": "tools/release.py",
-      "why": "Release a new version of the YB AI Bridge for WhatsApp (maintainer).",
-      "kw": "release",
-      "auto": true
-    },
-    {
-      "id": "script:release_dash",
-      "he": "Build and publish a new version of the dashboard app (WhatsAppDash.exe).",
-      "kind": "bridge",
-      "probe": "release_dash.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/release_dash.py"
-      ],
-      "status": "installed",
-      "use": "tools/release_dash.py",
-      "why": "Build and publish a new version of the dashboard app (WhatsAppDash.exe).",
-      "kw": "release dash",
-      "auto": true
-    },
-    {
-      "id": "script:restore_emoji_translations",
-      "he": "Owner 23.11 13:55: English icon words are RETURNED and translated to Hebrew (not dropped).",
-      "kind": "bridge",
-      "probe": "restore_emoji_translations.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/restore_emoji_translations.py"
-      ],
-      "status": "installed",
-      "use": "tools/restore_emoji_translations.py",
-      "why": "Owner 23.11 13:55: English icon words are RETURNED and translated to Hebrew (not dropped).",
-      "kw": "restore emoji translations",
-      "auto": true
-    },
-    {
-      "id": "script:routing_test",
-      "he": "Routing test of the providers WITHOUT session memory (owner 22.11 + 23.11): real questions through the bridge's own direct path",
-      "kind": "bridge",
-      "probe": "routing_test.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/routing_test.py"
-      ],
-      "status": "installed",
-      "use": "tools/routing_test.py",
-      "why": "Routing test of the providers WITHOUT session memory (owner 22.11 + 23.11): real questions through the bridge's own direct path",
-      "kw": "routing test",
-      "auto": true
-    },
-    {
-      "id": "script:selftest",
-      "he": "Full self-test of the YB AI Bridge for WhatsApp. Prints a Hebrew report (✔ / ✖ per stage).",
-      "kind": "bridge",
-      "probe": "selftest.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/selftest.py"
-      ],
-      "status": "installed",
-      "use": "tools/selftest.py",
-      "why": "Full self-test of the YB AI Bridge for WhatsApp. Prints a Hebrew report (✔ / ✖ per stage).",
-      "kw": "selftest",
-      "auto": true
-    },
-    {
-      "id": "script:setup",
-      "he": "Setup wizard for the YB AI Bridge for WhatsApp (Windows). Run `setup.cmd` from the tool root.",
-      "kind": "bridge",
-      "probe": "setup.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/setup.py"
-      ],
-      "status": "installed",
-      "use": "tools/setup.py",
-      "why": "Setup wizard for the YB AI Bridge for WhatsApp (Windows). Run `setup.cmd` from the tool root.",
-      "kw": "setup",
-      "auto": true
-    },
-    {
-      "id": "script:shmulik",
-      "he": "שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).",
-      "kind": "bridge",
-      "probe": "shmulik.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/shmulik.py"
-      ],
-      "status": "installed",
-      "use": "tools/shmulik.py",
-      "why": "שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).",
-      "kw": "shmulik",
-      "auto": true
-    },
-    {
-      "id": "script:sign_form_link",
-      "he": "קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).",
-      "kind": "bridge",
-      "probe": "sign_form_link.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/sign_form_link.py"
-      ],
-      "status": "installed",
-      "use": "tools/sign_form_link.py",
-      "why": "קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).",
-      "kw": "sign form link",
-      "auto": true
-    },
-    {
-      "id": "script:sms_send",
-      "he": "Send an SMS from the owner's phone ONLY through a draft + the owner's approval (owner 17.11, third request).",
-      "kind": "bridge",
-      "probe": "sms_send.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/sms_send.py"
-      ],
-      "status": "installed",
-      "use": "tools/sms_send.py",
-      "why": "Send an SMS from the owner's phone ONLY through a draft + the owner's approval (owner 17.11, third request).",
-      "kw": "sms send",
-      "auto": true
-    },
-    {
-      "id": "script:sms_sync",
-      "he": "SMS bridge (owner 17.11): reads the phone's SMS inbox over adb (read-only), keeps METADATA ONLY in agent/sms.db",
-      "kind": "bridge",
-      "probe": "sms_sync.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/sms_sync.py"
-      ],
-      "status": "installed",
-      "use": "tools/sms_sync.py",
-      "why": "SMS bridge (owner 17.11): reads the phone's SMS inbox over adb (read-only), keeps METADATA ONLY in agent/sms.db",
-      "kw": "sms sync",
-      "auto": true
-    },
-    {
-      "id": "script:suit_form",
-      "he": "טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.",
-      "kind": "bridge",
-      "probe": "suit_form.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/suit_form.py"
-      ],
-      "status": "installed",
-      "use": "tools/suit_form.py",
-      "why": "טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.",
-      "kw": "suit form",
-      "auto": true
-    },
-    {
-      "id": "script:sync_job",
-      "he": "Hourly two-way sync between the two computers (owner 23.11 13:55). Runs from either computer; the other is the peer.",
-      "kind": "bridge",
-      "probe": "sync_job.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/sync_job.py"
-      ],
-      "status": "installed",
-      "use": "tools/sync_job.py",
-      "why": "Hourly two-way sync between the two computers (owner 23.11 13:55). Runs from either computer; the other is the peer.",
-      "kw": "sync job",
-      "auto": true
-    },
-    {
-      "id": "script:uniform_bulk_draft",
-      "he": "טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 26.11.2026).",
-      "kind": "bridge",
-      "probe": "uniform_bulk_draft.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/uniform_bulk_draft.py"
-      ],
-      "status": "installed",
-      "use": "tools/uniform_bulk_draft.py",
-      "why": "טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 26.11.2026).",
-      "kw": "uniform bulk draft",
-      "auto": true
-    },
-    {
-      "id": "script:update",
-      "he": "Update an installed YB AI Bridge for WhatsApp to the latest release, with automatic rollback.",
-      "kind": "bridge",
-      "probe": "update.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/update.py"
-      ],
-      "status": "installed",
-      "use": "tools/update.py",
-      "why": "Update an installed YB AI Bridge for WhatsApp to the latest release, with automatic rollback.",
-      "kw": "update",
-      "auto": true
-    },
-    {
-      "id": "script:versioning",
-      "he": "The bridge's version-numbering LAW, in ONE place (owner 14.11 13:58). Nobody changes it: not an AI, not a command, not a flag.",
-      "kind": "bridge",
-      "probe": "versioning.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/versioning.py"
-      ],
-      "status": "installed",
-      "use": "tools/versioning.py",
-      "why": "The bridge's version-numbering LAW, in ONE place (owner 14.11 13:58). Nobody changes it: not an AI, not a command, not a flag.",
-      "kw": "versioning",
-      "auto": true
-    },
-    {
-      "id": "script:video_frames",
-      "he": "פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.",
-      "kind": "bridge",
-      "probe": "video_frames.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/video_frames.py"
-      ],
-      "status": "installed",
-      "use": "tools/video_frames.py",
-      "why": "פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.",
-      "kw": "video frames",
-      "auto": true
-    },
-    {
-      "id": "script:wa_admin",
-      "he": "Call a bridge admin endpoint safely (UTF-8 JSON from a file or stdin).",
-      "kind": "bridge",
-      "probe": "wa_admin.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/wa_admin.py"
-      ],
-      "status": "installed",
-      "use": "tools/wa_admin.py",
-      "why": "Call a bridge admin endpoint safely (UTF-8 JSON from a file or stdin).",
-      "kw": "wa admin",
-      "auto": true
-    },
-    {
-      "id": "script:wa_draft_cancel",
-      "he": "Cancel pending drafts on the owner's instruction:  wa_draft_cancel.py 24 25 30-42",
-      "kind": "bridge",
-      "probe": "wa_draft_cancel.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/wa_draft_cancel.py"
-      ],
-      "status": "installed",
-      "use": "tools/wa_draft_cancel.py",
-      "why": "Cancel pending drafts on the owner's instruction:  wa_draft_cancel.py 24 25 30-42",
-      "kw": "wa draft cancel",
-      "auto": true
-    },
-    {
-      "id": "script:wa_draft_card",
-      "he": "Re-post the approval card of an existing pending draft (full text + attachment) in its group:  wa_draft_card.py 34",
-      "kind": "bridge",
-      "probe": "wa_draft_card.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/wa_draft_card.py"
-      ],
-      "status": "installed",
-      "use": "tools/wa_draft_card.py",
-      "why": "Re-post the approval card of an existing pending draft (full text + attachment) in its group:  wa_draft_card.py 34",
-      "kw": "wa draft card",
-      "auto": true
-    },
-    {
-      "id": "script:wa_history",
-      "he": "Load a chat's older history from the owner's phone, page after page, until it is complete (owner 10.11).",
-      "kind": "bridge",
-      "probe": "wa_history.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/wa_history.py"
-      ],
-      "status": "installed",
-      "use": "tools/wa_history.py",
-      "why": "Load a chat's older history from the owner's phone, page after page, until it is complete (owner 10.11).",
-      "kw": "wa history",
-      "auto": true
-    },
-    {
-      "id": "script:wa_learn",
-      "he": "Learned preferences of the owner (17.11.2026): behaviour corrections said in free text, kept in agent/home/learned.md.",
-      "kind": "bridge",
-      "probe": "wa_learn.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/wa_learn.py"
-      ],
-      "status": "installed",
-      "use": "tools/wa_learn.py",
-      "why": "Learned preferences of the owner (17.11.2026): behaviour corrections said in free text, kept in agent/home/learned.md.",
-      "kw": "wa learn",
-      "auto": true
-    },
-    {
-      "id": "script:wa_push",
-      "he": "Queue a phone notification for the owner (a WhatsApp event that rings his phone a few seconds after your answer is sent).",
-      "kind": "bridge",
-      "probe": "wa_push.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/wa_push.py"
-      ],
-      "status": "installed",
-      "use": "tools/wa_push.py",
-      "why": "Queue a phone notification for the owner (a WhatsApp event that rings his phone a few seconds after your answer is sent).",
-      "kw": "wa push",
-      "auto": true
-    },
-    {
-      "id": "script:wa_remind",
-      "he": "wa_remind",
-      "kind": "bridge",
-      "probe": "wa_remind.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/wa_remind.py"
-      ],
-      "status": "installed",
-      "use": "tools/wa_remind.py",
-      "why": "wa_remind",
-      "kw": "wa remind",
-      "auto": true
-    },
-    {
-      "id": "script:wa_rich",
-      "he": "wa_rich",
-      "kind": "bridge",
-      "probe": "wa_rich.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/wa_rich.py"
-      ],
-      "status": "installed",
-      "use": "tools/wa_rich.py",
-      "why": "wa_rich",
-      "kw": "wa rich",
-      "auto": true
-    },
-    {
-      "id": "script:wa_send",
-      "he": "wa_send",
-      "kind": "bridge",
-      "probe": "wa_send.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/wa_send.py"
-      ],
-      "status": "installed",
-      "use": "tools/wa_send.py",
-      "why": "wa_send",
-      "kw": "wa send",
-      "auto": true
-    },
-    {
-      "id": "script:watchdog",
-      "he": "Watchdog with automatic roll-back (owner 18.11 23:58): \"if the bridge sees it does not come up, it returns itself to the",
-      "kind": "bridge",
-      "probe": "watchdog.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/watchdog.py"
-      ],
-      "status": "installed",
-      "use": "tools/watchdog.py",
-      "why": "Watchdog with automatic roll-back (owner 18.11 23:58): \"if the bridge sees it does not come up, it returns itself to the",
-      "kw": "watchdog",
-      "auto": true
-    },
-    {
-      "id": "script:weather_forecast",
-      "he": "Owner 22.11.2026 14:25: daily forecast for Argaman (Jordan Valley), 3 days (today + 2), 7-cell bars, Open-Meteo.",
-      "kind": "bridge",
-      "probe": "weather_forecast.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/weather_forecast.py"
-      ],
-      "status": "installed",
-      "use": "tools/weather_forecast.py",
-      "why": "Owner 22.11.2026 14:25: daily forecast for Argaman (Jordan Valley), 3 days (today + 2), 7-cell bars, Open-Meteo.",
-      "kw": "weather forecast",
-      "auto": true
-    },
-    {
-      "id": "script:web_view",
-      "he": "צפייה באתר דרך Chrome של המחשב (headless): צילום מסך מלא + טקסט + כותרות.",
-      "kind": "bridge",
-      "probe": "web_view.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/web_view.py"
-      ],
-      "status": "installed",
-      "use": "tools/web_view.py",
-      "why": "צפייה באתר דרך Chrome של המחשב (headless): צילום מסך מלא + טקסט + כותרות.",
-      "kw": "web view",
-      "auto": true
-    },
-    {
-      "id": "script:y_remote",
-      "he": "Access to the desktop's Y: drive from the laptop (owner 23.11.2026 19:19): the bridge uses the same ssh key as the owner",
-      "kind": "bridge",
-      "probe": "y_remote.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/y_remote.py"
-      ],
-      "status": "installed",
-      "use": "tools/y_remote.py",
-      "why": "Access to the desktop's Y: drive from the laptop (owner 23.11.2026 19:19): the bridge uses the same ssh key as the owner",
-      "kw": "y remote",
-      "auto": true
-    },
-    {
-      "id": "provider:kilo/get_weather_haifa",
-      "he": "Get current weather for Haifa",
-      "kind": "bridge",
-      "probe": "get_weather_haifa",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/box/kilo/get_weather_haifa/main.py"
-      ],
-      "status": "installed",
-      "use": "tools/box/kilo/get_weather_haifa/main.py",
-      "why": "Get current weather for Haifa",
-      "kw": "kilo get_weather_haifa",
-      "auto": true
-    },
-    {
-      "id": "provider:shared/ask_done_485",
-      "he": "Mark topic #485 as done",
-      "kind": "bridge",
-      "probe": "ask_done_485",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/box/shared/ask_done_485/main.py"
-      ],
-      "status": "installed",
-      "use": "tools/box/shared/ask_done_485/main.py",
-      "why": "Mark topic #485 as done",
-      "kw": "shared ask_done_485",
-      "auto": true
-    },
-    {
-      "id": "provider:shared/get_weather",
-      "he": "מזג אוויר עכשיו ותחזית לכל מקום (עברית או אנגלית) — Open-Meteo · Weather now and forecast for any place",
-      "kind": "bridge",
-      "probe": "get_weather",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/box/shared/get_weather/main.py"
-      ],
-      "status": "installed",
-      "use": "tools/box/shared/get_weather/main.py",
-      "why": "מזג אוויר עכשיו ותחזית לכל מקום (עברית או אנגלית) — Open-Meteo · Weather now and forecast for any place",
-      "kw": "shared get_weather",
-      "auto": true
-    },
-    {
-      "id": "gsheet_write.py",
-      "he": "Write cells in the company Google Sheet — ONLY after the owner approved the exact numbered changes (owner 10.11.2026).",
-      "kind": "script",
-      "probe": "gsheet_write.py",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py.bak-supply"
-      ],
-      "status": "installed",
-      "install": "",
-      "why": "Write cells in the company Google Sheet — ONLY after the owner approved the exact numbered changes (owner 10.11.2026).",
-      "kw": "gsheet write.py tools/gsheet_write.py.bak-supply",
-      "use": "tools/gsheet_write.py.bak-supply",
-      "auto": "shmulik"
-    },
-    {
-      "id": "install_dash",
-      "he": "Installs the latest WhatsAppDash release for the current user: %LOCALAPPDATA%\\WhatsAppDash + Desktop and Start-menu shortcuts.",
-      "kind": "script",
-      "probe": "install_dash",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/install_dash.ps1"
-      ],
-      "status": "installed",
-      "install": "",
-      "why": "Installs the latest WhatsAppDash release for the current user: %LOCALAPPDATA%\\WhatsAppDash + Desktop and Start-menu shortcuts.",
-      "kw": "install dash tools/install_dash.ps1",
-      "use": "tools/install_dash.ps1",
-      "auto": "shmulik"
-    },
-    {
-      "id": "phone_mirror",
-      "he": "Phone mirror launcher (owner 18.11 23:32: \"the phone-mirror icon does nothing when clicked\").",
-      "kind": "script",
-      "probe": "phone_mirror",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/phone_mirror.ps1"
-      ],
-      "status": "installed",
-      "install": "",
-      "why": "Phone mirror launcher (owner 18.11 23:32: \"the phone-mirror icon does nothing when clicked\").",
-      "kw": "phone mirror tools/phone_mirror.ps1",
-      "use": "tools/phone_mirror.ps1",
-      "auto": "shmulik"
-    },
-    {
-      "id": "salon_gateway",
-      "he": "שרת ה-API בסלון (LiteLLM) — נוסף 24.11.2026",
-      "kind": "script",
-      "probe": "salon_gateway",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/salon_gateway"
-      ],
-      "status": "installed",
-      "install": "",
-      "why": "שרת ה-API בסלון (LiteLLM) — נוסף 24.11.2026",
-      "kw": "salon gateway tools/salon_gateway",
-      "use": "tools/salon_gateway",
-      "auto": "shmulik"
-    },
-    {
-      "id": "uvr",
-      "he": "uvr.cmd - runs uv with the real python path (no junction): fixes os error 448 over ssh. Usage: tools\\uvr.cmd run -q --no-project python -I -X utf8 script.py",
-      "kind": "script",
-      "probe": "uvr",
-      "paths": [
-        "C:/Users/walla/whatsapp-mcp/tools/uvr.cmd"
-      ],
-      "status": "installed",
-      "install": "",
-      "why": "uvr.cmd - runs uv with the real python path (no junction): fixes os error 448 over ssh. Usage: tools\\uvr.cmd run -q --no-project python -I -X utf8 script.py",
-      "kw": "uvr tools/uvr.cmd",
-      "use": "tools/uvr.cmd",
-      "auto": "shmulik"
-    },
-    {
-      "id": "phone_contacts",
-      "he": "איתור אנשי קשר מהנייד (Phone Contacts and Reverse Lookup)",
-      "kw": [
-        "איש קשר",
-        "אנשי קשר",
-        "טלפון",
-        "מספר",
-        "ספר טלפונים",
-        "מי זה",
-        "חיפוש מספר",
-        "זיהוי שיחה",
-        "שיחות",
-        "שיחה"
-      ],
-      "why": "חיפוש שם לפי מספר טלפון או מספר לפי שם מתוך 2,200+ אנשי הקשר בנייד דרך ADB בשבריר שנייה",
-      "use": "python tools/phone_contacts.py search|reverse|sync",
-      "status": "installed"
-    },
-    {
-      "id": "govmap_realestate",
-      "he": "איתור כתובות, נדל\"ן וטאבו (Real Estate and Cadastre)",
-      "kw": [
-        "כתובת",
-        "רחוב",
-        "עיר",
-        "מיקוד",
-        "גוש",
-        "חלקה",
-        "טאבו",
-        "נסח טאבו",
-        "מקרקעין",
-        "נדלן",
-        "דירה",
-        "מפה",
-        "וויז",
-        "waze"
-      ],
-      "why": "איתור כתובת, מיקוד רשמי, גוש וחלקה, סוג בעלות במאגר פנקסי המקרקעין וקישור ישיר לטאבו",
-      "use": "python tools/govmap_realestate.py address|cadastre",
-      "status": "installed"
-    },
-    {
-      "id": "insolvency_check",
-      "he": "בדיקת חדלות פירעון ופירוק חברות (Insolvency and Liquidation)",
-      "kw": [
-        "חדלות פירעון",
-        "פשיטת רגל",
-        "פירוק",
-        "פירוק חברה",
-        "כונס",
-        "כונס רשמי",
-        "תביעת חוב",
-        "חובות",
-        "עיקול"
-      ],
-      "why": "שאילתות חיות מול מאגר הכונס הרשמי של משרד המשפטים לבדיקת חברות בפירוק ותביעות חוב",
-      "use": "python tools/insolvency_check.py check|claims",
-      "status": "installed"
-    },
-    {
-      "id": "location_vcard",
-      "he": "כרטיסי ביקור vCard וכרטיסי מיקום לוויז (vCard and Location Pins)",
-      "kw": [
-        "כרטיס ביקור",
-        "vcard",
-        "vcf",
-        "איש קשר לשיתוף",
-        "מיקום",
-        "וויז",
-        "waze",
-        "גוגל מפות",
-        "ניווט"
-      ],
-      "why": "יצירת קובצי vCard (.vcf) לשיתוף בוואטסאפ וכרטיסי מיקום עם קישורי ניווט בלחיצה אחת",
-      "use": "python tools/location_vcard.py vcard|location",
-      "status": "installed"
-    },
-    {
-      "id": "call_recorder",
-      "he": "סוכן הקלטות שיחה מהנייד ותמלול משפטי (Call Recorder and Transcriber)",
-      "kw": [
-        "הקלטה",
-        "הקלטות",
-        "הקלטת שיחה",
-        "שיחה מוקלטת",
-        "תמלל שיחה",
-        "ראיה",
-        "ראיות",
-        "תמלול הקלטה"
-      ],
-      "why": "שאיבת הקלטות שיחה מהנייד ב-ADB, תמלול מקומי בעברית עם Whisper ושמירה ישירה לתיק המשפטי",
-      "use": "python tools/call_recorder.py list|pull|transcribe",
-      "status": "installed"
-    },
-    {
-      "id": "yt_summarizer",
-      "he": "תמצות סרטוני יוטיוב ומדיה בווצאפ (YouTube Audio Summarizer)",
-      "kw": [
-        "יוטיוב",
-        "youtube",
-        "סרטון",
-        "וידאו",
-        "פודקאסט",
-        "תמצות סרטון",
-        "סיכום סרטון",
-        "yt"
-      ],
-      "why": "הורדת שמע מסרטון יוטיוב ב-yt-dlp, תמלול עם Whisper והפקת תקציר מנהלים מהיר בווצאפ",
-      "use": "python tools/yt_summarizer.py url",
-      "status": "installed"
-    },
-    {
-      "id": "israel_post",
-      "he": "מעקב דואר רשום וחבילות (Israel Post Tracker)",
-      "kw": [
-        "דואר",
-        "דואר רשום",
-        "חבילה",
-        "אישור מסירה",
-        "מעקב דואר",
-        "משלוח",
-        "דואר ישראל",
-        "מספר מעקב"
-      ],
-      "why": "מעקב דואר רשום ואישורי מסירה של כתבי בית דין ומשלוחים מול דואר ישראל",
-      "use": "python tools/israel_post.py tracking_number",
-      "status": "installed"
-    }
-  ]
+ "_about": "ארגז הכלים של הגשר (יקיר 24.11.2026): רישום אחד לכל כלי חיצוני (ספרייה / תוכנה) שהגשר והבינות מסתמכים עליו. כלי חדש = tools/toolbox.py add, ואחריו tools/toolbox.py check. הורדה של כלי proposed רק באישור יקיר.",
+ "tools": [
+  {
+   "id": "pymupdf",
+   "he": "קריאת PDF ותמונות עמודים",
+   "kind": "py",
+   "probe": "pymupdf",
+   "status": "installed",
+   "use": "tools/pdf_read.py info|text|render|images",
+   "why": "לראות כמה טקסט בכל עמוד, להפוך עמוד לתמונה, לחלץ תמונות מוטמעות",
+   "kw": "pdf קריאה עמוד תמונה render סרוק"
+  },
+  {
+   "id": "pypdf",
+   "he": "מיזוג, פיצול וסיבוב PDF",
+   "kind": "py",
+   "probe": "pypdf",
+   "status": "installed",
+   "use": "python: from pypdf import PdfReader, PdfWriter",
+   "why": "לחבר טפסים לחבילה אחת, לחתוך עמודים, לסובב, להצפין",
+   "kw": "pdf מיזוג פיצול חיבור חבילה סיבוב"
+  },
+  {
+   "id": "pdfplumber",
+   "he": "חילוץ טבלאות וטקסט עם מיקום מ-PDF",
+   "kind": "py",
+   "probe": "pdfplumber",
+   "status": "installed",
+   "use": "python: import pdfplumber",
+   "why": "הוצאת טבלאות מדוחות PDF לשורות ועמודות",
+   "kw": "pdf טבלה טבלאות חילוץ דוח"
+  },
+  {
+   "id": "pikepdf",
+   "he": "תיקון ושינוי מבנה PDF",
+   "kind": "py",
+   "probe": "pikepdf",
+   "status": "installed",
+   "use": "python: import pikepdf (תלות של ocrmypdf)",
+   "why": "תיקון PDF פגום, הסרת סיסמה, דחיסה",
+   "kw": "pdf תיקון דחיסה פגום"
+  },
+  {
+   "id": "ocrmypdf",
+   "he": "הפיכת PDF סרוק לחיפושי (OCR בעברית)",
+   "kind": "py",
+   "probe": "ocrmypdf",
+   "status": "installed",
+   "use": "python -m ocrmypdf -l heb+eng --force-ocr in.pdf out.pdf (PATH חייב לכלול C:/Program Files/Tesseract-OCR)",
+   "why": "טפסים סרוקים נעשים בני חיפוש והעתקה. נבדק 24.11: עובד בלי Ghostscript; איכות העברית נמוכה על כתב יד וחותמות",
+   "kw": "ocr סרוק עברית חיפוש טופס"
+  },
+  {
+   "id": "tesseract",
+   "he": "מנוע OCR (עברית + אנגלית)",
+   "kind": "exe",
+   "probe": "tesseract",
+   "paths": [
+    "C:/Program Files/Tesseract-OCR/tesseract.exe"
+   ],
+   "status": "installed",
+   "use": "tesseract <תמונה> out -l heb+eng; נתוני שפה גם ב-C:/Users/walla/tools/tessdata",
+   "why": "קריאת טקסט מתמונה. נתוני עברית ו-osd הועתקו לתוכנה בנייח ב-24.11",
+   "kw": "ocr תמונה עברית טקסט"
+  },
+  {
+   "id": "poppler",
+   "he": "כלי PDF בשורת פקודה (pdftotext, pdftoppm, pdfimages)",
+   "kind": "exe",
+   "probe": "pdftotext",
+   "paths": [
+    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-26.09.0/Library/bin/pdftotext.exe"
+   ],
+   "status": "installed",
+   "use": "pdftotext -layout in.pdf out.txt ; pdftoppm -r 150 -png in.pdf pre",
+   "why": "טקסט עם שמירת פריסה והמרה מהירה של עמודים לתמונות",
+   "kw": "pdf טקסט המרה תמונה"
+  },
+  {
+   "id": "pillow",
+   "he": "עיבוד תמונות",
+   "kind": "py",
+   "probe": "PIL",
+   "status": "installed",
+   "use": "python: from PIL import Image",
+   "why": "שינוי גודל, חיתוך, הדבקת חתימה, המרת פורמטים",
+   "kw": "תמונה חתימה חיתוך גודל"
+  },
+  {
+   "id": "ghostscript",
+   "he": "דחיסת PDF והמרות",
+   "kind": "exe",
+   "probe": "gswin64c",
+   "status": "installed",
+   "install": "הותקן 25.11 בלי מתקין ובלי ממשק: פתיחת gs10080w64.exe עם 7z.exe המלא (C:/Program Files (x86)/EasyVMS/7z.exe x ... -oC:/Users/walla/tools/gs10080) והוספת ...\\gs10080\bin ל-PATH של המשתמש. ההרצה השקטה /S של המתקין נתקעת בלי חלון (NSIS) - לא להשתמש בה",
+   "why": "להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו",
+   "kw": "pdf דחיסה גודל",
+   "paths": [
+    "C:/Users/walla/tools/gs10080/bin/gswin64c.exe"
+   ],
+   "use": "gswin64c -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -o out.pdf in.pdf"
+  },
+  {
+   "id": "hebrew-font",
+   "he": "גופן עברית Noto Sans Hebrew",
+   "kind": "data",
+   "status": "installed",
+   "why": "ocrmypdf מזהיר שבלעדיו שכבת הטקסט העברית נסתרת (נשארת חיפושית)",
+   "kw": "גופן עברית ocr",
+   "paths": [
+    "C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
+   ],
+   "use": "מותקן למשתמש (HKCU Fonts) מ-C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
+  },
+  {
+   "id": "tessdata-best-heb",
+   "he": "מודל עברית מדויק יותר ל-Tesseract",
+   "kind": "data",
+   "status": "installed",
+   "why": "האיכות הנוכחית על טפסי החתמה נמוכה; המודל הכבד קורא דפוס טוב יותר",
+   "kw": "ocr עברית דיוק",
+   "paths": [
+    "C:/Users/walla/tools/tessdata/heb.traineddata"
+   ],
+   "use": "הקובץ C:/Users/walla/tools/tessdata/heb.traineddata זהה בבייטים לגרסת tessdata_best (נבדק 25.11 מול GitHub); אין מודל כבד יותר לעברית"
+  },
+  {
+   "id": "office-libs",
+   "he": "קריאה וכתיבה של וורד, אקסל ופאוורפוינט",
+   "kind": "py",
+   "probe": "openpyxl",
+   "status": "installed",
+   "why": "דוחות ואקסלים בלי לפתוח תוכנה; הקובץ המשלים של מקטע D",
+   "kw": "וורד אקסל מצגת דוח",
+   "use": "python: import docx, openpyxl, pptx (python-docx, openpyxl, python-pptx; נבדק 25.11)"
+  },
+  {
+   "id": "libreoffice",
+   "he": "המרת וורד/אקסל/מצגת ל-PDF בלי ממשק",
+   "kind": "exe",
+   "probe": "soffice",
+   "status": "installed",
+   "use": "C:/Users/walla/tools/libreoffice/program/soffice.exe --headless --convert-to pdf --outdir <תיקייה> <קובץ> (גרסה 26.8.2, חולץ בלי הרשאת מנהל; נבדק 25.11 המרת HTML ל-PDF)",
+   "why": "כל מסמך משרדי הופך ל-PDF אחד לשליחה",
+   "kw": "המרה pdf וורד אקסל",
+   "paths": [
+    "C:/Users/walla/tools/libreoffice/program/soffice.exe"
+   ]
+  },
+  {
+   "id": "pandoc",
+   "he": "המרת מסמכי טקסט בין פורמטים",
+   "kind": "exe",
+   "probe": "pandoc",
+   "status": "installed",
+   "why": "Markdown / HTML / וורד",
+   "kw": "המרה מסמך",
+   "paths": [
+    "C:/Users/walla/tools/bin/pandoc.exe"
+   ],
+   "use": "C:/Users/walla/tools/bin/pandoc.exe in.md -o out.docx (גרסה 3.14)"
+  },
+  {
+   "id": "rapidfuzz",
+   "he": "השוואת שמות מטושטשת",
+   "kind": "py",
+   "probe": "rapidfuzz",
+   "status": "installed",
+   "why": "הצעת התאמה בין שם מתומלל/מכתב יד לאיש קשר, תמיד באישור יקיר ולא ניחוש",
+   "kw": "שם התאמה איש קשר",
+   "use": "python: from rapidfuzz import process, fuzz (תמיד באישור יקיר, לא ניחוש)"
+  },
+  {
+   "id": "playwright",
+   "he": "דפדפן אוטומטי וצילום מסך של אתרים",
+   "kind": "py",
+   "probe": "playwright",
+   "status": "installed",
+   "why": "אתרים שדורשים דפדפן אמיתי, בדיקת טופס החתימה באתר",
+   "kw": "דפדפן אתר צילום",
+   "use": "python: from playwright.sync_api import sync_playwright ; chromium מותקן ב-%LOCALAPPDATA%/ms-playwright (נבדק 25.11: טעינת דף והחזרת טקסט)"
+  },
+  {
+   "id": "pyzbar",
+   "he": "קריאת ברקוד ו-QR",
+   "kind": "py",
+   "probe": "pyzbar",
+   "status": "installed",
+   "install": "הותקן 25.11 בשני המחשבים: pip install pyzbar + מקבץ Visual C++ 2013 x64 (חתום מיקרוסופט, vcredist_x64). נבדק: from pyzbar import pyzbar",
+   "why": "ברקודים בתעודות משלוח ובתמונות",
+   "kw": "ברקוד qr משלוח"
+  },
+  {
+   "id": "exiftool",
+   "he": "נתוני צילום (זמן, מיקום) מתמונה",
+   "kind": "exe",
+   "probe": "exiftool",
+   "status": "installed",
+   "why": "מתי ואיפה צולמה תמונה שנשלחה",
+   "kw": "תמונה מיקום זמן",
+   "paths": [
+    "C:/Users/walla/tools/bin/exiftool.exe"
+   ],
+   "use": "C:/Users/walla/tools/bin/exiftool.exe <תמונה> (גרסה 13.64; התיקייה exiftool_files חייבת להישאר לידו)"
+  },
+  {
+   "id": "7zip",
+   "he": "ארכיונים (zip/7z/rar)",
+   "kind": "exe",
+   "probe": "7za",
+   "paths": [
+    "C:/Users/walla/tools/bin/7za.exe"
+   ],
+   "status": "installed",
+   "why": "פתיחת קבצים דחוסים שמגיעים בווצאפ",
+   "kw": "zip rar ארכיון",
+   "use": "C:/Users/walla/tools/bin/7za.exe x <ארכיון> -o<תיקייה> (7-Zip 26.06; zip/7z/rar ועוד)"
+  },
+  {
+   "id": "ripgrep",
+   "he": "חיפוש מהיר בקבצים ויומנים",
+   "kind": "exe",
+   "probe": "rg",
+   "status": "installed",
+   "why": "חיפוש בקוד וביומנים גדולים (כלל קריאה חסכונית)",
+   "kw": "חיפוש grep",
+   "paths": [
+    "C:/Users/walla/tools/bin/rg.exe"
+   ],
+   "use": "C:/Users/walla/tools/bin/rg.exe -n \"<מילה>\" <תיקייה> (גרסה 16.0.0)"
+  },
+  {
+   "id": "emoji_contexts",
+   "he": "הקשרי אייקונים — איזה אייקון מתאים להקשר",
+   "kind": "data",
+   "status": "installed",
+   "use": "tools/emoji_contexts.py for|show|word|add|stats",
+   "why": "למצוא אייקון לפי תיאור או מילה, לראות את ההקשרים של אייקון, ולהוסיף הקשר חדש (emoji_contexts_extra.json); אותו מנגנון שבוחר אייקונים בהודעת המצב",
+   "kw": "אייקון אייקונים אימוג'י emoji הקשר הקשרים מצב הודעת מצב legend"
+  },
+  {
+   "id": "web_view",
+   "he": "צפייה באתר דרך Chrome",
+   "kind": "tool",
+   "probe": "web_view",
+   "status": "installed",
+   "install": "",
+   "why": "צילום מסך וטקסט של כל אתר דרך Chrome אמיתי (כולל אתרים שנטענים ב-JavaScript): כותב shot.png ו-text.txt. נבדק 25.11 על example.com",
+   "kw": "chrome,אתר,צילום מסך,screenshot,עיצוב",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/web_view.py"
+   ],
+   "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/web_view.py <url> <outdir> [--wait שניות] [--full]"
+  },
+  {
+   "id": "video_frames",
+   "he": "פריימים מסרטון",
+   "kind": "tool",
+   "probe": "video_frames",
+   "status": "installed",
+   "install": "",
+   "why": "פריימים מסרטון mp4 דרך Chrome בלי ffmpeg, כדי \"לראות\" סרטון. הורדת סרטון: yt-dlp -f 136 <url>",
+   "kw": "וידאו,יוטיוב,youtube,פריימים,video",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/video_frames.py"
+   ],
+   "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/video_frames.py <mp4> <outdir> [כל_כמה_שניות=6]"
+  },
+  {
+   "id": "yt-dlp",
+   "he": "הורדת סרטונים ושמע מיוטיוב ואתרים",
+   "kind": "tool",
+   "probe": "yt-dlp",
+   "paths": [
+    "C:/Users/walla/.local/bin/yt-dlp.EXE"
+   ],
+   "status": "installed",
+   "install": "",
+   "use": "yt-dlp -f 136 <url> (וידאו בלבד); yt-dlp -x <url> (שמע)",
+   "why": "להוריד סרטון להדרכה/מחקר ואז לנתח אותו עם video_frames; כתוביות: --write-auto-subs",
+   "kw": "יוטיוב youtube סרטון וידאו הורדה כתוביות"
+  },
+  {
+   "id": "ffmpeg",
+   "he": "ffmpeg — חיתוך והמרת וידאו ושמע",
+   "kind": "tool",
+   "probe": "ffmpeg",
+   "paths": [
+    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe"
+   ],
+   "status": "installed",
+   "install": "",
+   "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe -i in.mp4 -vn out.mp3",
+   "why": "חילוץ שמע, חיתוך והמרת סרטונים (winget Gyan.FFmpeg, נבדק 25.11)",
+   "kw": "וידאו שמע המרה חיתוך mp4 mp3"
+  },
+  {
+   "id": "faster-whisper",
+   "he": "תמלול שמע ווידאו (Whisper)",
+   "kind": "py",
+   "probe": "faster_whisper",
+   "status": "installed",
+   "install": "",
+   "use": "python: from faster_whisper import WhisperModel; WhisperModel(\"small\",device=\"cpu\",compute_type=\"int8\").transcribe(file,language=\"he\")",
+   "why": "תמלול אופליין בעברית ואנגלית. נטען ופועל 25.11 (הסרטון שנבדק בלי שמע). דורש av==16.1.0 (גרסה 19 שוברת)",
+   "kw": "תמלול שמע ווידאו (Whisper)"
+  },
+  {
+   "id": "trafilatura",
+   "he": "חילוץ טקסט נקי מדפי אינטרנט",
+   "kind": "py",
+   "probe": "trafilatura",
+   "status": "installed",
+   "install": "",
+   "use": "python: import trafilatura; trafilatura.extract(trafilatura.fetch_url(url))",
+   "why": "טקסט ללא פרסומות ותפריטים; נבדק 25.11 על example.com",
+   "kw": "חילוץ טקסט נקי מדפי אינטרנט"
+  },
+  {
+   "id": "rembg",
+   "he": "הסרת רקע מתמונות",
+   "kind": "py",
+   "probe": "rembg",
+   "status": "installed",
+   "install": "",
+   "use": "python: from rembg import remove",
+   "why": "איורים בלי רקע לקורס; הותקן 25.11, המודל יורד בשימוש ראשון",
+   "kw": "הסרת רקע מתמונות"
+  },
+  {
+   "id": "av",
+   "he": "av — ספריית קריאת שמע ווידאו (PyAV)",
+   "kind": "py",
+   "probe": "av",
+   "status": "installed",
+   "install": "pip install \"av==16.1.0\"",
+   "use": "תלות של faster-whisper; לא מפעילים ישירות",
+   "why": "faster-whisper 1.2.1 נשבר עם av 19 (שגיאת metadata_errors). חייבים להצמיד av==16.1.0; נבדק 25.11",
+   "kw": "av pyav שמע וידאו תלות גרסה"
+  },
+  {
+   "id": "onnxruntime",
+   "he": "onnxruntime — מנוע מודלים",
+   "kind": "py",
+   "probe": "onnxruntime",
+   "status": "installed",
+   "install": "pip install onnxruntime",
+   "use": "תלות של rembg",
+   "why": "מריץ את מודל הסרת הרקע ואחרים",
+   "kw": "onnx מודל תלות"
+  },
+  {
+   "id": "markitdown",
+   "he": "המרת מסמכים ל-Markdown",
+   "kind": "py",
+   "probe": "markitdown",
+   "status": "installed",
+   "install": "",
+   "use": "python: from markitdown import MarkItDown; MarkItDown().convert(path).text_content",
+   "why": "PDF, וורד, אקסל ומצגת לטקסט נקי וקצר לקריאה חסכונית בטוקנים. נבדק 25.11 על PDF",
+   "kw": "המרת מסמכים ל-Markdown markitdown"
+  },
+  {
+   "id": "docling",
+   "he": "פענוח מסמכים מורכבים (IBM Docling)",
+   "kind": "py",
+   "probe": "docling",
+   "status": "installed",
+   "install": "",
+   "use": "python: from docling.document_converter import DocumentConverter",
+   "why": "טבלאות ופריסה מורכבת ב-PDF, איטי ומדויק יותר מ-markitdown. הותקן 25.11, המודלים יורדים בשימוש ראשון",
+   "kw": "פענוח מסמכים מורכבים (IBM Docling) docling"
+  },
+  {
+   "id": "piper",
+   "he": "Piper — הקראה אופליין",
+   "kind": "py",
+   "probe": "piper",
+   "status": "installed",
+   "install": "",
+   "use": "python -m piper",
+   "why": "הקראה מקומית. הערה: לא אומת קול עברי; הקראת עברית נשארת במנגנון הגלגל הקיים",
+   "kw": "Piper — הקראה אופליין piper"
+  },
+  {
+   "id": "sqlite-utils",
+   "he": "sqlite-utils — עבודה עם SQLite",
+   "kind": "py",
+   "probe": "sqlite_utils",
+   "status": "installed",
+   "install": "",
+   "use": "python: import sqlite_utils",
+   "why": "שאילתות ויצוא של בסיסי הנתונים של הגשר",
+   "kw": "sqlite-utils — עבודה עם SQLite sqlite-utils"
+  },
+  {
+   "id": "datasette",
+   "he": "Datasette — דפדפן לבסיסי נתונים",
+   "kind": "py",
+   "probe": "datasette",
+   "status": "installed",
+   "install": "",
+   "use": "python -m datasette <db> --port 8001",
+   "why": "צפייה בבסיסי הנתונים בדפדפן, קריאה בלבד: datasette -i",
+   "kw": "Datasette — דפדפן לבסיסי נתונים datasette"
+  },
+  {
+   "id": "axe-playwright",
+   "he": "בדיקת נגישות בדפדפן (axe)",
+   "kind": "py",
+   "probe": "axe_playwright_python",
+   "status": "installed",
+   "install": "",
+   "use": "python: from axe_playwright_python.sync_playwright import Axe",
+   "why": "בדיקת נגישות וקריאות של טפסי הקורס והחתמה",
+   "kw": "בדיקת נגישות בדפדפן (axe) axe-playwright"
+  },
+  {
+   "id": "pdf2image",
+   "he": "pdf2image — עמוד PDF לתמונה",
+   "kind": "py",
+   "probe": "pdf2image",
+   "status": "installed",
+   "install": "",
+   "use": "python: from pdf2image import convert_from_path",
+   "why": "בדיקה חזותית של דוחות PDF (משתמש ב-poppler)",
+   "kw": "pdf2image — עמוד PDF לתמונה pdf2image"
+  },
+  {
+   "id": "argostranslate",
+   "he": "תרגום אופליין",
+   "kind": "py",
+   "probe": "argostranslate",
+   "status": "installed",
+   "install": "",
+   "use": "python: import argostranslate.translate",
+   "why": "תרגום אנגלית-עברית לחומרי מחקר; חבילות שפה יורדות בשימוש ראשון",
+   "kw": "תרגום אופליין argostranslate"
+  },
+  {
+   "id": "betterleaks",
+   "he": "Betterleaks — סריקת סודות",
+   "kind": "tool",
+   "probe": "betterleaks",
+   "status": "installed",
+   "install": "",
+   "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe git .",
+   "why": "סריקת סודות לפני פרסום. Gitleaks הוקפא (security patches בלבד), Betterleaks הוא ממשיכו מאותו מחבר; גרסה 1.10.1 (winget). נבדק 25.11",
+   "kw": "Betterleaks — סריקת סודות betterleaks",
+   "paths": [
+    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
+   ]
+  },
+  {
+   "id": "ivrit-whisper",
+   "he": "תמלול עברית משופר (ivrit-ai Whisper)",
+   "kind": "py",
+   "probe": "faster_whisper",
+   "status": "installed",
+   "install": "py -3.13 -m pip install faster-whisper",
+   "use": "WhisperModel('ivrit-ai/whisper-large-v3-turbo-ct2',device='cpu',compute_type='int8').transcribe(f,language='he')",
+   "why": "מודל מכוון לעברית; הורד ונבדק 25.11 (משפט עברי תומלל נכון, ~1.6GB, ראשון איטי בגלל הורדה)",
+   "kw": "תמלול עברית whisper ivrit הקלטה"
+  },
+  {
+   "id": "phonikud-onnx",
+   "he": "ניקוד אוטומטי להקראה (Phonikud)",
+   "kind": "py",
+   "probe": "phonikud_onnx",
+   "status": "installed",
+   "install": "py -3.13 -m pip install phonikud-onnx huggingface_hub",
+   "use": "from phonikud_onnx import Phonikud; Phonikud(hf_hub_download('thewh1teagle/phonikud-onnx','phonikud-1.0.int8.onnx')).add_diacritics(text)",
+   "why": "מנקד עברית עם סימוני הטעמה לשיפור הגייה בהקראת הגלגל; נבדק 25.11. לא חובר עדיין ל-tts_ogg (edge_tts לא תמיד מתייחס לניקוד)",
+   "kw": "ניקוד הקראה tts גלגל הגייה עברית"
+  },
+  {
+   "id": "paddleocr",
+   "he": "OCR (PaddleOCR) — אין עברית",
+   "kind": "py",
+   "probe": "paddleocr",
+   "status": "installed",
+   "install": "py -3.13 -m pip install paddlepaddle paddleocr",
+   "use": "PaddleOCR(lang='en',enable_mkldnn=False).predict(img)",
+   "why": "עובד לאנגלית/מספרים (עם enable_mkldnn=False); אין מודל עברי, לכן לעברית נשאר tools/ocr.ps1 (Tesseract)",
+   "kw": "ocr paddle טופס אנגלית"
+  },
+  {
+   "id": "h5p-server",
+   "he": "קורס אינטראקטיבי H5P (שרת @lumieducation)",
+   "kind": "node",
+   "probe": "C:/Users/walla/tools/h5p/node_modules/@lumieducation/h5p-server",
+   "status": "installed",
+   "install": "cd C:/Users/walla/tools/h5p && npm i @lumieducation/h5p-server",
+   "use": "require('@lumieducation/h5p-server') — מנוע H5P (חידונים, גרירה, וידאו אינטראקטיבי)",
+   "why": "נטען ונבדק 25.11 (v10.0.4). זו ספריית שרת בלבד; עורך Lumi הוא אפליקציית שולחן עבודה נפרדת שלא הותקנה",
+   "kw": "h5p lumi קורס מבחן אינטראקטיבי כיפי"
+  },
+  {
+   "id": "typst",
+   "he": "מחולל מסמכים ודוחות טיפוגרפי מתקדם (PDF)",
+   "kind": "exe",
+   "probe": "typst",
+   "paths": [
+    "C:/Users/walla/tools/bin/typst.exe"
+   ],
+   "status": "installed",
+   "use": "C:/Users/walla/tools/bin/typst.exe compile doc.typ doc.pdf",
+   "why": "הפקת מסמכים, דוחות, חוזים ומכתבים רשמיים ב-PDF מעוצב ומהיר עם תמיכה מלאה בעברית",
+   "kw": "מסמך דוח חוזה pdf typst טיפוגרפיה עימוד עברית"
+  },
+  {
+   "id": "gov_israel",
+   "he": "מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal)",
+   "kind": "py",
+   "probe": "gov_israel",
+   "status": "installed",
+   "use": "python tools/gov_israel.py vehicle|company|disabled|shabbat",
+   "why": "שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע",
+   "kw": "רכב חברה חפ תו נכה שבת פרשת שבוע מאגר ממשלתי gov"
+  },
+  {
+   "id": "phone_control",
+   "he": "שליטה מלאה במכשיר הטלפון (Android Full Control)",
+   "kind": "py",
+   "probe": "phone_control",
+   "status": "installed",
+   "use": "python tools/phone_control.py tap|swipe|key|type|click_text|open|call|endcall|torch",
+   "why": "שליטה בלתי מוגבלת באנדרואיד: לחיצות, הקלדה בעברית, חיוג, ניתוק שיחות, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט",
+   "kw": "טלפון אנדרואיד adb לחיצה הקלדה חיוג אפליקציה שיחה פנס"
+  },
+  {
+   "id": "legal_net_mishpat",
+   "he": "סוכן משנה נט המשפט והתיק המשפטי של יקיר",
+   "kind": "py",
+   "probe": "legal_net_mishpat",
+   "status": "installed",
+   "use": "python tools/legal_net_mishpat.py cases|mail|prefile|search",
+   "why": "מעקב תיקים פעילים (69904-08-26, 23735-10-26), הודעות דואר מבית המשפט, ובדיקות פקיד הגשות למניעת הגשות שגויות",
+   "kw": "משפטי נט המשפט בית משפט תיק תביעה הגשה החלטה"
+  },
+  {
+   "id": "media_editor",
+   "he": "עריכת מדיה, וידאו ותמונות (Stickers, Subtitles, Cut)",
+   "kind": "py",
+   "probe": "media_editor",
+   "status": "installed",
+   "use": "python tools/media_editor.py sticker|cut|audio",
+   "why": "יצירת מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית עם Whisper",
+   "kw": "מדבקה סטיקר וידאו כתוביות חיתוך שמע ffmpeg"
+  },
+  {
+   "id": "doc_twins",
+   "he": "מחולל מסמכים כפול (Typst + HTML Card)",
+   "kind": "py",
+   "probe": "doc_twins",
+   "status": "installed",
+   "use": "python tools/doc_twins.py typst|card",
+   "why": "שילוב שני מנועים: Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ",
+   "kw": "מסמך דוח כרטיס אינפוגרפיקה typst playwright"
+  },
+  {
+   "id": "audio_digest",
+   "he": "הקראה חיה עבור הגשר ומהדורת שמע יומית",
+   "kind": "py",
+   "probe": "audio_digest",
+   "status": "installed",
+   "use": "python tools/audio_digest.py speak|briefing",
+   "why": "קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן יומי וסיכומים ישירות כהודעה קולית לווצאפ",
+   "kw": "הקראה קולית tts דיבור מהדורה briefing שמע אודיו תקריא הקראה בקול קול קולי קריינות"
+  },
+  {
+   "id": "calendar_reminders",
+   "he": "זימוני פגישות iCalendar (.ics) ומנוע תזכורות חי",
+   "kind": "py",
+   "probe": "calendar_reminders",
+   "status": "installed",
+   "use": "python tools/calendar_reminders.py ics|add|list|check",
+   "why": "יצירת קבצי זימון פגישה שנפתחים בלחיצה ביומן של המקבל, ומנוע תזכורות SQLite להתראות מתוזמנות",
+   "kw": "יומן פגישה זימון ics תזכורת לוז calendar"
+  },
+  {
+   "id": "desktop_search",
+   "he": "חיפוש מהיר בכל קבצי המחשב (Desktop Search)",
+   "kind": "py",
+   "probe": "desktop_search",
+   "status": "installed",
+   "use": "python tools/desktop_search.py <query>",
+   "why": "איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר",
+   "kw": "חיפוש קובץ קבצים everything דיסק מחשב desktop"
+  },
+  {
+   "id": "context_optimizer",
+   "he": "סוכן מיטוב הקשר והמלצת כלים פרואקטיבית",
+   "kind": "py",
+   "probe": "context_optimizer",
+   "status": "installed",
+   "use": "python tools/context_optimizer.py recommend|health|unused",
+   "why": "מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק את בריאות ההקשר המוזרק ומדווח על כלים לא מנוצלים",
+   "kw": "הקשר בריאות המלצת כלים ציון אופטימיזציה context"
+  },
+  {
+   "id": "qrcode",
+   "he": "יצירת קודי QR",
+   "kind": "py",
+   "probe": "qrcode",
+   "status": "installed",
+   "install": "py -3.13 -m pip install qrcode[pil]",
+   "use": "python: import qrcode; qrcode.make('https://...').save('qr.png')",
+   "why": "יצירת QR לקישורים, טפסים ופרטי קשר לשליחה בווצאפ; חבילה מותקנת בפועל (נבדק 26.11)",
+   "kw": "qr קוד סריקה לינק ווצאפ"
+  },
+  {
+   "id": "python-barcode",
+   "he": "יצירת ברקוד",
+   "kind": "py",
+   "probe": "barcode",
+   "status": "installed",
+   "install": "py -3.13 -m pip install python-barcode[images]",
+   "use": "python: from barcode import EAN13; EAN13('5901234123457').save('bar')",
+   "why": "יצירת ברקודים לתוויות/ציוד; חבילה מותקנת בפועל (נבדק 26.11)",
+   "kw": "ברקוד barcode ean ציוד תווית"
+  },
+  {
+   "id": "beautifulsoup4",
+   "he": "פענוח HTML (BeautifulSoup)",
+   "kind": "py",
+   "probe": "bs4",
+   "status": "installed",
+   "install": "py -3.13 -m pip install beautifulsoup4",
+   "use": "python: from bs4 import BeautifulSoup; BeautifulSoup(html,'html.parser')",
+   "why": "חילוץ נתונים מדפי HTML; חבילה מותקנת בפועל (נבדק 26.11)",
+   "kw": "html scraping bs4 דף אינטרנט"
+  },
+  {
+   "id": "lxml",
+   "he": "פענוח XML/HTML מהיר (lxml)",
+   "kind": "py",
+   "probe": "lxml",
+   "status": "installed",
+   "install": "py -3.13 -m pip install lxml",
+   "use": "python: from lxml import etree, html",
+   "why": "פרסור מהיר ויציב של HTML/XML; חבילה מותקנת בפועל (נבדק 26.11)",
+   "kw": "xml html parser lxml"
+  },
+  {
+   "id": "selenium",
+   "he": "אוטומציית דפדפן (Selenium)",
+   "kind": "py",
+   "probe": "selenium",
+   "status": "installed",
+   "install": "py -3.13 -m pip install selenium",
+   "use": "python: from selenium import webdriver",
+   "why": "אוטומציה לאתרים מורכבים שדורשים דפדפן; יש גם playwright מותקן. חבילה מותקנת בפועל (נבדק 26.11)",
+   "kw": "selenium דפדפן אוטומציה אתרים"
+  },
+  {
+   "id": "pyautogui",
+   "he": "אוטומציית מקלדת ועכבר (PyAutoGUI)",
+   "kind": "py",
+   "probe": "pyautogui",
+   "status": "installed",
+   "install": "py -3.13 -m pip install pyautogui",
+   "use": "python: import pyautogui; pyautogui.screenshot('s.png')",
+   "why": "שליטה במסך/מקלדת/עכבר לאוטומציות שולחן עבודה; חבילה מותקנת בפועל (נבדק 26.11). שימוש בזהירות ובאישור בלבד",
+   "kw": "מסך עכבר מקלדת אוטומציה שולחן עבודה screenshot"
+  },
+  {
+   "id": "pyperclip",
+   "he": "לוח העתקה (pyperclip)",
+   "kind": "py",
+   "probe": "pyperclip",
+   "status": "installed",
+   "install": "py -3.13 -m pip install pyperclip",
+   "use": "python: import pyperclip; pyperclip.copy('טקסט'); pyperclip.paste()",
+   "why": "קריאה/כתיבה של לוח ההעתקה; חבילה מותקנת בפועל (נבדק 26.11)",
+   "kw": "clipboard לוח העתקה copy paste"
+  },
+  {
+   "id": "google-api-python-client",
+   "he": "לקוח Google API (Gmail/Drive/Sheets)",
+   "kind": "py",
+   "probe": "googleapiclient",
+   "status": "installed",
+   "install": "py -3.13 -m pip install google-api-python-client google-auth-oauthlib google-auth-httplib2",
+   "use": "python: from googleapiclient.discovery import build",
+   "why": "ספריות גישה ל-APIs של גוגל; חבילות מותקנות בפועל (נבדק 26.11). חיבור Gmail בפועל דורש OAuth/credentials של יקיר",
+   "kw": "gmail google api drive sheets oauth מייל"
+  },
+  {
+   "id": "google-auth-oauthlib",
+   "he": "אימות OAuth לגוגל",
+   "kind": "py",
+   "probe": "google_auth_oauthlib",
+   "status": "installed",
+   "install": "py -3.13 -m pip install google-auth-oauthlib",
+   "use": "python: from google_auth_oauthlib.flow import InstalledAppFlow",
+   "why": "זרימת OAuth לחיבור חשבון גוגל; חבילה מותקנת בפועל (נבדק 26.11). דורש הגדרת credentials",
+   "kw": "oauth google auth gmail"
+  },
+  {
+   "id": "nakdimon-onnx",
+   "he": "ניקוד עברי (Nakdimon ONNX)",
+   "kind": "py",
+   "probe": "nakdimon",
+   "status": "installed",
+   "install": "py -3.12 -m pip install nakdimon  (חבילת nakdimon כוללת את המודל; nakdimon-onnx דורשת מודל נפרד ופייתון עד 3.12)",
+   "use": "py -3.12 -X utf8 C:/Users/walla/whatsapp-mcp/tools/nikud.py <קובץ UTF-8> — מדפיס את הטקסט מנוקד; בגלגל 🛞 על הקלטה התמלול נשלח מנוקד (agent.nikud_text, כיבוי: wheel_nikud=false ב-config.json)",
+   "why": "ניקוד עברי מלא; הותקן בפועל בנייח על פייתון 3.12 ונבדק (26.11); הרישום הקודם 'מותקן' היה שגוי. יש גם phonikud-onnx להקראה",
+   "kw": "ניקוד עברית nakdimon"
+  },
+  {
+   "id": "recycle_guard",
+   "he": "שומר סל מיחזור",
+   "kind": "py",
+   "probe": "recycle_guard",
+   "status": "installed",
+   "install": "",
+   "why": "בודק שלא אבד דבר לפני מחיקה סופית; tools/recycle_guard.py check/purge --reason",
+   "kw": "מחיקה,סל מיחזור,recycle,purge,delete"
+  },
+  {
+   "id": "pini_research_pdf",
+   "he": "בונה את מצגת PDF 'מחקר עבור פיני דגן' (עברית RTL, Chrome headless)",
+   "kind": "py",
+   "probe": "pini_research_pdf",
+   "status": "proposed",
+   "install": "",
+   "why": "הפקת מסמך מחקר כמצגת PDF בכתב גדול עם זכויות יוצרים בכל עמוד; פלט outbox/מחקר עבור פיני דגן.pdf",
+   "kw": "פיני מחקר מצגת pdf"
+  },
+  {
+   "id": "script:adb_keeper",
+   "he": "Keeps the phone's adb link up (owner 11.11: \"make sure someone brings adb back up when it drops\").",
+   "kind": "bridge",
+   "probe": "adb_keeper.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/adb_keeper.py"
+   ],
+   "status": "installed",
+   "use": "tools/adb_keeper.py",
+   "why": "Keeps the phone's adb link up (owner 11.11: \"make sure someone brings adb back up when it drops\").",
+   "kw": "adb keeper",
+   "auto": true
+  },
+  {
+   "id": "script:add_emoji_contexts_243",
+   "he": "Owner 23.11.2026 12:15: Hebrew contexts for the last 243 base emoji that had no hand-written context.",
+   "kind": "bridge",
+   "probe": "add_emoji_contexts_243.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_243.py"
+   ],
+   "status": "installed",
+   "use": "tools/add_emoji_contexts_243.py",
+   "why": "Owner 23.11.2026 12:15: Hebrew contexts for the last 243 base emoji that had no hand-written context.",
+   "kw": "add emoji contexts 243",
+   "auto": true
+  },
+  {
+   "id": "script:add_emoji_contexts_rest",
+   "he": "Owner 23.11.2026 12:25: Hebrew context for ALL remaining icons (skin tones, flags, ZWJ sequences, the rest),",
+   "kind": "bridge",
+   "probe": "add_emoji_contexts_rest.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_rest.py"
+   ],
+   "status": "installed",
+   "use": "tools/add_emoji_contexts_rest.py",
+   "why": "Owner 23.11.2026 12:25: Hebrew context for ALL remaining icons (skin tones, flags, ZWJ sequences, the rest),",
+   "kw": "add emoji contexts rest",
+   "auto": true
+  },
+  {
+   "id": "script:asks",
+   "he": "Owner 19.11.2026 21:14: the open-topics mechanism from the command line (for any AI working for the owner).",
+   "kind": "bridge",
+   "probe": "asks.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/asks.py"
+   ],
+   "status": "installed",
+   "use": "tools/asks.py",
+   "why": "Owner 19.11.2026 21:14: the open-topics mechanism from the command line (for any AI working for the owner).",
+   "kw": "asks",
+   "auto": true
+  },
+  {
+   "id": "script:audio_digest",
+   "he": "הקראה חיה עבור הגשר ומהדורת שמע יומית (Voice Digest & Audio Briefing):",
+   "kind": "bridge",
+   "probe": "audio_digest.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/audio_digest.py"
+   ],
+   "status": "installed",
+   "use": "tools/audio_digest.py",
+   "why": "הקראה חיה עבור הגשר ומהדורת שמע יומית (Voice Digest & Audio Briefing):",
+   "kw": "audio digest",
+   "auto": true
+  },
+  {
+   "id": "script:bridge_read",
+   "he": "Runs on the desktop (where the live bridge is). Reads a JSON request from stdin, calls the local bridge API and prints the JSON answer.",
+   "kind": "bridge",
+   "probe": "bridge_read.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/bridge_read.py"
+   ],
+   "status": "installed",
+   "use": "tools/bridge_read.py",
+   "why": "Runs on the desktop (where the live bridge is). Reads a JSON request from stdin, calls the local bridge API and prints the JSON answer.",
+   "kw": "bridge read",
+   "auto": true
+  },
+  {
+   "id": "script:bridge_recording",
+   "he": "The bridge's recording (owner 23.11): 24 hours of how the bridge behaved — faults, getting stuck, slowdowns, failures — gathered from",
+   "kind": "bridge",
+   "probe": "bridge_recording.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/bridge_recording.py"
+   ],
+   "status": "installed",
+   "use": "tools/bridge_recording.py",
+   "why": "The bridge's recording (owner 23.11): 24 hours of how the bridge behaved — faults, getting stuck, slowdowns, failures — gathered from",
+   "kw": "bridge recording",
+   "auto": true
+  },
+  {
+   "id": "script:build_emoji_he",
+   "he": "Owner 19.11.2026 11:23 (\"🔥: a table of possible contexts for ALL the icons, also those not used yet, almost guaranteed use\"):",
+   "kind": "bridge",
+   "probe": "build_emoji_he.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/build_emoji_he.py"
+   ],
+   "status": "installed",
+   "use": "tools/build_emoji_he.py",
+   "why": "Owner 19.11.2026 11:23 (\"🔥: a table of possible contexts for ALL the icons, also those not used yet, almost guaranteed use\"):",
+   "kw": "build emoji he",
+   "auto": true
+  },
+  {
+   "id": "script:build_emoji_legend",
+   "he": "Owner 19.11.2026 (the icon legend): builds agent/emoji_legend.json + agent/emoji_legend.md from the 🔥 tables: for every",
+   "kind": "bridge",
+   "probe": "build_emoji_legend.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/build_emoji_legend.py"
+   ],
+   "status": "installed",
+   "use": "tools/build_emoji_legend.py",
+   "why": "Owner 19.11.2026 (the icon legend): builds agent/emoji_legend.json + agent/emoji_legend.md from the 🔥 tables: for every",
+   "kw": "build emoji legend",
+   "auto": true
+  },
+  {
+   "id": "script:build_file_index",
+   "he": "Owner 23.11 17:02: a table of contents of every file of the bridge, with its Hebrew name and description, that any AI can pull.",
+   "kind": "bridge",
+   "probe": "build_file_index.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/build_file_index.py"
+   ],
+   "status": "installed",
+   "use": "tools/build_file_index.py",
+   "why": "Owner 23.11 17:02: a table of contents of every file of the bridge, with its Hebrew name and description, that any AI can pull.",
+   "kw": "build file index",
+   "auto": true
+  },
+  {
+   "id": "script:build_pini_research",
+   "he": "בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).",
+   "kind": "bridge",
+   "probe": "build_pini_research.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/build_pini_research.py"
+   ],
+   "status": "installed",
+   "use": "tools/build_pini_research.py",
+   "why": "בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).",
+   "kw": "build pini research",
+   "auto": true
+  },
+  {
+   "id": "script:build_progress_bars",
+   "he": "Owner 22.11.2026 12:16: a catalog layer of progress / loading bars next to the icon legend. Every bar has a name, the characters",
+   "kind": "bridge",
+   "probe": "build_progress_bars.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/build_progress_bars.py"
+   ],
+   "status": "installed",
+   "use": "tools/build_progress_bars.py",
+   "why": "Owner 22.11.2026 12:16: a catalog layer of progress / loading bars next to the icon legend. Every bar has a name, the characters",
+   "kw": "build progress bars",
+   "auto": true
+  },
+  {
+   "id": "script:build_unicode_layer",
+   "he": "Owner 22.11.2026 12:16: the official Unicode layer for the icon legend. Reads agent/unicode_data/ (emoji-test.txt = official",
+   "kind": "bridge",
+   "probe": "build_unicode_layer.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/build_unicode_layer.py"
+   ],
+   "status": "installed",
+   "use": "tools/build_unicode_layer.py",
+   "why": "Owner 22.11.2026 12:16: the official Unicode layer for the icon legend. Reads agent/unicode_data/ (emoji-test.txt = official",
+   "kw": "build unicode layer",
+   "auto": true
+  },
+  {
+   "id": "script:calendar_reminders",
+   "he": "יומן פגישות, זימונים ותזכורות חי עבור הגשר:",
+   "kind": "bridge",
+   "probe": "calendar_reminders.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/calendar_reminders.py"
+   ],
+   "status": "installed",
+   "use": "tools/calendar_reminders.py",
+   "why": "יומן פגישות, זימונים ותזכורות חי עבור הגשר:",
+   "kw": "calendar reminders",
+   "auto": true
+  },
+  {
+   "id": "script:chain_config",
+   "he": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
+   "kind": "bridge",
+   "probe": "chain_config.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/chain_config.py"
+   ],
+   "status": "installed",
+   "use": "tools/chain_config.py",
+   "why": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
+   "kw": "chain config",
+   "auto": true
+  },
+  {
+   "id": "script:chain_relay",
+   "he": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
+   "kind": "bridge",
+   "probe": "chain_relay.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/chain_relay.py"
+   ],
+   "status": "installed",
+   "use": "tools/chain_relay.py",
+   "why": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
+   "kw": "chain relay",
+   "auto": true
+  },
+  {
+   "id": "script:chain_update",
+   "he": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
+   "kind": "bridge",
+   "probe": "chain_update.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/chain_update.py"
+   ],
+   "status": "installed",
+   "use": "tools/chain_update.py",
+   "why": "⚠️ הקובץ לא זמין כרגע: הסוויצ'ר בשיפוצים, בשלב ולידציה (יקיר 23.11.2026 19:19). יקיר יחזור לטפל בו בהקדם.",
+   "kw": "chain update",
+   "auto": true
+  },
+  {
+   "id": "script:compress_server",
+   "he": "Compression of the AI's own earlier answers for the context (owner 23.11 evening: \"you can compress the AI's text a lot, so",
+   "kind": "bridge",
+   "probe": "compress_server.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/compress_server.py"
+   ],
+   "status": "installed",
+   "use": "tools/compress_server.py",
+   "why": "Compression of the AI's own earlier answers for the context (owner 23.11 evening: \"you can compress the AI's text a lot, so",
+   "kw": "compress server",
+   "auto": true
+  },
+  {
+   "id": "script:context_optimizer",
+   "he": "סוכן מיטוב הקשר, המלצת כלים פרואקטיבית ודירוג ביצועים (Context Optimizer & Tool Concierge):",
+   "kind": "bridge",
+   "probe": "context_optimizer.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/context_optimizer.py"
+   ],
+   "status": "installed",
+   "use": "tools/context_optimizer.py",
+   "why": "סוכן מיטוב הקשר, המלצת כלים פרואקטיבית ודירוג ביצועים (Context Optimizer & Tool Concierge):",
+   "kw": "context optimizer",
+   "auto": true
+  },
+  {
+   "id": "script:desktop_ai",
+   "he": "Talk to the AI *desktop apps* (Claude, ChatGPT, Copilot, Grok, ...) on this PC through Windows UI Automation.",
+   "kind": "bridge",
+   "probe": "desktop_ai.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/desktop_ai.py"
+   ],
+   "status": "installed",
+   "use": "tools/desktop_ai.py",
+   "why": "Talk to the AI *desktop apps* (Claude, ChatGPT, Copilot, Grok, ...) on this PC through Windows UI Automation.",
+   "kw": "desktop ai",
+   "auto": true
+  },
+  {
+   "id": "script:desktop_search",
+   "he": "חיפוש מהיר בכל קבצי המחשב (Desktop Search Engine):",
+   "kind": "bridge",
+   "probe": "desktop_search.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/desktop_search.py"
+   ],
+   "status": "installed",
+   "use": "tools/desktop_search.py",
+   "why": "חיפוש מהיר בכל קבצי המחשב (Desktop Search Engine):",
+   "kw": "desktop search",
+   "auto": true
+  },
+  {
+   "id": "script:doc_twins",
+   "he": "מחולל מסמכים ודוחות מתקדם — שילוב שני מנועים משלימים (Document Twin Engines):",
+   "kind": "bridge",
+   "probe": "doc_twins.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/doc_twins.py"
+   ],
+   "status": "installed",
+   "use": "tools/doc_twins.py",
+   "why": "מחולל מסמכים ודוחות מתקדם — שילוב שני מנועים משלימים (Document Twin Engines):",
+   "kw": "doc twins",
+   "auto": true
+  },
+  {
+   "id": "script:docs_check",
+   "he": "Docs-vs-code check (owner Yakir, 24.11.2026): the tables of contents and the legend must match the code that really exists.",
+   "kind": "bridge",
+   "probe": "docs_check.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/docs_check.py"
+   ],
+   "status": "installed",
+   "use": "tools/docs_check.py",
+   "why": "Docs-vs-code check (owner Yakir, 24.11.2026): the tables of contents and the legend must match the code that really exists.",
+   "kw": "docs check",
+   "auto": true
+  },
+  {
+   "id": "script:emoji_audit",
+   "he": "Audit of the icon engine on real messages (owner 25.11): every (word -> icon) pick, with the layer it came from.",
+   "kind": "bridge",
+   "probe": "emoji_audit.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/emoji_audit.py"
+   ],
+   "status": "installed",
+   "use": "tools/emoji_audit.py",
+   "why": "Audit of the icon engine on real messages (owner 25.11): every (word -> icon) pick, with the layer it came from.",
+   "kw": "emoji audit",
+   "auto": true
+  },
+  {
+   "id": "script:emoji_contexts",
+   "he": "הקשרי אייקונים (יקיר 24.11.2026) — כלי אחד לכל מי שעובד על הגשר: איזה אייקון מתאים להקשר, מה ההקשרים של אייקון, והוספת הקשר.",
+   "kind": "bridge",
+   "probe": "emoji_contexts.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/emoji_contexts.py"
+   ],
+   "status": "installed",
+   "use": "tools/emoji_contexts.py",
+   "why": "הקשרי אייקונים (יקיר 24.11.2026) — כלי אחד לכל מי שעובד על הגשר: איזה אייקון מתאים להקשר, מה ההקשרים של אייקון, והוספת הקשר.",
+   "kw": "emoji contexts",
+   "auto": true
+  },
+  {
+   "id": "script:emoji_legend_xlsx",
+   "he": "Owner 20.11: legend -> xlsx with an empty column for the owner's extra contexts (read back later to merge into emoji_legend).",
+   "kind": "bridge",
+   "probe": "emoji_legend_xlsx.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/emoji_legend_xlsx.py"
+   ],
+   "status": "installed",
+   "use": "tools/emoji_legend_xlsx.py",
+   "why": "Owner 20.11: legend -> xlsx with an empty column for the owner's extra contexts (read back later to merge into emoji_legend).",
+   "kw": "emoji legend xlsx",
+   "auto": true
+  },
+  {
+   "id": "script:fault_log",
+   "he": "לוג תקלות מרכזי של הגשר (יקיר 23.11 10:20-11:19).",
+   "kind": "bridge",
+   "probe": "fault_log.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/fault_log.py"
+   ],
+   "status": "installed",
+   "use": "tools/fault_log.py",
+   "why": "לוג תקלות מרכזי של הגשר (יקיר 23.11 10:20-11:19).",
+   "kw": "fault log",
+   "auto": true
+  },
+  {
+   "id": "script:fix_hebrew_pdf",
+   "he": "המרת markdown של המחקר ל-PDF בעברית קריאה.",
+   "kind": "bridge",
+   "probe": "fix_hebrew_pdf.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/fix_hebrew_pdf.py"
+   ],
+   "status": "installed",
+   "use": "tools/fix_hebrew_pdf.py",
+   "why": "המרת markdown של המחקר ל-PDF בעברית קריאה.",
+   "kw": "fix hebrew pdf",
+   "auto": true
+  },
+  {
+   "id": "script:forms_bundle",
+   "he": "חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).",
+   "kind": "bridge",
+   "probe": "forms_bundle.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/forms_bundle.py"
+   ],
+   "status": "installed",
+   "use": "tools/forms_bundle.py",
+   "why": "חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).",
+   "kw": "forms bundle",
+   "auto": true
+  },
+  {
+   "id": "script:gmail",
+   "he": "Gmail for the bridge (owner 10.11): read, search and drafts in the owner's mailboxes — personal and work — through the",
+   "kind": "bridge",
+   "probe": "gmail.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/gmail.py"
+   ],
+   "status": "installed",
+   "use": "tools/gmail.py",
+   "why": "Gmail for the bridge (owner 10.11): read, search and drafts in the owner's mailboxes — personal and work — through the",
+   "kw": "gmail",
+   "auto": true
+  },
+  {
+   "id": "script:gov_israel",
+   "he": "מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal) עבור הגשר",
+   "kind": "bridge",
+   "probe": "gov_israel.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/gov_israel.py"
+   ],
+   "status": "installed",
+   "use": "tools/gov_israel.py",
+   "why": "מאגרי מידע ישראליים פתוחים (Data.gov.il & Hebcal) עבור הגשר",
+   "kw": "gov israel",
+   "auto": true
+  },
+  {
+   "id": "script:gsheet",
+   "he": "Read-only access to the Segment D Google Sheet (owner rule 09.11.2026: never write without a numbered summary + explicit approval).",
+   "kind": "bridge",
+   "probe": "gsheet.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/gsheet.py"
+   ],
+   "status": "installed",
+   "use": "tools/gsheet.py",
+   "why": "Read-only access to the Segment D Google Sheet (owner rule 09.11.2026: never write without a numbered summary + explicit approval).",
+   "kw": "gsheet",
+   "auto": true
+  },
+  {
+   "id": "script:gsheet_write",
+   "he": "Write cells in the company Google Sheet — ONLY after the owner approved the exact numbered changes (owner 10.11.2026).",
+   "kind": "bridge",
+   "probe": "gsheet_write.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py"
+   ],
+   "status": "installed",
+   "use": "tools/gsheet_write.py",
+   "why": "Write cells in the company Google Sheet — ONLY after the owner approved the exact numbered changes (owner 10.11.2026).",
+   "kw": "gsheet write",
+   "auto": true
+  },
+  {
+   "id": "script:identity",
+   "he": "ONE identity path for the whole bridge (owner 27.11.2026 20:47).",
+   "kind": "bridge",
+   "probe": "identity.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/identity.py"
+   ],
+   "status": "installed",
+   "use": "tools/identity.py",
+   "why": "ONE identity path for the whole bridge (owner 27.11.2026 20:47).",
+   "kw": "identity",
+   "auto": true
+  },
+  {
+   "id": "script:legal_net_mishpat",
+   "he": "סוכן משנה וכלי משפטי — נט המשפט והתיק המשפטי של יקיר",
+   "kind": "bridge",
+   "probe": "legal_net_mishpat.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/legal_net_mishpat.py"
+   ],
+   "status": "installed",
+   "use": "tools/legal_net_mishpat.py",
+   "why": "סוכן משנה וכלי משפטי — נט המשפט והתיק המשפטי של יקיר",
+   "kw": "legal net mishpat",
+   "auto": true
+  },
+  {
+   "id": "script:media_editor",
+   "he": "סוכן משנה וכלי עריכת מדיה ווידאו ברמה גבוהה עבור הגשר:",
+   "kind": "bridge",
+   "probe": "media_editor.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/media_editor.py"
+   ],
+   "status": "installed",
+   "use": "tools/media_editor.py",
+   "why": "סוכן משנה וכלי עריכת מדיה ווידאו ברמה גבוהה עבור הגשר:",
+   "kw": "media editor",
+   "auto": true
+  },
+  {
+   "id": "script:migrate_lid",
+   "he": "One-time migration: merge private chats stored under a LID (<lid>@lid) into the phone-number chat.",
+   "kind": "bridge",
+   "probe": "migrate_lid.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py"
+   ],
+   "status": "installed",
+   "use": "tools/migrate_lid.py",
+   "why": "One-time migration: merge private chats stored under a LID (<lid>@lid) into the phone-number chat.",
+   "kw": "migrate lid",
+   "auto": true
+  },
+  {
+   "id": "script:nas_backup",
+   "he": "The bridge's full daily backup to the TrueNAS (owner 21.11 20:45: \"everything, from every place — the only backup of the bridge and",
+   "kind": "bridge",
+   "probe": "nas_backup.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/nas_backup.py"
+   ],
+   "status": "installed",
+   "use": "tools/nas_backup.py",
+   "why": "The bridge's full daily backup to the TrueNAS (owner 21.11 20:45: \"everything, from every place — the only backup of the bridge and",
+   "kw": "nas backup",
+   "auto": true
+  },
+  {
+   "id": "script:nikud",
+   "he": "Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 (\"ניקוד מלא בווצאפ כחלק ממנגנון ה🛞\").",
+   "kind": "bridge",
+   "probe": "nikud.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/nikud.py"
+   ],
+   "status": "installed",
+   "use": "tools/nikud.py",
+   "why": "Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 (\"ניקוד מלא בווצאפ כחלק ממנגנון ה🛞\").",
+   "kw": "nikud",
+   "auto": true
+  },
+  {
+   "id": "script:oai_proxy",
+   "he": "Anthropic Messages API -> OpenAI Chat Completions translator (owner 13.11).",
+   "kind": "bridge",
+   "probe": "oai_proxy.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/oai_proxy.py"
+   ],
+   "status": "installed",
+   "use": "tools/oai_proxy.py",
+   "why": "Anthropic Messages API -> OpenAI Chat Completions translator (owner 13.11).",
+   "kw": "oai proxy",
+   "auto": true
+  },
+  {
+   "id": "script:pdf_read",
+   "he": "כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.",
+   "kind": "bridge",
+   "probe": "pdf_read.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/pdf_read.py"
+   ],
+   "status": "installed",
+   "use": "tools/pdf_read.py",
+   "why": "כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.",
+   "kw": "pdf read",
+   "auto": true
+  },
+  {
+   "id": "script:peer_sync",
+   "he": "Keep the two computers in step (run from the desktop; the laptop is the ssh host 4-MINE).",
+   "kind": "bridge",
+   "probe": "peer_sync.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/peer_sync.py"
+   ],
+   "status": "installed",
+   "use": "tools/peer_sync.py",
+   "why": "Keep the two computers in step (run from the desktop; the laptop is the ssh host 4-MINE).",
+   "kw": "peer sync",
+   "auto": true
+  },
+  {
+   "id": "script:pending",
+   "he": "The fixes in the pipe before a restart (owner 20.11 12:17): one list that every session, provider and computer working on the",
+   "kind": "bridge",
+   "probe": "pending.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/pending.py"
+   ],
+   "status": "installed",
+   "use": "tools/pending.py",
+   "why": "The fixes in the pipe before a restart (owner 20.11 12:17): one list that every session, provider and computer working on the",
+   "kw": "pending",
+   "auto": true
+  },
+  {
+   "id": "script:people",
+   "he": "Names DB (agent.db `people`, owner 18.11): who is behind a phone / LID.",
+   "kind": "bridge",
+   "probe": "people.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/people.py"
+   ],
+   "status": "installed",
+   "use": "tools/people.py",
+   "why": "Names DB (agent.db `people`, owner 18.11): who is behind a phone / LID.",
+   "kw": "people",
+   "auto": true
+  },
+  {
+   "id": "script:phone_control",
+   "he": "שליטה מלאה במכשיר הטלפון הנייד (Android Full Control via ADB) ללא מגבלות:",
+   "kind": "bridge",
+   "probe": "phone_control.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_control.py"
+   ],
+   "status": "installed",
+   "use": "tools/phone_control.py",
+   "why": "שליטה מלאה במכשיר הטלפון הנייד (Android Full Control via ADB) ללא מגבלות:",
+   "kw": "phone control",
+   "auto": true
+  },
+  {
+   "id": "script:phone_db",
+   "he": "Phone-data catalog (owner 19.11): one place where every AI in the bridge finds people and phone content.",
+   "kind": "bridge",
+   "probe": "phone_db.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_db.py"
+   ],
+   "status": "installed",
+   "use": "tools/phone_db.py",
+   "why": "Phone-data catalog (owner 19.11): one place where every AI in the bridge finds people and phone content.",
+   "kw": "phone db",
+   "auto": true
+  },
+  {
+   "id": "script:phone_net",
+   "he": "Phone network on demand (owner 18.11 23:16 / 23:58): the bridge turns the phone's Tailscale on when it needs the phone,",
+   "kind": "bridge",
+   "probe": "phone_net.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_net.py"
+   ],
+   "status": "installed",
+   "use": "tools/phone_net.py",
+   "why": "Phone network on demand (owner 18.11 23:16 / 23:58): the bridge turns the phone's Tailscale on when it needs the phone,",
+   "kw": "phone net",
+   "auto": true
+  },
+  {
+   "id": "script:phone_sync",
+   "he": "The phone's data folder (owner 11.11): a local copy of the phone's WhatsApp media and documents, kept up to date once a",
+   "kind": "bridge",
+   "probe": "phone_sync.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_sync.py"
+   ],
+   "status": "installed",
+   "use": "tools/phone_sync.py",
+   "why": "The phone's data folder (owner 11.11): a local copy of the phone's WhatsApp media and documents, kept up to date once a",
+   "kw": "phone sync",
+   "auto": true
+  },
+  {
+   "id": "script:provider_check_all",
+   "he": "Live checklist of AI providers on every bridge computer (owner 18.11.2026 13:06).",
+   "kind": "bridge",
+   "probe": "provider_check_all.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/provider_check_all.py"
+   ],
+   "status": "installed",
+   "use": "tools/provider_check_all.py",
+   "why": "Live checklist of AI providers on every bridge computer (owner 18.11.2026 13:06).",
+   "kw": "provider check all",
+   "auto": true
+  },
+  {
+   "id": "script:provider_inventory",
+   "he": "Provider / account inventory for every bridge computer (owner 18.11.2026: one registry for the 4 computers,",
+   "kind": "bridge",
+   "probe": "provider_inventory.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/provider_inventory.py"
+   ],
+   "status": "installed",
+   "use": "tools/provider_inventory.py",
+   "why": "Provider / account inventory for every bridge computer (owner 18.11.2026: one registry for the 4 computers,",
+   "kw": "provider inventory",
+   "auto": true
+  },
+  {
+   "id": "script:publish_pini",
+   "he": "מפרסם את 'מחקר עבור פיני דגן' כצפייה בלבד ב-GitHub Pages (שקפים כתמונות, בלי קישור להורדה).",
+   "kind": "bridge",
+   "probe": "publish_pini.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/publish_pini.py"
+   ],
+   "status": "installed",
+   "use": "tools/publish_pini.py",
+   "why": "מפרסם את 'מחקר עבור פיני דגן' כצפייה בלבד ב-GitHub Pages (שקפים כתמונות, בלי קישור להורדה).",
+   "kw": "publish pini",
+   "auto": true
+  },
+  {
+   "id": "script:recycle_guard",
+   "he": "Recycle-bin guard (owner Yakir, 26.11.2026): nothing is deleted for good before it is checked that nothing was lost.",
+   "kind": "bridge",
+   "probe": "recycle_guard.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/recycle_guard.py"
+   ],
+   "status": "installed",
+   "use": "tools/recycle_guard.py",
+   "why": "Recycle-bin guard (owner Yakir, 26.11.2026): nothing is deleted for good before it is checked that nothing was lost.",
+   "kw": "recycle guard",
+   "auto": true
+  },
+  {
+   "id": "script:release",
+   "he": "Release a new version of the YB AI Bridge for WhatsApp (maintainer).",
+   "kind": "bridge",
+   "probe": "release.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/release.py"
+   ],
+   "status": "installed",
+   "use": "tools/release.py",
+   "why": "Release a new version of the YB AI Bridge for WhatsApp (maintainer).",
+   "kw": "release",
+   "auto": true
+  },
+  {
+   "id": "script:release_dash",
+   "he": "Build and publish a new version of the dashboard app (WhatsAppDash.exe).",
+   "kind": "bridge",
+   "probe": "release_dash.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/release_dash.py"
+   ],
+   "status": "installed",
+   "use": "tools/release_dash.py",
+   "why": "Build and publish a new version of the dashboard app (WhatsAppDash.exe).",
+   "kw": "release dash",
+   "auto": true
+  },
+  {
+   "id": "script:restore_emoji_translations",
+   "he": "Owner 23.11 13:55: English icon words are RETURNED and translated to Hebrew (not dropped).",
+   "kind": "bridge",
+   "probe": "restore_emoji_translations.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/restore_emoji_translations.py"
+   ],
+   "status": "installed",
+   "use": "tools/restore_emoji_translations.py",
+   "why": "Owner 23.11 13:55: English icon words are RETURNED and translated to Hebrew (not dropped).",
+   "kw": "restore emoji translations",
+   "auto": true
+  },
+  {
+   "id": "script:routing_test",
+   "he": "Routing test of the providers WITHOUT session memory (owner 22.11 + 23.11): real questions through the bridge's own direct path",
+   "kind": "bridge",
+   "probe": "routing_test.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/routing_test.py"
+   ],
+   "status": "installed",
+   "use": "tools/routing_test.py",
+   "why": "Routing test of the providers WITHOUT session memory (owner 22.11 + 23.11): real questions through the bridge's own direct path",
+   "kw": "routing test",
+   "auto": true
+  },
+  {
+   "id": "script:selftest",
+   "he": "Full self-test of the YB AI Bridge for WhatsApp. Prints a Hebrew report (✔ / ✖ per stage).",
+   "kind": "bridge",
+   "probe": "selftest.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/selftest.py"
+   ],
+   "status": "installed",
+   "use": "tools/selftest.py",
+   "why": "Full self-test of the YB AI Bridge for WhatsApp. Prints a Hebrew report (✔ / ✖ per stage).",
+   "kw": "selftest",
+   "auto": true
+  },
+  {
+   "id": "script:setup",
+   "he": "Setup wizard for the YB AI Bridge for WhatsApp (Windows). Run `setup.cmd` from the tool root.",
+   "kind": "bridge",
+   "probe": "setup.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/setup.py"
+   ],
+   "status": "installed",
+   "use": "tools/setup.py",
+   "why": "Setup wizard for the YB AI Bridge for WhatsApp (Windows). Run `setup.cmd` from the tool root.",
+   "kw": "setup",
+   "auto": true
+  },
+  {
+   "id": "script:shmulik",
+   "he": "שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).",
+   "kind": "bridge",
+   "probe": "shmulik.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/shmulik.py"
+   ],
+   "status": "installed",
+   "use": "tools/shmulik.py",
+   "why": "שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).",
+   "kw": "shmulik",
+   "auto": true
+  },
+  {
+   "id": "script:sign_form_link",
+   "he": "קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).",
+   "kind": "bridge",
+   "probe": "sign_form_link.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/sign_form_link.py"
+   ],
+   "status": "installed",
+   "use": "tools/sign_form_link.py",
+   "why": "קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).",
+   "kw": "sign form link",
+   "auto": true
+  },
+  {
+   "id": "script:sms_send",
+   "he": "Send an SMS from the owner's phone ONLY through a draft + the owner's approval (owner 17.11, third request).",
+   "kind": "bridge",
+   "probe": "sms_send.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/sms_send.py"
+   ],
+   "status": "installed",
+   "use": "tools/sms_send.py",
+   "why": "Send an SMS from the owner's phone ONLY through a draft + the owner's approval (owner 17.11, third request).",
+   "kw": "sms send",
+   "auto": true
+  },
+  {
+   "id": "script:sms_sync",
+   "he": "SMS bridge (owner 17.11): reads the phone's SMS inbox over adb (read-only), keeps METADATA ONLY in agent/sms.db",
+   "kind": "bridge",
+   "probe": "sms_sync.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/sms_sync.py"
+   ],
+   "status": "installed",
+   "use": "tools/sms_sync.py",
+   "why": "SMS bridge (owner 17.11): reads the phone's SMS inbox over adb (read-only), keeps METADATA ONLY in agent/sms.db",
+   "kw": "sms sync",
+   "auto": true
+  },
+  {
+   "id": "script:suit_form",
+   "he": "טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.",
+   "kind": "bridge",
+   "probe": "suit_form.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/suit_form.py"
+   ],
+   "status": "installed",
+   "use": "tools/suit_form.py",
+   "why": "טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.",
+   "kw": "suit form",
+   "auto": true
+  },
+  {
+   "id": "script:sync_job",
+   "he": "Hourly two-way sync between the two computers (owner 23.11 13:55). Runs from either computer; the other is the peer.",
+   "kind": "bridge",
+   "probe": "sync_job.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/sync_job.py"
+   ],
+   "status": "installed",
+   "use": "tools/sync_job.py",
+   "why": "Hourly two-way sync between the two computers (owner 23.11 13:55). Runs from either computer; the other is the peer.",
+   "kw": "sync job",
+   "auto": true
+  },
+  {
+   "id": "script:uniform_bulk_draft",
+   "he": "טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 26.11.2026).",
+   "kind": "bridge",
+   "probe": "uniform_bulk_draft.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/uniform_bulk_draft.py"
+   ],
+   "status": "installed",
+   "use": "tools/uniform_bulk_draft.py",
+   "why": "טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 26.11.2026).",
+   "kw": "uniform bulk draft",
+   "auto": true
+  },
+  {
+   "id": "script:update",
+   "he": "Update an installed YB AI Bridge for WhatsApp to the latest release, with automatic rollback.",
+   "kind": "bridge",
+   "probe": "update.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/update.py"
+   ],
+   "status": "installed",
+   "use": "tools/update.py",
+   "why": "Update an installed YB AI Bridge for WhatsApp to the latest release, with automatic rollback.",
+   "kw": "update",
+   "auto": true
+  },
+  {
+   "id": "script:versioning",
+   "he": "The bridge's version-numbering LAW, in ONE place (owner 14.11 13:58). Nobody changes it: not an AI, not a command, not a flag.",
+   "kind": "bridge",
+   "probe": "versioning.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/versioning.py"
+   ],
+   "status": "installed",
+   "use": "tools/versioning.py",
+   "why": "The bridge's version-numbering LAW, in ONE place (owner 14.11 13:58). Nobody changes it: not an AI, not a command, not a flag.",
+   "kw": "versioning",
+   "auto": true
+  },
+  {
+   "id": "script:video_frames",
+   "he": "פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.",
+   "kind": "bridge",
+   "probe": "video_frames.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/video_frames.py"
+   ],
+   "status": "installed",
+   "use": "tools/video_frames.py",
+   "why": "פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.",
+   "kw": "video frames",
+   "auto": true
+  },
+  {
+   "id": "script:wa_admin",
+   "he": "Call a bridge admin endpoint safely (UTF-8 JSON from a file or stdin).",
+   "kind": "bridge",
+   "probe": "wa_admin.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/wa_admin.py"
+   ],
+   "status": "installed",
+   "use": "tools/wa_admin.py",
+   "why": "Call a bridge admin endpoint safely (UTF-8 JSON from a file or stdin).",
+   "kw": "wa admin",
+   "auto": true
+  },
+  {
+   "id": "script:wa_draft_cancel",
+   "he": "Cancel pending drafts on the owner's instruction:  wa_draft_cancel.py 24 25 30-42",
+   "kind": "bridge",
+   "probe": "wa_draft_cancel.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/wa_draft_cancel.py"
+   ],
+   "status": "installed",
+   "use": "tools/wa_draft_cancel.py",
+   "why": "Cancel pending drafts on the owner's instruction:  wa_draft_cancel.py 24 25 30-42",
+   "kw": "wa draft cancel",
+   "auto": true
+  },
+  {
+   "id": "script:wa_draft_card",
+   "he": "Re-post the approval card of an existing pending draft (full text + attachment) in its group:  wa_draft_card.py 34",
+   "kind": "bridge",
+   "probe": "wa_draft_card.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/wa_draft_card.py"
+   ],
+   "status": "installed",
+   "use": "tools/wa_draft_card.py",
+   "why": "Re-post the approval card of an existing pending draft (full text + attachment) in its group:  wa_draft_card.py 34",
+   "kw": "wa draft card",
+   "auto": true
+  },
+  {
+   "id": "script:wa_history",
+   "he": "Load a chat's older history from the owner's phone, page after page, until it is complete (owner 10.11).",
+   "kind": "bridge",
+   "probe": "wa_history.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/wa_history.py"
+   ],
+   "status": "installed",
+   "use": "tools/wa_history.py",
+   "why": "Load a chat's older history from the owner's phone, page after page, until it is complete (owner 10.11).",
+   "kw": "wa history",
+   "auto": true
+  },
+  {
+   "id": "script:wa_learn",
+   "he": "Learned preferences of the owner (17.11.2026): behaviour corrections said in free text, kept in agent/home/learned.md.",
+   "kind": "bridge",
+   "probe": "wa_learn.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/wa_learn.py"
+   ],
+   "status": "installed",
+   "use": "tools/wa_learn.py",
+   "why": "Learned preferences of the owner (17.11.2026): behaviour corrections said in free text, kept in agent/home/learned.md.",
+   "kw": "wa learn",
+   "auto": true
+  },
+  {
+   "id": "script:wa_push",
+   "he": "Queue a phone notification for the owner (a WhatsApp event that rings his phone a few seconds after your answer is sent).",
+   "kind": "bridge",
+   "probe": "wa_push.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/wa_push.py"
+   ],
+   "status": "installed",
+   "use": "tools/wa_push.py",
+   "why": "Queue a phone notification for the owner (a WhatsApp event that rings his phone a few seconds after your answer is sent).",
+   "kw": "wa push",
+   "auto": true
+  },
+  {
+   "id": "script:wa_remind",
+   "he": "wa_remind",
+   "kind": "bridge",
+   "probe": "wa_remind.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/wa_remind.py"
+   ],
+   "status": "installed",
+   "use": "tools/wa_remind.py",
+   "why": "wa_remind",
+   "kw": "wa remind",
+   "auto": true
+  },
+  {
+   "id": "script:wa_rich",
+   "he": "wa_rich",
+   "kind": "bridge",
+   "probe": "wa_rich.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/wa_rich.py"
+   ],
+   "status": "installed",
+   "use": "tools/wa_rich.py",
+   "why": "wa_rich",
+   "kw": "wa rich",
+   "auto": true
+  },
+  {
+   "id": "script:wa_send",
+   "he": "wa_send",
+   "kind": "bridge",
+   "probe": "wa_send.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/wa_send.py"
+   ],
+   "status": "installed",
+   "use": "tools/wa_send.py",
+   "why": "wa_send",
+   "kw": "wa send",
+   "auto": true
+  },
+  {
+   "id": "script:watchdog",
+   "he": "Watchdog with automatic roll-back (owner 18.11 23:58): \"if the bridge sees it does not come up, it returns itself to the",
+   "kind": "bridge",
+   "probe": "watchdog.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/watchdog.py"
+   ],
+   "status": "installed",
+   "use": "tools/watchdog.py",
+   "why": "Watchdog with automatic roll-back (owner 18.11 23:58): \"if the bridge sees it does not come up, it returns itself to the",
+   "kw": "watchdog",
+   "auto": true
+  },
+  {
+   "id": "script:weather_forecast",
+   "he": "Owner 22.11.2026 14:25: daily forecast for Argaman (Jordan Valley), 3 days (today + 2), 7-cell bars, Open-Meteo.",
+   "kind": "bridge",
+   "probe": "weather_forecast.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/weather_forecast.py"
+   ],
+   "status": "installed",
+   "use": "tools/weather_forecast.py",
+   "why": "Owner 22.11.2026 14:25: daily forecast for Argaman (Jordan Valley), 3 days (today + 2), 7-cell bars, Open-Meteo.",
+   "kw": "weather forecast",
+   "auto": true
+  },
+  {
+   "id": "script:web_view",
+   "he": "צפייה באתר דרך Chrome של המחשב (headless): צילום מסך מלא + טקסט + כותרות.",
+   "kind": "bridge",
+   "probe": "web_view.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/web_view.py"
+   ],
+   "status": "installed",
+   "use": "tools/web_view.py",
+   "why": "צפייה באתר דרך Chrome של המחשב (headless): צילום מסך מלא + טקסט + כותרות.",
+   "kw": "web view",
+   "auto": true
+  },
+  {
+   "id": "script:y_remote",
+   "he": "Access to the desktop's Y: drive from the laptop (owner 23.11.2026 19:19): the bridge uses the same ssh key as the owner",
+   "kind": "bridge",
+   "probe": "y_remote.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/y_remote.py"
+   ],
+   "status": "installed",
+   "use": "tools/y_remote.py",
+   "why": "Access to the desktop's Y: drive from the laptop (owner 23.11.2026 19:19): the bridge uses the same ssh key as the owner",
+   "kw": "y remote",
+   "auto": true
+  },
+  {
+   "id": "provider:kilo/get_weather_haifa",
+   "he": "Get current weather for Haifa",
+   "kind": "bridge",
+   "probe": "get_weather_haifa",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/box/kilo/get_weather_haifa/main.py"
+   ],
+   "status": "installed",
+   "use": "tools/box/kilo/get_weather_haifa/main.py",
+   "why": "Get current weather for Haifa",
+   "kw": "kilo get_weather_haifa",
+   "auto": true
+  },
+  {
+   "id": "provider:shared/ask_done_485",
+   "he": "Mark topic #485 as done",
+   "kind": "bridge",
+   "probe": "ask_done_485",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/box/shared/ask_done_485/main.py"
+   ],
+   "status": "installed",
+   "use": "tools/box/shared/ask_done_485/main.py",
+   "why": "Mark topic #485 as done",
+   "kw": "shared ask_done_485",
+   "auto": true
+  },
+  {
+   "id": "provider:shared/get_weather",
+   "he": "מזג אוויר עכשיו ותחזית לכל מקום (עברית או אנגלית) — Open-Meteo · Weather now and forecast for any place",
+   "kind": "bridge",
+   "probe": "get_weather",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/box/shared/get_weather/main.py"
+   ],
+   "status": "installed",
+   "use": "tools/box/shared/get_weather/main.py",
+   "why": "מזג אוויר עכשיו ותחזית לכל מקום (עברית או אנגלית) — Open-Meteo · Weather now and forecast for any place",
+   "kw": "shared get_weather",
+   "auto": true
+  },
+  {
+   "id": "gsheet_write.py",
+   "he": "Write cells in the company Google Sheet — ONLY after the owner approved the exact numbered changes (owner 10.11.2026).",
+   "kind": "script",
+   "probe": "gsheet_write.py",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py.bak-supply"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Write cells in the company Google Sheet — ONLY after the owner approved the exact numbered changes (owner 10.11.2026).",
+   "kw": "gsheet write.py tools/gsheet_write.py.bak-supply",
+   "use": "tools/gsheet_write.py.bak-supply",
+   "auto": "shmulik"
+  },
+  {
+   "id": "install_dash",
+   "he": "Installs the latest WhatsAppDash release for the current user: %LOCALAPPDATA%\\WhatsAppDash + Desktop and Start-menu shortcuts.",
+   "kind": "script",
+   "probe": "install_dash",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/install_dash.ps1"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Installs the latest WhatsAppDash release for the current user: %LOCALAPPDATA%\\WhatsAppDash + Desktop and Start-menu shortcuts.",
+   "kw": "install dash tools/install_dash.ps1",
+   "use": "tools/install_dash.ps1",
+   "auto": "shmulik"
+  },
+  {
+   "id": "phone_mirror",
+   "he": "Phone mirror launcher (owner 18.11 23:32: \"the phone-mirror icon does nothing when clicked\").",
+   "kind": "script",
+   "probe": "phone_mirror",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_mirror.ps1"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Phone mirror launcher (owner 18.11 23:32: \"the phone-mirror icon does nothing when clicked\").",
+   "kw": "phone mirror tools/phone_mirror.ps1",
+   "use": "tools/phone_mirror.ps1",
+   "auto": "shmulik"
+  },
+  {
+   "id": "salon_gateway",
+   "he": "שרת ה-API בסלון (LiteLLM) — נוסף 24.11.2026",
+   "kind": "script",
+   "probe": "salon_gateway",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/salon_gateway"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "שרת ה-API בסלון (LiteLLM) — נוסף 24.11.2026",
+   "kw": "salon gateway tools/salon_gateway",
+   "use": "tools/salon_gateway",
+   "auto": "shmulik"
+  },
+  {
+   "id": "uvr",
+   "he": "uvr.cmd - runs uv with the real python path (no junction): fixes os error 448 over ssh. Usage: tools\\uvr.cmd run -q --no-project python -I -X utf8 script.py",
+   "kind": "script",
+   "probe": "uvr",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/uvr.cmd"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "uvr.cmd - runs uv with the real python path (no junction): fixes os error 448 over ssh. Usage: tools\\uvr.cmd run -q --no-project python -I -X utf8 script.py",
+   "kw": "uvr tools/uvr.cmd",
+   "use": "tools/uvr.cmd",
+   "auto": "shmulik"
+  },
+  {
+   "id": "phone_contacts",
+   "he": "איתור אנשי קשר מהנייד (Phone Contacts and Reverse Lookup)",
+   "kw": [
+    "איש קשר",
+    "אנשי קשר",
+    "טלפון",
+    "מספר",
+    "ספר טלפונים",
+    "מי זה",
+    "חיפוש מספר",
+    "זיהוי שיחה",
+    "שיחות",
+    "שיחה"
+   ],
+   "why": "חיפוש שם לפי מספר טלפון או מספר לפי שם מתוך 2,200+ אנשי הקשר בנייד דרך ADB בשבריר שנייה",
+   "use": "python tools/phone_contacts.py search|reverse|sync",
+   "status": "installed"
+  },
+  {
+   "id": "govmap_realestate",
+   "he": "איתור כתובות, נדל\"ן וטאבו (Real Estate and Cadastre)",
+   "kw": [
+    "כתובת",
+    "רחוב",
+    "עיר",
+    "מיקוד",
+    "גוש",
+    "חלקה",
+    "טאבו",
+    "נסח טאבו",
+    "מקרקעין",
+    "נדלן",
+    "דירה",
+    "מפה",
+    "וויז",
+    "waze"
+   ],
+   "why": "איתור כתובת, מיקוד רשמי, גוש וחלקה, סוג בעלות במאגר פנקסי המקרקעין וקישור ישיר לטאבו",
+   "use": "python tools/govmap_realestate.py address|cadastre",
+   "status": "installed"
+  },
+  {
+   "id": "insolvency_check",
+   "he": "בדיקת חדלות פירעון ופירוק חברות (Insolvency and Liquidation)",
+   "kw": [
+    "חדלות פירעון",
+    "פשיטת רגל",
+    "פירוק",
+    "פירוק חברה",
+    "כונס",
+    "כונס רשמי",
+    "תביעת חוב",
+    "חובות",
+    "עיקול"
+   ],
+   "why": "שאילתות חיות מול מאגר הכונס הרשמי של משרד המשפטים לבדיקת חברות בפירוק ותביעות חוב",
+   "use": "python tools/insolvency_check.py check|claims",
+   "status": "installed"
+  },
+  {
+   "id": "location_vcard",
+   "he": "כרטיסי ביקור vCard וכרטיסי מיקום לוויז (vCard and Location Pins)",
+   "kw": [
+    "כרטיס ביקור",
+    "vcard",
+    "vcf",
+    "איש קשר לשיתוף",
+    "מיקום",
+    "וויז",
+    "waze",
+    "גוגל מפות",
+    "ניווט"
+   ],
+   "why": "יצירת קובצי vCard (.vcf) לשיתוף בוואטסאפ וכרטיסי מיקום עם קישורי ניווט בלחיצה אחת",
+   "use": "python tools/location_vcard.py vcard|location",
+   "status": "installed"
+  },
+  {
+   "id": "call_recorder",
+   "he": "סוכן הקלטות שיחה מהנייד ותמלול משפטי (Call Recorder and Transcriber)",
+   "kw": [
+    "הקלטה",
+    "הקלטות",
+    "הקלטת שיחה",
+    "שיחה מוקלטת",
+    "תמלל שיחה",
+    "ראיה",
+    "ראיות",
+    "תמלול הקלטה"
+   ],
+   "why": "שאיבת הקלטות שיחה מהנייד ב-ADB, תמלול מקומי בעברית עם Whisper ושמירה ישירה לתיק המשפטי",
+   "use": "python tools/call_recorder.py list|pull|transcribe",
+   "status": "installed"
+  },
+  {
+   "id": "yt_summarizer",
+   "he": "תמצות סרטוני יוטיוב ומדיה בווצאפ (YouTube Audio Summarizer)",
+   "kw": [
+    "יוטיוב",
+    "youtube",
+    "סרטון",
+    "וידאו",
+    "פודקאסט",
+    "תמצות סרטון",
+    "סיכום סרטון",
+    "yt"
+   ],
+   "why": "הורדת שמע מסרטון יוטיוב ב-yt-dlp, תמלול עם Whisper והפקת תקציר מנהלים מהיר בווצאפ",
+   "use": "python tools/yt_summarizer.py url",
+   "status": "installed"
+  },
+  {
+   "id": "israel_post",
+   "he": "מעקב דואר רשום וחבילות (Israel Post Tracker)",
+   "kw": [
+    "דואר",
+    "דואר רשום",
+    "חבילה",
+    "אישור מסירה",
+    "מעקב דואר",
+    "משלוח",
+    "דואר ישראל",
+    "מספר מעקב"
+   ],
+   "why": "מעקב דואר רשום ואישורי מסירה של כתבי בית דין ומשלוחים מול דואר ישראל",
+   "use": "python tools/israel_post.py tracking_number",
+   "status": "installed"
+  },
+  {
+   "id": "phone_map",
+   "he": "The phone's map and its monitoring (owner 28.11: \"מפה את ההגדרות, הורד את מפרט מערכת ההפעלה כדי שתדע יותר ממני על האפשרויות בטלפון, תציע מיטובים,",
+   "kind": "script",
+   "probe": "phone_map",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_map.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "The phone's map and its monitoring (owner 28.11: \"מפה את ההגדרות, הורד את מפרט מערכת ההפעלה כדי שתדע יותר ממני על האפשרויות בטלפון, תציע מיטובים,",
+   "kw": "phone map tools/phone_map.py",
+   "use": "tools/phone_map.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "phone_audio",
+   "he": "The phone as the bridge's ears (owner 28.11: \"SCRCPY יכול לשמש גם מקליט שיחות וגם רשמקול עם תמלול וחיבור הקשר לגשר... לעקוב אחר השיחות כל היום, בסוף יום להסיר",
+   "kind": "script",
+   "probe": "phone_audio",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_audio.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "The phone as the bridge's ears (owner 28.11: \"SCRCPY יכול לשמש גם מקליט שיחות וגם רשמקול עם תמלול וחיבור הקשר לגשר... לעקוב אחר השיחות כל היום, בסוף יום להסיר",
+   "kw": "phone audio tools/phone_audio.py",
+   "use": "tools/phone_audio.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "bridge_call",
+   "he": "Call any tool of the bridge's MCP tool server straight from the shell (owner 28.11: \"תשיג MCP לשירות הווצאפ בעצמך\").",
+   "kind": "script",
+   "probe": "bridge_call",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/bridge_call.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Call any tool of the bridge's MCP tool server straight from the shell (owner 28.11: \"תשיג MCP לשירות הווצאפ בעצמך\").",
+   "kw": "bridge call tools/bridge_call.py",
+   "use": "tools/bridge_call.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "phone_access",
+   "he": "The bridge's one door to the phone (owner 28.11): \"הגישה של הגשר לפלאפון לא תהיה מוגבלת בכלל, תדע להרים את כל ערוצי התקשורת לבד,",
+   "kind": "script",
+   "probe": "phone_access",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_access.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "The bridge's one door to the phone (owner 28.11): \"הגישה של הגשר לפלאפון לא תהיה מוגבלת בכלל, תדע להרים את כל ערוצי התקשורת לבד,",
+   "kw": "phone access tools/phone_access.py",
+   "use": "tools/phone_access.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "pyenv",
+   "he": "One Python for every tool of the bridge (owner 28.11: \"תטפל בהפרשי סביבת פייטון בכל הצדדים הקשורים לגשר, שלא ניתקל בבעיות גרסאות, זה מבזבז המון זמן בכל שינוי\").",
+   "kind": "script",
+   "probe": "pyenv",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/pyenv.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "One Python for every tool of the bridge (owner 28.11: \"תטפל בהפרשי סביבת פייטון בכל הצדדים הקשורים לגשר, שלא ניתקל בבעיות גרסאות, זה מבזבז המון זמן בכל שינוי\").",
+   "kw": "pyenv tools/pyenv.py",
+   "use": "tools/pyenv.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "nas_index",
+   "he": "Index and search of the TrueNAS share (owner 28.11: \"אנדקס את תוכן הנס\" and \"בדוק חיפוש לנס\").",
+   "kind": "script",
+   "probe": "nas_index",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/nas_index.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Index and search of the TrueNAS share (owner 28.11: \"אנדקס את תוכן הנס\" and \"בדוק חיפוש לנס\").",
+   "kw": "nas index tools/nas_index.py",
+   "use": "tools/nas_index.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "daily_ledger",
+   "he": "The bridge's daily ledger (owner 28.11): \"בנה מנגנון בגשר שידע לשמור בכל יום את העניינים שבעבודה, את העניינים שנבנו, ומה אלו שלא נסגרו —",
+   "kind": "script",
+   "probe": "daily_ledger",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/daily_ledger.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "The bridge's daily ledger (owner 28.11): \"בנה מנגנון בגשר שידע לשמור בכל יום את העניינים שבעבודה, את העניינים שנבנו, ומה אלו שלא נסגרו —",
+   "kw": "daily ledger tools/daily_ledger.py",
+   "use": "tools/daily_ledger.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "automations_spec",
+   "he": "One architectural source for every automation of the bridge (owner 28.11: \"מפרטי אוטומציות חשוב מאוד לאחד, סדקר ארכיטקטוני = קוד מוצלח\";",
+   "kind": "script",
+   "probe": "automations_spec",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/automations_spec.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "One architectural source for every automation of the bridge (owner 28.11: \"מפרטי אוטומציות חשוב מאוד לאחד, סדקר ארכיטקטוני = קוד מוצלח\";",
+   "kw": "automations spec tools/automations_spec.py",
+   "use": "tools/automations_spec.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "shmulik_specs",
+   "he": "Shmulik's checks of the owner's SPEC FILES (owner 28.11: \"שמוליק צריך לדעת או לפחות להתריע מה לא מסונכרן עם הקובץ הזה ולהציע שינויים\").",
+   "kind": "script",
+   "probe": "shmulik_specs",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/shmulik_specs.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Shmulik's checks of the owner's SPEC FILES (owner 28.11: \"שמוליק צריך לדעת או לפחות להתריע מה לא מסונכרן עם הקובץ הזה ולהציע שינויים\").",
+   "kw": "shmulik specs tools/shmulik_specs.py",
+   "use": "tools/shmulik_specs.py",
+   "auto": "shmulik"
+  }
+ ]
 }
