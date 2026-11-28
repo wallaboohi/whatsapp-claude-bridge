@@ -60,7 +60,7 @@ def _via_daemon(lines):
 
 def _via_tool(lines):
     py = shutil.which("py")
-    if not py:
+    if not py or len(lines) > 2:  # הכלי האיטי (6 שניות לשורה) רק להודעה קצרה; בהודעה ארוכה בלי שרת הניקוד לא מעכבים את השליחה
         return None
     out = []
     for ln in lines:

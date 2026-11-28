@@ -17550,10 +17550,15 @@ def scheduler():
                 rn = kv_get("run_now")  # owner 28.11: automation = a tool with a button; tools/automation_run.py run <key> sets this, the job runs once through the slow queue
                 if rn:
                     kv_set("run_now", "")
+                    _force = rn.endswith("!force")
+                    rn = rn[:-6] if _force else rn
                     for _at, _key, _fn in daily + _daily:
                         if _key == rn:
-                            slow.put(scoped(_key, _fn))
-                            log("automation run now", _key)
+                            if kv_get(f"day:{_key}") == today and not _force:  # כבר רצה היום: לא שולחים שוב בלי --force (מונע הודעה כפולה)
+                                log("automation run now skipped (already ran today)", _key)
+                            else:
+                                slow.put(scoped(_key, _fn))
+                                log("automation run now", _key)
                 for at, key, fn in daily + _daily:
                     if now.strftime("%H:%M") >= at and kv_get(f"day:{key}") != today:
                         kv_set(f"day:{key}", today)

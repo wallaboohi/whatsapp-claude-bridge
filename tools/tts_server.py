@@ -67,7 +67,7 @@ def to_ogg(src, dst):
 
 def eng_gemini(text, base, c):
     import tts_engines as te
-    cap = int(c.get("gemini_daily_cap", 30))
+    cap = int(c.get("gemini_daily_cap", 60))  # לכל המודלים יחד; לכל דגם מכסה משלו אצל גוגל והחסימה שלו ב-tts_engines
     if usage("gemini") >= cap:
         raise RuntimeError(f"gemini: daily cap {cap} of ours reached (keeps the free quota for the wheel)")
     p = te.gemini(text, base, c)
@@ -85,15 +85,16 @@ def eng_edge(text, base, c):
 
 
 def eng_piper(text, base, c):
-    model = ROOT + "/agent/models/piper-he/he.onnx"
+    model = ROOT + "/agent/models/piper-he/he_IL-noa-medium.onnx"
     if not os.path.exists(model):
         raise RuntimeError("piper: model not installed")
     import wave
     from piper import PiperVoice
-    v = PiperVoice.load(model)
+    if "_piper" not in globals():
+        globals()["_piper"] = PiperVoice.load(model)  # נטען פעם אחת בשרת
     p = base + ".wav"
     with wave.open(p, "wb") as w:
-        v.synthesize(text, w)
+        globals()["_piper"].synthesize_wav(text, w)
     usage("piper", 1)
     return p
 
@@ -149,7 +150,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if self.path.startswith("/status"):
             c = cfg()
             return self._send({"engines": ORDER, "usage_today": usage(), "gemini_cap": int(c.get("gemini_daily_cap", 30)), "edge_voice": c.get("edge_voice_he", "he-IL-HilaNeural"),
-                               "gemini_blocked": os.path.exists(ROOT + "/agent/tts_gemini_block.json"), "piper_installed": os.path.exists(ROOT + "/agent/models/piper-he/he.onnx")})
+                               "gemini_blocked": os.path.exists(ROOT + "/agent/tts_gemini_block.json"), "piper_installed": os.path.exists(ROOT + "/agent/models/piper-he/he_IL-noa-medium.onnx")})
         return self._send({}, 404)
 
     def do_POST(self):

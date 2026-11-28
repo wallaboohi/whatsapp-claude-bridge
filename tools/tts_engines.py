@@ -28,50 +28,71 @@ def _post(url, headers, body, timeout=60):
 
 
 BLOCK = os.path.join(os.path.dirname(HERE), "agent", "tts_gemini_block.json")
+# לכל דגם TTS של גמיני מכסה יומית חינמית משלו (יקיר 28.11): עוברים בין הדגמים לפי הסדר (הטוב ביותר ראשון) לפני שיורדים למנוע אחר.
+MODELS = ["gemini-3.1-flash-tts-preview", "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"]
 
 
-def _blocked():
-    """המכסה היומית החינמית של גמיני נגמרה (429): לא מנסים שוב עד שהיא חוזרת, וההקראה עוברת לגיבוי מיד, בלי בקשה מבוזבזת (28.11: דוגמאות הקולות בעורף הכלים צרכו אותה)."""
+def _blocks():
     try:
-        import time as _t
-        return json.load(open(BLOCK, encoding="utf-8")).get("until", 0) > _t.time()
+        return json.load(open(BLOCK, encoding="utf-8"))
     except (OSError, ValueError):
-        return False
+        return {}
+
+
+def _blocked(model=None):
+    """הדגם הזה חסום עד איפוס המכסה (429). בלי פרמטר: האם כל הדגמים חסומים."""
+    import time as _t
+    b = _blocks()
+    now = _t.time()
+    if model:
+        return b.get(model, {}).get("until", 0) > now
+    return all(b.get(m, {}).get("until", 0) > now for m in MODELS)
+
+
+def _block(model, body_text):
+    import re as _re, time as _t
+    m = _re.search(r"retryDelay.{0,6}?(\d+)s", body_text)
+    secs = int(m.group(1)) if m else 3600
+    b = _blocks()
+    b[model] = {"until": _t.time() + min(secs, 86400), "at": _t.strftime("%d.%m %H:%M")}
+    json.dump(b, open(BLOCK, "w", encoding="utf-8"))
 
 
 def gemini(text, base, cfg):
-    if _blocked():
-        raise RuntimeError("gemini: daily free quota exhausted (blocked until reset)")
+    """גמיני TTS עם מעבר בין דגמים: כל דגם שנחסם ב-429 נרשם עד האיפוס שלו, והבא אחריו נוסה. כשכולם חסומים: כשל מיידי ללא בקשה."""
     key = _key("gemini-tts.key")
     if not key:
         raise RuntimeError("no gemini-tts.key")
-    model = cfg.get("gemini_tts_model", "gemini-2.5-flash-preview-tts")
     voice = cfg.get("gemini_tts_voice", "Kore")
+    models = list(cfg.get("gemini_tts_models") or MODELS)
+    pref = cfg.get("gemini_tts_model")
+    if pref and pref not in models:
+        models.append(pref)
     body = {"contents": [{"parts": [{"text": text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
-    try:
-        raw = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                    {"Content-Type": "application/json", "X-goog-api-key": key}, body)
-    except urllib.error.HTTPError as e:
-        if e.code == 429:
-            try:
-                import re as _re, time as _t
-                body = e.read().decode("utf-8", "replace")
-                m = _re.search(r"retryDelay\"\s*:\s*\"(\d+)s", body)
-                secs = int(m.group(1)) if m else 3600
-                json.dump({"until": _t.time() + min(secs, 86400), "at": _t.strftime("%d.%m %H:%M")}, open(BLOCK, "w", encoding="utf-8"))
-            except Exception:  # noqa: BLE001
-                pass
-        raise RuntimeError(f"gemini HTTP {e.code}")
-    pcm = base64.b64decode(json.loads(raw)["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-    path = base + ".wav"
-    with wave.open(path, "wb") as w:  # Gemini returns raw PCM s16le 24 kHz mono
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(24000)
-        w.writeframes(pcm)
-    return path
+    errs = []
+    for model in models:
+        if _blocked(model):
+            errs.append(f"{model}: blocked")
+            continue
+        try:
+            raw = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                        {"Content-Type": "application/json", "X-goog-api-key": key}, body)
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                _block(model, e.read().decode("utf-8", "replace"))
+            errs.append(f"{model}: HTTP {e.code}")
+            continue
+        pcm = base64.b64decode(json.loads(raw)["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+        path = base + ".wav"
+        with wave.open(path, "wb") as w:  # Gemini returns raw PCM s16le 24 kHz mono
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(24000)
+            w.writeframes(pcm)
+        return path
+    raise RuntimeError("gemini: all models failed: " + " | ".join(errs))
 
 
 def elevenlabs(text, base, cfg):
