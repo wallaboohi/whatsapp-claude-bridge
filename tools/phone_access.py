@@ -279,6 +279,76 @@ def nav(what, arg=""):
     return {"ok": False, "error": "home|back|recents|drawer|notifications|quicksettings|volume|screenshot"}
 
 
+def notifications(limit=30):
+    """The phone's current notifications (package, title, text) from `dumpsys notification --noredact` — read-only."""
+    ready()
+    rc, o = adb("shell", "dumpsys notification --noredact", timeout=60)
+    out, cur = [], {}
+    for line in (o or "").splitlines():
+        s = line.strip()
+        m = re.match(r"NotificationRecord\(.*? pkg=(\S+)", s)
+        if m:
+            if cur.get("pkg"):
+                out.append(cur)
+            cur = {"pkg": m.group(1)}
+        elif cur is not None and s.startswith("android.title="):
+            cur["title"] = re.sub(r"^\w+ \((.*)\)$", r"", s.split("=", 1)[1])[:120]
+        elif cur is not None and s.startswith("android.text="):
+            cur["text"] = re.sub(r"^\w+ \((.*)\)$", r"", s.split("=", 1)[1])[:200]
+    if cur.get("pkg"):
+        out.append(cur)
+    out = [x for x in out if x.get("title") or x.get("text")]
+    return {"ok": rc == 0, "count": len(out), "notifications": out[-int(limit):]}
+
+
+def termux(cmd, timeout=60):
+    """A command in Termux over ssh (Termux:API commands live there). Raises the phone's Termux up first when ssh is down."""
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=timeout, creationflags=NO_WINDOW)
+    if r.returncode == 255:
+        termux_up()
+        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout, creationflags=NO_WINDOW)
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+def extra(what, arg=""):
+    """vibrate [ms] | speak <text> | photo [front|back] | battery | install <apk path on this PC> | location."""
+    w = (what or "").lower()
+    if w == "vibrate":
+        rc, o = termux(f"termux-vibrate -d {int(arg or 300)} -f")
+        return {"ok": rc == 0, "out": o[-100:]}
+    if w == "speak":
+        rc, o = termux("termux-tts-speak -l he " + json.dumps(arg, ensure_ascii=False))
+        return {"ok": rc == 0, "out": o[-100:]}
+    if w == "photo":
+        cam = "1" if arg == "front" else "0"
+        name = time.strftime("bridge-photo-%Y%m%d-%H%M%S.jpg")
+        rc, o = termux(f"termux-camera-photo -c {cam} ~/{name}", timeout=60)
+        dest = os.path.join(ROOT, "scratch", name)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        r = subprocess.run(["scp", "-q", f"phone:{name}", dest], capture_output=True, timeout=60, creationflags=NO_WINDOW)
+        return {"ok": rc == 0 and r.returncode == 0, "file": dest if r.returncode == 0 else "", "out": o[-100:]}
+    if w == "battery":
+        rc, o = termux("termux-battery-status")
+        try:
+            return {"ok": True, **json.loads(o)}
+        except ValueError:
+            return {"ok": False, "out": o[-150:]}
+    if w == "location":
+        rc, o = termux("termux-location -p network -r once", timeout=60)
+        try:
+            return {"ok": True, **json.loads(o)}
+        except ValueError:
+            return {"ok": False, "out": o[-150:]}
+    if w == "install":
+        if not (arg and os.path.exists(arg) and arg.lower().endswith(".apk")):
+            return {"ok": False, "error": "arg must be the path of an .apk on this PC"}
+        rc, o = adb("install", "-r", arg, timeout=300)
+        return {"ok": rc == 0 and "Success" in o, "out": o[-150:]}
+    return {"ok": False, "error": "vibrate|speak|photo|battery|location|install"}
+
+
 def channels():
     """What every channel is: answers now or not."""
     out = {}
@@ -326,7 +396,7 @@ def ensure():
 if __name__ == "__main__":
     cmd = (sys.argv[1] if len(sys.argv) > 1 else "status")
     fn = {"status": status, "ensure": ensure, "wake": wake, "unlock": unlock, "channels": lambda: json.load(open(SPEC, encoding="utf-8")), "calibrate": calibrate, "shizuku": shizuku, "termux": termux_up,
-          "tap": lambda: tap_text(sys.argv[2]), "nav": lambda: nav(*(sys.argv[2:4]))}.get(cmd)
+          "tap": lambda: tap_text(sys.argv[2]), "nav": lambda: nav(*(sys.argv[2:4])), "notifications": notifications, "extra": lambda: extra(*(sys.argv[2:4]))}.get(cmd)
     if not fn:
         print(__doc__)
         sys.exit(2)

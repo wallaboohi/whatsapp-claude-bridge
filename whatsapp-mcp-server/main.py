@@ -693,15 +693,15 @@ def calendar_add(title: str, start: str, end: str, description: str = "", accoun
 def phone_access(action: str = "status", text: str = "") -> Any:
     """הדלת היחידה של הגשר לטלפון של יקיר (הרשאה קבועה מיקיר 28.11: הגשר וכל ספק מדליקים מסך ופותחים נעילה בהוראתו, בלי לשאול שוב).
     action: status = כל ערוצי הגישה ומצב המסך; ensure = להרים את כל הערוצים, להדליק מסך ולפתוח נעילה (להריץ לפני כל עבודה בטלפון);
-    wake / unlock = הדלקה / פתיחה; shizuku = להפעיל את שירות Shizuku אם לא רץ; termux = להרים sshd ומאזין ntfy; calibrate = כיול מחדש; tap = לחיצה על כפתור לפי הטקסט שלו (text); nav = home|back|recents|drawer|notifications|quicksettings|volume [up|down|N]|screenshot (ב-text); map = מפת הטלפון המלאה; monitor = קריאת מצב (סוללה, חום, אחסון, זיכרון, אפליקציות) עם התראות; report = סיכום היום; optimize = הצעות שיפור (בלי לשנות).
+    wake / unlock = הדלקה / פתיחה; shizuku = להפעיל את שירות Shizuku אם לא רץ; termux = להרים sshd ומאזין ntfy; calibrate = כיול מחדש; tap = לחיצה על כפתור לפי הטקסט שלו (text); nav = home|back|recents|drawer|notifications|quicksettings|volume [up|down|N]|screenshot (ב-text); map = מפת הטלפון המלאה; monitor = קריאת מצב (סוללה, חום, אחסון, זיכרון, אפליקציות) עם התראות; report = סיכום היום; optimize = הצעות שיפור (בלי לשנות); notifications = ההתראות הנוכחיות בטלפון; extra = vibrate [ms] | speak <טקסט> | photo [front|back] | battery | location | install <נתיב apk> (ב-text: "vibrate 300").
     קוד הפתיחה סודי ונשאר בקובץ הסודות; לא לכתוב אותו בהודעות."""
     import json, os, subprocess
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     a = (action or "status").strip().lower()
-    if a not in ("status", "ensure", "wake", "unlock", "shizuku", "calibrate", "tap", "channels", "termux", "nav", "map", "monitor", "report", "optimize"):
-        return {"error": "action must be status|ensure|wake|unlock|shizuku|termux|calibrate|tap|channels|nav|map|monitor|report|optimize"}
+    if a not in ("status", "ensure", "wake", "unlock", "shizuku", "calibrate", "tap", "channels", "termux", "nav", "map", "monitor", "report", "optimize", "notifications", "extra"):
+        return {"error": "action must be status|ensure|wake|unlock|shizuku|termux|calibrate|tap|channels|nav|map|monitor|report|optimize|notifications|extra"}
     script = "phone_map.py" if a in ("map", "monitor", "report", "optimize") else "phone_access.py"
-    cmd = [_sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", script), a] + ([text] if a in ("tap", "nav") and text else [])
+    cmd = [_sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", script), a] + (text.split(" ", 1) if a in ("extra", "nav") and text else ([text] if a == "tap" and text else []))
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=420, cwd=root,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     out = (r.stdout or "").strip().splitlines()
