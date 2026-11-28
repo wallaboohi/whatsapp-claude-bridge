@@ -80,6 +80,12 @@ def main(argv):
     import shmulik_specs
     spec_gaps, spec_props, spec_docs = shmulik_specs.run_all(live="--no-live" not in argv)
     open_gaps = sum(len(v) for v in left.values()) + len(mism) + len(spec_gaps)
+    # owner 28.11: the daily ledger (what was asked, built, closed, still open) is refreshed on every run, by code
+    try:
+        import daily_ledger
+        ledger = daily_ledger.run([])
+    except Exception as e:  # never blocks the rest
+        ledger = [{"error": f"{type(e).__name__} {str(e)[:100]}"}]
     out = ["# שמוליק — מצב המקרא ותוכני העניינים", "",
            "נבנה אוטומטית ב-`tools/shmulik.py` (כלי בגשר, לא תלוי בספק בינה).", "",
            f"## נרשמו אוטומטית במקרא בריצה האחרונה ({len(added)})"] + [f"- {x}" for x in added or ["אין"]]
@@ -92,6 +98,8 @@ def main(argv):
         out.append("- אין")
     if spec_props:
         out += ["", f"## הצעות לשינוי ({len(spec_props)}) — שמוליק לא מבצע לבד"] + [f"- {x}" for x in spec_props]
+    out += ["", "## הפנקס היומי", "- `agent/home/LEDGER.md` (אינדקס) ו-`agent/home/ledger/<תאריך>.md`: " + "; ".join(
+        (f"{r['day']}: בקשות {r['asked']}, קומיטים {r['commits']}, פתוחים {r['open_now']}" if "day" in r else r["error"]) for r in ledger)]
     if spec_docs:
         out += ["", "## מסמכים שעודכנו מהמפרטים", *[f"- {d}" for d in spec_docs]]
     with open(HOME + "/SHMULIK.md", "w", encoding="utf-8", newline="\n") as f:
