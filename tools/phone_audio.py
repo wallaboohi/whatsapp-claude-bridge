@@ -299,9 +299,24 @@ def judge(rid):
     return "kept"
 
 
+PAUSE = ROOT + "/agent/phone_audio.pause"  # קובץ ריק = השהיית ההאזנה (למשל לפני שיחה שאסור להקליט)
+
+
+def ime_shown():
+    """האם המקלדת פתוחה כרגע בטלפון. ההאזנה הרציפה מחזיקה את המיקרופון, וההקלדה בקול של Gboard נכשלה בשגיאה "אין אפשרות להקליט" (יקיר 28.11):
+    כשהמקלדת נפתחת ההאזנה משחררת את המיקרופון מיד וחוזרת אחרי שהיא נסגרת."""
+    rc, o = pa.adb("shell", "dumpsys input_method | grep -m1 mInputShown", timeout=15)
+    return "mInputShown=true" in (o or "")
+
+
+def _release_mic():
+    pa.adb("shell", "pkill -f com.genymobile.scrcpy.Server", timeout=15)  # כך הקובץ נסגר תקין (הרג של תהליך המחשב משאיר קובץ ריק)
+
+
 def listen(chunk=120, sources=("mic", "output"), hours="00-24", max_hours=24):
     """Continuous speech capture, all processing on the PC: every `chunk` seconds each source is a closed file on Y: (written there in real time, nothing
-    stays on the phone), judged by speech detection; noise is deleted. Pauses during a call (the call watcher owns those) and outside `hours` (HH-HH)."""
+    stays on the phone), judged by speech detection; noise is deleted. Pauses during a call (the call watcher owns those), outside `hours` (HH-HH),
+    while the keyboard is open (the microphone is released for voice typing) and while agent/phone_audio.pause exists."""
     import threading
     h0, h1 = [int(x) for x in hours.split("-")]
     t_end = time.time() + max_hours * 3600
@@ -312,9 +327,21 @@ def listen(chunk=120, sources=("mic", "output"), hours="00-24", max_hours=24):
             if mode in ("IN_CALL", "IN_COMMUNICATION") or cs == 2 or not (h0 <= hour < h1 or (h1 == 24 and hour >= h0)):
                 time.sleep(15)
                 continue
+            if os.path.exists(PAUSE) or ime_shown():
+                time.sleep(3)
+                continue
             jobs = [_chunk(s, chunk) for s in sources]
+            t0 = time.time()
+            while time.time() - t0 < chunk + 60 and any(p.poll() is None for _, p in jobs):
+                time.sleep(3)
+                if os.path.exists(PAUSE) or ime_shown():  # הקלדה בקול או השהיה: משחררים את המיקרופון מיד
+                    _release_mic()
+                    break
             for rid, proc in jobs:
-                proc.wait(timeout=chunk + 60)
+                try:
+                    proc.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    proc.terminate()
             for rid, proc in jobs:
                 threading.Thread(target=lambda r=rid: print("chunk", r, judge(r), flush=True), daemon=True).start()
         except Exception as e:
