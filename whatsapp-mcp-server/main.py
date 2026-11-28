@@ -661,6 +661,19 @@ def calendar_add(title: str, start: str, end: str, description: str = "", accoun
 
 
 @mcp.tool()
+def nas_search(query: str, limit: int = 15) -> Any:
+    """חיפוש בקבצים של יקיר על ה-NAS (השרת 10.0.0.154, שיתוף YAKIR) לפי מילים בשם, בנתיב ובתוכן של קבצי טקסט קטנים. קריאה בלבד; מחזיר נתיב, גודל ותאריך.
+    האינדקס נבנה ב-tools/nas_index.py (build) ושמור ב-Y:. אם האינדקס ריק או ישן, אמור זאת במקום להמציא."""
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run([_sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "nas_index.py"), "search", str(query or ""), str(max(1, min(int(limit or 15), 50)))],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, cwd=root,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    out = (r.stdout or "").strip()
+    return out or {"error": (r.stderr or "no results")[-300:]}
+
+
+@mcp.tool()
 def gmail_trash(message_ids: List[str], account: str = "") -> Any:
     """הצעה להעביר מיילים לפח (לפי מזהים מ-gmail_search, עד 100). שום דבר לא נמחק כאן: הגשר מפרסם כרטיס בווצאפ עם הרשימה, והמיילים עוברים לפח
     של ג'ימייל (30 יום לשחזור) רק כשיקיר עונה לכרטיס 'מחק'. אף פעם אל תכתוב שהמיילים נמחקו."""
