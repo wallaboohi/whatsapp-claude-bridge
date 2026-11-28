@@ -916,6 +916,43 @@
    "approval": "exempt from draft approval (owner 23.11 10:01), mirrored to the bridge-log group",
    "sends": "yes (the people who have not signed)",
    "sends_basis": "owner 28.11 request; simulated Sunday/Monday/disabled",
+   "seen": false,
+   "manual": true
+  },
+  {
+   "id": "agent:phone_audio_supervisor",
+   "kind": "loop",
+   "what": "Keeps `phone_audio.py watch` and `listen` running (a mode that ends is started again; a second copy of a mode exits by itself with code 3).",
+   "when": "continuous",
+   "code": "agent/agent.py::phone_audio_supervisor",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "agent:phone_photos_loop",
+   "kind": "loop",
+   "what": "Every 15 minutes: the camera roll of the phone to Y: (verified copy, then the phone is freed; see tools/phone_photos.py).",
+   "when": "continuous",
+   "code": "agent/agent.py::phone_photos_loop",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:phone_evening",
+   "kind": "daily",
+   "what": "Daily 22:00: what the listener caught, the calls, the photos moved, what came in on every channel, the phone's state (tools/phone_evening.py).",
+   "when": "daily 22:00",
+   "code": "agent/agent.py::phone_evening_report",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
    "seen": true
   }
  ]

@@ -2258,6 +2258,81 @@
    "kw": "google api tools/google_api.py",
    "use": "tools/google_api.py",
    "auto": "shmulik"
+  },
+  {
+   "id": "requirements-bridge",
+   "he": "Every third-party package the bridge's tools import (scanned 28.11 from tools/*.py and agent/*.py). Installed into agent/.venv by `pyenv.py check --fix`.",
+   "kind": "script",
+   "probe": "requirements-bridge",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/requirements-bridge.txt"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Every third-party package the bridge's tools import (scanned 28.11 from tools/*.py and agent/*.py). Installed into agent/.venv by `pyenv.py check --fix`.",
+   "kw": "requirements-bridge tools/requirements-bridge.txt",
+   "use": "tools/requirements-bridge.txt",
+   "auto": "shmulik"
+  },
+  {
+   "id": "phone_photos",
+   "he": "The camera roll of the phone lives on Y: (owner 28.11: \"סנכרון תמידי של כל גלריית המצלמה לתיקייה בY, ושכל תמונה שתצולם תעבור לשם ולא תתפוס מקום בפלאפון\").",
+   "kind": "script",
+   "probe": "phone_photos",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_photos.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "The camera roll of the phone lives on Y: (owner 28.11: \"סנכרון תמידי של כל גלריית המצלמה לתיקייה בY, ושכל תמונה שתצולם תעבור לשם ולא תתפוס מקום בפלאפון\").",
+   "kw": "phone photos tools/phone_photos.py",
+   "use": "tools/phone_photos.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "phone_evening",
+   "he": "The evening report of the phone (owner 28.11: \"תן לי דוח בערב מהתוצאות של המאזין ותמלולים שתפס\"). Code only; the bridge sends what this prints.",
+   "kind": "script",
+   "probe": "phone_evening",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_evening.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "The evening report of the phone (owner 28.11: \"תן לי דוח בערב מהתוצאות של המאזין ותמלולים שתפס\"). Code only; the bridge sends what this prints.",
+   "kw": "phone evening tools/phone_evening.py",
+   "use": "tools/phone_evening.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "inbox_log",
+   "he": "One journal of everything that reaches the owner (owner 28.11: \"הודעה נכנסה — מאיפה — מתי — מה המסר; יומן סיכום למיילים, כולם בהפרדה: לאסאםאסים, לווצאפ, לתוכן",
+   "kind": "script",
+   "probe": "inbox_log",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/inbox_log.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "One journal of everything that reaches the owner (owner 28.11: \"הודעה נכנסה — מאיפה — מתי — מה המסר; יומן סיכום למיילים, כולם בהפרדה: לאסאםאסים, לווצאפ, לתוכן",
+   "kw": "inbox log tools/inbox_log.py",
+   "use": "tools/inbox_log.py",
+   "auto": "shmulik"
+  },
+  {
+   "id": "rules_tidy",
+   "he": "Puts the bridge's rule file in order WITHOUT changing a word of any rule (owner 28.11: \"יש בלאגן ותוהו ובוהו; יש יכולת שיודעת לסדר?\").",
+   "kind": "script",
+   "probe": "rules_tidy",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/rules_tidy.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Puts the bridge's rule file in order WITHOUT changing a word of any rule (owner 28.11: \"יש בלאגן ותוהו ובוהו; יש יכולת שיודעת לסדר?\").",
+   "kw": "rules tidy tools/rules_tidy.py",
+   "use": "tools/rules_tidy.py",
+   "auto": "shmulik"
   }
  ]
 }

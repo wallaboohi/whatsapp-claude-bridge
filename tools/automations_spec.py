@@ -223,7 +223,7 @@ def check():
             gaps.append(f"אוטומציה שאין לה שורה במפרט: {i}")
             props.append(f"python tools/automations_spec.py sync ({i})")
     for i, a in have.items():
-        if a.get("alias_of"):
+        if a.get("alias_of") or a.get("manual"):  # a row the owner/Claude wrote by hand for code the scan cannot see (a plugin function)
             continue
         if i not in rows:
             gaps.append(f"שורה במפרט בלי קוד שרץ: {i}")

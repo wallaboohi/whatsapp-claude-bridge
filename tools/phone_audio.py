@@ -38,7 +38,7 @@ HOME_DOC = ROOT + "/agent/home/phone-audio"
 DB = STORE + "/phone_audio.db"
 FFMPEG = os.path.expanduser("~/tools/bin/ffmpeg.exe")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-SOURCES = {"IN_CALL": ["voice-call", "mic"], "IN_COMMUNICATION": ["mic", "output"], "MANUAL": ["mic"]}
+SOURCES = {"IN_CALL": ["voice-call"], "IN_COMMUNICATION": ["mic", "output"], "MANUAL": ["mic"]}
 TASK_WORDS = re.compile(r"תזכיר|תזכורת|לא לשכוח|צריך ל|צריכה ל|חייב ל|חייבת ל|מחר|עד יום|עד סוף|בשבוע הבא|לשלוח|להתקשר|תתקשר|לקבוע|פגישה|לבדוק|תעשה|תטפל|דחוף|חשוב")
 
 
