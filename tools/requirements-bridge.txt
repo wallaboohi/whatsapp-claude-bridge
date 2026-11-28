@@ -1,0 +1,19 @@
+# Every third-party package the bridge's tools import (scanned 28.11 from tools/*.py and agent/*.py). Installed into agent/.venv by `pyenv.py check --fix`.
+faster-whisper
+playwright
+pymupdf
+google-api-python-client
+google-auth-oauthlib
+edge-tts
+numpy
+pillow
+openpyxl
+reportlab
+opencv-python
+requests
+rapidfuzz
+cryptography
+av
+ctranslate2
+sentencepiece
+uiautomation

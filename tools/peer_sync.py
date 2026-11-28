@@ -13,6 +13,7 @@ Compared only, never merged (structured text): agent/home/AI-KNOWLEDGE.md.
 import datetime as dt
 import hashlib
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -96,21 +97,23 @@ def conflicts(a, b):
     return [k for k, v in ((_key(l), l.strip()) for l in lines_of(b)) if k in ours and ours[k] != v and k.startswith("- *")]
 
 
-def missing_keys(base, other, path=""):
-    """{dotted path: value} for keys in other that base lacks (nested dicts walked; secrets and existing values never touched)."""
+def missing_keys(base, other, path=()):
+    """{key path (a tuple of keys): value} for keys in other that base lacks (nested dicts walked; secrets and existing values never touched).
+    A path is a TUPLE, never a dotted string: a key such as "120363...@g.us" has a dot in it, and splitting it made "...@g" -> {"us": {...}} in
+    groups.json (28.11: it broke the daily group check of Rita's group with HTTP 400). A truncated JID key ("...@g") is never copied."""
     out = {}
     for k, v in other.items():
-        if any(w in k.lower() for w in SECRET_WORDS) or (not path and k in MACHINE_KEYS):
+        if any(w in k.lower() for w in SECRET_WORDS) or (not path and k in MACHINE_KEYS) or re.fullmatch(r"\d+@g", str(k)):
             continue
         if k not in base:
-            out[path + k] = v
+            out[path + (k,)] = v
         elif isinstance(v, dict) and isinstance(base[k], dict):
-            out.update(missing_keys(base[k], v, path + k + "."))
+            out.update(missing_keys(base[k], v, path + (k,)))
     return out
 
 
-def put(d, dotted, value):
-    *parents, last = dotted.split(".")
+def put(d, path, value):
+    *parents, last = path
     for p in parents:
         d = d.setdefault(p, {})
     d[last] = value
@@ -144,7 +147,7 @@ def merge_json(tmp):
             win = f"{PEER_ROOT}/{rel}".replace("/", "\\")
             ssh(f'copy /Y "{win}" "{win}.bak-{stamp}-peersync"')
             scp(out, f"{PEER}:{PEER_ROOT}/{rel}")
-        print(f"{rel}: +{len(to_me)} keys here ({', '.join(to_me)[:120]}), +{len(to_peer)} on the peer (existing values untouched)")
+        print(f"{rel}: +{len(to_me)} keys here ({', '.join('/'.join(k) for k in to_me)[:120]}), +{len(to_peer)} on the peer (existing values untouched)")
 
 
 def status(tmp):

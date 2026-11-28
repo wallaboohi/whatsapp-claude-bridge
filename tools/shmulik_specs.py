@@ -123,9 +123,18 @@ def automations():
     return automations_spec.check()
 
 
+def python_env():
+    """One interpreter for every tool (tools/pyenv.py): every package the tools need imports in agent/.venv; the report is regenerated."""
+    import pyenv
+    r = pyenv.check(False)
+    gaps = [f"חבילות חסרות במפרש של הגשר: {', '.join(r['missing'])}"] if r["missing"] else []
+    props = ["python tools/pyenv.py check --fix מתקין אותן"] if r["missing"] else []
+    return gaps, props, ["agent/home/PYTHON-ENV.md"]
+
+
 def run_all(live=True):
     gaps, props, docs = [], [], []
-    for name, fn in (("טלפון", lambda: phone_access(live)), ("אוטומציות", automations)):
+    for name, fn in (("טלפון", lambda: phone_access(live)), ("אוטומציות", automations), ("סביבת Python", python_env)):
         try:
             g, p, d = fn()
         except Exception as e:

@@ -14429,8 +14429,10 @@ MAIL_SEND_WORDS = ("שלח", "שלח מייל", "כן", "מאשר", "אשר", "�
 
 
 def _gmail_cli(*args, timeout=120):
-    r = subprocess.run(["uv", "run", "-q", "--no-project", "--with", "google-auth-oauthlib", "--with", "google-api-python-client", "python",
-                        "-I", "-X", "utf8", os.path.join(ROOT, "tools", "gmail.py"), *args], capture_output=True, text=True, encoding="utf-8",
+    venv = os.path.join(ROOT, "agent", ".venv", "Scripts", "python.exe")  # owner 28.11: one interpreter for every tool (tools/pyenv.py)
+    cmd = ([venv, "-I", "-X", "utf8"] if os.path.exists(venv) else ["uv", "run", "-q", "--no-project", "--with", "google-auth-oauthlib", "--with",
+                                                                      "google-api-python-client", "python", "-I", "-X", "utf8"])
+    r = subprocess.run(cmd + [os.path.join(ROOT, "tools", "gmail.py"), *args], capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=timeout, cwd=ROOT, creationflags=NO_WINDOW)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 

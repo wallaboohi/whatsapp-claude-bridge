@@ -292,8 +292,10 @@ def _gmail(*args: str, timeout: int = 120) -> Any:
     done from here: a draft is created and the owner sends it."""
     import json, os, subprocess
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    r = subprocess.run(["uv", "run", "-q", "--no-project", "--with", "google-auth-oauthlib", "--with", "google-api-python-client", "python",
-                        "-I", "-X", "utf8", os.path.join(root, "tools", "gmail.py"), *args], capture_output=True, text=True, encoding="utf-8",
+    venv = os.path.join(root, "agent", ".venv", "Scripts", "python.exe")  # owner 28.11: one interpreter for every tool (tools/pyenv.py)
+    cmd = ([venv, "-I", "-X", "utf8"] if os.path.exists(venv) else ["uv", "run", "-q", "--no-project", "--with", "google-auth-oauthlib", "--with",
+                                                                      "google-api-python-client", "python", "-I", "-X", "utf8"])
+    r = subprocess.run(cmd + [os.path.join(root, "tools", "gmail.py"), *args], capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=timeout, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if r.returncode != 0:
         return {"error": (r.stderr or r.stdout)[-400:]}
