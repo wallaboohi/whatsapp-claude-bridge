@@ -31,8 +31,10 @@ UNLOCK_FILE = os.path.join(ROOT, "secrets", "phone_unlock.md")
 SPEC = os.path.join(ROOT, "tools", "phone", "access.json")
 
 
-def adb(*args, serial=None, timeout=30):
-    cmd = [phone_sync.adb_exe()] + (["-s", serial or DEVICE] if (serial or DEVICE) else []) + list(args)
+LAN_FILE = os.path.join(ROOT, "tools", "phone", "lan_serial.txt")  # the phone's last known home-network address (written when it answers)
+
+
+def _run(cmd, timeout):
     try:
         r = subprocess.run(cmd, capture_output=True, timeout=timeout, creationflags=NO_WINDOW)
         return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace").strip()
@@ -40,6 +42,23 @@ def adb(*args, serial=None, timeout=30):
         return 1, "timeout"
     except Exception as e:  # adb missing
         return 1, str(e)[:120]
+
+
+def adb(*args, serial=None, timeout=30):
+    cmd = [phone_sync.adb_exe()] + (["-s", serial or DEVICE] if (serial or DEVICE) else []) + list(args)
+    rc, out = _run(cmd, timeout)
+    if serial is None and rc != 0 and "not found" in out:
+        # Tailscale path is down (owner 28.11: the phone is reachable on the home Wi-Fi even when Tailscale is not): try the last known LAN address
+        try:
+            lan = open(LAN_FILE).read().strip()
+        except OSError:
+            lan = "192.168.0.176:5555"
+        exe = phone_sync.adb_exe()
+        _run([exe, "connect", lan], 12)
+        rc2, out2 = _run([exe, "-s", lan] + list(args), timeout)
+        if rc2 == 0 or "not found" not in out2:
+            return rc2, out2
+    return rc, out
 
 
 def _helper(name, *args, timeout=120):
