@@ -57,6 +57,16 @@ def parse_proposal(path):
     return [(a, b, " ".join(c)) for a, b, c in out], cancelled
 
 
+def parse_removed(path):
+    """{R###: סיבה} מהשורות "[הוסר R###: סיבה]": ניסוח שיקיר ביקש להסיר בכוונה (למשל תוכן שהקוד כבר לא עושה). בלי שורה כזו, מונח קשיח שנעלם חוסם את ההצעה."""
+    out = {}
+    for line in open(path, encoding="utf-8-sig").read().splitlines():
+        m = re.match(r"^\[הוסר (R\d+):?\s*(.*?)\]\s*$", line)
+        if m:
+            out[m.group(1)] = m.group(2)
+    return out
+
+
 def tidy_ids():
     """The id of every live rule as the tidy file numbers them (so proposals written from it match)."""
     _, rules, _ = rt.build()
@@ -82,12 +92,32 @@ def lint():
     return {"rules": len(rules), "findings": len(out), "details": out}
 
 
+HARD = re.compile(r"`[^`]+`|[A-Za-z][A-Za-z0-9_./:\\-]{2,}|\d[\d.:,%]*|\{[^}]+\}|[✅❌🔴🟡⚪🤖📝🗣☁🏠]")
+
+
+def hard_tokens(text):
+    """המונחים הקשיחים של טקסט: מספרים, שעות, שמות קבצים ופקודות בין גרשיים, מילים באנגלית, משתנים {x} ואייקונים. ניסוח מחדש חייב לשמור את כולם."""
+    out = set()
+    for m in HARD.finditer(text):
+        for part in m.group(0).strip("`").split():
+            part = part.strip(".,;:()\"'")
+            if part:
+                out.add(part)
+    return out
+
+
 def propose(path):
     ids = tidy_ids()
     new, cancelled = parse_proposal(path)
     cancelled_ids = {c[0] for c in cancelled}
-    rep = {"same": 0, "changed": [], "new": [], "missing": [], "cancelled": sorted(cancelled_ids)}
+    rep = {"same": 0, "changed": [], "new": [], "missing": [], "cancelled": sorted(cancelled_ids), "lost": []}
     seen = set()
+    removed = parse_removed(path)
+    need = {i: hard_tokens(r["title"] + " " + r["body"]) for i, r in ids.items()}
+    for cid, reason in cancelled:  # "[מבוטל R032: אוחד ל-R031]": כל מה שהיה ב-R032 חייב להימצא ב-R031
+        m = re.search(r"אוחד ל-?(R\d+)", reason)
+        if m and m.group(1) in need and cid in ids:
+            need[m.group(1)] |= hard_tokens(ids[cid]["title"] + " " + ids[cid]["body"])
     for rid, title, body in new:
         if rid == "NEW" or rid not in ids:
             rep["new"].append(title[:80])
@@ -99,6 +129,12 @@ def propose(path):
         else:
             d = difflib.unified_diff(words(old["body"]), words(body), lineterm="", n=0)
             rep["changed"].append({"id": rid, "title": old["title"][:70], "diff": " ".join(x for x in d if x[:1] in "+-" and x[:3] not in ("+++", "---"))[:400]})
+            lost = sorted(need[rid] - hard_tokens(title + " " + body))
+            if lost and rid in removed:
+                rep.setdefault("intentional", []).append({"id": rid, "reason": removed[rid], "tokens": lost})
+                lost = []
+            if lost:
+                rep["lost"].append({"id": rid, "title": old["title"][:60], "tokens": lost})
     rep["missing"] = [f"{i}: {ids[i]['title'][:70]}" for i in ids if i not in seen and i not in cancelled_ids]
     os.makedirs(FOLDER + "/proposals", exist_ok=True)
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -107,7 +143,9 @@ def propose(path):
     L = [f"הצעה {stamp}: זהות {rep['same']} · שונו {len(rep['changed'])} · חדשים {len(rep['new'])} · מבוטלים {len(rep['cancelled'])} · חסרים בלי הצהרה {len(rep['missing'])}"]
     L += [f"• שונה {c['id']} {c['title']}: {c['diff']}" for c in rep["changed"]] + [f"• חדש: {n}" for n in rep["new"]] + [f"• חסר ולא הוצהר כמבוטל: {m}" for m in rep["missing"]]
     open(f"{FOLDER}/proposals/{stamp}.summary.txt", "w", encoding="utf-8").write("\n".join(L) + "\n")
-    rep["saved"], rep["can_apply"] = dst, not rep["missing"]
+    L += [f"• אבדו מונחים קשיחים ב-{x['id']}: {' '.join(x['tokens'])}" for x in rep["lost"]]
+    open(f"{FOLDER}/proposals/{stamp}.summary.txt", "w", encoding="utf-8").write("\n".join(L) + "\n")
+    rep["saved"], rep["can_apply"] = dst, not rep["missing"] and not rep["lost"]  # ניסוח שמאבד מספר, קובץ, פקודה או שם באנגלית לא מיושם
     return rep
 
 
@@ -117,6 +155,8 @@ def apply(path, target=None, approved=False):
     rep = propose(path)
     if rep["missing"]:
         return {"ok": False, "error": "a rule is missing without a [מבוטל ...] line", "missing": rep["missing"]}
+    if rep["lost"]:
+        return {"ok": False, "error": "a rewrite lost hard tokens (numbers, files, commands, names)", "lost": rep["lost"]}
     live = target or LIVE
     ids = tidy_ids()
     new, cancelled = parse_proposal(path)
@@ -137,7 +177,7 @@ def apply(path, target=None, approved=False):
     open(live, "w", encoding="utf-8", newline="\n").write(text)
     os.makedirs(FOLDER, exist_ok=True)
     with open(FOLDER + "/CHANGELOG.md", "a", encoding="utf-8") as f:
-        f.write(f"\n## {dt.datetime.now():%d.%m.%Y %H:%M} (אושר ע\"י יקיר)\n- גיבוי: {bak}\n" + "".join(f"- {x}\n" for x in changed_log) + "".join(f"- בוטל {c}\n" for c in sorted(cancelled_ids)))
+        f.write(f"\n## {dt.datetime.now():%d.%m.%Y %H:%M} (אושר ע\"י יקיר)\n- גיבוי: {bak}\n" + "".join(f"- {x}\n" for x in changed_log) + "".join(f"- בוטל {c}\n" for c in sorted(cancelled_ids)) + "".join(f"- הוסר בכוונה מ-{x['id']}: {x['reason']}\n" for x in rep.get("intentional", [])))
     return {"ok": True, "backup": bak, "changed": len(changed_log), "cancelled": sorted(cancelled_ids), "rules_now": len(out_blocks), "target": live}
 
 
