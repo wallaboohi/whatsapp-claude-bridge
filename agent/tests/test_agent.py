@@ -3649,12 +3649,18 @@ def test_mail_watch_alerts_important_mail_once_and_archives_once_a_day(agent, mo
                                                                      ensure_ascii=False)
         return 0, '{"archived": 3}'
     monkeypatch.setattr(mod, "_gmail_cli", fake)
+    monkeypatch.setattr(mod, "mail_quiet_now", lambda now=None: False)
+    monkeypatch.setattr(mod, "important_people", lambda: [])
+    monkeypatch.setattr(mod, "mail_daily", lambda acc, now: [])
+    mod.kv_set("gcontacts_day", "2026-11-28")
     assert mod.mail_accounts() == ["personal", "work"], "every signed-in mailbox, not the OAuth client files"
     t = mod.dt.datetime(2026, 11, 28, 9, 0).timestamp()
     mod.mail_watch(t)
     assert not [x for x in sent if "מייל חשוב" in x], "first run only sets the clock (no flood of old mail)"
     assert sorted(c for c in cli if c[0] == "archive") == [("archive", "personal"), ("archive", "work")]
-    assert any("💼 עבודה (yakirb@4-mine.com)" in x and "3 פרסומות" in x for x in sent)
+    daily = [x for x in sent if "סדר יומי במייל" in x]
+    assert len(daily) == 1 and "💼 עבודה (yakirb@4-mine.com)" in daily[0] and "🏠 פרטי (wallaboohi@gmail.com)" in daily[0] \
+        and "3 פרסומות" in daily[0], "one shared message, every line under its mailbox (owner 28.11)"
     mod.mail_watch(t + 300)
     mod.mail_watch(t + 600)
     alerts = [x for x in sent if "מייל חשוב" in x]
@@ -3675,6 +3681,9 @@ def test_a_disconnected_mailbox_alerts_once_and_reports_when_back(agent, monkeyp
     monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "ok")
     monkeypatch.setattr(mod, "_gmail_cli", lambda *a, **k: (state["code"], "DISCONNECTED: mailbox 'work'" if state["code"] == 3 else
                                                              "network down" if state["code"] else '{"email": "yakirb@4-mine.com"}'))
+    monkeypatch.setattr(mod, "mail_quiet_now", lambda now=None: False)
+    monkeypatch.setattr(mod, "important_people", lambda: [])
+    mod.kv_set("gcontacts_day", "2026-11-28")
     t = mod.dt.datetime(2026, 11, 28, 5, 0).timestamp()
     mod.mail_watch(t)
     mod.mail_watch(t + 300)
@@ -3747,16 +3756,95 @@ def test_the_daily_routine_files_invoices_applies_labels_and_archives_muted_send
     monkeypatch.setitem(mod.CFG, "mail_labels", {"ספקים": "from:(@supplier.co.il)"})
     mod.kv_set("mail_muted:personal", json.dumps(["hello@ollama.com"]))
 
+    spam = "\n".join(json.dumps(x) for x in ({"id": "s1", "addr": "dvir@4-mine.com", "subject": "חתימה"},
+                                                 {"id": "s2", "addr": "deals@spam.biz", "subject": "זכית"}))
+
     def fake(*a, **k):
         cli.append(a)
-        return 0, {"invoices": '{"invoices": 4, "files": 3}', "label": '{"labelled": 2}', "archive": '{"archived": 5}'}[a[0]]
+        return 0, {"invoices": '{"invoices": 4, "files": 3}', "label": '{"labelled": 2}', "archive": '{"archived": 5}',
+                   "markread": '{"marked_read": 7}', "spam": spam, "unspam": "{}"}[a[0]]
     monkeypatch.setattr(mod, "_gmail_cli", fake)
     monkeypatch.setattr(mod, "invoice_index_build", lambda: 3)
+    monkeypatch.setattr(mod, "mail_who", lambda addr: "דביר ארליכמן" if addr == "dvir@4-mine.com" else "")
+    monkeypatch.setattr(mod, "important_of", lambda key: None)
     t = mod.dt.datetime(2026, 11, 28, 7, 0).timestamp()
-    mod.mail_daily("personal", t)
-    mod.mail_daily("personal", t + 3600)
-    assert [c[0] for c in cli] == ["invoices", "label", "archive"], "once a day"
+    sent.extend(mod.mail_daily("personal", t))
+    assert mod.mail_daily("personal", t + 3600) == []
+    assert [c[0] for c in cli] == ["invoices", "label", "archive", "markread", "spam", "unspam"], "once a day"
+    assert cli[-1] == ("unspam", "personal", "s1"), "only a known sender is taken out of spam"
+    assert any("7 מיילים שלא נקראו" in x for x in sent) and any("דביר ארליכמן" in x and "חולצו מהספאם" in x for x in sent)
     assert cli[0][2].endswith(os.path.join("חשבוניות", "personal")), "each mailbox has its own invoice folder"
     assert "from:(hello@ollama.com)" in cli[2][2]
-    assert "🔎 3 חשבוניות נקראו לאינדקס" in sent[0], "new invoice files are read into the index (OCR) the same day"
-    assert "🏠 פרטי" in sent[0] and "4 חשבוניות" in sent[0] and "'ספקים'" in sent[0] and "5 מיילים משולחים מושתקים" in sent[0]
+    allnotes = "\n".join(sent)
+    assert "🔎 3 חשבוניות נקראו לאינדקס" in allnotes, "new invoice files are read into the index (OCR) the same day"
+    assert "4 חשבוניות" in allnotes and "'ספקים'" in allnotes and "5 מיילים משולחים מושתקים" in allnotes
+
+
+def test_mail_alerts_wait_through_the_night_and_shabbat_and_come_as_one_bundle(agent, monkeypatch, tmp_path):
+    """Owner 28.11 (8): quiet hours and Shabbat for mail alerts; the important-person mark (7) and the bridge's name (10)."""
+    mod, _ = agent
+    os.makedirs(os.path.join(tmp_path, "secrets"), exist_ok=True)
+    open(os.path.join(tmp_path, "secrets", "gmail-work.json"), "w").write("{}")
+    monkeypatch.setattr(mod, "ROOT", str(tmp_path))
+    sent, pushes = [], []
+    monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "ok")
+    monkeypatch.setattr(mod, "push", lambda text, chat=None, kind="": pushes.append((text, kind)))
+    monkeypatch.setattr(mod, "mail_daily", lambda acc, now: [])
+    monkeypatch.setattr(mod, "mail_weekly", lambda acc, now: None)
+    monkeypatch.setattr(mod, "important_people", lambda: [{"name": "אמא", "phones": [], "emails": ["mom@x.com"], "why": ""}])
+    monkeypatch.setattr(mod, "important_of", lambda key: {"name": "אמא"} if key == "mom@x.com" else None)
+    monkeypatch.setattr(mod, "mail_who", lambda addr: "אמא" if addr == "mom@x.com" else "")
+    mod.kv_set("gcontacts_day", "2099-01-01")
+    mod.kv_set("shabbat_window", json.dumps({"start": 0, "end": 9e9 - 1}))
+    monkeypatch.setitem(mod.CFG, "mail_shabbat", False)
+    calls = []
+
+    def fake(*a, **k):
+        calls.append(a)
+        if a[0] != "watch":
+            return 0, "{}"
+        mail = {"id": f"m{len(calls)}", "ts": 1, "from": "Mom", "addr": "mom@x.com", "vip": True, "subject": "תתקשר", "snippet": "היי"}
+        return 0, json.dumps({"email": "yakirb@4-mine.com"}) + "\n" + json.dumps(mail, ensure_ascii=False)
+    monkeypatch.setattr(mod, "_gmail_cli", fake)
+    night = mod.dt.datetime(2026, 11, 26, 2, 0).timestamp()   # a Thursday, 02:00
+    mod.mail_watch(night - 300)                                 # first run: the clock only
+    mod.mail_watch(night)
+    watch = [c for c in calls if c[0] == "watch"]
+    assert watch[-1][3] == "mom@x.com", "the important people's emails are watched even when Gmail does not mark them"
+    assert not [x for x in sent if "אמא" in x], "night: held, not sent"
+    assert json.loads(mod.kv_get("mail_held"))
+    morning = mod.dt.datetime(2026, 11, 26, 7, 30).timestamp()
+    monkeypatch.setattr(mod, "_gmail_cli", lambda *a, **k: (0, json.dumps({"email": "yakirb@4-mine.com"}) if a[0] == "watch" else "{}"))
+    mod.mail_watch(morning)
+    bundle = [x for x in sent if "מיילים שהגיעו בשקט" in x]
+    assert len(bundle) == 1 and "⭐ *מייל מאדם חשוב*" in bundle[0] and "(בגשר: אמא)" in bundle[0]
+    assert json.loads(mod.kv_get("mail_held")) == [], "sent once"
+    monkeypatch.setitem(mod.CFG, "mail_shabbat", True)
+    mod.kv_set("shabbat_window", json.dumps({"start": morning - 10, "end": morning + 86400}))
+    assert mod.mail_quiet_now(morning + 60), "Shabbat is quiet even by day"
+    monkeypatch.setitem(mod.CFG, "mail_shabbat", False)
+    assert not mod.mail_quiet_now(morning + 60)
+
+
+def test_an_sms_from_an_important_person_pushes_once(agent, monkeypatch, tmp_path):
+    """Owner 28.11: the important-people list covers SMS too."""
+    mod, _ = agent
+    os.makedirs(os.path.join(tmp_path, "agent"), exist_ok=True)
+    monkeypatch.setattr(mod, "ROOT", str(tmp_path))
+    db = sqlite3.connect(os.path.join(tmp_path, "agent", "sms.db"))
+    db.execute("CREATE TABLE sms (id INTEGER PRIMARY KEY, sender TEXT, ts TEXT, read INTEGER, cls TEXT, reason TEXT, status TEXT, body TEXT)")
+    db.execute("INSERT INTO sms (id, sender, body) VALUES (1, '972544376380', 'ישן')")
+    db.commit()
+    pushes = []
+    monkeypatch.setattr(mod, "push", lambda text, chat=None, kind="": pushes.append((text, kind)))
+    monkeypatch.setattr(mod, "important_of", lambda key: {"name": "אמא"} if "544376380" in str(key) else None)
+    monkeypatch.setattr(mod, "identity_mod", lambda: None)
+    mod.sms_vip_alerts()
+    assert pushes == [], "first run: from now on"
+    db.execute("INSERT INTO sms (id, sender, body) VALUES (2, '972544376380', 'תתקשרי אליי')")
+    db.execute("INSERT INTO sms (id, sender, body) VALUES (3, 'Leumi', 'קוד אימות')")
+    db.commit()
+    db.close()
+    mod.sms_vip_alerts()
+    mod.sms_vip_alerts()
+    assert len(pushes) == 1 and "תתקשרי אליי" in pushes[0][0] and pushes[0][1] == "vip"

@@ -14875,7 +14875,7 @@ def mail_daily(acc, now):
     - muted senders (unsubscribe card) leave the inbox (archived, not deleted)."""
     day = dt.datetime.fromtimestamp(now)
     if day.hour < 6 or kv_get(f"mail_daily:{acc}") == day.strftime("%Y-%m-%d"):
-        return
+        return []
     notes = []
     base = CFG.get("mail_invoice_dir") or os.path.join(os.path.expanduser("~"), "Documents", "חשבוניות")
     code, out = _gmail_cli("invoices", acc, os.path.join(base, acc), "50", timeout=900)
@@ -14901,9 +14901,139 @@ def mail_daily(acc, now):
         n = _last_json(out).get("archived", 0) if not code else 0
         if n:
             notes.append(f"📭 {n} מיילים משולחים מושתקים יצאו מהתיבה")
+    # owner 28.11 (5): unread mail older than 30 days is marked read (config "mail_markread_days", 0 = off)
+    days = int(CFG.get("mail_markread_days", 30) or 0)
+    if days:
+        code, out = _gmail_cli("markread", acc, f"is:unread older_than:{days}d", "5000", timeout=600)
+        n = _last_json(out).get("marked_read", 0) if not code else 0
+        if n:
+            notes.append(f"👁️ {n} מיילים שלא נקראו מעל {days} יום סומנו כנקראו")
+    # owner 28.11 (6): mail from a person the bridge knows (important people, Google / phone contacts) that fell into spam -> back to the inbox
+    code, out = _gmail_cli("spam", acc, "3", timeout=300)
+    rescued = []
+    for line in (out.splitlines() if not code else []):
+        try:
+            m = json.loads(line)
+        except ValueError:
+            continue
+        who = mail_who(m.get("addr")) or (important_of(m.get("addr")) or {}).get("name")
+        if who:
+            rescued.append((m["id"], who, m.get("subject") or ""))
+    if rescued:
+        _gmail_cli("unspam", acc, *[r[0] for r in rescued], timeout=300)
+        notes.append("🛟 חולצו מהספאם (שולחים מוכרים): " + "; ".join(f"{w} — {s[:40]}" for _, w, s in rescued[:10]))
     kv_set(f"mail_daily:{acc}", day.strftime("%Y-%m-%d"))
-    if notes:
-        send(PRIMARY, f"📬 *סדר יומי · {mail_label(acc)}*\n" + "\n".join(notes))
+    return notes  # owner 28.11: one shared message for all the mailboxes (mail_watch), each line under its mailbox
+
+
+# ---------- important people (one list for the whole bridge) + quiet hours / Shabbat for mail (owner 28.11) ----------
+_IDENT = {"mod": None, "mtime": 0, "people": None, "at": 0}
+
+
+def identity_mod():
+    """tools/identity.py, loaded by path and reloaded when the file changes."""
+    p = os.path.join(ROOT, "tools", "identity.py")
+    try:
+        mt = os.path.getmtime(p)
+        if _IDENT["mod"] is None or mt != _IDENT["mtime"]:
+            import importlib.util as _iu
+            sp = _iu.spec_from_file_location("identity", p)
+            m = _iu.module_from_spec(sp)
+            sp.loader.exec_module(m)
+            _IDENT.update(mod=m, mtime=mt, people=None)
+    except Exception as e:  # noqa: BLE001
+        log("identity load", e)
+    return _IDENT["mod"]
+
+
+def important_people():
+    """identity.important(): config important_people + push_important, emails/phones joined from Google and phone contacts. 10 min cache."""
+    if _IDENT["people"] is None or time.time() - _IDENT["at"] > 600:
+        m = identity_mod()
+        try:
+            _IDENT.update(people=m.important(CFG) if m else [], at=time.time())
+        except Exception as e:  # noqa: BLE001
+            log("important people", e)
+            _IDENT.update(people=[], at=time.time())
+    return _IDENT["people"] or []
+
+
+def important_of(key):
+    """The important person behind a phone / JID / email / name (identity.is_important), or None."""
+    m = identity_mod()
+    try:
+        return m.is_important(key, important_people()) if m and key else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def mail_who(addr):
+    m = identity_mod()
+    try:
+        return m.who_email(addr, important_people()) if m and addr else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def shabbat_window(now=None):
+    """(start, end) of this week's Shabbat as epoch seconds: hebcal candle lighting -> havdalah (tools/gov_israel.py), cached per week;
+    without network: Friday 16:00 -> Saturday 19:00. Config "mail_shabbat_city" (default IL-Jerusalem)."""
+    now = now or time.time()
+    try:
+        cached = json.loads(kv_get("shabbat_window", "") or "{}")
+    except ValueError:
+        cached = {}
+    if cached.get("end", 0) > now:  # this week's (or the coming) Shabbat is known
+        return cached["start"], cached["end"]
+    start = end = None
+    try:
+        import importlib.util as _iu
+        sp = _iu.spec_from_file_location("gov_israel", os.path.join(ROOT, "tools", "gov_israel.py"))
+        g = _iu.module_from_spec(sp)
+        sp.loader.exec_module(g)
+        r = g.jewish_calendar(CFG.get("mail_shabbat_city", "IL-Jerusalem"))
+        start = dt.datetime.fromisoformat(r["candle_lighting"]["date"]).timestamp()
+        end = dt.datetime.fromisoformat(r["havdalah"]["date"]).timestamp()
+    except Exception as e:  # noqa: BLE001
+        log("shabbat times", e)
+    if not start or not end or end <= start:
+        d = dt.datetime.fromtimestamp(now)
+        fri = (d - dt.timedelta(days=(d.weekday() - 4) % 7)).replace(hour=16, minute=0, second=0, microsecond=0)
+        start, end = fri.timestamp(), (fri + dt.timedelta(hours=27)).timestamp()
+    while end <= now:  # Saturday night: the next one
+        start, end = start + 7 * 86400, end + 7 * 86400
+    kv_set("shabbat_window", json.dumps({"start": start, "end": end}))
+    return start, end
+
+
+def mail_quiet_now(now=None):
+    """Owner 28.11 (8): mail alerts wait during the quiet hours (config push_quiet, default 23:00-07:00) and on Shabbat.
+    Config "mail_quiet": false turns it off; "mail_shabbat": false keeps only the night."""
+    if not CFG.get("mail_quiet", True):
+        return False
+    now = now or time.time()
+    if in_quiet_hours(dt.datetime.fromtimestamp(now)):
+        return True
+    if CFG.get("mail_shabbat", True):
+        s, e = shabbat_window(now)
+        return s <= now < e
+    return False
+
+
+def mail_hold(text):
+    held = json.loads(kv_get("mail_held", "[]") or "[]")
+    held.append(text)
+    kv_set("mail_held", json.dumps(held[-60:], ensure_ascii=False))
+
+
+def mail_release_held(now=None):
+    """When the quiet ends: every held mail alert in one message (newest last)."""
+    held = json.loads(kv_get("mail_held", "[]") or "[]")
+    if not held or mail_quiet_now(now):
+        return
+    body = "\n\n— — —\n\n".join(held)
+    if send(PRIMARY, f"🌅 *מיילים שהגיעו בשקט (לילה/שבת)* · {len(held)}\n\n{body}"[:60000]):
+        kv_set("mail_held", "[]")
 
 
 MAIL_URGENT_RE = re.compile(r"(?i)דחוף|urgent|בית משפט|התראת אבטחה|security alert|suspicious|new sign.?in|כניסה חדשה|תשלום (נכשל|נדחה)|payment (failed|declined)|פג תוקף|expir|final notice|התראה אחרונה|מועד אחרון|deadline|due today|עד היום|חסימ|suspend|overdue|פיגור")
@@ -14921,12 +15051,43 @@ def mail_triage(m):
     return 0, "לידיעה, לא דורש ממך כלום"
 
 
+INVOICE_NAS_DIR = r"\\10.0.0.154\YAKIR\bridge-backup\invoices"
+
+
+def invoices_nas_backup(now=None):
+    """Owner 28.11 (11): once a week (Sunday from 03:00) the invoice folder + its index are copied to the NAS
+    (config "invoice_nas_dir", default INVOICE_NAS_DIR/<host>). Copy only (robocopy /E /XO): nothing is ever removed there."""
+    d = dt.datetime.fromtimestamp(now or time.time())
+    week = d.strftime("%G-W%V")
+    if d.weekday() != 6 or d.hour < 3 or kv_get("invoices_nas_week") == week:
+        return
+    src = CFG.get("mail_invoice_dir") or os.path.join(os.path.expanduser("~"), "Documents", "חשבוניות")
+    dst = os.path.join(CFG.get("invoice_nas_dir") or INVOICE_NAS_DIR, socket.gethostname())
+    if not os.path.isdir(src):
+        return
+    r = subprocess.run(["robocopy", src, dst, "/E", "/XO", "/R:1", "/W:5", "/NP", "/NFL", "/NDL"], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=1800, creationflags=NO_WINDOW)
+    if r.returncode >= 8:  # robocopy: 0-7 = success
+        log("invoices nas backup failed", r.returncode, (r.stdout or "")[-300:])
+        return
+    db = os.path.join(ROOT, "agent", "invoices.db")
+    if os.path.exists(db):
+        try:
+            with sqlite3.connect(db) as s, sqlite3.connect(os.path.join(dst, "invoices.db")) as t:
+                s.backup(t)
+        except (sqlite3.Error, OSError) as e:
+            log("invoices.db to nas", e)
+    kv_set("invoices_nas_week", week)
+
+
 def mail_watch(now=None):
     """Owner 28.11 ("התראה על מייל חשוב מיד" + "ארכוב פרסומות/עדכונים ישנים" + "רלוונטי לכל החשבונות"), for every mailbox
     (mail_accounts(); config "mail_watch" limits it): important new mail -> an alert in the main group at once, labelled with the
     mailbox; once a day after 06:00, promotions/updates older than 7 days leave the inbox (archived, never deleted); a mailbox that
     lost its connection -> one alert (mail_health)."""
     now = now or time.time()
+    mail_release_held(now)
+    daily = {}
     for acc in mail_accounts():
         if not os.path.exists(os.path.join(ROOT, "secrets", f"gmail-{acc}.json")):
             mail_health(acc, False, "missing", now)
@@ -14935,7 +15096,8 @@ def mail_watch(now=None):
         if acc not in known:
             kv_set("mail_known", json.dumps(sorted(known + [acc])))
         since = kv_get(f"mail_watch_ts:{acc}")
-        code, out = _gmail_cli("watch", acc, str(int(float(since)) - 120 if since else int(now)))
+        vips = ",".join(sorted({e for p in important_people() for e in p.get("emails") or []}))
+        code, out = _gmail_cli("watch", acc, str(int(float(since)) - 120 if since else int(now)), vips)
         if code:
             log("mail watch", acc, out.strip()[-200:])
             mail_health(acc, False, out, now)
@@ -14959,10 +15121,21 @@ def mail_watch(now=None):
             snip = (m.get("snippet") or "").strip()
             lvl, why = mail_triage(m)
             icon = {2: "🔴", 1: "🟡", 0: "⚪"}[lvl]
-            if send(PRIMARY, f"📬 *מייל חשוב* · {mail_label(acc)}\n*מאת:* {m.get('from')}\n*נושא:* {m.get('subject')}\n{icon} *{why}*\n\n{snip[:400]}"):
+            # owner 28.11 (10): the name the bridge knows the sender by (identity: important people, Google + phone contacts)
+            who = mail_who(m.get("addr"))
+            frm = m.get("from") or m.get("addr") or ""
+            frm = f"{frm} (בגשר: {who})" if who and who != frm else frm
+            vip = m.get("vip") or bool(important_of(m.get("addr")))
+            title = "⭐ *מייל מאדם חשוב*" if vip else "📬 *מייל חשוב*"
+            text = f"{title} · {mail_label(acc)}\n*מאת:* {frm}\n*נושא:* {m.get('subject')}\n{icon} *{why}*\n\n{snip[:400]}"
+            if mail_quiet_now(now):  # owner 28.11 (8): night / Shabbat -> held, one bundle when the quiet ends
+                mail_hold(text)
                 seen.append(m["id"])
-                if lvl == 2:
-                    push(f"{MAIL_ICONS.get(acc, acc)}: {m.get('from')} — {m.get('subject')}", PRIMARY, "mail")
+                continue
+            if send(PRIMARY, text):
+                seen.append(m["id"])
+                if lvl == 2 or vip:
+                    push(f"{'⭐ ' if vip else ''}{MAIL_ICONS.get(acc, acc)}: {who or m.get('from')} — {m.get('subject')}", PRIMARY, "mail")
             else:
                 failed = True  # the bridge did not take it: keep the clock, the next round tries again
         kv_set(f"mail_watch_seen:{acc}", json.dumps(seen[-300:]))
@@ -14977,12 +15150,32 @@ def mail_watch(now=None):
                 kv_set(f"mail_archive_day:{acc}", day.strftime("%Y-%m-%d"))
                 n = _last_json(out).get("archived", 0)
                 if n:
-                    send(PRIMARY, f"🗂️ סדר ב{mail_label(acc)}: {n} פרסומות ועדכונים מעל 7 ימים יצאו מתיבת הדואר הנכנס (ארכיון, לא נמחקו).")
-        for job in (mail_daily, mail_weekly):
-            try:
-                job(acc, now)
-            except Exception as e:
-                log(job.__name__, acc, e)
+                    daily.setdefault(acc, []).append(f"🗂️ {n} פרסומות ועדכונים מעל 7 ימים יצאו מתיבת הדואר הנכנס (ארכיון, לא נמחקו)")
+        try:
+            daily.setdefault(acc, []).extend(mail_daily(acc, now) or [])
+        except Exception as e:
+            log("mail_daily", acc, e)
+        try:
+            mail_weekly(acc, now)
+        except Exception as e:
+            log("mail_weekly", acc, e)
+    parts = [f"*{mail_label(a)}*\n" + "\n".join(n) for a, n in daily.items() if n]
+    if parts:
+        send(PRIMARY, "📬 *סדר יומי במייל*\n\n" + "\n\n".join(parts))
+    try:
+        invoices_nas_backup(now)
+    except Exception as e:
+        log("invoices nas backup", e)
+    day = dt.datetime.fromtimestamp(now).strftime("%Y-%m-%d")
+    if kv_get("gcontacts_day") != day and dt.datetime.fromtimestamp(now).hour >= 5:
+        # owner 28.11: Google contacts of every mailbox -> emails of people (important people, "בגשר: X" in mail alerts), once a day
+        kv_set("gcontacts_day", day)
+        try:
+            subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "identity.py"), "sync-google"], capture_output=True,
+                           timeout=600, cwd=ROOT, creationflags=NO_WINDOW)
+            _IDENT["people"] = None
+        except Exception as e:
+            log("google contacts sync", e)
 
 
 MAIL_URGENT_RE = re.compile(r"(?i)דחוף|urgent|בית משפט|התראת אבטחה|security alert|suspicious|new sign.?in|כניסה חדשה|תשלום (נכשל|נדחה)|payment (failed|declined)|פג תוקף|expir|final notice|התראה אחרונה|מועד אחרון|deadline|due today|עד היום|חסימ|suspend|overdue|פיגור")
@@ -16101,7 +16294,7 @@ def push_watch_waiting(now=None):
             continue
         who = person_name(cj, names)
         push(f"⌛ {who} מחכה לתשובה ממך כבר {int(hours)} שעות", PRIMARY, "waiting")
-    important = [str(x).strip() for x in CFG.get("push_important") or [] if str(x).strip()]
+    # owner 28.11: ONE list of important people for every alert (identity.important: config important_people + push_important)
     for call_id, caller, at in calls:
         key = f"push_call:{call_id}"
         num = str(caller).split("@")[0]
@@ -16109,10 +16302,64 @@ def push_watch_waiting(now=None):
         if first:
             kv_set(key, "1")
             continue
-        if kv_get(key) or not any(x in (num, who) or (x.isdigit() and num.endswith(x[-9:])) or (not x.isdigit() and x in who) for x in important):
+        if kv_get(key) or not (important_of(num) or important_of(who)):
             continue
         kv_set(key, "1")
         push(f"📞 שיחה שלא נענתה מ{who}", PRIMARY, "call")
+    push_vip_messages(now, names, first)
+
+
+def push_vip_messages(now=None, names=None, first=False):
+    """Owner 28.11: a WhatsApp message from an important person -> a phone push at once (once per chat per 30 minutes; the push
+    itself keeps the quiet hours). The message text is not repeated beyond a short preview."""
+    now = now or dt.datetime.now().astimezone()
+    names = names if names is not None else _contact_names()
+    since = (now - dt.timedelta(minutes=20)).astimezone(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        with mdb() as m:
+            rows = m.execute("SELECT id, chat_jid, content, media_type FROM messages WHERE is_from_me = 0 AND (chat_jid LIKE '%@s.whatsapp.net' "
+                             "OR chat_jid LIKE '%@lid') AND datetime(timestamp) >= datetime(?) ORDER BY timestamp", (since,)).fetchall()
+    except sqlite3.Error:
+        return
+    prefix = CFG["reply_prefix"].strip()
+    seen = json.loads(kv_get("push_vip_seen", "[]") or "[]")
+    fresh = [r for r in rows if r[0] not in seen]
+    kv_set("push_vip_seen", json.dumps((seen + [r[0] for r in fresh])[-500:]))
+    for mid, cj, content, media in fresh:
+        if (content or "").startswith(prefix):
+            continue
+        who = person_name(cj, names)
+        if first or not (important_of(cj) or important_of(who)):
+            continue
+        last = float(kv_get(f"push_vip_chat:{cj}", "0") or 0)
+        if time.time() - last < 1800:
+            continue
+        kv_set(f"push_vip_chat:{cj}", time.time())
+        preview = (content or ("[" + (media or "מדיה") + "]")).replace("\n", " ")[:50]
+        push(f"⭐ {who}: {preview}", PRIMARY, "vip")
+
+
+def sms_vip_alerts():
+    """Owner 28.11: an SMS from an important person (agent/sms.db, filled by sms_sync) -> a phone push, once per SMS."""
+    p = os.path.join(ROOT, "agent", "sms.db")
+    if not os.path.exists(p):
+        return
+    last = kv_get("sms_vip_last")
+    try:
+        with sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=10) as c:
+            if last is None:
+                r = c.execute("SELECT max(id) FROM sms").fetchone()
+                kv_set("sms_vip_last", (r and r[0]) or 0)  # first run: from now on
+                return
+            rows = c.execute("SELECT id, sender, body FROM sms WHERE id > ? ORDER BY id", (int(last),)).fetchall()
+    except sqlite3.Error as e:
+        log("sms vip", e)
+        return
+    for sid, sender, body in rows:
+        kv_set("sms_vip_last", sid)
+        if important_of(sender):
+            who = identity_mod().display_name(sender) if identity_mod() and str(sender or "").strip("+").isdigit() else sender
+            push(f"✉️ SMS מ{who}: {(body or '').replace(chr(10), ' ')[:50]}", PRIMARY, "vip")
 
 
 def push_watch_usage():
@@ -16896,6 +17143,10 @@ def sms_sync_loop():
                            capture_output=True, timeout=400, creationflags=NO_WINDOW, cwd=ROOT)
         except Exception as e:
             log("sms sync failed", e)
+        try:
+            sms_vip_alerts()
+        except Exception as e:
+            log("sms vip alerts failed", e)
         time.sleep(300)
 
 

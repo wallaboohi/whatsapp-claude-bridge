@@ -20,6 +20,8 @@ Usage (from the tool root):
     untrash <account> <id> [id...]       restores from the trash
     archive <account> "<gmail query>" [N] removes matching mail from the inbox (not deleted; default up to 500)
     watch <account> <after_epoch>        important new inbox mail since that time (Gmail's own importance, no promotions) -> JSON lines
+    markread <account> "<query>" [N]     marks matching mail read (e.g. "is:unread older_than:30d")
+    spam <account> [days]                what fell into spam lately (id, sender address) ; unspam <account> <id...> back to the inbox
 
     profile <account>                    the mailbox's address; exit 3 + "DISCONNECTED" when Google no longer accepts the sign-in
 
@@ -493,19 +495,44 @@ def main():
             svc.users().messages().batchModify(userId="me", body={"ids": ids[k:k + 1000], "removeLabelIds": ["INBOX"]}).execute()
         print(json.dumps({"account": a[1], "archived": len(ids), "query": a[2]}, ensure_ascii=False))
     elif cmd == "watch":
+        # watch <account> <after_epoch> [important emails, comma separated] — owner 28.11: mail from an important person is always an alert
         print(json.dumps({"email": svc.users().getProfile(userId="me").execute().get("emailAddress")}))  # the agent labels the alerts
         q = (f"in:inbox is:important after:{int(a[2])} -category:promotions -category:social -category:updates -category:forums "
              "-from:me")
-        for m in svc.users().messages().list(userId="me", q=q, maxResults=20).execute().get("messages", []):
-            full = svc.users().messages().get(userId="me", id=m["id"], format="metadata",
+        vips = [e.strip().lower() for e in (a[3] if len(a) > 3 else "").split(",") if "@" in e]
+        found = {m["id"]: False for m in svc.users().messages().list(userId="me", q=q, maxResults=20).execute().get("messages", [])}
+        if vips:
+            vq = f"in:inbox after:{int(a[2])} from:(" + " OR ".join(vips[:40]) + ")"
+            for m in svc.users().messages().list(userId="me", q=vq, maxResults=20).execute().get("messages", []):
+                found[m["id"]] = True
+        for mid, vip in found.items():
+            full = svc.users().messages().get(userId="me", id=mid, format="metadata",
                                               metadataHeaders=["From", "Subject", "List-Unsubscribe", "Precedence"]).execute()
-            # Gmail's "important" also marks newsletters (live 28.11: cloudHQ marketing) — bulk mail is never an alert
+            # Gmail's "important" also marks newsletters (live 28.11: cloudHQ marketing) — bulk mail is never an alert (unless a VIP sent it)
             frm = header(full, "From").lower()
-            if (header(full, "List-Unsubscribe") or header(full, "Precedence").lower() in ("bulk", "list", "junk")
-                    or any(w in frm for w in ("noreply", "no-reply", "donotreply", "do-not-reply", "marketing", "newsletter"))):
+            if not vip and (header(full, "List-Unsubscribe") or header(full, "Precedence").lower() in ("bulk", "list", "junk")
+                            or any(w in frm for w in ("noreply", "no-reply", "donotreply", "do-not-reply", "marketing", "newsletter"))):
                 continue
-            print(json.dumps({"id": m["id"], "ts": int(full.get("internalDate", 0)) // 1000, "from": short_from(header(full, "From")),
+            print(json.dumps({"id": mid, "ts": int(full.get("internalDate", 0)) // 1000, "from": short_from(header(full, "From")),
+                              "addr": email.utils.parseaddr(header(full, "From"))[1].lower(), "vip": vip,
                               "subject": header(full, "Subject"), "snippet": full.get("snippet", "")[:300]}, ensure_ascii=False))
+    elif cmd == "markread":
+        # owner 28.11 (suggestion 5): old unread mail is marked read (nothing moved or deleted)
+        ids = list_ids(svc, a[2], int(a[3]) if len(a) > 3 else 5000)
+        for k in range(0, len(ids), 1000):
+            svc.users().messages().batchModify(userId="me", body={"ids": ids[k:k + 1000], "removeLabelIds": ["UNREAD"]}).execute()
+        print(json.dumps({"account": a[1], "marked_read": len(ids)}, ensure_ascii=False))
+    elif cmd == "spam":
+        # owner 28.11 (suggestion 6): what fell into spam lately, with the sender's address (the agent checks who is known)
+        days = int(a[2]) if len(a) > 2 else 3
+        for mid in list_ids(svc, f"in:spam newer_than:{days}d", 100):
+            full = svc.users().messages().get(userId="me", id=mid, format="metadata", metadataHeaders=["From", "Subject"]).execute()
+            print(json.dumps({"id": mid, "addr": email.utils.parseaddr(header(full, "From"))[1].lower(), "from": short_from(header(full, "From")),
+                              "subject": header(full, "Subject")}, ensure_ascii=False))
+    elif cmd == "unspam":
+        for mid in a[2:]:
+            svc.users().messages().modify(userId="me", id=mid, body={"removeLabelIds": ["SPAM"], "addLabelIds": ["INBOX"]}).execute()
+        print(json.dumps({"account": a[1], "unspammed": len(a) - 2}))
     elif cmd == "newsletters":
         return newsletters(svc, int(a[2]) if len(a) > 2 else 30, int(a[3]) if len(a) > 3 else 3)
     elif cmd == "unsubscribe":

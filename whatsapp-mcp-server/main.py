@@ -678,6 +678,66 @@ def gmail_label(label: str, query: str, limit: int = 300, account: str = "all") 
 
 
 @mcp.tool()
+def gmail_send_attachments(message_id: str, name_contains: str = "", account: str = "") -> Any:
+    """שולח ליקיר לווצאפ (לקבוצת Claude שלו) את הקבצים המצורפים של מייל, לפי המזהה מ-gmail_search. name_contains מסנן לפי חלק משם הקובץ.
+    account ריק = הגשר מוצא באיזו תיבה המייל. דוגמה: "שלח לי את החשבונית מהמייל של X" -> gmail_search ואז הכלי הזה."""
+    import json, os
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = os.path.join(root, "agent", "inbox", "mail", str(message_id))
+    files = [f for f in (_gmail("attachments", account or "", str(message_id), out) or []) if isinstance(f, str) and os.path.isfile(f)]
+    if name_contains:
+        files = [f for f in files if name_contains.lower() in os.path.basename(f).lower()]
+    if not files:
+        return {"sent": 0, "note": "no attachments matched"}
+    try:
+        owner = json.load(open(os.path.join(root, "agent", "config.json"), encoding="utf-8"))["claude_group"]
+    except (OSError, ValueError, KeyError):
+        return {"error": "the owner's group (config claude_group) is not set"}
+    sent = []
+    for f in files[:10]:
+        ok, msg = whatsapp_send_file(owner, f)
+        sent.append({"file": os.path.basename(f), "ok": ok, "status": msg})
+    return {"sent": sum(1 for x in sent if x["ok"]), "files": sent}
+
+
+def _identity(*args: str) -> Any:
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run([_sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "identity.py"), *args], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=120, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return (r.stdout or "").strip() or {"error": (r.stderr or "")[-300:]}
+
+
+@mcp.tool()
+def important_people() -> Any:
+    """האנשים החשובים של יקיר - רשימה אחת לכל ההתראות של הגשר (שיחה שלא נענתה, הודעת ווצאפ, SMS, מייל), עם הטלפונים והמיילים שלהם
+    (המיילים נאספים מאנשי הקשר בגוגל ובטלפון)."""
+    return _identity("important")
+
+
+@mcp.tool()
+def important_add(name: str = "", phones: List[str] = None, emails: List[str] = None, why: str = "") -> Any:
+    """הוספה/עדכון של אדם חשוב (רק כשיקיר ביקש: "הוסף את X לחשובים"). שם, טלפונים (972...), מיילים, ולמה. נכנס לתוקף תוך 10 דקות בכל ההתראות."""
+    import json
+    return _identity("important-add", json.dumps({"name": name, "phones": phones or [], "emails": emails or [], "why": why}, ensure_ascii=False))
+
+
+@mcp.tool()
+def important_remove(name_or_phone_or_email: str) -> Any:
+    """הסרת אדם מרשימת החשובים (רק כשיקיר ביקש)."""
+    return _identity("important-remove", name_or_phone_or_email)
+
+
+@mcp.tool()
+def who_is_email(address: str) -> Any:
+    """מי זה לפי כתובת מייל: השם שהגשר מכיר (אנשים חשובים, אנשי קשר בגוגל ובטלפון)."""
+    return _identity("email", address)
+
+
+@mcp.tool()
 def calendar_events(days: int = 7, query: str = "", account: str = "") -> Any:
     """האירועים ביומני גוגל של יקיר מעכשיו ל-N ימים (ברירת מחדל 7), אפשר לסנן במילה."""
     return _gmail("events", account or "", str(max(1, min(int(days or 7), 120))), *([query] if query else []))

@@ -118,3 +118,8 @@ agent/supervision.log
 agent/recordings/
 agent/sync_log.jsonl
 research/pini/_token.txt
+
+# owner 28.11: Google contacts of the mailboxes (identity.py sync-google) - personal data, local only
+agent/google_contacts.json
+agent/invoices.db
+agent/important_people.json
