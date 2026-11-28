@@ -1,0 +1,54 @@
+{
+ "screen": [
+  1220,
+  2712
+ ],
+ "lock": {
+  "swipe_up": [
+   610,
+   2200,
+   610,
+   700
+  ],
+  "swipe_up_2": [
+   610,
+   2200,
+   610,
+   600
+  ],
+  "why": "a swipe starting at y>=2500 is inside the bottom system-gesture zone and does not open the pattern screen",
+  "pattern_bounds": [
+   115,
+   1404,
+   1104,
+   2393
+  ],
+  "pattern": "secrets/phone_unlock.md (line PATTERN:, last one wins) — never copied here",
+  "draw": "DOWN at node 1, MOVE in 3 steps per segment, UP at the last node; grid cell = bounds/3"
+ },
+ "measured_at": "2026-11-28 11:52",
+ "gestures": {
+  "bottom_gesture_zone_from_y": 2400,
+  "status_bar_height": 130,
+  "nav_bar_back_recent_y": 2620
+ },
+ "apps": {
+  "shizuku": {
+   "package": "moe.shizuku.privileged.api",
+   "start": "tools/phone_access.py shizuku",
+   "view_command_button": "text 'View command' (scroll down once: swipe 610 2000 -> 900)"
+  },
+  "whatsapp": {
+   "package": "com.whatsapp"
+  },
+  "termux": {
+   "package": "com.termux",
+   "sshd_port": 8022
+  }
+ },
+ "audio_capture": {
+  "tool": "scrcpy (winget Genymobile.scrcpy 5.0.1)",
+  "cmd": "scrcpy -s <serial> --no-video --no-window --no-control --audio-source=output|mic|voice-call --record=<file>.opus",
+  "verified": "mic 5 s = real audio (71 KB); output = silence when nothing plays (28.11)"
+ }
+}

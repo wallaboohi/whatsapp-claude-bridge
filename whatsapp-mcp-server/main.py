@@ -661,6 +661,27 @@ def calendar_add(title: str, start: str, end: str, description: str = "", accoun
 
 
 @mcp.tool()
+def phone_access(action: str = "status", text: str = "") -> Any:
+    """הדלת היחידה של הגשר לטלפון של יקיר (הרשאה קבועה מיקיר 28.11: הגשר וכל ספק מדליקים מסך ופותחים נעילה בהוראתו, בלי לשאול שוב).
+    action: status = כל ערוצי הגישה ומצב המסך; ensure = להרים את כל הערוצים, להדליק מסך ולפתוח נעילה (להריץ לפני כל עבודה בטלפון);
+    wake / unlock = הדלקה / פתיחה; shizuku = להפעיל את שירות Shizuku אם לא רץ; calibrate = כיול מחדש; tap = לחיצה על כפתור לפי הטקסט שלו (text).
+    קוד הפתיחה סודי ונשאר בקובץ הסודות; לא לכתוב אותו בהודעות."""
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    a = (action or "status").strip().lower()
+    if a not in ("status", "ensure", "wake", "unlock", "shizuku", "calibrate", "tap", "channels"):
+        return {"error": "action must be status|ensure|wake|unlock|shizuku|calibrate|tap|channels"}
+    cmd = [_sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "phone_access.py"), a] + ([text] if a == "tap" else [])
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=420, cwd=root,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    out = (r.stdout or "").strip().splitlines()
+    try:
+        return json.loads(out[-1]) if out else {"error": (r.stderr or "no output")[-300:]}
+    except ValueError:
+        return {"raw": " ".join(out)[-400:]}
+
+
+@mcp.tool()
 def nas_search(query: str, limit: int = 15) -> Any:
     """חיפוש בקבצים של יקיר על ה-NAS (השרת 10.0.0.154, שיתוף YAKIR) לפי מילים בשם, בנתיב ובתוכן של קבצי טקסט קטנים. קריאה בלבד; מחזיר נתיב, גודל ותאריך.
     האינדקס נבנה ב-tools/nas_index.py (build) ושמור ב-Y:. אם האינדקס ריק או ישן, אמור זאת במקום להמציא."""

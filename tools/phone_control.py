@@ -56,7 +56,19 @@ KEY_MAP = {
     "sleep": "223"
 }
 
+def _needs_screen(args) -> bool:
+    s = " ".join(str(x) for x in args[:3])
+    return bool(args) and args[0] == "shell" and bool(re.match(r"\s*(input|am start|uiautomator|screencap|monkey|cmd statusbar)", " ".join(str(x) for x in args[1:3])))
+
+
 def adb_cmd(*args, timeout: int = 40) -> Tuple[int, str]:
+    # owner 28.11: every action on the screen first makes sure the screen is on and unlocked (tools/phone_access.py)
+    if _needs_screen(args) and os.environ.get("PHONE_NO_READY") != "1":
+        try:
+            import phone_access
+            phone_access.ready()
+        except Exception:
+            pass
     cmd = [ADB_EXE]
     if DEVICE:
         cmd += ["-s", DEVICE]

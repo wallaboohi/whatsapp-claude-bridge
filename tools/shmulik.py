@@ -75,7 +75,11 @@ def main(argv):
     sh(ROOT + "/tools/docs_check.py")
     left = docs_check.check()
     mism = [ln for ln in sh(ROOT + "/tools/toolbox.py", "check").splitlines() if "⚠️" in ln]
-    open_gaps = sum(len(v) for v in left.values()) + len(mism)
+    # owner 28.11: Shmulik also guards the owner's spec files (phone access, automations): regenerates their documents, lists what is out of
+    # sync and proposes changes (proposals only)
+    import shmulik_specs
+    spec_gaps, spec_props, spec_docs = shmulik_specs.run_all(live="--no-live" not in argv)
+    open_gaps = sum(len(v) for v in left.values()) + len(mism) + len(spec_gaps)
     out = ["# שמוליק — מצב המקרא ותוכני העניינים", "",
            "נבנה אוטומטית ב-`tools/shmulik.py` (כלי בגשר, לא תלוי בספק בינה).", "",
            f"## נרשמו אוטומטית במקרא בריצה האחרונה ({len(added)})"] + [f"- {x}" for x in added or ["אין"]]
@@ -83,8 +87,13 @@ def main(argv):
     for k, v in left.items():
         out += [f"- {k}: {x}" for x in v]
     out += [f"- רישום לא תואם את המצב בפועל: {m}" for m in mism]
+    out += [f"- {g}" for g in spec_gaps]
     if not open_gaps:
         out.append("- אין")
+    if spec_props:
+        out += ["", f"## הצעות לשינוי ({len(spec_props)}) — שמוליק לא מבצע לבד"] + [f"- {x}" for x in spec_props]
+    if spec_docs:
+        out += ["", "## מסמכים שעודכנו מהמפרטים", *[f"- {d}" for d in spec_docs]]
     with open(HOME + "/SHMULIK.md", "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out) + "\n")
     print(f"שמוליק: נרשמו {len(added)} · פערים פתוחים {open_gaps}" + ("".join(f"\n  + {x}" for x in added) if "--quiet" not in argv else ""))

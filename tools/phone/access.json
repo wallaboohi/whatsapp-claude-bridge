@@ -1,0 +1,95 @@
+{
+ "_about": "Spec of every way the bridge reaches the phone (owner 28.11). Shmulik checks this file against the code, the legend, the MCP tools and the live phone, and warns about what is not in sync. Secrets are NOT here (secrets/phone_unlock.md, secrets/phone_ntfy.topic).",
+ "device": {
+  "model": "POCO X7 (24095PCADG)",
+  "android": "16 / HyperOS 3",
+  "screen": "1220x2712",
+  "tailscale_ip": "100.115.100.33",
+  "usb_serial": "WGJJBIGQWC8T75Z9"
+ },
+ "channels": [
+  {
+   "id": "adb_tailscale",
+   "what": "adb over Tailscale, fixed port 5555 (closes when the phone reboots)",
+   "check": "adb -s 100.115.100.33:5555 shell echo ok",
+   "raise": "tools/adb_keeper.py heal",
+   "code": [
+    "tools/adb_keeper.py",
+    "tools/phone_sync.py"
+   ]
+  },
+  {
+   "id": "adb_usb",
+   "what": "adb over the USB cable (when the phone is plugged into the desktop)",
+   "check": "adb devices (a serial without a colon)",
+   "raise": "plug in; adb tcpip 5555 turns the Tailscale port back on",
+   "code": [
+    "tools/phone_access.py"
+   ]
+  },
+  {
+   "id": "adb_wireless_debugging",
+   "what": "Android wireless debugging on a random port 30000-49999 (adb_keeper finds it and restores 5555)",
+   "check": "tools/adb_keeper.py status",
+   "raise": "tools/adb_keeper.py heal",
+   "code": [
+    "tools/adb_keeper.py"
+   ]
+  },
+  {
+   "id": "termux_ssh",
+   "what": "ssh into Termux on the phone, port 8022 over Tailscale (ssh phone)",
+   "check": "ssh phone echo ok",
+   "raise": "tools/phone/termux-boot-start-sshd (Termux:Boot) or ntfy message 'sshd'",
+   "code": [
+    "tools/phone/termux-boot-start-sshd",
+    "tools/phone/bridge-phone.sh"
+   ]
+  },
+  {
+   "id": "ntfy_listener",
+   "what": "plain-internet push (ntfy) to a Termux listener that turns Tailscale on/off; works while Tailscale is off",
+   "check": "tools/phone_net.py ping",
+   "raise": "tools/phone_net.py up",
+   "code": [
+    "tools/phone_net.py",
+    "tools/phone/bridge-phone.sh"
+   ]
+  },
+  {
+   "id": "screen_wake_unlock",
+   "what": "wake the screen (keyevent 224) and draw the unlock pattern from secrets/phone_unlock.md",
+   "check": "tools/phone_access.py status",
+   "raise": "tools/phone_access.py unlock",
+   "code": [
+    "tools/phone_access.py"
+   ]
+  },
+  {
+   "id": "shizuku",
+   "what": "Shizuku service (ADB-level permission for apps on the phone, e.g. a recorder)",
+   "check": "adb shell ps -A | grep shizuku_server",
+   "raise": "start.sh from the Shizuku app via adb (needs the screen open)",
+   "code": []
+  }
+ ],
+ "secrets_files": [
+  "secrets/phone_unlock.md",
+  "secrets/phone_ntfy.topic",
+  "secrets/phone_ack_num"
+ ],
+ "tools_expected": [
+  "tools/phone_access.py",
+  "tools/adb_keeper.py",
+  "tools/phone_net.py",
+  "tools/phone_sync.py",
+  "tools/phone_control.py",
+  "tools/sms_sync.py",
+  "tools/phone_db.py",
+  "tools/call_recorder.py",
+  "tools/phone_contacts.py",
+  "tools/sms_send.py"
+ ],
+ "doc": "agent/home/PHONE-ACCESS.md",
+ "owner_permission": "28.11: the bridge and every AI open the phone on the owner's order and raise every channel by themselves, without asking again."
+}
