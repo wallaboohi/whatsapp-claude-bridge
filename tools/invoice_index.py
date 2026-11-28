@@ -43,7 +43,14 @@ def db():
     c.execute("CREATE TABLE IF NOT EXISTS invoices (path TEXT PRIMARY KEY, account TEXT, month TEXT, mail_from TEXT, subject TEXT, vendor TEXT, "
               "doc_date TEXT, number TEXT, total REAL, vat REAL, currency TEXT, method TEXT, chars INTEGER, mtime REAL, indexed TEXT, body TEXT)")
     c.execute("CREATE VIRTUAL TABLE IF NOT EXISTS inv_fts USING fts5(path UNINDEXED, vendor, subject, body, tokenize='unicode61')")
+    if "mail_id" not in [r[1] for r in c.execute("PRAGMA table_info(invoices)")]:
+        c.execute("ALTER TABLE invoices ADD COLUMN mail_id TEXT")  # owner 28.11: the files of one mail are one payment
     return c
+
+
+# owner 28.11 ("איך הגעת לתשלומים לאנתרופיק?"): Anthropic sends ONE mail per month with TWO files — the invoice and the receipt of the
+# same payment — and the summary counted ₪59 twice (₪118). One payment = one invoice number (or, without one, one mail) and one total.
+PAYMENT_KEY = "vendor, total, COALESCE(NULLIF(number, ''), NULLIF(mail_id, ''), path)"
 
 
 # ---------- reading ----------
@@ -217,8 +224,9 @@ def build(force=False):
             vendor = vendor_of(mm.get("from", ""), p)
             row = (p, mm.get("account") or (rel[0] if len(rel) > 2 else ""), rel[-2] if len(rel) > 1 else "", mm.get("from", ""), mm.get("subject", ""),
                    vendor, f["doc_date"], f["number"], f["total"], f["vat"], f["currency"], method, len(text), mt,
-                   dt.datetime.now().isoformat(timespec="seconds"), text[:60000])
-            c.execute("INSERT OR REPLACE INTO invoices VALUES (" + ",".join("?" * len(row)) + ")", row)
+                   dt.datetime.now().isoformat(timespec="seconds"), text[:60000], mm.get("id") or "")
+            c.execute("INSERT OR REPLACE INTO invoices (path, account, month, mail_from, subject, vendor, doc_date, number, total, vat, currency, "
+                      "method, chars, mtime, indexed, body, mail_id) VALUES (" + ",".join("?" * len(row)) + ")", row)
             c.execute("DELETE FROM inv_fts WHERE path = ?", (p,))
             c.execute("INSERT INTO inv_fts (path, vendor, subject, body) VALUES (?,?,?,?)", (p, vendor, mm.get("subject", ""), text[:60000]))
             n += 1
@@ -261,8 +269,10 @@ def summary(vendor="", month="", account=""):
     if account:
         where.append("account = ?")
         args.append(account)
-    for r in c.execute(f"SELECT account, vendor, substr(doc_date,1,7) m, currency, count(*), round(sum(total),2) FROM invoices "
-                       f"WHERE {' AND '.join(where)} GROUP BY account, vendor, m, currency ORDER BY m DESC, 6 DESC", args):
+    payments = (f"SELECT account, vendor, min(doc_date) doc_date, currency, total FROM invoices WHERE {' AND '.join(where)} "
+                f"GROUP BY {PAYMENT_KEY}")
+    for r in c.execute(f"SELECT account, vendor, substr(doc_date,1,7) m, currency, count(*), round(sum(total),2) FROM ({payments}) "
+                       f"GROUP BY account, vendor, m, currency ORDER BY m DESC, 6 DESC", args):
         print(json.dumps({"account": r[0], "vendor": r[1], "month": r[2], "currency": r[3], "count": r[4], "total": r[5]}, ensure_ascii=False))
 
 

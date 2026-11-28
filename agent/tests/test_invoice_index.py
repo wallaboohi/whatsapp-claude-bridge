@@ -39,3 +39,21 @@ def test_search_finds_by_any_word_and_summary_by_document_month(tmp_path, monkey
     assert "Anthropic" in I._fts_query("Anthropic OR Claude") and " OR " in I._fts_query("קבלה ארגמן")
     hits = c.execute("SELECT path FROM inv_fts WHERE inv_fts MATCH ?", (I._fts_query("ארגמן חשמל"),)).fetchall()
     assert hits == [("b.pdf",)], "any of the words, not all"
+
+
+def test_an_invoice_and_its_receipt_are_one_payment(tmp_path, monkeypatch):
+    """Owner 28.11: Anthropic's monthly mail holds the invoice AND the receipt of the same ₪59 — it is one payment, not ₪118."""
+    monkeypatch.setattr(I, "DB", str(tmp_path / "inv.db"))
+    c = I.db()
+    for p, num, mid in (("Invoice-0002.pdf", "LFXVYBWD-0002", "m1"), ("Receipt-2468.pdf", "LFXVYBWD-0002", "m1"),
+                        ("Invoice-0001.pdf", "LFXVYBWD-0001", "m0")):
+        d = "2026-11-10" if "0002" in p or "2468" in p else "2026-10-10"
+        c.execute("INSERT INTO invoices (path, account, vendor, doc_date, number, total, currency, mail_id) VALUES (?,?,?,?,?,?,?,?)",
+                  (p, "personal", "Anthropic, PBC", d, num, 59.0, "ILS", mid))
+    c.commit()
+    import io, contextlib, json as _j
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        I.summary(month="2026-11")
+    rows = [_j.loads(l) for l in buf.getvalue().splitlines()]
+    assert rows == [{"account": "personal", "vendor": "Anthropic, PBC", "month": "2026-11", "currency": "ILS", "count": 1, "total": 59.0}]
