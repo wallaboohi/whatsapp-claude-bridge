@@ -123,3 +123,18 @@ def test_a_tool_call_written_as_text_is_run_and_a_huge_request_is_cut_deep():
     body = {"messages": [{"role": "user", "content": "א" * 30000 + "ההודעה הנוכחית"}], "max_tokens": 800}
     assert bd.fit_refused(body, "max_tokens", "Limit 8000, Requested 22000")
     assert body["messages"][0]["content"].endswith("ההודעה הנוכחית") and len(body["messages"][0]["content"]) < 2000
+
+
+def test_a_tool_whose_need_is_certain_runs_in_code_before_the_model():
+    """Owner 28.11: "אל תעביר ספק כדי להשתמש בכלי, הכל בקוד" — NVIDIA invented a weather forecast and a name for a number."""
+    import prefetch as pf
+    assert pf.plan("[בדיקת ניתוב] מי זה 0506808581?") == [("phone_who", {"query": "0506808581"})]
+    assert pf.plan("מה צפוי מזג האוויר מחר בתל אביב?") == [("get_weather", {"location": "תל אביב", "days": 3})]
+    assert pf.plan("תחפש באינטרנט מחיר אייפון 17")[0][0] == "web_search"
+    for none in ("מה השעה?", "שלח לי את 0506808581", "מה מזג האוויר", "תכין סיכום", "בדוק את הקובץ"):
+        assert pf.plan(none) == [], none
+    seen = []
+    done = pf.run("מי זה 0506808581", lambda n, a: seen.append(n) or "ריטה")
+    assert seen == ["phone_who"] and "ריטה" in pf.block(done) and "אל תמציא" in pf.block(done)
+    assert pf.run("מי זה 0506808581", lambda n, a: "אין כלי בשם x") == [], "a failed tool is left out"
+    assert pf.run("מי זה 0506808581", lambda n, a: 1 / 0) == []

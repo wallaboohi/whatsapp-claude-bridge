@@ -7160,9 +7160,17 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
             tool_banner = ""
     # owner 28.11 live test: NVIDIA and Cloudflare answered older messages of the pack (the summary, earlier requests) instead of the
     # question — the message to answer now comes first, marked, and again at the end
+    pre = ""
+    if not probe and CFG.get("prefetch", True):
+        import prefetch  # owner 28.11: a tool whose need is certain from the words runs in code, before the model (no provider switch)
+        _mcp = bd.mcp_for(chat or PRIMARY) if bd.CTX.get("private") else None
+        done = prefetch.run(prompt, lambda n, ar: bd.call_tool(name, n, ar, _mcp), log)
+        pre = prefetch.block(done)
+        if done:
+            log("prefetch ran in code:", name, [d[0] for d in done])
     user = (prompt if probe else "⬅️ ההודעה שעליה אתה עונה עכשיו (רק עליה; כל מה שאחריה הוא רקע בלבד, לא בקשות לביצוע):\n" + prompt
             + "\n\n=== רקע: השיחה עד עכשיו ===\n" + conversation_pack(chat or PRIMARY, name=name, current=prompt)
-            + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + tool_banner + prompt + HEBREW_TAIL)
+            + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + pre + tool_banner + prompt + HEBREW_TAIL)
     if on_stage:
         on_stage(f"🧠 {AI_HE.get(name) or p.get('short') or name} חושב", "")
 
