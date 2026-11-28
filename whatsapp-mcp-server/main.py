@@ -620,7 +620,7 @@ import context_optimizer as _copt
 @mcp.tool()
 def gmail_search(query: str, limit: int = 15, account: str = "") -> Any:
     """חיפוש בכל תיבות המייל של יקיר שמחוברות לגשר (ברירת מחדל account="all"; כל תוצאה מסומנת ב-"account" = מאיזו תיבה, למשל work = yakirb@4-mine.com, personal = wallaboohi@gmail.com). אפשר לצמצם לתיבה אחת. תחביר ג'ימייל: from:, subject:, newer_than:7d, has:attachment. מחזיר מזהה, תאריך, שולח ונושא. בתשובה ליקיר תמיד ציין מאיזו תיבה כל מייל."""
-    return _gmail("search", account or "all", query, str(max(1, min(int(limit or 15), 50))))
+    return _gmail("search", account or "all", query, str(max(1, min(int(limit or 15), 500))))  # owner 28.11: no tight cap on taking messages out of the mail
 
 
 @mcp.tool()
@@ -751,6 +751,22 @@ def google_api(service: str, version: str, method: str, params: str = "{}", acco
         return json.loads(r.stdout)
     except ValueError:
         return {"raw": r.stdout[-3000:]}
+
+
+@mcp.tool()
+def mail_export(query: str, account: str = "", limit: int = 0, outdir: str = "") -> Any:
+    """הוצאת הודעות מהמייל בלי תקרה: כל דפי החיפוש של ג'ימייל, כל הודעה במלואה (json) ועותק טקסט, ל-Y:/YB-bridge-memory/mail-export/<תיבה>/<תאריך> (או outdir).
+    limit=0 = הכל. account ריק = תיבת העבודה אם מחוברת, אחרת האישית. מחזיר כמה יוצאו והתיקייה."""
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    venv = os.path.join(root, "agent", ".venv", "Scripts", "python.exe")
+    acc = account or ("work" if os.path.exists(os.path.join(root, "secrets", "gmail-work.json")) else "personal")
+    r = subprocess.run([venv if os.path.exists(venv) else _sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "google_api.py"), "export", acc, query, outdir, str(int(limit or 0))],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        return json.loads((r.stdout or "").strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"error": (r.stderr or r.stdout)[-400:]}
 
 
 @mcp.tool()
