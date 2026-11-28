@@ -2348,6 +2348,36 @@
    "kw": "rules keeper tools/rules_keeper.py",
    "use": "tools/rules_keeper.py",
    "auto": "shmulik"
+  },
+  {
+   "id": "cleanup_c_28-11",
+   "he": "function Say($m) { (\"{0:HH:mm:ss} {1}\" -f (Get-Date), $m) | Add-Content -Path $log -Encoding UTF8 }",
+   "kind": "script",
+   "probe": "cleanup_c_28-11",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/cleanup_c_28-11.ps1"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "function Say($m) { (\"{0:HH:mm:ss} {1}\" -f (Get-Date), $m) | Add-Content -Path $log -Encoding UTF8 }",
+   "kw": "cleanup c 28-11 tools/cleanup_c_28-11.ps1",
+   "use": "tools/cleanup_c_28-11.ps1",
+   "auto": "shmulik"
+  },
+  {
+   "id": "toolbox_ctx",
+   "he": "/* מפת ההקשרים של הגשר (לשונית בעורף הכלים). עץ חדרים ומסדרונות + כרטיסי כלים + סוגי ההזרקה; לחיצה על צומת פותחת מקרא וכללים לעריכה (בסגנון עורך האוטומציות, בלי",
+   "kind": "script",
+   "probe": "toolbox_ctx",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/toolbox_ctx.js"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "/* מפת ההקשרים של הגשר (לשונית בעורף הכלים). עץ חדרים ומסדרונות + כרטיסי כלים + סוגי ההזרקה; לחיצה על צומת פותחת מקרא וכללים לעריכה (בסגנון עורך האוטומציות, בלי",
+   "kw": "toolbox ctx tools/toolbox_ctx.js",
+   "use": "tools/toolbox_ctx.js",
+   "auto": "shmulik"
   }
  ]
 }

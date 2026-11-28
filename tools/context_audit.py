@@ -41,7 +41,30 @@ def audit():
     if total > cap:
         findings.append(("גודל", f"חדר הקבלה {total} תווים מעל התקציב {cap}: לתמצת מקרא או להעביר כללי בסיס למסדרון"))
     saved = tc.load_cat()
-    live = len(tc.scan_mcp()) + len(tc.scan_scripts()) + len(tc.scan_box()) + len(tc.scan_connections()) + len(tc.scan_runbooks())
+    live = len(tc.scan_mcp()) + len(tc.scan_scripts()) + len(tc.scan_box()) + len(tc.scan_connections()) + len(tc.scan_runbooks()) + len(tc.scan_automations())
+    # מגמות (יקיר 28.11): הזרקה מתנפחת. גודל חדר הקבלה והצמתים נרשם בכל ריצה; גידול של מעל 10% לעומת לפני כשבוע הוא ממצא
+    sizes = CTX + "/context_sizes.jsonl"
+    per_node = {n: sum(len(r["title"]) + len(r["body"]) for k, m in rmap.items() if k in cn.rules_by_key() and m["node"] == n for r in [cn.rules_by_key()[k]]) for n in set(m["node"] for m in rmap.values())}
+    hist = [json.loads(x) for x in open(sizes, encoding="utf-8") if x.strip()] if os.path.exists(sizes) else []
+    old = [h for h in hist if h["at"] <= (dt.datetime.now() - dt.timedelta(days=6)).isoformat()]
+    if old and total > old[-1]["reception"] * 1.10:
+        findings.append(("מגמה", f"חדר הקבלה גדל מ-{old[-1]['reception']} ל-{total} תווים בשבוע האחרון (+{round((total / old[-1]['reception'] - 1) * 100)}%): לתמצת או להעביר למסדרון"))
+    for n, sz in per_node.items():
+        o = old[-1]["nodes"].get(n) if old else None
+        if o and sz > o * 1.25 and sz - o > 400:
+            findings.append(("מגמה", f"הצומת {n} גדל מ-{o} ל-{sz} תווים בשבוע: לבדוק כפילות או כלל שאפשר להעביר"))
+    with open(sizes, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"at": dt.datetime.now().isoformat(timespec="seconds"), "reception": total, "nodes": per_node}, ensure_ascii=False) + NL)
+    # כללים שאינם בשימוש: צומת עם כללים ובלי אף כניסה (אחרי שנצברו מספיק אירועים כדי שהמסקנה תהיה אמינה)
+    logp = CTX + "/context_log.jsonl"
+    if os.path.exists(logp):
+        ev = [json.loads(x) for x in open(logp, encoding="utf-8") if x.strip()]
+        enters = [e for e in ev if e.get("kind") == "enter"]
+        if len(enters) >= 20:
+            seen = {e.get("node") for e in enters}
+            for n, sz in per_node.items():
+                if n not in ("reception",) and sz and n not in seen:
+                    findings.append(("שימוש", f"הצומת {n} ({sz} תווים) לא נכנסו אליו באף אחת מ-{len(enters)} הכניסות האחרונות: להזיז, לתמצת או להסיר"))
     if live != len(saved["tools"]):
         findings.append(("קטלוג", f"קטלוג הכלים לא מעודכן: בקוד {live} פריטים ובקטלוג {len(saved['tools'])}. להריץ tools_catalog.py build"))
     rules = cn.rules_by_key()

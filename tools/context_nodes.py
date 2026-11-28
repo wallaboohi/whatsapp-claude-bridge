@@ -131,14 +131,15 @@ def assemble(names):
         if k not in rules:
             continue
         if m["node"] in want or any(a in want for a in m.get("also", [])):
-            pick.append((m["tier"], want.index(m["node"]) if m["node"] in want else 99, rules[k]))
+            pick.append((m["tier"], want.index(m["node"]) if m["node"] in want else 99, rules[k], m.get("digest")))
     pick.sort(key=lambda x: (x[0], x[1]))
     out, cur = [legend(nodes), ""], None
-    for tier, _, r in pick:
+    full_base = "base-details" in want  # פירוט כללי הבסיס: בחדר הקבלה רק תקציר, והנוסח המלא נטען כשנכנסים לדלת הזו
+    for tier, _, r, dg in pick:
         if tier != cur:
             out.append(f"\n### שכבה {tier}: {TIER_NAME.get(tier, '')}")
             cur = tier
-        out.append(r["raw"][0] if len(r["raw"]) == 1 else "\n".join(r["raw"]))
+        out.append(dg if (dg and not full_base) else (r["raw"][0] if len(r["raw"]) == 1 else "\n".join(r["raw"])))
     return "\n".join(out + extra)
 
 

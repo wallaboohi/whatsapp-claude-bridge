@@ -131,6 +131,22 @@ def scan_connections():
     return out
 
 
+def scan_automations():
+    """אוטומציה היא כלי (יקיר 28.11): כל אוטומציה במפרט המאוחד (tools/automations.json) עם מה שהיא עושה, מתי, היעד והקוד. פעולה שמורה בשם automation-<id> מפעילה אותה בלי טעינה."""
+    try:
+        rows = json.load(open(ROOT + "/tools/automations.json", encoding="utf-8")).get("automations", [])
+        have = {r["id"] for r in json.load(open(RUNBOOKS, encoding="utf-8")).get("runbooks", [])}
+    except (OSError, ValueError):
+        return []
+    out = []
+    for r in rows:
+        rid = re.sub(r"[^a-z0-9]+", "-", r["id"].lower()).strip("-")
+        run = f"bridge_run automation-{rid}" if f"automation-{rid}" in have else "אין עדיין סקריפט הפעלה: אחרי ההרצה הראשונה נרשם אחד (runbook.py register)"
+        out.append({"id": "auto:" + r["id"], "kind": "automation", "desc": (r.get("what", "") or "")[:110] + f" · מתי: {r.get('when', '')} · יעד: {r.get('group') or '-'}",
+                    "where": r.get("code", ""), "call": run, "doc": json.dumps(r, ensure_ascii=False)[:800]})
+    return out
+
+
 def scan_runbooks():
     try:
         rb = json.load(open(RUNBOOKS, encoding="utf-8")).get("runbooks", [])
@@ -149,9 +165,9 @@ def overrides():
 
 def build():
     ov = overrides()
-    tools = scan_mcp() + scan_scripts() + scan_box() + scan_connections() + scan_runbooks()
+    tools = scan_mcp() + scan_scripts() + scan_box() + scan_connections() + scan_runbooks() + scan_automations()
     for t in tools:
-        t["category"] = {"connection": "connect", "runbook": "runbooks"}.get(t["kind"]) or category_of(t["id"], t["desc"], t["where"])
+        t["category"] = {"connection": "connect", "runbook": "runbooks", "automation": "automations"}.get(t["kind"]) or category_of(t["id"], t["desc"], t["where"])
         if t["id"] in ov and ov[t["id"]].get("desc"):
             t["desc"] = ov[t["id"]]["desc"]
             t["edited"] = True
@@ -184,7 +200,10 @@ def reception_block():
 def room(cat=None):
     d = load_cat()
     if not cat:
-        return "\n".join(["חדר הכלים: בחר קטגוריה (tools-room:<קטגוריה>):"] + [f"- {c} · {v['title']}: {v['count']} כלים" for c, v in d["categories"].items() if v["count"]])
+        runs = [t for t in d["tools"] if t["kind"] == "runbook"]
+        head = ["חדר הכלים. קודם פעולות מוכנות: אם הפעולה ברורה ויש לה סקריפט, מריצים אותו (bridge_run <id>) בלי לטעון כלי. רק אם אין, בוחרים כלי בקטגוריה למטה (tools-room:<קטגוריה>).", "", "פעולות מוכנות:"]
+        head += [f"- {t['id'].replace('runbook:', '')}: {t['desc']} | {t['call'][:110]}" for t in runs]
+        return "\n".join(head + ["", "קטגוריות הכלים:"] + [f"- {c} · {v['title']}: {v['count']} פריטים" for c, v in d["categories"].items() if v["count"]])
     L = [f"חדר הכלים · {d['categories'][cat]['title']}: מה כל כלי עושה, איפה הוא ואיך קוראים לו (לתיעוד מלא: tool-doc:<שם>)"]
     for t in d["tools"]:
         if t["category"] == cat:
