@@ -39,6 +39,28 @@ SCOPES = ["https://www.googleapis.com/auth/gmail.modify", "https://www.googleapi
           "https://www.googleapis.com/auth/calendar"]
 
 
+def ensure_deps():
+    """owner 28.11: the tool installs its own dependencies through uv (like gsheet.py), so a plain `python tools/gmail.py` works in any PC
+    without anyone remembering --with flags."""
+    try:
+        import google.oauth2.credentials  # noqa: F401
+        import googleapiclient.discovery  # noqa: F401
+        import google_auth_oauthlib.flow  # noqa: F401
+        return
+    except ImportError:
+        pass
+    if os.environ.get("GMAIL_BOOTSTRAPPED"):
+        return
+    import subprocess
+    os.environ["GMAIL_BOOTSTRAPPED"] = "1"
+    cmd = ["uv", "run", "-q", "--no-project", "--with", "google-auth-oauthlib", "--with", "google-api-python-client",
+           "python", "-I", "-X", "utf8", os.path.abspath(sys.argv[0])] + sys.argv[1:]
+    sys.exit(subprocess.call(cmd))
+
+
+ensure_deps()
+
+
 def client_path(account):
     """owner 28.11: one OAuth client per mailbox (work and personal are different Google projects):
     secrets/gmail-client-<account>.json, falling back to the shared gmail-client.json."""
