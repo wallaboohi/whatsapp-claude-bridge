@@ -123,3 +123,7 @@ research/pini/_token.txt
 agent/google_contacts.json
 agent/invoices.db
 agent/important_people.json
+agent/identity_aliases.json
+agent/identity_learned.json
+agent/identity_learn_state.json
+secrets/gmail-client-personal.json

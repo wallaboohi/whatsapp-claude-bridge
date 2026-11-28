@@ -712,6 +712,26 @@ def _identity(*args: str) -> Any:
 
 
 @mcp.tool()
+def identity_who(name_or_nickname: str) -> Any:
+    """מי זה: כל הזהויות שהשם/הכינוי/הטלפון/המייל מצביע עליהן, עם כל השמות והכינויים, וכמה מקורות מאשרים כל זהות (confirmations). אם יש warning (זיהוי חלקי, או כמה אנשים באותו שם) — אמור אותו ליקיר ובקש אישור לפני פעולה. (מקרא הזהויות של הגשר, מכל המקורות:
+    קובץ החברה, אנשי קשר בטלפון ובגוגל, ווצאפ, שמות שיחות, ומה שיקיר לימד). דוגמה: "בקטוס" -> ריף."""
+    return _identity("who", name_or_nickname)
+
+
+@mcp.tool()
+def identity_alias_add(person: str, aliases: List[str]) -> Any:
+    """לימוד כינוי: person = שם/טלפון/מייל שהגשר כבר מכיר, aliases = שמות נוספים של אותו אדם. קרא לזה בכל פעם שיקיר מתאר אדם בשם או
+    כינוי חדש ("X זה בעצם Y", "ריפוש = ריף"). נשמר לתמיד ונכנס למקרא הזהויות בבנייה הבאה (עד 30 דק')."""
+    return _identity("alias-add", person, *[a for a in (aliases or []) if a])
+
+
+@mcp.tool()
+def identity_alias_remove(alias: str, person: str = "") -> Any:
+    """הסרת כינוי שנלמד בטעות (רק כשיקיר ביקש: "הסר את הכינוי X", "X זה לא Y"). person ריק = מכולם. לא יילמד שוב."""
+    return _identity("alias-remove", alias, *([person] if person else []))
+
+
+@mcp.tool()
 def important_people() -> Any:
     """האנשים החשובים של יקיר - רשימה אחת לכל ההתראות של הגשר (שיחה שלא נענתה, הודעת ווצאפ, SMS, מייל), עם הטלפונים והמיילים שלהם
     (המיילים נאספים מאנשי הקשר בגוגל ובטלפון)."""
