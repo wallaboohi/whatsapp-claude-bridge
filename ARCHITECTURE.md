@@ -164,6 +164,15 @@
     - מה שנלמד נשמר ב-`identity_learned.json` ולא אובד. יקיר מקבל שורת סיכום אחת לשעה לכל היותר.
   - **הסרה:** `identity_alias_remove`. כינוי שהוסר לא חוזר.
   - **כלים:** `identity_who` / `identity_alias_add` / `identity_alias_remove`. `mobile_for` מזהה גם כינויים.
+- **משימות, יומן, דרייב והוצאות** (יקיר 28.11, `tools/gworkspace.py`, כל החשבונות, ולכל שורה החשבון שלה):
+  - Google Tasks: `tasks_list` / `task_add` / `task_done`.
+  - `agenda`: כל היומנים, בלי לוחות חגים. אירוע שמופיע בשני יומנים מוצג פעם אחת.
+  - `drive_search`: טקסט מלא של Drive, כולל OCR של גוגל, ותיקיות משותפות של 4M. `drive_send`: הקובץ נשלח לווצאפ, ומסמכי גוגל מיוצאים ל-PDF/XLSX.
+  - `expenses_month`: סיכום חשבוניות לחודש, מול החודש הקודם.
+  - בסוכן (`workspace_tick`, כל 5 דק'):
+    - `morning_brief` ב-07:30 (`morning_brief_time`, לא בשבת): היומן של היום והמשימות שמגיעות היום או באיחור.
+    - `meeting_reminders`: כ-30 דק' לפני אירוע (`meeting_reminder_minutes`) — מי משתתף, בשמות מהמקרא, והמיילים האחרונים מהם. לא בשקט ולא בשבת.
+    - `monthly_expenses`: ב-1 לחודש, מ-09:00.
 - **שקט:** התראות מייל מוחזקות בשעות השקט (`push_quiet`) ובשבת (hebcal, `shabbat_window`). בסוף השקט נשלחת חבילה אחת. ההגדרות: `mail_quiet` / `mail_shabbat`.
 - **יומי, בהודעה משותפת אחת לכל התיבות, עם כותרת לכל תיבה:**
   - ארכוב.

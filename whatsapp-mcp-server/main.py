@@ -757,6 +757,73 @@ def who_is_email(address: str) -> Any:
     return _identity("email", address)
 
 
+def _gw(*args: str, timeout: int = 180) -> Any:
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    py = os.path.join(root, "agent", ".venv", "Scripts", "python.exe")
+    r = subprocess.run([py if os.path.exists(py) else _sys.executable, "-X", "utf8", os.path.join(root, "tools", "gworkspace.py"), *args],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, cwd=root,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    out = []
+    for line in (r.stdout or "").splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            pass
+    return out if out or r.returncode == 0 else {"error": (r.stderr or "")[-300:]}
+
+
+@mcp.tool()
+def tasks_list(account: str = "all") -> Any:
+    """המשימות הפתוחות של יקיר ב-Google Tasks בכל החשבונות (באיחור ראשונות), כל אחת עם החשבון והרשימה שלה."""
+    return _gw("tasks", account or "all")
+
+
+@mcp.tool()
+def task_add(title: str, due: str = "", notes: str = "", account: str = "") -> Any:
+    """משימה חדשה ב-Google Tasks ("תזכיר לי לעשות X", "תוסיף משימה"). due = YYYY-MM-DD. account ריק = work; משימה פרטית -> "personal".
+    מסונכרן לטלפון של יקיר (אפליקציית Tasks / היומן)."""
+    return _gw("task-add", account or "", title, due or "", notes or "")
+
+
+@mcp.tool()
+def task_done(task_id: str, account: str = "", list_id: str = "") -> Any:
+    """סימון משימה כבוצעה (task_id ו-list_id מ-tasks_list)."""
+    return _gw("task-done", account or "", task_id, *([list_id] if list_id else []))
+
+
+@mcp.tool()
+def agenda(days: float = 1, account: str = "all") -> Any:
+    """מה ביומן: האירועים בכל היומנים של כל החשבונות מעכשיו ל-N ימים (ברירת מחדל 1), עם שעה, מקום, קישור ומשתתפים. "מה יש לי היום/השבוע"."""
+    return _gw("agenda", str(max(0.01, min(float(days or 1), 60))), account or "all")
+
+
+@mcp.tool()
+def drive_search(query: str, limit: int = 15, account: str = "all") -> Any:
+    """חיפוש בגוגל דרייב של כל החשבונות לפי תוכן (טקסט מלא, כולל PDF סרוקים) ושם. מחזיר שם, סוג, תאריך שינוי, בעלים, קישור ו-id."""
+    return _gw("drive-search", query, str(max(1, min(int(limit or 15), 50))), account or "all")
+
+
+@mcp.tool()
+def drive_send(file_id: str, account: str = "") -> Any:
+    """מוריד קובץ מהדרייב (מסמך/גיליון גוגל מיוצא ל-PDF/XLSX) ושולח אותו ליקיר לווצאפ, לקבוצת Claude שלו. file_id מ-drive_search."""
+    import json, os
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    got = _gw("drive-get", account or "", file_id, os.path.join(root, "agent", "inbox", "drive"), timeout=300)
+    path = (got[0] or {}).get("file") if isinstance(got, list) and got else None
+    if not path or not os.path.isfile(path):
+        return {"error": "download failed", "detail": got}
+    owner = json.load(open(os.path.join(root, "agent", "config.json"), encoding="utf-8"))["claude_group"]
+    ok, msg = whatsapp_send_file(owner, path)
+    return {"sent": ok, "file": os.path.basename(path), "status": msg}
+
+
+@mcp.tool()
+def expenses_month(month: str = "") -> Any:
+    """הוצאות חודש (YYYY-MM, ברירת מחדל החודש הקודם) מתוך החשבוניות במייל, לפי ספק, מול החודש שלפניו. הסכומים נקראו מהחשבוניות (OCR)."""
+    return _gw("expenses", *([month] if month else []))
+
+
 @mcp.tool()
 def calendar_events(days: int = 7, query: str = "", account: str = "") -> Any:
     """האירועים ביומני גוגל של יקיר מעכשיו ל-N ימים (ברירת מחדל 7), אפשר לסנן במילה."""
