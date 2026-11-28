@@ -292,9 +292,9 @@ def notifications(limit=30):
                 out.append(cur)
             cur = {"pkg": m.group(1)}
         elif cur is not None and s.startswith("android.title="):
-            cur["title"] = re.sub(r"^\w+ \((.*)\)$", r"", s.split("=", 1)[1])[:120]
+            cur["title"] = re.sub(r"^\w+ \((.*)\)$", r"\1", s.split("=", 1)[1])[:120]
         elif cur is not None and s.startswith("android.text="):
-            cur["text"] = re.sub(r"^\w+ \((.*)\)$", r"", s.split("=", 1)[1])[:200]
+            cur["text"] = re.sub(r"^\w+ \((.*)\)$", r"\1", s.split("=", 1)[1])[:200]
     if cur.get("pkg"):
         out.append(cur)
     out = [x for x in out if x.get("title") or x.get("text")]
