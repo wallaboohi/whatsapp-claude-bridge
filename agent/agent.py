@@ -1708,7 +1708,9 @@ def active_provider(chat=None):
     name = o.get("provider") if o.get("provider") in providers() else "claude"
     if chat and private_chat(chat) and not _direct_kind(name):
         # owner 28.11: a private group (Rita) runs only on a direct provider; none of its own -> the first ready direct one of the ladder
-        alt = next((n for n in auto_ladder() if _direct_kind(n) and provider_ready(n)), None)
+        # owner 28.11 live test: Gemini 8/9, Cloudflare 3/9 (wrote tool calls as text) -> CFG "private_providers" order first, then the ladder
+        pref = list(CFG.get("private_providers") or ["gemini", "kilo", "salon_gateway"]) + auto_ladder()
+        alt = next((n for n in pref if n in providers() and _direct_kind(n) and provider_ready(n)), None)
         if alt:
             return alt, None
     return name, o.get("model") or None
