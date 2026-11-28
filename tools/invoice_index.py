@@ -10,6 +10,7 @@ so the bridge answers by meaning ("כמה שילמתי לאנתרופיק בנו
     python tools/pyenv.py run tools/invoice_index.py build [--force]        new / changed files only (--force: all again)
     python tools/pyenv.py run tools/invoice_index.py search "<words>" [N]   JSON lines: vendor, date, total, file, mailbox, a snippet
     python tools/pyenv.py run tools/invoice_index.py summary [--vendor X] [--month YYYY-MM] [--account work]   totals per vendor and month
+    python tools/pyenv.py run tools/invoice_index.py payments [--month YYYY-MM] [--vendor X]   every payment with its source + certain or not
     python tools/pyenv.py run tools/invoice_index.py show <file>            everything stored about one file, with its full text
     python tools/pyenv.py run tools/invoice_index.py stats
 """
@@ -153,6 +154,9 @@ def parse(text, mail_date=""):
         if len(m.group(1)) >= 3:  # a number has digits ("Invoice\nInvoice number X": not the word "Invoice")
             num = m.group(1)
             break
+    if not num:  # Israeli invoices (live 28.11, Telran): the number sits next to "מקור" / "מספר הקצאה" in a reversed text layer
+        m = re.search(r"(?:מקור|מספר חשבונית|חשבונית מס מספר)\s*:?\s*(\d{6,})", text)
+        num = m.group(1) if m else None
     date = None
     # (?<!\d) and not \b: Hebrew glues words to digits ("תאריך26/04/2026")
     for pat, fmt in ((r"(?<!\d)(\d{1,2})[/.](\d{1,2})[/.](20\d{2})(?!\d)", "dmy"), (r"(?<!\d)(20\d{2})-(\d{2})-(\d{2})(?!\d)", "ymd")):
@@ -276,6 +280,33 @@ def summary(vendor="", month="", account=""):
         print(json.dumps({"account": r[0], "vendor": r[1], "month": r[2], "currency": r[3], "count": r[4], "total": r[5]}, ensure_ascii=False))
 
 
+def payments(month="", vendor=""):
+    """Owner 28.11 ("איך נדאג שלא תתבלבל?"): every payment behind a total, with its source — date, invoice number, the files (an invoice +
+    its receipt are one payment) — and whether the reading is certain: a text layer + a number + a currency + a total = certain;
+    an OCR reading or a missing field = "uncertain" with the reason. Nothing is summed without this list."""
+    c = db()
+    where, args = ["total IS NOT NULL"], []
+    if month:
+        where.append("COALESCE(NULLIF(substr(doc_date,1,7),''), month) = ?")
+        args.append(month)
+    if vendor:
+        where.append("(vendor LIKE ? OR mail_from LIKE ? OR subject LIKE ?)")
+        args += [f"%{vendor}%"] * 3
+    rows = c.execute(f"SELECT account, vendor, min(doc_date), currency, total, max(number), group_concat(path, '|'), group_concat(method, '|') "
+                     f"FROM invoices WHERE {' AND '.join(where)} GROUP BY {PAYMENT_KEY} ORDER BY 3", args).fetchall()
+    for acc, ven, d, cur, total, num, paths, methods in rows:
+        why = []
+        if "ocr" in (methods or "") or "mixed" in (methods or ""):
+            why.append("נקרא ב-OCR")
+        if not num:
+            why.append("אין מספר חשבונית")
+        if not cur:
+            why.append("מטבע לא זוהה")
+        files = [os.path.basename(p) for p in (paths or "").split("|") if p]
+        print(json.dumps({"account": acc, "vendor": ven, "date": d, "total": total, "currency": cur or "", "number": num or "",
+                          "files": files, "certain": not why, "why": why}, ensure_ascii=False))
+
+
 def show(path):
     c = db()
     r = c.execute("SELECT * FROM invoices WHERE path = ? OR path LIKE ?", (path, f"%{path}%")).fetchone()
@@ -305,6 +336,9 @@ def main():
     if a[0] == "summary":
         opt = {k: a[a.index(k) + 1] for k in ("--vendor", "--month", "--account") if k in a and a.index(k) + 1 < len(a)}
         return summary(opt.get("--vendor", ""), opt.get("--month", ""), opt.get("--account", ""))
+    if a[0] == "payments":
+        opt = {k: a[a.index(k) + 1] for k in ("--vendor", "--month") if k in a and a.index(k) + 1 < len(a)}
+        return payments(opt.get("--month", ""), opt.get("--vendor", ""))
     if a[0] == "show":
         return show(a[1])
     if a[0] == "stats":

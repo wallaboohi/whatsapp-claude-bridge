@@ -57,3 +57,22 @@ def test_an_invoice_and_its_receipt_are_one_payment(tmp_path, monkeypatch):
         I.summary(month="2026-11")
     rows = [_j.loads(l) for l in buf.getvalue().splitlines()]
     assert rows == [{"account": "personal", "vendor": "Anthropic, PBC", "month": "2026-11", "currency": "ILS", "count": 1, "total": 59.0}]
+
+
+def test_every_payment_has_its_source_and_an_uncertain_reading_is_flagged(tmp_path, monkeypatch):
+    """Owner 28.11: "איך נדאג שלא תתבלבל?" — a total always comes with the payments behind it and the reasons to check them."""
+    assert I.parse("טלראן תקשורת 511133142 :.רמלה ח.פ מקור 264487356 :ת.ז./ח.פ")["number"] == "264487356", "Telran's number"
+    monkeypatch.setattr(I, "DB", str(tmp_path / "inv.db"))
+    c = I.db()
+    c.execute("INSERT INTO invoices (path, account, vendor, doc_date, number, total, currency, method, mail_id) VALUES "
+              "('a.pdf','personal','Anthropic, PBC','2026-11-10','LFXVYBWD-0002',59,'ILS','text','m1'),"
+              "('b.pdf','personal','Anthropic, PBC','2026-11-10','LFXVYBWD-0002',59,'ILS','text','m1'),"
+              "('c.jpg','personal','מוסך','2026-11-12',NULL,300,'','ocr','m2')")
+    c.commit()
+    import io, contextlib, json as _j
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        I.payments(month="2026-11")
+    rows = {r["vendor"]: r for r in (_j.loads(l) for l in buf.getvalue().splitlines())}
+    assert rows["Anthropic, PBC"]["certain"] and sorted(rows["Anthropic, PBC"]["files"]) == ["a.pdf", "b.pdf"]
+    assert not rows["מוסך"]["certain"] and set(rows["מוסך"]["why"]) == {"נקרא ב-OCR", "אין מספר חשבונית", "מטבע לא זוהה"}

@@ -151,9 +151,9 @@ def expenses(month=""):
     y, m = map(int, month.split("-"))
     prev = f"{y - (m == 1)}-{(m - 2) % 12 + 1:02d}"
 
-    def summ(mo):
-        r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(os.path.dirname(os.path.abspath(__file__)), "invoice_index.py"),
-                            "summary", "--month", mo], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    def inv(*args):
+        r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(os.path.dirname(os.path.abspath(__file__)), "invoice_index.py"), *args],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         rows = []
         for line in r.stdout.splitlines():
             try:
@@ -161,11 +161,28 @@ def expenses(month=""):
             except ValueError:
                 pass
         return rows
-    cur, before = summ(month), summ(prev)
+    cur, before = inv("summary", "--month", month), inv("summary", "--month", prev)
+    pays = inv("payments", "--month", month)
     tot = lambda rows, cur_="ILS": round(sum(r["total"] or 0 for r in rows if (r.get("currency") or "ILS") == cur_), 2)  # noqa: E731
     pv = {(r["vendor"], r.get("currency") or "ILS"): r["total"] for r in before}
-    out({"month": month, "previous": prev, "total_ils": tot(cur), "previous_total_ils": tot(before),
-         "vendors": [dict(r, previous=pv.get((r["vendor"], r.get("currency") or "ILS"))) for r in cur]})
+    vendors = []
+    for r in cur:
+        key = (r["vendor"], r.get("currency") or "ILS")
+        mine = [p for p in pays if p["vendor"] == r["vendor"] and (p.get("currency") or "ILS") == key[1]]
+        warn = []
+        # owner 28.11 ("איך נדאג שלא תתבלבל?"): every total with its payments and the reasons to check it
+        if len(mine) > 1:
+            warn.append(f"{len(mine)} תשלומים לאותו ספק בחודש — לבדוק שאין כפילות")
+        p0 = pv.get(key)
+        if p0 and r["total"] and abs(r["total"] - p0) / p0 > 0.5:
+            warn.append(f"שינוי חריג מול {prev} ({p0:,.0f} -> {r['total']:,.0f})")
+        for p in mine:
+            if not p.get("certain"):
+                warn.append(f"קריאה לא ודאית ({', '.join(p.get('why') or [])}) ב-{p.get('date')}")
+        vendors.append(dict(r, previous=p0, payments=[{k: p.get(k) for k in ("date", "total", "number", "files", "certain")} for p in mine],
+                            warnings=warn))
+    out({"month": month, "previous": prev, "total_ils": tot(cur), "previous_total_ils": tot(before), "vendors": vendors,
+         "note": "סכומים מהחשבוניות שהגיעו למייל בלבד; חיובים בלי חשבונית במייל לא נכללים"})
 
 
 def main():

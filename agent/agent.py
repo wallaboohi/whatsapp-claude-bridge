@@ -15396,11 +15396,20 @@ def monthly_expenses(now=None):
     diff = (r.get("total_ils") or 0) - (r.get("previous_total_ils") or 0)
     lines = [f"🧾 *הוצאות {r['month']}* (מהחשבוניות במייל): ₪{r.get('total_ils', 0):,.0f}"
              + (f" · {'▲' if diff > 0 else '▼'} ₪{abs(diff):,.0f} מול {r['previous']}" if r.get("previous_total_ils") else "")]
+    warns = 0
     for v in r["vendors"][:15]:
         cur = "₪" if (v.get("currency") or "ILS") == "ILS" else (v.get("currency") + " ")
         prev = f" (קודם: {cur}{v['previous']:,.0f})" if v.get("previous") else ""
         lines.append(f"• {v['vendor'][:35]}: {cur}{(v.get('total') or 0):,.0f}{prev}" + (f" · {v['account']}" if v.get("account") else ""))
-    lines.append("הסכומים נקראו מהחשבוניות עצמן — לשאלה על אחת: \"הראה לי את החשבונית של X\".")
+        # owner 28.11 ("איך נדאג שלא תתבלבל?"): the source of every amount, and why to check it
+        for p in v.get("payments") or []:
+            lines.append(f"   ↳ {p.get('date')} · {cur}{(p.get('total') or 0):,.0f} · חשבונית {p.get('number') or '—'}"
+                         + (f" ({len(p.get('files') or [])} קבצים = תשלום אחד)" if len(p.get("files") or []) > 1 else ""))
+        for w in v.get("warnings") or []:
+            lines.append(f"   ⚠️ {w}")
+            warns += 1
+    lines.append(("⚠️ יש מה לבדוק למעלה. " if warns else "✅ אין חריגות. ") + (r.get("note") or "") +
+                 " · לשאלה על אחת: \"הראה לי את החשבונית של X\".")
     send(PRIMARY, "\n".join(lines))
 
 
