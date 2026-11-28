@@ -3751,10 +3751,12 @@ def test_the_daily_routine_files_invoices_applies_labels_and_archives_muted_send
         cli.append(a)
         return 0, {"invoices": '{"invoices": 4, "files": 3}', "label": '{"labelled": 2}', "archive": '{"archived": 5}'}[a[0]]
     monkeypatch.setattr(mod, "_gmail_cli", fake)
+    monkeypatch.setattr(mod, "invoice_index_build", lambda: 3)
     t = mod.dt.datetime(2026, 11, 28, 7, 0).timestamp()
     mod.mail_daily("personal", t)
     mod.mail_daily("personal", t + 3600)
     assert [c[0] for c in cli] == ["invoices", "label", "archive"], "once a day"
     assert cli[0][2].endswith(os.path.join("חשבוניות", "personal")), "each mailbox has its own invoice folder"
     assert "from:(hello@ollama.com)" in cli[2][2]
+    assert "🔎 3 חשבוניות נקראו לאינדקס" in sent[0], "new invoice files are read into the index (OCR) the same day"
     assert "🏠 פרטי" in sent[0] and "4 חשבוניות" in sent[0] and "'ספקים'" in sent[0] and "5 מיילים משולחים מושתקים" in sent[0]

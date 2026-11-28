@@ -336,8 +336,17 @@ def invoices(svc, account, folder, n):
             if not os.path.exists(out):
                 open(out, "wb").write(base64.urlsafe_b64decode(data))
                 saved += 1
-        svc.users().messages().modify(userId="me", id=i, body={"addLabelIds": [lid]}).execute()
-    print(json.dumps({"account": account, "invoices": len(ids), "files": saved, "folder": folder}, ensure_ascii=False))
+                # the mail around the file, for the invoice index (tools/invoice_index.py): who sent it, the subject, which mailbox
+                with open(os.path.join(folder, "_mail_index.jsonl"), "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"file": out, "account": account, "id": i, "date": when.isoformat(timespec="seconds"),
+                                        "from": header(m, "From"), "subject": header(m, "Subject")}, ensure_ascii=False) + "\n")
+        # owner 28.11: "תעביר אליה תמיד חשבוניות" — the label is the folder; the mail leaves the inbox (moved, never deleted)
+        svc.users().messages().modify(userId="me", id=i, body={"addLabelIds": [lid], "removeLabelIds": ["INBOX"]}).execute()
+    moved = list_ids(svc, f'label:"{INVOICE_LABEL}" in:inbox', 1000)  # labelled earlier (or by hand) and still in the inbox
+    for k in range(0, len(moved), 1000):
+        svc.users().messages().batchModify(userId="me", body={"ids": moved[k:k + 1000], "removeLabelIds": ["INBOX"]}).execute()
+    print(json.dumps({"account": account, "invoices": len(ids), "files": saved, "moved": len(ids) + len(moved), "folder": folder},
+                     ensure_ascii=False))
 
 
 def calendar(a):

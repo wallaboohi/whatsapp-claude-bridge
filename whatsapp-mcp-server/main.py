@@ -769,6 +769,41 @@ def mail_export(query: str, account: str = "", limit: int = 0, outdir: str = "")
         return {"error": (r.stderr or r.stdout)[-400:]}
 
 
+def _invoice(*args: str) -> Any:
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run([_sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "invoice_index.py"), *args], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=120, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    out = []
+    for line in (r.stdout or "").splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            pass
+    return out or {"error": (r.stderr or r.stdout or "no results")[-300:]}
+
+
+@mcp.tool()
+def invoice_search(query: str, limit: int = 10) -> Any:
+    """חיפוש בחשבוניות ובקבלות של יקיר מכל תיבות המייל, לפי משמעות: שם ספק, נושא, מילים מתוך החשבונית עצמה (טקסט ה-PDF או OCR עברית+אנגלית).
+    מחזיר ספק, תאריך, סכום, מטבע, מספר, תיבה, נתיב הקובץ וקטע רלוונטי. לשאלות כמו "החשבונית של X", "כמה עלה Y". מקור: agent/invoices.db."""
+    return _invoice("search", str(query or ""), str(max(1, min(int(limit or 10), 50))))
+
+
+@mcp.tool()
+def invoice_summary(vendor: str = "", month: str = "", account: str = "") -> Any:
+    """סיכום חשבוניות: סכום וכמות לפי ספק, חודש (YYYY-MM) ותיבה. לשאלות כמו "כמה שילמתי לאנתרופיק השנה", "מה ההוצאות בנובמבר".
+    הסכומים נקראו מהמסמך בקוד (לא תמיד מדויק: ציין שזה מה שנקרא מהחשבונית, ובספק פתח עם invoice_show)."""
+    args = ["summary"] + (["--vendor", vendor] if vendor else []) + (["--month", month] if month else []) + (["--account", account] if account else [])
+    return _invoice(*args)
+
+
+@mcp.tool()
+def invoice_show(file: str) -> Any:
+    """כל מה שידוע על חשבונית אחת (לפי נתיב או חלק ממנו): השדות שנקראו, המייל שבו הגיעה והטקסט המלא שלה."""
+    return _invoice("show", str(file or ""))
+
+
 @mcp.tool()
 def nas_search(query: str, limit: int = 15) -> Any:
     """חיפוש בקבצים של יקיר על ה-NAS (השרת 10.0.0.154, שיתוף YAKIR) לפי מילים בשם, בנתיב ובתוכן של קבצי טקסט קטנים. קריאה בלבד; מחזיר נתיב, גודל ותאריך.

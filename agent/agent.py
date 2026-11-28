@@ -14857,6 +14857,17 @@ def unsub_from_reply(chat, mid, txt, card):
         _ctx.chat = None
 
 
+def invoice_index_build():
+    """tools/invoice_index.py build (new files only) with the bridge's interpreter; returns how many files were read."""
+    try:
+        r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "invoice_index.py"), "build"], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=1800, cwd=ROOT, creationflags=NO_WINDOW)
+        return _last_json(r.stdout).get("indexed", 0)
+    except Exception as e:
+        log("invoice index", e)
+        return 0
+
+
 def mail_daily(acc, now):
     """Owner 28.11, once a day from 06:00 per mailbox:
     - suggestion 3 (accepted): invoices/receipts -> label "חשבוניות" + files to <mail_invoice_dir>/<mailbox>/<YYYY-MM>/
@@ -14871,8 +14882,13 @@ def mail_daily(acc, now):
     r = _last_json(out) if not code else {}
     if code:
         log("mail invoices", acc, out.strip()[-200:])
-    elif r.get("invoices"):
-        notes.append(f"🧾 {r['invoices']} חשבוניות/קבלות סומנו בתווית 'חשבוניות', {r.get('files', 0)} קבצים נשמרו ב-{os.path.join(base, acc)}")
+    elif r.get("invoices") or r.get("moved"):
+        notes.append(f"🧾 {r.get('invoices', 0)} חשבוניות/קבלות הועברו לתיקייה 'חשבוניות' במייל, {r.get('files', 0)} קבצים נשמרו ב-{os.path.join(base, acc)}")
+    if r.get("files"):
+        # owner 28.11: "גישה הקשרית לחשבוניות + OCR" — the new files are read (text layer / Tesseract heb+eng) into agent/invoices.db
+        n = invoice_index_build()
+        if n:
+            notes.append(f"🔎 {n} חשבוניות נקראו לאינדקס (סכום, תאריך, ספק) — אפשר לשאול עליהן במילים")
     for name, q in (CFG.get("mail_labels") or {}).items():
         code, out = _gmail_cli("label", acc, name, q, "500", timeout=600)
         n = _last_json(out).get("labelled", 0) if not code else 0
