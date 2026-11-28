@@ -15288,11 +15288,128 @@ def mail_cards_loop():
                 mail_watch()
             except Exception as e:
                 log("mail watch failed", e)
+            try:
+                workspace_tick()
+            except Exception as e:
+                log("workspace tick failed", e)
         try:
             mail_cards_post()
         except Exception as e:
             log("mail cards loop failed", e)
         time.sleep(20)
+
+
+# ---------- tasks, calendar, Drive, monthly expenses (owner 28.11: "החל וחבר משימות, יומן, דרייב והוצאות") ----------
+def _gw(*args, timeout=180):
+    """tools/gworkspace.py with the bridge's interpreter -> [JSON rows]."""
+    r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "gworkspace.py"), *args], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=timeout, cwd=ROOT, creationflags=NO_WINDOW)
+    rows = []
+    for line in (r.stdout or "").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            pass
+    return rows
+
+
+def _hm(iso):
+    try:
+        return dt.datetime.fromisoformat(iso).strftime("%H:%M")
+    except (TypeError, ValueError):
+        return ""
+
+
+def morning_brief(now=None):
+    """Owner 28.11: once a day (config "morning_brief_time", default 07:30; not on Shabbat): today's events of every calendar of every
+    account + open tasks due today or overdue — one message, each line with its account."""
+    now = now or time.time()
+    d = dt.datetime.fromtimestamp(now)
+    at = str(CFG.get("morning_brief_time", "07:30"))
+    if d.strftime("%H:%M") < at or kv_get("morning_brief_day") == d.strftime("%Y-%m-%d"):
+        return
+    if CFG.get("mail_shabbat", True):
+        s, e = shabbat_window(now)
+        if s <= now < e:
+            return
+    kv_set("morning_brief_day", d.strftime("%Y-%m-%d"))
+    end_of_day = (d.replace(hour=23, minute=59) - d).total_seconds() / 86400
+    events = [e for e in _gw("agenda", f"{max(end_of_day, 0.01):.3f}") if e.get("title")]
+    tasks = [t for t in _gw("tasks") if t.get("title") and (t.get("overdue") or t.get("due") == d.strftime("%Y-%m-%d"))]
+    if not events and not tasks:
+        return
+    icon = {"work": "💼", "personal": "🏠"}
+    lines = [f"☀️ *בוקר טוב — {d.strftime('%d.%m')}*"]
+    if events:
+        lines.append("\n📅 *היום ביומן:*")
+        for e in events:
+            when = "כל היום" if e.get("all_day") else _hm(e.get("start"))
+            lines.append(f"{icon.get(e['account'], '📧')} {when} · {e['title']}" + (f" · 📍{e['where'][:40]}" if e.get("where") else ""))
+    if tasks:
+        lines.append("\n✅ *משימות להיום:*")
+        for t in tasks:
+            lines.append(f"{icon.get(t['account'], '📧')} {'⚠️ באיחור · ' if t.get('overdue') else ''}{t['title']}")
+    send(PRIMARY, "\n".join(lines))
+
+
+def meeting_reminders(now=None):
+    """Owner 28.11: ~30 minutes before a timed event (config "meeting_reminder_minutes", default 30): who takes part (the bridge's names,
+    identity legend) and the latest mails from them. Not during the quiet hours / Shabbat; once per event."""
+    now = now or time.time()
+    if mail_quiet_now(now):
+        return
+    mins = int(CFG.get("meeting_reminder_minutes", 30))
+    seen = json.loads(kv_get("meeting_reminded", "[]") or "[]")
+    for e in _gw("agenda", f"{(mins + 10) / 1440:.4f}"):
+        if e.get("all_day") or not e.get("start") or e.get("id") in seen:
+            continue
+        try:
+            left = (dt.datetime.fromisoformat(e["start"]).timestamp() - now) / 60
+        except ValueError:
+            continue
+        if not (mins - 12 <= left <= mins + 8):
+            continue
+        seen.append(e["id"])
+        who = [mail_who(a) or a for a in e.get("attendees") or []]
+        text = (f"⏰ *בעוד {int(round(left))} דק':* {e['title']} ({_hm(e['start'])})" + (f"\n📍 {e['where']}" if e.get("where") else "") +
+                (f"\n🔗 {e['link']}" if e.get("link") else "") + (f"\n👥 {', '.join(who[:8])}" if who else ""))
+        addrs = [a for a in e.get("attendees") or [] if "@" in a][:6]
+        if addrs:
+            code, out = _gmail_cli("search", "all", "from:(" + " OR ".join(addrs) + ") newer_than:21d", "3")
+            recent = [json.loads(l) for l in out.splitlines() if l.startswith("{") and '"subject"' in l] if not code else []
+            if recent:
+                text += "\n📧 אחרונים מהם: " + " · ".join(f"{r.get('subject', '')[:40]}" for r in recent[:3])
+        send(PRIMARY, text)
+    kv_set("meeting_reminded", json.dumps(seen[-200:]))
+
+
+def monthly_expenses(now=None):
+    """Owner 28.11: on the 1st of the month from 09:00 — last month's invoices per vendor (tools/invoice_index.py, every mailbox) against
+    the month before."""
+    d = dt.datetime.fromtimestamp(now or time.time())
+    if d.day != 1 or d.hour < 9 or kv_get("expenses_month") == d.strftime("%Y-%m"):
+        return
+    kv_set("expenses_month", d.strftime("%Y-%m"))
+    r = (_gw("expenses") or [{}])[0]
+    if not r.get("vendors"):
+        return
+    diff = (r.get("total_ils") or 0) - (r.get("previous_total_ils") or 0)
+    lines = [f"🧾 *הוצאות {r['month']}* (מהחשבוניות במייל): ₪{r.get('total_ils', 0):,.0f}"
+             + (f" · {'▲' if diff > 0 else '▼'} ₪{abs(diff):,.0f} מול {r['previous']}" if r.get("previous_total_ils") else "")]
+    for v in r["vendors"][:15]:
+        cur = "₪" if (v.get("currency") or "ILS") == "ILS" else (v.get("currency") + " ")
+        prev = f" (קודם: {cur}{v['previous']:,.0f})" if v.get("previous") else ""
+        lines.append(f"• {v['vendor'][:35]}: {cur}{(v.get('total') or 0):,.0f}{prev}" + (f" · {v['account']}" if v.get("account") else ""))
+    lines.append("הסכומים נקראו מהחשבוניות עצמן — לשאלה על אחת: \"הראה לי את החשבונית של X\".")
+    send(PRIMARY, "\n".join(lines))
+
+
+def workspace_tick(now=None):
+    for job in (morning_brief, meeting_reminders, monthly_expenses):
+        try:
+            job(now)
+        except Exception as e:
+            log(job.__name__, e)
 
 
 def parse_send_time(text, now=None):

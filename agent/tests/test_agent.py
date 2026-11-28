@@ -3848,3 +3848,38 @@ def test_an_sms_from_an_important_person_pushes_once(agent, monkeypatch, tmp_pat
     mod.sms_vip_alerts()
     mod.sms_vip_alerts()
     assert len(pushes) == 1 and "תתקשרי אליי" in pushes[0][0] and pushes[0][1] == "vip"
+
+
+def test_morning_brief_meeting_reminder_and_monthly_expenses(agent, monkeypatch):
+    """Owner 28.11: "החל וחבר משימות, יומן, דרייב והוצאות"."""
+    mod, _ = agent
+    sent = []
+    monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "ok")
+    monkeypatch.setattr(mod, "shabbat_window", lambda now=None: (0, 1))
+    monkeypatch.setattr(mod, "mail_quiet_now", lambda now=None: False)
+    monkeypatch.setattr(mod, "mail_who", lambda a: "דביר ארליכמן" if a == "dvir@4-mine.com" else "")
+    monkeypatch.setattr(mod, "_gmail_cli", lambda *a, **k: (0, json.dumps({"subject": "חתימה חדשה", "id": "x"}, ensure_ascii=False)))
+    t = mod.dt.datetime(2026, 11, 26, 7, 40)
+    start = (t + mod.dt.timedelta(minutes=30)).astimezone().isoformat()
+    rows = {"agenda": [{"account": "work", "id": "e1", "title": "פגישת רכש", "start": start, "all_day": False, "where": "משרד",
+                        "attendees": ["dvir@4-mine.com"]},
+                       {"account": "personal", "id": "e2", "title": "יום הולדת", "start": "2026-11-26", "all_day": True}],
+            "tasks": [{"account": "work", "title": "להחזיר טלפון לספק", "due": "2026-11-26", "overdue": False},
+                      {"account": "personal", "title": "רחוק", "due": "2026-12-30", "overdue": False}],
+            "expenses": [{"month": "2026-11", "previous": "2026-10", "total_ils": 177.0, "previous_total_ils": 118.0,
+                          "vendors": [{"account": "personal", "vendor": "Anthropic, PBC", "total": 118.0, "currency": "ILS", "previous": 59.0}]}]}
+    monkeypatch.setattr(mod, "_gw", lambda *a, **k: rows.get(a[0], []))
+    mod.morning_brief(t.timestamp())
+    mod.morning_brief(t.timestamp() + 600)
+    brief = [x for x in sent if "בוקר טוב" in x]
+    assert len(brief) == 1, "once a day"
+    assert "פגישת רכש" in brief[0] and "יום הולדת" in brief[0] and "להחזיר טלפון לספק" in brief[0] and "רחוק" not in brief[0]
+    mod.meeting_reminders(t.timestamp())
+    mod.meeting_reminders(t.timestamp() + 300)
+    rem = [x for x in sent if "⏰" in x]
+    assert len(rem) == 1 and "פגישת רכש" in rem[0] and "דביר ארליכמן" in rem[0] and "חתימה חדשה" in rem[0], "once, with who and their mail"
+    first = mod.dt.datetime(2026, 12, 1, 9, 5).timestamp()
+    mod.monthly_expenses(first)
+    mod.monthly_expenses(first + 3600)
+    exp = [x for x in sent if "הוצאות" in x]
+    assert len(exp) == 1 and "₪177" in exp[0] and "Anthropic" in exp[0] and "▲" in exp[0]
