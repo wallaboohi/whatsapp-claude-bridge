@@ -89,7 +89,7 @@ def test_availability_command_uses_quota_free_inventory(agent, monkeypatch):
     monkeypatch.setattr(mod, "probe_mcp_server", lambda: (True, "בדיקה תקינה"))
     monkeypatch.setattr(mod, "mcp_registration_status", lambda: {"בדיקה": True})
     report = mod.owner_command("/בדוק זמינות")
-    assert "מנועים במחשב הזה" in report and "ספקים" in report and "שרת MCP" in report
+    assert "זמינות הבינות לפי ספק" in report and "הפעלה:" in report  # נוסח נוכחי (28.11): כותרת לפי ספק
     assert refreshed == [1]
 
 
@@ -1493,7 +1493,8 @@ def test_wheel_on_a_voice_note_posts_its_transcript(agent, monkeypatch):
     db.execute("INSERT INTO messages VALUES ('A1', '972500000009@s.whatsapp.net', 'x', '', '2026-11-09 17:30:00+02:00', 0, 'audio', '')")
     db.commit()
     mod.read_other("972500000009@s.whatsapp.net", "A1")
-    assert [c for c in calls if c[0] != "/react"] == [("/send_transcript", {"jid": "972500000009@s.whatsapp.net", "id": "A1", "text": "🤖 תמלול: אני בדרך"})]
+    sent = [c for c in calls if c[0] != "/react"]  # 28.11: התמלול יוצא מנוקד ("תמלול מנוקד: ..."), לכן בודקים את המבנה ולא את הניקוד
+    assert len(sent) == 1 and sent[0][0] == "/send_transcript" and sent[0][1]["id"] == "A1" and sent[0][1]["text"].startswith("🤖 תמלול")
 
 
 def test_restart_reason_only_hebrew(agent):
@@ -2429,7 +2430,7 @@ def test_every_answer_says_where_the_model_runs(agent, monkeypatch, tmp_path):
     assert "☁️ בענן" in mod.ai_tag("opus")
     mod.ai_state_set("ollama", True, src="state")  # owner 21.11: only a provider that answered is listed
     t = mod.providers_text()  # owner 16.11 21:35: four sections (cloud / local × this computer / the other), remote first
-    assert "בענן" in t and "מקומי" in t and "מארח מרוחק" not in t  # owner 17.11: no machine is called a remote host
+    assert "☁️ ענן" in t and "🏠" in t and "מארח מרוחק" not in t  # owner 17.11: no machine is called a remote host
     assert t.index("בענן") < t.index("מקומי") and t.index("גרוק") < t.index("מקומי") < t.index("אולמה")
     rows = mod.ai_status_lines()
     # owner 20.11 18:02 / 20:57: rows are grouped by state (answered / not tested / unavailable), each row says cloud or local

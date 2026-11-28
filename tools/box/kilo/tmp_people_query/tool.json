@@ -1,0 +1,11 @@
+{
+ "name": "tmp_people_query",
+ "description": "Query people table for phone number 0506808581",
+ "parameters": {
+  "type": "object",
+  "properties": {}
+ },
+ "run": "python main.py",
+ "by": "kilo",
+ "saved": "2026-11-28 01:46:23"
+}

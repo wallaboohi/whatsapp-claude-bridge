@@ -1,0 +1,7 @@
+BEGIN:VCARD
+VERSION:3.0
+FN;CHARSET=UTF-8:עו״ד שמואל לוי
+N;CHARSET=UTF-8:;עו״ד שמואל לוי;;;
+TEL;TYPE=CELL,VOICE:054-1234567
+EMAIL;TYPE=INTERNET:shmuel@law.co.il
+END:VCARD

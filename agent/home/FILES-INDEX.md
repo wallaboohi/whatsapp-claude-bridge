@@ -205,7 +205,7 @@
 - `C:/Users/walla/whatsapp-mcp/agent/home/rules_retired.md` · *(ללא תרגום עדיין)* — כללים שיקיר ביטל — לא חוזרים במיזוג בין המחשבים (peer_sync)
 - `C:/Users/walla/whatsapp-mcp/agent/home/shared-sync.md` · *קובץ סנכרון משותף* — קובץ סנכרון משותף לשני סשנים של Claude
 - `C:/Users/walla/whatsapp-mcp/agent/home/tzipora_billing.md` · *חשבון חודשי לציפורה* — חשבון חודשי לציפורה (10.11)
-- `C:/Users/walla/whatsapp-mcp/agent/home/whatsapp-capabilities.md` · *יכולות ווצאפ מול הגשר* — מה ווצאפ מאפשר ומה הגשר מממש (08.11), עם מקורות
+- `C:/Users/walla/whatsapp-mcp/agent/home/whatsapp-capabilities.md` · *תוכן עניינים: ווצאפ בגשר* — כל יכולת של ווצאפ: מצב בגשר, הכלי או נקודת הקצה, המגבלה (שליחה, הודעות, קריאה, קבוצות, סטטוס, שיחות, בטיחות; 28.11)
 
 ## מחקר ופרויקטים — research/
 
