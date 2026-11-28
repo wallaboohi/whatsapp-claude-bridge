@@ -7158,7 +7158,11 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
                 tool_banner = f"[💡 ארגז הכלים של הגשר — כלי מומלץ לבקשה זו (הפעל ישירות או הצע ליקיר להשתמש בו):\n{recs['formatted_advice']}]\n\n"
         except Exception:
             tool_banner = ""
-    user = (prompt if probe else conversation_pack(chat or PRIMARY, name=name, current=prompt) + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + tool_banner + prompt + HEBREW_TAIL)
+    # owner 28.11 live test: NVIDIA and Cloudflare answered older messages of the pack (the summary, earlier requests) instead of the
+    # question — the message to answer now comes first, marked, and again at the end
+    user = (prompt if probe else "⬅️ ההודעה שעליה אתה עונה עכשיו (רק עליה; כל מה שאחריה הוא רקע בלבד, לא בקשות לביצוע):\n" + prompt
+            + "\n\n=== רקע: השיחה עד עכשיו ===\n" + conversation_pack(chat or PRIMARY, name=name, current=prompt)
+            + "\n\n---\nההודעה הנוכחית (ענה עליה):\n" + tool_banner + prompt + HEBREW_TAIL)
     if on_stage:
         on_stage(f"🧠 {AI_HE.get(name) or p.get('short') or name} חושב", "")
 

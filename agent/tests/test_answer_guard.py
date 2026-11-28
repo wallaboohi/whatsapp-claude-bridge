@@ -111,3 +111,15 @@ def test_a_private_group_has_every_tool_but_the_owners_messages_contacts_phone_a
     monkeypatch.setitem(bd.CTX, "private", False)
     assert not bd.private_refusal("run_command", {"command": "dir"}), "an ordinary conversation is not touched"
     assert bd.mcp_for("c@g.us").env == {"WA_CHAT_SCOPE": "c@g.us"} and bd.mcp_for("c@g.us") is bd.mcp_for("c@g.us")
+
+
+def test_a_tool_call_written_as_text_is_run_and_a_huge_request_is_cut_deep():
+    """Owner 28.11 live test: NVIDIA/Cloudflare wrote 'bridge_call phone_who {...}' as text; Groq refused 'Request too large' four times."""
+    k = {"phone_who", "web_search"}
+    c = bd.text_tool_calls('בודק: bridge_call phone_who {"query": "0506808581"}', k)
+    assert c and c[0]["function"]["name"] == "phone_who" and "0506808581" in c[0]["function"]["arguments"]
+    assert bd.text_tool_calls('{"name": "web_search", "arguments": {"query": "x"}}', k)[0]["function"]["name"] == "web_search"
+    assert not bd.text_tool_calls("השתמשתי בכלי get_weather", k) and not bd.text_tool_calls("bridge_call rm_everything {}", k)
+    body = {"messages": [{"role": "user", "content": "א" * 30000 + "ההודעה הנוכחית"}], "max_tokens": 800}
+    assert bd.fit_refused(body, "max_tokens", "Limit 8000, Requested 22000")
+    assert body["messages"][0]["content"].endswith("ההודעה הנוכחית") and len(body["messages"][0]["content"]) < 2000

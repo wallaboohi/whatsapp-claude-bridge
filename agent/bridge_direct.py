@@ -810,13 +810,37 @@ def fit_refused(body, field, raw):
         return True
     for mm in body["messages"]:
         c, cut = mm.get("content") or "", int(over * 2.4)  # Hebrew: about 2.4 characters a token
-        if mm.get("role") == "user" and len(c) > cut + 1500:
+        # owner 28.11 live test (Groq 413 four times): far over the limit, the cut is as deep as it can go — the last 1500 characters
+        # (the current message) always stay
+        if mm.get("role") == "user" and len(c) > 1500:
+            cut = min(cut, len(c) - 1500)
             mm["content"] = "[…הקשר ישן קוצר לפי מגבלת הספק לדקה; ישנות: recent_messages]\n" + c[cut:]
             return True
     return give > 0
 
 
 _LAST_ANSWERS = {}  # (provider, model, chat) -> the last 4 answers, for the repeat check
+
+_TEXT_CALL = re.compile(r"(?:bridge_call\s+[\"'`]?([A-Za-z_][\w.\-/ ]*?)[\"'`]?\s*(\{.*?\})?\s*$|"
+                        r"\{\s*\"name\"\s*:\s*\"([A-Za-z_]\w*)\"\s*,\s*\"(?:arguments|parameters|args)\"\s*:\s*(\{.*?\})\s*\})", re.M | re.S)
+
+
+def text_tool_calls(text, known):
+    """Owner 28.11 live test: NVIDIA and Cloudflare wrote 'bridge_call phone_who {"query": "0506808581"}' as the answer instead of
+    calling it (3/9 and 4/9). A call written as text, of a tool the bridge knows, becomes a real call; nothing else is touched."""
+    out = []
+    for m in _TEXT_CALL.finditer(str(text or "")):
+        name = (m.group(1) or m.group(3) or "").strip()
+        raw = m.group(2) or m.group(4) or "{}"
+        if name not in known:
+            continue
+        try:
+            args = json.loads(raw)
+        except ValueError:
+            args = {}
+        out.append({"id": f"text-{len(out)}", "type": "function", "function": {"name": name, "arguments": json.dumps(args, ensure_ascii=False)}})
+    return out[:3]
+
 
 
 def connection_text(provider):
@@ -1098,7 +1122,7 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         "conversation_and_message": len(user_text or ""),
         "tools": len(json.dumps(META_TOOLS + direct_tools(p, mcp), ensure_ascii=False))}})
     room_retry = empty_retry = False
-    guarded, fits, offered = "", 0, META_TOOLS + direct_tools(p, mcp)
+    guarded, fits, offered, text_calls = "", 0, META_TOOLS + direct_tools(p, mcp), 0
     last_key = (name, model, str(CTX.get("chat") or ""))
     in_max = rounds = 0
     sizes = {"התחברות": len(connection_text(name)), "כללים": len(sent_rules), "הקשר והודעה": len(user_text or ""),
@@ -1134,6 +1158,15 @@ def run(name, p, key, model, system_text, user_text, on_tool=None, timeout=600, 
         ch = (out.get("choices") or [{}])[0] or {}
         m = ch.get("message") or {}
         calls = m.get("tool_calls") or []
+        if not calls and text_calls < 2 and m.get("content"):
+            try:
+                known = {x["function"]["name"] for x in offered} | set(BRIDGE_TOOLS) | {x["name"] for x in (mcp or MCP).tools()}
+            except Exception:
+                known = {x["function"]["name"] for x in offered} | set(BRIDGE_TOOLS)
+            calls = text_tool_calls(m.get("content"), known)
+            if calls:
+                text_calls += 1
+                m = dict(m, tool_calls=calls)
         if not calls:
             # owner 23.11 (routing test: Cloudflare gpt-oss answered "<|start|>assistant" — the model's own template tokens): they
             # are removed; nothing left = an empty answer (and the retry below)
