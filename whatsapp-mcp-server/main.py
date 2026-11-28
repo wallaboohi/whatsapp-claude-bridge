@@ -732,6 +732,28 @@ def phone_audio(action: str = "status", arg: str = "") -> Any:
 
 
 @mcp.tool()
+def google_api(service: str, version: str, method: str, params: str = "{}", account: str = "personal") -> Any:
+    """שליטה מלאה בגוגל של יקיר דרך הטוקן של התיבה: Drive (drive v3), Docs (docs v1), Sheets (sheets v4), Slides (slides v1), Tasks (tasks v1), Contacts (people v1),
+    Calendar (calendar v3), Gmail (gmail v1). method = נתיב המשאבים והשיטה, למשל files.list או spreadsheets.values.get או people.connections.list; params = JSON של הפרמטרים.
+    קריאה, יצירה ועדכון פתוחים. מחיקה ושליחה חסומות כאן: מייל נשלח רק דרך gmail_draft וכרטיס האישור בווצאפ, ולא מוחקים (מעבירים לסל)."""
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    venv = os.path.join(root, "agent", ".venv", "Scripts", "python.exe")
+    try:
+        json.loads(params or "{}")
+    except ValueError:
+        return {"error": "params must be a JSON object"}
+    r = subprocess.run([venv if os.path.exists(venv) else _sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "google_api.py"), "call", account, service, version, method, params or "{}"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    if r.returncode != 0:
+        return {"error": (r.stderr or r.stdout)[-500:]}
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return {"raw": r.stdout[-3000:]}
+
+
+@mcp.tool()
 def nas_search(query: str, limit: int = 15) -> Any:
     """חיפוש בקבצים של יקיר על ה-NAS (השרת 10.0.0.154, שיתוף YAKIR) לפי מילים בשם, בנתיב ובתוכן של קבצי טקסט קטנים. קריאה בלבד; מחזיר נתיב, גודל ותאריך.
     האינדקס נבנה ב-tools/nas_index.py (build) ושמור ב-Y:. אם האינדקס ריק או ישן, אמור זאת במקום להמציא."""

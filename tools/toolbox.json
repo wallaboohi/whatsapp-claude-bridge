@@ -2243,6 +2243,21 @@
    "kw": "shmulik specs tools/shmulik_specs.py",
    "use": "tools/shmulik_specs.py",
    "auto": "shmulik"
+  },
+  {
+   "id": "google_api",
+   "he": "Full Google control for the bridge (owner 28.11: \"הפעל בחשבון המייל שלי את כלל השליטה על הכל בגוגל\"): Drive, Docs, Sheets, Slides, Tasks, Contacts, Calendar and",
+   "kind": "script",
+   "probe": "google_api",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/google_api.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "Full Google control for the bridge (owner 28.11: \"הפעל בחשבון המייל שלי את כלל השליטה על הכל בגוגל\"): Drive, Docs, Sheets, Slides, Tasks, Contacts, Calendar and",
+   "kw": "google api tools/google_api.py",
+   "use": "tools/google_api.py",
+   "auto": "shmulik"
   }
  ]
 }
