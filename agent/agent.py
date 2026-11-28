@@ -11063,6 +11063,10 @@ def fire_icons(chat, mid):
     except Exception as e:
         log("fire iconize failed", e)
         return
+    if CFG.get("fire_nikud", True):  # owner 28.11 15:44: 🔥 also adds niqqud (icons stay; an "only niqqud" marker comes later when he marks it)
+        nk = nikud_text(new)
+        if nk:
+            new = nk
     if new == content:
         log("fire: no fitting icon", chat, mid)
         tell(f"לא מצאתי אייקון שמתאים ל\"{content.strip()[:60]}\" (המילים לא בטבלה). ההודעה לא שונתה.")
@@ -14963,6 +14967,21 @@ def mail_watch(now=None):
                 job(acc, now)
             except Exception as e:
                 log(job.__name__, acc, e)
+
+
+MAIL_URGENT_RE = re.compile(r"(?i)דחוף|urgent|בית משפט|התראת אבטחה|security alert|suspicious|new sign.?in|כניסה חדשה|תשלום (נכשל|נדחה)|payment (failed|declined)|פג תוקף|expir|final notice|התראה אחרונה|מועד אחרון|deadline|due today|עד היום|חסימ|suspend|overdue|פיגור")
+MAIL_ACTION_RE = re.compile(r"(?i)נא (לאשר|לחתום|להשיב|לענות|לשלוח|לעדכן)|אנא|מבקש(ת)?|תשובה|ממתין|action required|please (confirm|reply|review|sign|approve)|rsvp|לאישור|לחתימה|\?\s*$")
+
+
+def mail_triage(m):
+    """Owner 28.11: the bridge itself decides, in code (works without any model), whether a mail needs the owner and what:
+    (level, one line). level 2 = urgent (phone push too), 1 = needs handling, 0 = for information."""
+    t = f"{m.get('subject') or ''} {m.get('snippet') or ''}"
+    if MAIL_URGENT_RE.search(t):
+        return 2, "דחוף: " + ("בדוק שזו הכניסה שלך" if re.search(r"(?i)אבטחה|security|sign.?in|כניסה", t) else "יש בו דחיפות/מועד/חיוב, לקרוא עכשיו")
+    if MAIL_ACTION_RE.search(t):
+        return 1, "דורש טיפול: מבקשים ממך משהו (תשובה/אישור/חתימה)"
+    return 0, "לידיעה, לא דורש ממך כלום"
 
 
 # ---- owner 28.11: the phone's ears and camera roll, supervised by the bridge itself (no AI provider involved) ----
