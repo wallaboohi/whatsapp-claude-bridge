@@ -99,6 +99,15 @@ def legend(nodes):
     for k, v in nodes["nodes"].items():
         depth = k.count("/")
         L.append("  " * depth + f"- {k} · {v['title']}: {v['legend']} (תוכן עניינים: {v['toc']})")
+    try:
+        import tools_catalog
+        L += ["", tools_catalog.reception_block()]
+    except Exception as e:  # noqa: BLE001
+        L += ["", f"(קטלוג הכלים לא זמין: {type(e).__name__})"]
+    if nodes.get("tools"):
+        L += ["", "כרטיסי כלים עם כללים משלהם (נטענים כשהבקשה דורשת את הכלי; כלי הוא לא הקשר קבוצה):"]
+        for k, v in nodes["tools"].items():
+            L.append(f"- tool:{k} · {v['title']} ({v['what']}): {v['legend']} (תוכן עניינים: {v['toc']}; פתיחת ההקשר: {v['open']})")
     L += ["", "ארבעת חלקי כל מסדרון: " + " · ".join(nodes["four_parts"]) + ". ברוב הצמתים: חוקים כאן; כלים בתוכן העניינים של החדר; קבצים והקשרים בקובץ התוכן העניינים שלו."]
     return "\n".join(L)
 
@@ -108,7 +117,19 @@ def assemble(names):
     nodes, rmap = load()
     rules = rules_by_key()
     want = ["reception"]
+    extra = []
     for n in names:
+        if n == "tools-room" or n.startswith("tools-room:"):  # חדר הכלים: הקטגוריות, או שורה לכל כלי בקטגוריה
+            import tools_catalog
+            extra.append(tools_catalog.room(n.split(":", 1)[1] if ":" in n else None))
+            continue
+        if n.startswith("tool-doc:"):  # טעינת כלי אחד: התיעוד המלא
+            import tools_catalog
+            extra.append(tools_catalog.load(n[9:]))
+            continue
+        if n.startswith("tool:"):  # כרטיס כלי: הכללים של הכלי בלבד, בלי מסדרון
+            want.append(n)
+            continue
         for p in path_nodes(nodes, n):
             if p not in want:
                 want.append(p)
@@ -125,7 +146,7 @@ def assemble(names):
             out.append(f"\n### שכבה {tier}: {TIER_NAME.get(tier, '')}")
             cur = tier
         out.append(r["raw"][0] if len(r["raw"]) == 1 else "\n".join(r["raw"]))
-    return "\n".join(out)
+    return "\n".join(out + extra)
 
 
 def size_of(names):
@@ -142,7 +163,8 @@ def lint():
     for k, m in rmap.items():
         if k not in rules:
             out.append(f"מפתח יתום (הכלל נמחק או שונה שמו): {m.get('title')}")
-        if m["node"] != "reception" and m["node"] not in nodes["nodes"]:
+        ok = m["node"] == "reception" or m["node"] in nodes["nodes"] or (m["node"].startswith("tool:") and m["node"][5:] in nodes.get("tools", {}))
+        if not ok:
             out.append(f"צומת לא קיים: {m['node']} ({m.get('title')})")
     for n, v in nodes["nodes"].items():
         if not v.get("legend"):
@@ -154,6 +176,12 @@ def lint():
             out.append(f"חריגה מתקציב ב-{n}: {used} מתוך {v['budget_chars']}")
         if v.get("toc") and not os.path.exists(os.path.join(ROOT, v["toc"])):
             out.append(f"תוכן העניינים של {n} לא קיים: {v['toc']}")
+    for tid, v in nodes.get("tools", {}).items():
+        used = sum(len(rules[k]["title"]) + len(rules[k]["body"]) for k, m in rmap.items() if k in rules and m["node"] == "tool:" + tid)
+        if used > v.get("budget_chars", 10 ** 9):
+            out.append(f"חריגה מתקציב בכלי {tid}: {used} מתוך {v['budget_chars']}")
+        if not os.path.exists(os.path.join(ROOT, v["toc"])):
+            out.append(f"תוכן העניינים של הכלי {tid} לא קיים: {v['toc']}")
     rec = sum(len(rules[k]["title"]) + len(rules[k]["body"]) for k, m in rmap.items() if k in rules and m["node"] == "reception")
     if rec > nodes["reception"].get("budget_chars", 10 ** 9):
         out.append(f"חריגה מתקציב בחדר הקבלה: {rec} מתוך {nodes['reception']['budget_chars']}")

@@ -6,6 +6,7 @@
     python tools/pyenv.py run tools/toolbox_office.py [--no-open]        http://127.0.0.1:8801
 תיקון 28.11: העמוד קפא כי בקשה אחת החזיקה נעילה בזמן המתנה למכסה; עכשיו המתנה בלי נעילה, בקשות חזיתיות נכשלות מיד עם הסבר, והצבר ברקע מתקדם לאט ובסבלנות."""
 import base64
+import re
 import http.server
 import io
 import json
@@ -185,6 +186,118 @@ def make_all():
     threading.Thread(target=run, daemon=True).start()
 
 
+# ---------------------------------------------------------------- מפת ההקשרים (עץ החדרים והמסדרונות, סוגי ההזרקה, עריכה)
+INJECTIONS = [
+    {"name": "חוקת הגשר וכללי הבסיס (שכבות 0–1)", "kind": "חוקים", "when": "כל הרצה, בחדר הקבלה", "pinned": True, "where": "agent/home/bridge_rules.md ← context_nodes (אב-טיפוס)", "note": "לא מוחלפים לעולם"},
+    {"name": "מקרא חדר הקבלה: הדלתות והכלים", "kind": "מקרא", "when": "כל הרצה, מההתחלה", "pinned": True, "where": "agent/home/context/nodes.json", "note": "שמוליק מעדכן בכל שינוי"},
+    {"name": "כללי מסדרון (שכבה 3)", "kind": "חוקים", "when": "בכניסה לדלת; יוצאים כשעוזבים", "pinned": False, "where": "agent/home/context/rule_map.json", "note": "מחליפים את הקודמים באותו מסדרון"},
+    {"name": "כרטיסי כלים (טיוטה, SMS, זהויות, דואר)", "kind": "כלים", "when": "כשהבקשה דורשת את הכלי", "pinned": False, "where": "nodes.json → tools", "note": "כלי הוא לא הקשר קבוצה"},
+    {"name": "כללי השיחה (קובץ הקבוצה)", "kind": "הקשר שיחה", "when": "לפי הקבוצה, כל הרצה", "pinned": False, "where": "agent/home/groups/*.md · agent/agent.py:group_prompt", "note": "שכבה 4"},
+    {"name": "זהות הקבוצה ומטרתה", "kind": "הקשר שיחה", "when": "כל הרצה בקבוצה", "pinned": False, "where": "agent/agent.py:group_prompt", "note": "שם, מזהה, מטרה"},
+    {"name": "העברת סשן (handoff)", "kind": "הקשר שיחה", "when": "בתחילת סשן חדש", "pinned": False, "where": "agent/home/handoff-*.md", "note": "סיכום מהשיחה הקודמת"},
+    {"name": "היסטוריית השיחה", "kind": "הקשר שיחה", "when": "סשן חדש או ספק חדש", "pinned": False, "where": "agent/agent.py:conversation_pack", "note": "דינמי"},
+    {"name": "הוראות קבועות לסשן (reply rules)", "kind": "הוראות", "when": "פעם אחת לסשן", "pinned": False, "where": "agent/agent.py (T['prompt'], ctx_blocks['reply'])", "note": ""},
+    {"name": "בקשות פתוחות של יקיר (asks)", "kind": "הקשר פעילות", "when": "כל הרצה", "pinned": False, "where": "agent/asks.py · ctx_blocks['asks']", "note": "דינמי"},
+    {"name": "העדפות נלמדות ותיקוני מילון", "kind": "הקשר פעילות", "when": "כל הרצה", "pinned": False, "where": "ctx_blocks['learned'] · dictionary_hints", "note": "דינמי"},
+    {"name": "מקרא יכולות הגשר (מי שיש לו גישה למה)", "kind": "מקרא", "when": "כל ספק", "pinned": False, "where": "agent/context_index.py:caps_map_line", "note": "מקור אפשרי לבלבול; להעביר לכרטיסי כלים"},
+    {"name": "תוצאות prefetch (למשל get_weather, מניית מיילים)", "kind": "נתונים חיים", "when": "לפי הבקשה", "pinned": False, "where": "agent/prefetch.py", "note": "ספק שקיבל מספר בלי הקשר יכול לענות עליו (2000 מיילים ללא פירוט)"},
+]
+
+
+def ctx_map():
+    import context_nodes as cn
+    nodes, rmap = cn.load()
+    rules = cn.rules_by_key()
+    by = {}
+    for k, m in rmap.items():
+        if k in rules:
+            r = rules[k]
+            by.setdefault(m["node"], []).append({"key": k, "title": r["title"], "short": r["title"].split("(")[0].strip(" :*"), "tier": m["tier"], "body": r["body"], "size": len(r["title"]) + len(r["body"])})
+    def pack(nid, v, parent, kind):
+        rs = sorted(by.get(nid, []), key=lambda x: (x["tier"], x["short"]))
+        return {"id": nid, "title": v["title"], "parent": parent, "kind": kind, "legend": v.get("legend", ""), "toc": v.get("toc", ""), "budget": v.get("budget_chars"),
+                "what": v.get("what", ""), "open": v.get("open", ""), "rules": rs, "used": sum(x["size"] for x in rs)}
+    tree = [pack("reception", {"title": nodes["reception"]["title"], "legend": nodes["reception"]["legend"], "budget_chars": nodes["reception"].get("budget_chars")}, None, "room")]
+    tree += [pack(k, v, v["parent"], "node") for k, v in nodes["nodes"].items()]
+    tree += [pack("tool:" + k, v, "tools", "tool") for k, v in nodes.get("tools", {}).items()]
+    full = len(open(ROOT + "/agent/home/bridge_rules.md", encoding="utf-8").read())
+    groups = []
+    gd = ROOT + "/agent/home/groups"
+    if os.path.isdir(gd):
+        groups = [{"file": f, "size": len(open(gd + "/" + f, encoding="utf-8").read())} for f in sorted(os.listdir(gd))]
+    return {"tree": tree, "tiers": nodes["tiers"], "four_parts": nodes["four_parts"], "routes": nodes["routes"], "full_rules_chars": full,
+            "injections": INJECTIONS, "group_files": groups, "legend_chars": len(cn.legend(nodes)), "lint": cn.lint()}
+
+
+def rb_load():
+    p = ROOT + "/agent/home/context/runbooks.json"
+    return json.load(open(p, encoding="utf-8"))
+
+
+def rb_save_one(d):
+    """הוספה או עדכון של פקודה/סקריפט שמור (חדר הכלים). לא מוחקים: disabled=true מסתיר. נרשם מתי עודכן."""
+    import tools_catalog
+    j = rb_load()
+    rid = re.sub(r"[^a-z0-9-]+", "-", str(d.get("id", "")).lower()).strip("-")
+    if not rid:
+        raise ValueError("חסר מזהה באנגלית (a-z, 0-9, מקף)")
+    row = next((r for r in j["runbooks"] if r["id"] == rid), None)
+    if row is None:
+        row = {"id": rid}
+        j["runbooks"].append(row)
+    for k in ("title", "task", "command", "where", "notes"):
+        if k in d:
+            row[k] = str(d[k])[:3000]
+    row["disabled"] = bool(d.get("disabled"))
+    row["updated"] = time.strftime("%Y-%m-%d %H:%M")
+    tmp = ROOT + "/agent/home/context/runbooks.json.tmp"
+    json.dump(j, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    os.replace(tmp, ROOT + "/agent/home/context/runbooks.json")
+    tools_catalog.build()
+    return rid
+
+
+def tools_overview():
+    import tools_catalog
+    d = tools_catalog.load_cat()
+    return {"categories": d["categories"], "total": len(d["tools"]), "reception_chars": len(tools_catalog.reception_block()),
+            "runbooks": rb_load()["runbooks"], "connections": [t for t in d["tools"] if t["kind"] == "connection"]}
+
+
+def ctx_save_legend(d):
+    import context_nodes as cn
+    nodes = json.load(open(cn.NODES, encoding="utf-8"))
+    nid = d["id"]
+    if nid == "reception":
+        tgt = nodes["reception"]
+    elif nid.startswith("tool:"):
+        tgt = nodes["tools"][nid[5:]]
+    else:
+        tgt = nodes["nodes"][nid]
+    for k in ("legend", "toc", "title", "what", "open"):
+        if k in d and d[k] is not None:
+            tgt[k] = str(d[k])
+    if d.get("budget"):
+        tgt["budget_chars"] = int(d["budget"])
+    tmp = cn.NODES + ".tmp"
+    json.dump(nodes, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    os.replace(tmp, cn.NODES)
+
+
+def ctx_move(d):
+    import context_nodes as cn
+    rmap = json.load(open(cn.MAP, encoding="utf-8"))
+    m = rmap[d["key"]]
+    if "node" in d:
+        m["node"] = d["node"]
+    if "tier" in d:
+        m["tier"] = int(d["tier"])
+    tmp = cn.MAP + ".tmp"
+    json.dump(rmap, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.replace(tmp, cn.MAP)
+
+
+
 def state():
     n = notes()
     return {"current": current_voice(), "sentence": SENTENCE, "job": _job, "notes": n, "channels": CHANNELS,
@@ -196,7 +309,7 @@ PAGE = r"""<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
 :root{--bg:#f6f3ee;--card:#fff;--ink:#1f2933;--mut:#6b7280;--acc:#1f7a4d;--line:#e2ddd3;--warn:#b45309}
 @media (prefers-color-scheme:dark){:root{--bg:#171a1c;--card:#22272a;--ink:#e8eaed;--mut:#9aa3ab;--acc:#5fc794;--line:#33393d;--warn:#f0b35a}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Arial,sans-serif}
-header{background:var(--acc);color:#fff;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}header h1{font-size:20px;margin:0}
+header{background:var(--acc);color:#fff;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}header h1{font-size:20px;margin:0}.tabs a{color:#fff;background:#fff3;border-radius:8px;padding:6px 14px;text-decoration:none;margin-inline-end:6px}.tabs a:hover{background:#fff5}
 main{max-width:940px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
 textarea,input[type=text],select{box-sizing:border-box;font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
@@ -208,7 +321,7 @@ button.b{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px
 .msg{color:var(--warn);margin-top:6px;min-height:1.2em;white-space:pre-wrap}progress{width:100%}.note{font-size:14px;min-height:42px;margin-top:6px}
 .tag{font-size:12px;border-radius:10px;padding:0 8px;border:1px solid var(--line);color:var(--mut)}
 </style></head><body>
-<header><h1>🧰 עורף הכלים של הגשר</h1><span>🔊 קולות הקראה (גמיני)</span><span id="st" style="margin-inline-start:auto;font-size:14px"></span></header>
+<header><h1>🧰 עורף הכלים של הגשר</h1><nav class="tabs"><a href="#" onclick="location.hash='';location.reload();return false">🔊 קולות הקראה</a><a href="#ctx" onclick="location.hash='ctx';location.reload();return false">🗺️ מפת ההקשרים</a></nav><span id="st" style="margin-inline-start:auto;font-size:14px"></span></header>
 <main id="m">טוען…</main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -248,8 +361,11 @@ function draw(){const n=S.notes,a=n.alerts;
 function progress(){const j=S.job,pg=$("#pg");if(!pg)return;if(j.total){pg.style.display="block";pg.max=j.total;pg.value=j.done;$("#prog").textContent=`${j.done} מתוך ${j.total}`+(j.note?" · "+j.note:"")}
  if(j.errors&&j.errors.length)$("#err").textContent="שגיאות: "+j.errors.join(" | ")}
 setInterval(async()=>{if(S&&S.job&&S.job.running){const was=S.voices.filter(v=>v.sample).length;S=await api("/api/voices");progress();const now=S.voices.filter(v=>v.sample).length;if(now!==was&&!document.activeElement.matches("textarea,input"))draw()}},4000);
-load();
-</script></body></html>"""
+if(location.hash!=="#ctx")load();
+</script>
+<script>CTX_SCRIPT</script></body></html>"""
+CTX_JS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "toolbox_ctx.js"), encoding="utf-8").read()
+PAGE = PAGE.replace("CTX_SCRIPT", CTX_JS)
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -268,6 +384,16 @@ class H(http.server.BaseHTTPRequestHandler):
         p = urllib.parse.unquote(self.path.split("?")[0])
         if p == "/":
             return self._send(PAGE, ctype="text/html; charset=utf-8")
+        if p == "/api/ctx/map":
+            return self._send(json.dumps(ctx_map(), ensure_ascii=False))
+        if p == "/api/ctx/tools":
+            return self._send(json.dumps(tools_overview(), ensure_ascii=False))
+        if p == "/api/ctx/assemble":
+            import context_nodes as cn
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            names = [x for x in (q.get("nodes", [""])[0].split(",")) if x]
+            txt = cn.assemble(names)
+            return self._send(json.dumps({"text": txt, "size": len(txt)}, ensure_ascii=False))
         if p == "/api/voices":
             return self._send(json.dumps(state(), ensure_ascii=False))
         if p.startswith("/audio/") and p.endswith(".wav") and p[7:-4] in NAMES and os.path.exists(sample_path(p[7:-4])):
@@ -286,6 +412,18 @@ class H(http.server.BaseHTTPRequestHandler):
             if self.path == "/api/default":
                 set_default(data.get("voice", ""))
                 return self._send('{"ok":true}')
+            if self.path == "/api/ctx/runbook":
+                return self._send(json.dumps({"ok": True, "id": rb_save_one(data)}, ensure_ascii=False))
+            if self.path == "/api/ctx/legend":
+                ctx_save_legend(data)
+                return self._send('{"ok":true}')
+            if self.path == "/api/ctx/move":
+                ctx_move(data)
+                return self._send('{"ok":true}')
+            if self.path == "/api/ctx/rule":
+                import rules_keeper as rk
+                r = rk.edit_rule(data["title"], data["body"], bool(data.get("intentional")), data.get("reason", ""))
+                return self._send(json.dumps(r, ensure_ascii=False), code=200 if r.get("ok") else 409)
             if self.path == "/api/notes":
                 save_notes(data)
                 return self._send('{"ok":true}')

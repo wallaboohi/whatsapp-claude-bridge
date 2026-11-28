@@ -880,6 +880,25 @@ def phone_audio(action: str = "status", arg: str = "") -> Any:
 
 
 @mcp.tool()
+def bridge_run(id: str = "list", args: str = "", approved: bool = False) -> Any:
+    """ארגז הסקריפטים של הגשר: פעולות קבועות שרצות בקוד, בלי בינה, בקריאה אחת (חיבור לטלפון ולמחשבים, בדיקות מצב, קטלוג, בדיקת חוקים ועוד).
+    id = "list" מציג את כל הפעולות (▶ read = קריאה בלבד, ▶ act = משנה מצב ודורשת approved=true אחרי שיקיר אישר בשיחה, תיעוד = בלי הרצה); id = מזהה פעולה מריץ אותה.
+    args = ארגומנטים נוספים מופרדים ברווח (לפעולות שמקבלות). הוספה ועריכה של פעולות: עורף הכלים (מפת ההקשרים, חדר הכלים), agent/home/context/runbooks.json.
+    פעולה חדשה שמוסיפים שם זמינה כאן מיד, בלי לשנות קוד."""
+    import json, os, subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    venv = os.path.join(root, "agent", ".venv", "Scripts", "python.exe")
+    a = (id or "list").strip()
+    cmd = [venv if os.path.exists(venv) else _sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "runbook.py")]
+    if a == "list":
+        cmd += ["list"]
+    else:
+        cmd += ["run", a] + (["--approved"] if approved else []) + (["--"] + args.split() if args.strip() else [])
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return {"ok": r.returncode == 0, "output": (r.stdout or "").strip()[-6000:], "error": (r.stderr or "")[-300:] if r.returncode else ""}
+
+
+@mcp.tool()
 def google_api(service: str, version: str, method: str, params: str = "{}", account: str = "personal") -> Any:
     """שליטה מלאה בגוגל של יקיר דרך הטוקן של התיבה: Drive (drive v3), Docs (docs v1), Sheets (sheets v4), Slides (slides v1), Tasks (tasks v1), Contacts (people v1),
     Calendar (calendar v3), Gmail (gmail v1). method = נתיב המשאבים והשיטה, למשל files.list או spreadsheets.values.get או people.connections.list; params = JSON של הפרמטרים.

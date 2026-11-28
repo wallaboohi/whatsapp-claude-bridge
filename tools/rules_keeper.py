@@ -181,6 +181,34 @@ def apply(path, target=None, approved=False):
     return {"ok": True, "backup": bak, "changed": len(changed_log), "cancelled": sorted(cancelled_ids), "rules_now": len(out_blocks), "target": live}
 
 
+def edit_rule(title, body, intentional=False, reason=""):
+    """עריכת נוסח של כלל אחד מהעורך (מפת ההקשרים). השמירה של יקיר בעורך היא האישור. אותה בדיקת שימור כמו בהצעה: מונח קשיח שנעלם חוסם, אלא אם יקיר סימן "הסרה מכוונת"."""
+    rules = rt.parse()
+    idx = next((i for i, r in enumerate(rules) if r["title"] == title), None)
+    if idx is None:
+        return {"ok": False, "error": "הכלל לא נמצא (אולי שונה בינתיים); רענן את המפה"}
+    old = rules[idx]
+    new_body = " ".join(str(body).split())
+    if not new_body:
+        return {"ok": False, "error": "גוף הכלל ריק; מחיקת כלל נעשית רק דרך הצעה עם [מבוטל R###]"}
+    if words(old["body"]) == words(new_body):
+        return {"ok": True, "changed": False}
+    lost = sorted(hard_tokens(old["title"] + " " + old["body"]) - hard_tokens(title + " " + new_body))
+    if lost and not intentional:
+        return {"ok": False, "error": "הניסוח מאבד מונחים קשיחים (מספר, שעה, נתיב, פקודה, שם באנגלית, משתנה)", "lost": lost}
+    os.makedirs(RECYCLE, exist_ok=True)
+    bak = f"{RECYCLE}/bridge_rules.md.before-map-edit-{dt.datetime.now():%Y%m%d-%H%M%S}"
+    shutil.copy2(LIVE, bak)
+    blocks = [r["raw"] for r in rules]
+    blocks[idx] = [f"- *{title}* {new_body}"]
+    open(LIVE, "w", encoding="utf-8", newline="\n").write("\n".join(l for blk in blocks for l in blk) + "\n")
+    os.makedirs(FOLDER, exist_ok=True)
+    with open(FOLDER + "/CHANGELOG.md", "a", encoding="utf-8") as f:
+        f.write(f"\n## {dt.datetime.now():%d.%m.%Y %H:%M} (נערך ונשמר על ידי יקיר במפת ההקשרים)\n- גיבוי: {bak}\n- נערך: {title[:80]}\n"
+                + (f"- הסרה מכוונת של מונחים ({reason or 'ללא סיבה'}): {' '.join(lost)}\n" if lost else ""))
+    return {"ok": True, "changed": True, "backup": bak, "lost_but_allowed": lost}
+
+
 if __name__ == "__main__":
     import json
     a = sys.argv[1:]
