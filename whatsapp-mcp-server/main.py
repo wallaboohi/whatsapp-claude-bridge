@@ -617,13 +617,13 @@ import context_optimizer as _copt
 
 @mcp.tool()
 def gmail_search(query: str, limit: int = 15, account: str = "") -> Any:
-    """חיפוש במייל של יקיר (Gmail; account ריק = תיבת העבודה yakirb@4-mine.com אם מחוברת במחשב הזה, אחרת "personal" = wallaboohi@gmail.com; תחביר החיפוש של ג'ימייל: from:, subject:, newer_than:7d, has:attachment). מחזיר מזהה, תאריך, שולח ונושא."""
-    return _gmail("search", account or "", query, str(max(1, min(int(limit or 15), 50))))
+    """חיפוש בכל תיבות המייל של יקיר שמחוברות לגשר (ברירת מחדל account="all"; כל תוצאה מסומנת ב-"account" = מאיזו תיבה, למשל work = yakirb@4-mine.com, personal = wallaboohi@gmail.com). אפשר לצמצם לתיבה אחת. תחביר ג'ימייל: from:, subject:, newer_than:7d, has:attachment. מחזיר מזהה, תאריך, שולח ונושא. בתשובה ליקיר תמיד ציין מאיזו תיבה כל מייל."""
+    return _gmail("search", account or "all", query, str(max(1, min(int(limit or 15), 50))))
 
 
 @mcp.tool()
 def gmail_read(message_id: str, account: str = "") -> Any:
-    """קריאת מייל אחד מלא (כותרות וגוף הטקסט) לפי המזהה מ-gmail_search."""
+    """קריאת מייל אחד מלא (כותרות וגוף הטקסט) לפי המזהה מ-gmail_search. account ריק = הגשר מוצא לבד באיזו תיבה המייל נמצא."""
     return _gmail("read", account or "", message_id)
 
 
@@ -637,7 +637,7 @@ def gmail_attachments(message_id: str, account: str = "") -> Any:
 
 @mcp.tool()
 def gmail_draft(to: str, subject: str, body: str, account: str = "") -> Any:
-    """טיוטת מייל בתיבה של יקיר — לא נשלחת. הגשר מפרסם עליה כרטיס אישור בווצאפ, והיא נשלחת רק כשיקיר עונה לכרטיס 'שלח'. אף פעם אל תכתוב שהמייל נשלח."""
+    """טיוטת מייל בתיבה של יקיר — לא נשלחת. הגשר מפרסם עליה כרטיס אישור בווצאפ, והיא נשלחת רק כשיקיר עונה לכרטיס 'שלח'. אף פעם אל תכתוב שהמייל נשלח. account = מאיזו תיבה לשלוח (work / personal / ...; ריק = work). כשעונים למייל, שלח מאותה תיבה שבה הוא התקבל (ה-account מהחיפוש)."""
     import os, tempfile
     f = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
     f.write(body or "")
@@ -673,8 +673,8 @@ def gmail_trash(message_ids: List[str], account: str = "") -> Any:
 @mcp.tool()
 def gmail_archive(query: str, limit: int = 200, account: str = "") -> Any:
     """סדר בתיבה: מוציא מתיבת הדואר הנכנס (ארכיון, לא מחיקה) את כל המיילים שתואמים לחיפוש ג'ימייל, עד limit (ברירת מחדל 200, עד 1000).
-    רק כשיקיר ביקש סדר/ארכוב. דוגמה: "in:inbox category:promotions older_than:30d"."""
-    return _gmail("archive", account or "", query, str(max(1, min(int(limit or 200), 1000))), timeout=600)
+    ברירת מחדל: כל התיבות (account="all"), התוצאה לפי תיבה. רק כשיקיר ביקש סדר/ארכוב. דוגמה: "in:inbox category:promotions older_than:30d"."""
+    return _gmail("archive", account or "all", query, str(max(1, min(int(limit or 200), 1000))), timeout=600)
 
 
 @mcp.tool()

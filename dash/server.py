@@ -204,6 +204,26 @@ def kv(k):
     return r[0]["v"] if r else None
 
 
+def mail_links(secrets):
+    """Owner 28.11: one row per mailbox (work / personal / any added later), with the agent's own view: connected, or disconnected
+    (kv mail_down:<name>, set by mail_watch when Google refuses the sign-in or the sign-in file is gone)."""
+    names = {f[6:-5] for f in os.listdir(secrets) if f.startswith("gmail-") and f.endswith(".json") and not f.startswith("gmail-client")}         if os.path.isdir(secrets) else set()
+    try:
+        names |= set(json.loads(kv("mail_known") or "[]"))
+    except (ValueError, sqlite3.Error):
+        pass
+    rows = []
+    for n in sorted(names):
+        try:
+            down, addr = kv(f"mail_down:{n}"), kv(f"mail_email:{n}")
+        except sqlite3.Error:
+            down, addr = None, None
+        have = os.path.exists(os.path.join(secrets, f"gmail-{n}.json"))
+        rows.append({"name": f"Gmail · {n}" + (f" ({addr})" if addr else ""), "state": "ok" if have and not down else "bad",
+                     "detail": "מחובר · התראות, סדר יומי ומחיקה בכרטיס" if have and not down else "מנותק — להתחבר מחדש: gmail.py auth " + n})
+    return rows or [{"name": "Gmail", "state": "wait", "detail": "אין תיבה מחוברת (gmail.py auth <name>)"}]
+
+
 def kv_put(k, v):
     con = agent_db_rw()
     try:
@@ -605,7 +625,7 @@ def _first_doc_line(path):
         return ""
 
 
-TOOL_HE = {"gmail.py": "מייל: חיפוש, קריאה, קבצים מצורפים וטיוטות (בלי שליחה)", "gsheet.py": "קריאת גיליון מקטע D",
+TOOL_HE = {"gmail.py": "מייל בכל התיבות (work, personal ועוד): חיפוש, קריאה, קבצים, טיוטות (שליחה רק בכרטיס), מחיקה לפח בכרטיס, ארכוב, התראות והתראת ניתוק", "gsheet.py": "קריאת גיליון מקטע D",
            "gsheet_write.py": "כתיבה לגיליון — רק אחרי אישור", "migrate_lid.py": "איחוד שיחות LID למספר טלפון (חד-פעמי)",
            "phone_sync.py": "תיקיית הטלפון וקבצים ישנים מהטלפון", "release.py": "שחרור גרסה של הכלי",
            "release_dash.py": "בניית הלוח", "selftest.py": "בדיקה עצמית מלאה", "setup.py": "אשף התקנה",
@@ -1062,8 +1082,7 @@ def system_map():
     except (OSError, ValueError):
         ph = {}
     links = [{"name": "טלפון (adb דרך Tailscale)", "state": "ok" if ph.get("last_sync") else "wait", "detail": ph.get("last_sync") or ph.get("last_error") or "עוד לא סונכרן"},
-             {"name": "Gmail", "state": "ok" if glob.glob(os.path.join(secrets, "gmail-*.json")) and os.path.exists(os.path.join(secrets, "gmail-client.json")) else "wait",
-              "detail": "מחובר" if os.path.exists(os.path.join(secrets, "gmail-client.json")) else "ממתין לקובץ gmail-client.json"},
+             *mail_links(secrets),
              {"name": "Google Sheets", "state": "ok" if os.path.exists(os.path.join(secrets, "google-sa.json")) else "wait", "detail": "חשבון שירות"},
              {"name": "TrueNAS", "state": "plan", "detail": "מתוכנן: גיבוי והעברת נתונים"}]
     overlaps = []

@@ -21,7 +21,14 @@ Usage (from the tool root):
     archive <account> "<gmail query>" [N] removes matching mail from the inbox (not deleted; default up to 500)
     watch <account> <after_epoch>        important new inbox mail since that time (Gmail's own importance, no promotions) -> JSON lines
 
-account "" / auto = "work" when that mailbox is connected on this PC, else "personal" (owner 28.11: yakirb@4-mine.com = work).
+    profile <account>                    the mailbox's address; exit 3 + "DISCONNECTED" when Google no longer accepts the sign-in
+
+Every mailbox works the same (owner 28.11: "כל מה שאנחנו יוצרים צריך להיות רלוונטי לכולם, עם חלוקה של מה מאיזה מייל"):
+  search all ...                       every connected mailbox, each result tagged with its "account"
+  read / attachments / trash_propose with account "" find the mailbox that holds the message by itself
+  a new mailbox = `gmail.py auth <name>` on the PC that runs the agent (+ gmail-client-<name>.json when it is another Google project)
+account "" / auto for the rest = "work" when that mailbox is connected on this PC, else "personal" (yakirb@4-mine.com = work).
+A sign-in Google refuses (revoked / expired) exits 3 with "DISCONNECTED" — the agent alerts the owner (mail_watch).
 """
 import base64
 import email.utils
@@ -79,6 +86,35 @@ def resolve(account):
     return "work" if os.path.exists(token_path("work")) else "personal"
 
 
+def connected():
+    """Every mailbox signed in on this PC (secrets/gmail-<name>.json, not the OAuth client files)."""
+    if not os.path.isdir(SECRETS):
+        return []
+    return sorted(f[6:-5] for f in os.listdir(SECRETS) if f.startswith("gmail-") and f.endswith(".json") and not f.startswith("gmail-client"))
+
+
+def locate(ids):
+    """{account: [ids]} - which connected mailbox holds each message id (owner 28.11: no mix-ups between mailboxes)."""
+    out, left = {}, list(ids)
+    for acc in connected():
+        if not left:
+            break
+        try:
+            svc = service(acc)
+        except SystemExit:
+            continue
+        for i in list(left):
+            try:
+                svc.users().messages().get(userId="me", id=i, format="minimal").execute()
+            except Exception:
+                continue
+            out.setdefault(acc, []).append(i)
+            left.remove(i)
+    if left:
+        sys.exit(f"not found in any connected mailbox: {' '.join(left)}")
+    return out
+
+
 def service(account):
     from google.oauth2.credentials import Credentials
     from google.auth.transport.requests import Request
@@ -86,9 +122,16 @@ def service(account):
     p = token_path(account)
     if not os.path.exists(p):
         sys.exit(f"mailbox '{account}' is not connected on this PC: run `gmail.py auth {account}` first")
+    from google.auth.exceptions import RefreshError
     creds = Credentials.from_authorized_user_file(p, SCOPES)
     if not creds.valid and creds.refresh_token:
-        creds.refresh(Request())
+        try:
+            creds.refresh(Request())
+        except RefreshError as e:
+            # owner 28.11: "אם אחד מהם מתנתק תקפוץ התראה" - revoked / expired sign-in; the agent turns this into an alert
+            print(f"DISCONNECTED: mailbox '{account}' - Google refused the sign-in ({str(e)[:120]}). Reconnect: gmail.py auth {account}",
+                  file=sys.stderr)
+            sys.exit(3)
         open(p, "w", encoding="utf-8").write(creds.to_json())
     return build("gmail", "v1", credentials=creds, cache_discovery=False)
 
@@ -202,8 +245,40 @@ def main():
         return
     if len(a) < 2:
         sys.exit("missing <account>")
+    if cmd == "search" and a[1] == "all":
+        n = int(a[3]) if len(a) > 3 else 20
+        for acc in connected():
+            try:
+                svc = service(acc)
+            except SystemExit as e:
+                print(json.dumps({"account": acc, "error": "disconnected" if e.code == 3 else str(e.code)}, ensure_ascii=False))
+                continue
+            for m in svc.users().messages().list(userId="me", q=a[2], maxResults=n).execute().get("messages", []):
+                full = svc.users().messages().get(userId="me", id=m["id"], format="metadata", metadataHeaders=["From", "Subject", "Date"]).execute()
+                print(json.dumps({"account": acc, "id": m["id"], "date": header(full, "Date"), "from": header(full, "From"),
+                                  "subject": header(full, "Subject")}, ensure_ascii=False))
+        return
+    if cmd == "archive" and a[1] == "all":
+        for acc in connected():
+            sys.argv = [sys.argv[0], "archive", acc, *a[2:]]
+            try:
+                main()
+            except SystemExit as e:
+                print(json.dumps({"account": acc, "error": "disconnected" if e.code == 3 else str(e.code)}, ensure_ascii=False))
+        return
+    if cmd == "trash_propose" and a[1] in ("", "auto"):
+        for acc, ids in locate([i for i in a[2:] if i.strip()][:100]).items():
+            sys.argv = [sys.argv[0], "trash_propose", acc, *ids]
+            main()
+        return
+    if cmd in ("read", "attachments") and a[1] in ("", "auto") and len(a) > 2:
+        a[1] = next(iter(locate([a[2]])))
     a[1] = resolve(a[1])
     svc = service(a[1])
+    if cmd == "profile":
+        prof = svc.users().getProfile(userId="me").execute()
+        print(json.dumps({"account": a[1], "email": prof.get("emailAddress"), "messages": prof.get("messagesTotal")}, ensure_ascii=False))
+        return
     if cmd == "search":
         n = int(a[3]) if len(a) > 3 else 20
         ids = svc.users().messages().list(userId="me", q=a[2], maxResults=n).execute().get("messages", [])
@@ -252,7 +327,7 @@ def main():
             m = svc.users().messages().get(userId="me", id=i, format="metadata", metadataHeaders=["From", "Subject"]).execute()
             lines.append(f"• {short_from(header(m, 'From'))[:40]} — {header(m, 'Subject')[:80]}")
         n = record_trash(a[1], ids, "\n".join(lines))
-        print(json.dumps({"card": n, "count": len(ids), "note": "nothing deleted yet. The bridge posts a WhatsApp card; the mail moves to "
+        print(json.dumps({"account": a[1], "card": n, "count": len(ids), "note": "nothing deleted yet. The bridge posts a WhatsApp card; the mail moves to "
                                                                  "the trash only when Yakir answers it 'מחק'."}, ensure_ascii=False))
     elif cmd in ("trash", "untrash"):
         done = []
@@ -271,8 +346,9 @@ def main():
                 break
         for k in range(0, len(ids), 1000):
             svc.users().messages().batchModify(userId="me", body={"ids": ids[k:k + 1000], "removeLabelIds": ["INBOX"]}).execute()
-        print(json.dumps({"archived": len(ids), "query": a[2]}, ensure_ascii=False))
+        print(json.dumps({"account": a[1], "archived": len(ids), "query": a[2]}, ensure_ascii=False))
     elif cmd == "watch":
+        print(json.dumps({"email": svc.users().getProfile(userId="me").execute().get("emailAddress")}))  # the agent labels the alerts
         q = (f"in:inbox is:important after:{int(a[2])} -category:promotions -category:social -category:updates -category:forums "
              "-from:me")
         for m in svc.users().messages().list(userId="me", q=q, maxResults=20).execute().get("messages", []):

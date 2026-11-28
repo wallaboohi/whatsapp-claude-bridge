@@ -3631,24 +3631,69 @@ def test_a_trash_proposal_gets_a_card_and_moves_to_the_trash_only_on_the_owners_
 
 
 def test_mail_watch_alerts_important_mail_once_and_archives_once_a_day(agent, monkeypatch, tmp_path):
-    """Owner 28.11: "התראה על מייל חשוב מיד" + "ארכוב פרסומות/עדכונים ישנים"."""
+    """Owner 28.11: "התראה על מייל חשוב מיד" + "ארכוב פרסומות/עדכונים ישנים" — for every mailbox, labelled ("שלא יהיה מטבוחה")."""
     mod, _ = agent
     os.makedirs(os.path.join(tmp_path, "secrets"), exist_ok=True)
-    open(os.path.join(tmp_path, "secrets", "gmail-work.json"), "w").write("{}")
+    for acc in ("work", "personal"):
+        open(os.path.join(tmp_path, "secrets", f"gmail-{acc}.json"), "w").write("{}")
+    open(os.path.join(tmp_path, "secrets", "gmail-client-work.json"), "w").write("{}")
     monkeypatch.setattr(mod, "ROOT", str(tmp_path))
     sent, cli = [], []
     monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "ok")
-    mail = json.dumps({"id": "m1", "ts": 1, "from": "דביר", "subject": "חתימה", "snippet": "שלום"}, ensure_ascii=False)
+
     def fake(*a, **k):
-        cli.append(a[0])
-        return (0, mail) if a[0] == "watch" else (0, '{"archived": 3}')
+        cli.append(a[:2])
+        if a[0] == "watch":
+            mid, frm, addr = {"work": ("m1", "דביר", "yakirb@4-mine.com"), "personal": ("p1", "בנק", "wallaboohi@gmail.com")}[a[1]]
+            return 0, json.dumps({"email": addr}) + "\n" + json.dumps({"id": mid, "ts": 1, "from": frm, "subject": "נושא", "snippet": "שלום"},
+                                                                     ensure_ascii=False)
+        return 0, '{"archived": 3}'
     monkeypatch.setattr(mod, "_gmail_cli", fake)
+    assert mod.mail_accounts() == ["personal", "work"], "every signed-in mailbox, not the OAuth client files"
     t = mod.dt.datetime(2026, 11, 28, 9, 0).timestamp()
     mod.mail_watch(t)
-    assert "watch" not in cli, "first run only sets the clock (no flood of old mail)"
-    assert cli == ["archive"] and "3 פרסומות" in sent[-1]
+    assert not [x for x in sent if "מייל חשוב" in x], "first run only sets the clock (no flood of old mail)"
+    assert sorted(c for c in cli if c[0] == "archive") == [("archive", "personal"), ("archive", "work")]
+    assert any("💼 עבודה (yakirb@4-mine.com)" in x and "3 פרסומות" in x for x in sent)
     mod.mail_watch(t + 300)
     mod.mail_watch(t + 600)
     alerts = [x for x in sent if "מייל חשוב" in x]
-    assert len(alerts) == 1 and "דביר" in alerts[0], "each mail alerts once"
-    assert cli.count("archive") == 1, "the tidy runs once a day"
+    assert len(alerts) == 2, "each mail alerts once"
+    assert any("💼 עבודה (yakirb@4-mine.com)" in x and "דביר" in x for x in alerts)
+    assert any("🏠 פרטי (wallaboohi@gmail.com)" in x and "בנק" in x for x in alerts), "which mailbox, always"
+    assert len([c for c in cli if c[0] == "archive"]) == 2, "the tidy runs once a day per mailbox"
+
+
+def test_a_disconnected_mailbox_alerts_once_and_reports_when_back(agent, monkeypatch, tmp_path):
+    """Owner 28.11: "דאג שהחיבורים יהיו קבועים, ואם אחד מתנתק תקפוץ התראה"."""
+    mod, _ = agent
+    os.makedirs(os.path.join(tmp_path, "secrets"), exist_ok=True)
+    tok = os.path.join(tmp_path, "secrets", "gmail-work.json")
+    open(tok, "w").write("{}")
+    monkeypatch.setattr(mod, "ROOT", str(tmp_path))
+    sent, state = [], {"code": 3}
+    monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "ok")
+    monkeypatch.setattr(mod, "_gmail_cli", lambda *a, **k: (state["code"], "DISCONNECTED: mailbox 'work'" if state["code"] == 3 else
+                                                             "network down" if state["code"] else '{"email": "yakirb@4-mine.com"}'))
+    t = mod.dt.datetime(2026, 11, 28, 5, 0).timestamp()
+    mod.mail_watch(t)
+    mod.mail_watch(t + 300)
+    down = [x for x in sent if "מנותקת מהגשר" in x]
+    assert len(down) == 1 and "gmail.py auth work" in down[0], "one alert, with the way to reconnect"
+    state["code"] = 0
+    mod.mail_watch(t + 600)
+    assert [x for x in sent if "מחוברת שוב" in x], "and one line when it is back"
+    os.remove(tok)
+    mod.mail_watch(t + 900)
+    assert len([x for x in sent if "מנותקת מהגשר" in x]) == 2 and "אין במחשב הזה קובץ התחברות" in sent[-1], \
+        "a mailbox that was connected and lost its sign-in file is reported too"
+    open(tok, "w").write("{}")
+    state["code"] = 0
+    mod.mail_watch(t + 1200)
+    state["code"] = 1  # network trouble: no alert before 3 hours
+    n = len(sent)
+    mod.mail_watch(t + 1500)
+    mod.mail_watch(t + 1800)
+    assert len(sent) == n, "a passing network error is not a disconnection"
+    mod.mail_watch(t + 1500 + 3 * 3600)
+    assert "אין תשובה מגוגל כבר 3 שעות" in sent[-1], "but 3 hours in a row is"

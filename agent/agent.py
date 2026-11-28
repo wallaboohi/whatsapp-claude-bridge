@@ -14438,7 +14438,7 @@ def _gmail_cli(*args, timeout=120):
 def mail_card_text(row):
     rid, account, _d, to, subject, body = row
     short = body if len(body) <= 1500 else body[:1500] + "…"
-    return (f"📧 *טיוטת מייל #{rid}* · מתיבת {account}\n*אל:* {to}\n*נושא:* {subject}\n\n{short}\n\n"
+    return (f"📧 *טיוטת מייל #{rid}* · נשלחת מ{mail_label(account)}\n*אל:* {to}\n*נושא:* {subject}\n\n{short}\n\n"
             "↩️ השב לכרטיס הזה בציטוט: *שלח* = נשלח עכשיו · *בטל* = לא נשלח (הטיוטה נשארת בג'ימייל)")
 
 
@@ -14473,7 +14473,7 @@ def trash_card_text(row):
     rid, account, ids, listing = row
     n = len(json.loads(ids or "[]"))
     short = listing if len(listing) <= 2500 else listing[:2500] + "\n…"
-    return (f"🗑️ *הצעת מחיקה #{rid}* · {n} מיילים מתיבת {account}\n\n{short}\n\n"
+    return (f"🗑️ *הצעת מחיקה #{rid}* · {n} מיילים מ{mail_label(account)}\n\n{short}\n\n"
             "↩️ השב לכרטיס הזה בציטוט: *מחק* = לפח של ג'ימייל (אפשר לשחזר 30 יום) · *בטל* = לא נוגעים")
 
 
@@ -14582,38 +14582,100 @@ def mail_from_reply(chat, mid, content):
 MAIL_ARCHIVE_QUERY = "in:inbox (category:promotions OR category:social OR category:updates OR category:forums) older_than:7d"
 
 
-def mail_watch(now=None):
-    """Owner 28.11 ("התראה על מייל חשוב מיד" + "ארכוב פרסומות/עדכונים ישנים"), for each watched mailbox connected on this PC
-    (config "mail_watch", default ["work"] = yakirb@4-mine.com): important new mail -> an alert in the main group at once;
-    once a day after 06:00, promotions/updates older than 7 days leave the inbox (archived, never deleted)."""
+MAIL_ICONS = {"work": "💼 עבודה", "personal": "🏠 פרטי"}
+
+
+def mail_accounts():
+    """Owner 28.11: every mailbox the bridge knows — signed in on this PC (secrets/gmail-<name>.json), listed in config
+    "mail_accounts", or ever seen connected (kv mail_known) — so a mailbox that lost its sign-in is still checked and reported."""
+    sec = os.path.join(ROOT, "secrets")
+    names = set()
+    if os.path.isdir(sec):
+        names |= {f[6:-5] for f in os.listdir(sec) if f.startswith("gmail-") and f.endswith(".json") and not f.startswith("gmail-client")}
+    names |= set(CFG.get("mail_accounts") or {})
+    try:
+        names |= set(json.loads(kv_get("mail_known", "[]")))
+    except ValueError:
+        pass
+    watch = CFG.get("mail_watch")
+    return sorted(n for n in names if not watch or n in watch)
+
+
+def mail_label(acc):
+    """"💼 עבודה (yakirb@4-mine.com)" — which mailbox, always (owner 28.11: "חלוקה של מה מאיזה מייל, שלא יהיה מטבוחה")."""
+    name = (CFG.get("mail_accounts") or {}).get(acc) or MAIL_ICONS.get(acc) or f"📧 {acc}"
+    addr = kv_get(f"mail_email:{acc}")
+    return f"{name} ({addr})" if addr else name
+
+
+def mail_health(acc, ok, out="", now=None):
+    """Owner 28.11: "דאג שהחיבורים יהיו קבועים, ואם אחד מתנתק תקפוץ התראה". A sign-in Google refused (exit 3 / DISCONNECTED) or a
+    missing sign-in file alerts at once; other failures (network, Google busy) only after 3 hours in a row. One alert, one "back"."""
     now = now or time.time()
-    for acc in CFG.get("mail_watch", ["work"]):
+    down = kv_get(f"mail_down:{acc}")
+    if ok:
+        kv_set(f"mail_fail_since:{acc}", "")
+        if down:
+            kv_set(f"mail_down:{acc}", "")
+            send(PRIMARY, f"✅ תיבת {mail_label(acc)} מחוברת שוב לגשר.")
+        return
+    auth = out == "missing" or "DISCONNECTED" in out
+    since = kv_get(f"mail_fail_since:{acc}") or ""
+    if not since:
+        kv_set(f"mail_fail_since:{acc}", int(now))
+        since = now
+    if down or not (auth or now - float(since) >= 3 * 3600):
+        return
+    kv_set(f"mail_down:{acc}", int(now))
+    why = ("אין במחשב הזה קובץ התחברות לתיבה" if out == "missing" else
+           "גוגל לא מאשרת יותר את ההתחברות (בוטלה או פגה)" if auth else "אין תשובה מגוגל כבר 3 שעות")
+    send(PRIMARY, f"⚠️ *תיבת {mail_label(acc)} מנותקת מהגשר*\n{why}. התראות, סדר ומחיקות לתיבה הזו לא פועלים עד שתחובר.\n"
+                  f"חיבור מחדש (במחשב שמריץ את הסוכן): `python tools/gmail.py auth {acc}` ולאשר בדפדפן.")
+
+
+def mail_watch(now=None):
+    """Owner 28.11 ("התראה על מייל חשוב מיד" + "ארכוב פרסומות/עדכונים ישנים" + "רלוונטי לכל החשבונות"), for every mailbox
+    (mail_accounts(); config "mail_watch" limits it): important new mail -> an alert in the main group at once, labelled with the
+    mailbox; once a day after 06:00, promotions/updates older than 7 days leave the inbox (archived, never deleted); a mailbox that
+    lost its connection -> one alert (mail_health)."""
+    now = now or time.time()
+    for acc in mail_accounts():
         if not os.path.exists(os.path.join(ROOT, "secrets", f"gmail-{acc}.json")):
+            mail_health(acc, False, "missing", now)
             continue
+        known = json.loads(kv_get("mail_known", "[]") or "[]")
+        if acc not in known:
+            kv_set("mail_known", json.dumps(sorted(known + [acc])))
         since = kv_get(f"mail_watch_ts:{acc}")
+        code, out = _gmail_cli("watch", acc, str(int(float(since)) - 120 if since else int(now)))
+        if code:
+            log("mail watch", acc, out.strip()[-200:])
+            mail_health(acc, False, out, now)
+            continue
+        seen, failed, mails = json.loads(kv_get(f"mail_watch_seen:{acc}", "[]")), False, []
+        for line in out.splitlines():
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            if m.get("email"):
+                kv_set(f"mail_email:{acc}", m["email"])
+            elif m.get("id"):
+                mails.append(m)
+        mail_health(acc, True, now=now)
         if since is None:
-            kv_set(f"mail_watch_ts:{acc}", int(now))  # first run: from now on, no flood of old mail
-        else:
-            code, out = _gmail_cli("watch", acc, str(int(float(since)) - 120))
-            if code:
-                log("mail watch", acc, out.strip()[-200:])
+            mails = []  # first run: from now on, no flood of old mail (the daily tidy below still runs)
+        for m in mails:
+            if m["id"] in seen:
+                continue
+            snip = (m.get("snippet") or "").strip()
+            if send(PRIMARY, f"📬 *מייל חשוב* · {mail_label(acc)}\n*מאת:* {m.get('from')}\n*נושא:* {m.get('subject')}\n\n{snip[:400]}"):
+                seen.append(m["id"])
             else:
-                seen, failed = json.loads(kv_get(f"mail_watch_seen:{acc}", "[]")), False
-                for line in out.splitlines():
-                    try:
-                        m = json.loads(line)
-                    except ValueError:
-                        continue
-                    if m["id"] in seen:
-                        continue
-                    snip = (m.get("snippet") or "").strip()
-                    if send(PRIMARY, f"📬 *מייל חשוב* · תיבת {acc}\n*מאת:* {m.get('from')}\n*נושא:* {m.get('subject')}\n\n{snip[:400]}"):
-                        seen.append(m["id"])
-                    else:
-                        failed = True  # the bridge did not take it: keep the clock, the next round tries again
-                kv_set(f"mail_watch_seen:{acc}", json.dumps(seen[-300:]))
-                if not failed:
-                    kv_set(f"mail_watch_ts:{acc}", int(now))
+                failed = True  # the bridge did not take it: keep the clock, the next round tries again
+        kv_set(f"mail_watch_seen:{acc}", json.dumps(seen[-300:]))
+        if not failed:
+            kv_set(f"mail_watch_ts:{acc}", int(now))
         day = dt.datetime.fromtimestamp(now)
         if day.hour >= 6 and kv_get(f"mail_archive_day:{acc}") != day.strftime("%Y-%m-%d"):
             code, out = _gmail_cli("archive", acc, MAIL_ARCHIVE_QUERY, "2000", timeout=600)
@@ -14626,7 +14688,7 @@ def mail_watch(now=None):
             except (ValueError, IndexError):
                 n = 0
             if n:
-                send(PRIMARY, f"🗂️ סדר בתיבת {acc}: {n} פרסומות ועדכונים מעל 7 ימים יצאו מתיבת הדואר הנכנס (ארכיון, לא נמחקו).")
+                send(PRIMARY, f"🗂️ סדר ב{mail_label(acc)}: {n} פרסומות ועדכונים מעל 7 ימים יצאו מתיבת הדואר הנכנס (ארכיון, לא נמחקו).")
 
 
 def mail_cards_loop():
