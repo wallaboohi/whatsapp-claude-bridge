@@ -220,7 +220,7 @@ def mail_links(secrets):
             down, addr = None, None
         have = os.path.exists(os.path.join(secrets, f"gmail-{n}.json"))
         rows.append({"name": f"Gmail · {n}" + (f" ({addr})" if addr else ""), "state": "ok" if have and not down else "bad",
-                     "detail": "מחובר · התראות, סדר יומי ומחיקה בכרטיס" if have and not down else "מנותק — להתחבר מחדש: gmail.py auth " + n})
+                     "detail": "מחובר · התראות, סדר יומי, חשבוניות, ביטול מינויים ומחיקה בכרטיס" if have and not down else "מנותק — להתחבר מחדש: gmail.py auth " + n})
     return rows or [{"name": "Gmail", "state": "wait", "detail": "אין תיבה מחוברת (gmail.py auth <name>)"}]
 
 

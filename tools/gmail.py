@@ -205,6 +205,141 @@ def short_from(v):
     return name or addr or v
 
 
+def list_ids(svc, q, n):
+    ids, token = [], None
+    while len(ids) < n:
+        r = svc.users().messages().list(userId="me", q=q, maxResults=min(500, n - len(ids)), pageToken=token).execute()
+        ids += [m["id"] for m in r.get("messages", [])]
+        token = r.get("nextPageToken")
+        if not token:
+            break
+    return ids
+
+
+def meta_many(svc, ids, headers):
+    """{id: metadata} in batches of 50 (one HTTP round trip each) — hundreds of mails in seconds, not minutes."""
+    out = {}
+
+    def cb(rid, resp, exc):
+        if exc is None:
+            out[rid] = resp
+    for k in range(0, len(ids), 50):
+        b = svc.new_batch_http_request(callback=cb)
+        for i in ids[k:k + 50]:
+            b.add(svc.users().messages().get(userId="me", id=i, format="metadata", metadataHeaders=headers), request_id=i)
+        b.execute()
+    return out
+
+
+def unsub_ways(m):
+    """List-Unsubscribe (RFC 2369) + List-Unsubscribe-Post (RFC 8058 one-click) -> {"one_click": url|None, "mailto": addr|None, "url": url|None}."""
+    raw = header(m, "List-Unsubscribe")
+    parts = [p.strip().strip("<>").strip() for p in raw.split(",") if p.strip()]
+    https = next((p for p in parts if p.lower().startswith("https://")), None)
+    mailto = next((p for p in parts if p.lower().startswith("mailto:")), None)
+    one = https if https and "one-click" in header(m, "List-Unsubscribe-Post").lower() else None
+    return {"one_click": one, "mailto": mailto, "url": https}
+
+
+def newsletters(svc, days, least):
+    """Owner 28.11 (suggestion 1, accepted): senders of mailing-list mail in the last <days> days, how many and how many never opened
+    -> JSON lines, most first. Only senders with a List-Unsubscribe header (real mailing lists, never people)."""
+    ids = list_ids(svc, f"newer_than:{days}d -in:sent -in:chats -in:trash", 1500)
+    agg = {}
+    for m in meta_many(svc, ids, ["From", "Subject", "List-Unsubscribe", "List-Unsubscribe-Post"]).values():
+        if not header(m, "List-Unsubscribe"):
+            continue
+        name, addr = email.utils.parseaddr(header(m, "From"))
+        addr = (addr or "").lower()
+        if not addr:
+            continue
+        g = agg.setdefault(addr, {"sender": addr, "name": name or addr, "count": 0, "unread": 0, "subject": header(m, "Subject")[:80],
+                                  "ways": unsub_ways(m)})
+        g["count"] += 1
+        g["unread"] += "UNREAD" in (m.get("labelIds") or [])
+    for g in sorted(agg.values(), key=lambda g: (-g["count"], g["sender"])):
+        if g["count"] >= least:
+            w = g.pop("ways")
+            g["how"] = "one_click" if w["one_click"] else "mailto" if w["mailto"] else "link" if w["url"] else "none"
+            print(json.dumps(g, ensure_ascii=False))
+
+
+def unsubscribe(svc, sender):
+    """Owner 28.11: unsubscribe from one sender, only after the owner chose it on the WhatsApp card. One-click POST (RFC 8058, what Gmail's
+    own button does) when offered; else the list's mailto (a short "unsubscribe" mail from this mailbox); else the link is returned
+    for the owner to open — no page is ever browsed from here."""
+    import urllib.request
+    ids = list_ids(svc, f"from:{sender}", 10)
+    m = next((x for x in meta_many(svc, ids, ["List-Unsubscribe", "List-Unsubscribe-Post"]).values() if header(x, "List-Unsubscribe")), None)
+    if not m:
+        print(json.dumps({"sender": sender, "method": "none", "ok": False}))
+        return
+    w = unsub_ways(m)
+    if w["one_click"]:
+        req = urllib.request.Request(w["one_click"], data=b"List-Unsubscribe=One-Click", method="POST",
+                                     headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": "mail-client"})
+        try:
+            code = urllib.request.urlopen(req, timeout=25).status
+        except Exception as e:
+            code = getattr(e, "code", None) or str(e)[:80]
+        print(json.dumps({"sender": sender, "method": "one_click", "ok": code in (200, 201, 202, 204), "status": code}))
+        return
+    if w["mailto"]:
+        import urllib.parse
+        target, _, qs = w["mailto"][7:].partition("?")
+        params = urllib.parse.parse_qs(qs)
+        msg = MIMEText((params.get("body") or ["unsubscribe"])[0], "plain", "utf-8")
+        msg["To"], msg["Subject"] = urllib.parse.unquote(target), (params.get("subject") or ["unsubscribe"])[0]
+        svc.users().messages().send(userId="me", body={"raw": base64.urlsafe_b64encode(msg.as_bytes()).decode()}).execute()
+        print(json.dumps({"sender": sender, "method": "mailto", "ok": True, "to": msg["To"]}))
+        return
+    print(json.dumps({"sender": sender, "method": "link", "ok": False, "url": w["url"]}))
+
+
+def label_id(svc, name):
+    for lab in svc.users().labels().list(userId="me").execute().get("labels", []):
+        if lab["name"] == name:
+            return lab["id"]
+    return svc.users().labels().create(userId="me", body={"name": name, "labelListVisibility": "labelShow",
+                                                           "messageListVisibility": "show"}).execute()["id"]
+
+
+INVOICE_Q = ('subject:(חשבונית OR "חשבונית מס" OR קבלה OR "קבלה מס" OR invoice OR receipt OR "tax invoice") '
+             'OR filename:(חשבונית OR invoice OR receipt OR קבלה)')
+INVOICE_LABEL = "חשבוניות"
+
+
+def invoices(svc, account, folder, n):
+    """Owner 28.11 (suggestion 3, accepted): invoices and receipts get the label "חשבוניות" and their files are saved to
+    <folder>/<YYYY-MM>/<date>_<sender>_<file>. The label is the "done" mark, so every mail is handled once, on any PC."""
+    import datetime as dt
+    import re
+    lid = label_id(svc, INVOICE_LABEL)
+    ids = list_ids(svc, f'({INVOICE_Q}) -label:"{INVOICE_LABEL}" -in:sent -in:trash', n)
+    saved = 0
+    for i in ids:
+        m = svc.users().messages().get(userId="me", id=i, format="full").execute()
+        when = dt.datetime.fromtimestamp(int(m.get("internalDate", 0)) / 1000)
+        who = re.sub(r'[\\/:*?"<>|\s]+', "_", short_from(header(m, "From")))[:30]
+        stack = [m.get("payload", {})]
+        while stack:
+            p = stack.pop()
+            stack.extend(p.get("parts", []) or [])
+            aid, fn = p.get("body", {}).get("attachmentId"), p.get("filename") or ""
+            if not aid or not fn.lower().endswith((".pdf", ".jpg", ".jpeg", ".png", ".xlsx", ".xls", ".docx", ".doc", ".zip")):
+                continue
+            d = os.path.join(folder, when.strftime("%Y-%m"))
+            os.makedirs(d, exist_ok=True)
+            data = svc.users().messages().attachments().get(userId="me", messageId=i, id=aid).execute()["data"]
+            safe = re.sub(r'[\\/:*?"<>|]+', "_", os.path.basename(fn))
+            out = os.path.join(d, f"{when:%Y-%m-%d}_{who}_{safe}")
+            if not os.path.exists(out):
+                open(out, "wb").write(base64.urlsafe_b64decode(data))
+                saved += 1
+        svc.users().messages().modify(userId="me", id=i, body={"addLabelIds": [lid]}).execute()
+    print(json.dumps({"account": account, "invoices": len(ids), "files": saved, "folder": folder}, ensure_ascii=False))
+
+
 def calendar(a):
     """Owner 28.11: Google Calendar on the same sign-in as the mail."""
     import datetime as dt
@@ -325,7 +460,8 @@ def main():
         lines = []
         for i in ids:
             m = svc.users().messages().get(userId="me", id=i, format="metadata", metadataHeaders=["From", "Subject"]).execute()
-            lines.append(f"• {short_from(header(m, 'From'))[:40]} — {header(m, 'Subject')[:80]}")
+            mb = (m.get("sizeEstimate") or 0) / 1048576
+            lines.append(f"• {short_from(header(m, 'From'))[:40]} — {header(m, 'Subject')[:80]}" + (f" ({mb:.1f}MB)" if mb >= 1 else ""))
         n = record_trash(a[1], ids, "\n".join(lines))
         print(json.dumps({"account": a[1], "card": n, "count": len(ids), "note": "nothing deleted yet. The bridge posts a WhatsApp card; the mail moves to "
                                                                  "the trash only when Yakir answers it 'מחק'."}, ensure_ascii=False))
@@ -361,6 +497,19 @@ def main():
                 continue
             print(json.dumps({"id": m["id"], "ts": int(full.get("internalDate", 0)) // 1000, "from": short_from(header(full, "From")),
                               "subject": header(full, "Subject"), "snippet": full.get("snippet", "")[:300]}, ensure_ascii=False))
+    elif cmd == "newsletters":
+        return newsletters(svc, int(a[2]) if len(a) > 2 else 30, int(a[3]) if len(a) > 3 else 3)
+    elif cmd == "unsubscribe":
+        return unsubscribe(svc, a[2])
+    elif cmd == "label":
+        n = int(a[4]) if len(a) > 4 else 500
+        lid = label_id(svc, a[2])
+        ids = list_ids(svc, f'({a[3]}) -label:"{a[2]}"', n)
+        for k in range(0, len(ids), 1000):
+            svc.users().messages().batchModify(userId="me", body={"ids": ids[k:k + 1000], "addLabelIds": [lid]}).execute()
+        print(json.dumps({"account": a[1], "label": a[2], "labelled": len(ids)}, ensure_ascii=False))
+    elif cmd == "invoices":
+        return invoices(svc, a[1], a[2], int(a[3]) if len(a) > 3 else 50)
     else:
         sys.exit(f"unknown command {cmd}")
 

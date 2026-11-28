@@ -648,6 +648,33 @@ def gmail_draft(to: str, subject: str, body: str, account: str = "") -> Any:
         os.unlink(f.name)
 
 
+def _mail_boxes(account: str) -> List[str]:
+    if account and account != "all":
+        return [account]
+    r = _gmail("accounts")
+    return (r[0].get("accounts") if r and isinstance(r[0], dict) else []) or []
+
+
+@mcp.tool()
+def gmail_newsletters(days: int = 30, account: str = "all") -> Any:
+    """דיוור שמגיע לתיבות של יקיר: לכל שולח רשימת תפוצה - כמה מיילים ב-N הימים האחרונים, כמה לא נפתחו, ואיך מבטלים (one_click/mailto/link).
+    מסומן לפי תיבה. לקריאה בלבד; ביטול מינוי נעשה רק דרך כרטיס בווצאפ (יקיר עונה 'בטל מינוי N')."""
+    out = []
+    for acc in _mail_boxes(account):
+        for g in _gmail("newsletters", acc, str(max(1, min(int(days or 30), 180))), "2", timeout=600) or []:
+            if isinstance(g, dict):
+                g["account"] = acc
+            out.append(g)
+    return out
+
+
+@mcp.tool()
+def gmail_label(label: str, query: str, limit: int = 300, account: str = "all") -> Any:
+    """מוסיף תווית ג'ימייל (נוצרת אם חסרה) לכל המיילים שתואמים לחיפוש, בכל התיבות או באחת. לא מוחק ולא מזיז. רק כשיקיר ביקש סידור בתוויות.
+    לכלל קבוע (כל יום אוטומטית) - config "mail_labels": {"<תווית>": "<חיפוש>"}."""
+    return [x for acc in _mail_boxes(account) for x in (_gmail("label", acc, label, query, str(max(1, min(int(limit or 300), 2000))), timeout=600) or [])]
+
+
 @mcp.tool()
 def calendar_events(days: int = 7, query: str = "", account: str = "") -> Any:
     """האירועים ביומני גוגל של יקיר מעכשיו ל-N ימים (ברירת מחדל 7), אפשר לסנן במילה."""
