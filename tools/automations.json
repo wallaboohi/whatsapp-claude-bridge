@@ -33,8 +33,9 @@
    "code": "agent/agent.py::command_worker",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:scheduler",
@@ -56,8 +57,9 @@
    "code": "agent/agent.py::event_listener",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:watchdog",
@@ -67,8 +69,9 @@
    "code": "agent/agent.py::watchdog",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:tunnel_keeper",
@@ -78,8 +81,9 @@
    "code": "agent/agent.py::tunnel_keeper",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:tunnel_watchdog",
@@ -89,8 +93,9 @@
    "code": "agent/agent.py::tunnel_watchdog",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:peer_watch",
@@ -100,8 +105,9 @@
    "code": "agent/agent.py::peer_watch",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "yes",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:chain_watch",
@@ -111,8 +117,9 @@
    "code": "agent/agent.py::chain_watch",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:local_health_watch",
@@ -146,8 +153,9 @@
    "code": "agent/agent.py::keep_awake",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:chrome_keeper",
@@ -157,8 +165,9 @@
    "code": "agent/agent.py::chrome_keeper",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "yes",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:adb_keeper",
@@ -168,8 +177,9 @@
    "code": "agent/agent.py::adb_keeper",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "yes",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:sms_sync_loop",
@@ -179,8 +189,9 @@
    "code": "agent/agent.py::sms_sync_loop",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:phone_db_loop",
@@ -190,8 +201,9 @@
    "code": "agent/agent.py::phone_db_loop",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:branches_loop",
@@ -201,8 +213,9 @@
    "code": "agent/agent.py::branches_loop",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:mail_cards_loop",
@@ -212,8 +225,9 @@
    "code": "agent/agent.py::mail_cards_loop",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:_chain_probe_loop",
@@ -235,8 +249,9 @@
    "code": "agent/agent.py::conversation_worker",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:db_lock_watch",
@@ -246,8 +261,9 @@
    "code": "agent/agent.py::db_lock_watch",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:deferred_plugins",
@@ -257,8 +273,9 @@
    "code": "agent/agent.py::deferred_plugins",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "yes",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:draft_mirror_watch",
@@ -268,8 +285,9 @@
    "code": "agent/agent.py::draft_mirror_watch",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:fault_digest_loop",
@@ -291,8 +309,9 @@
    "code": "agent/agent.py::shmulik_loop",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "yes",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:stall_watch",
@@ -302,8 +321,9 @@
    "code": "agent/agent.py::stall_watch",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:sync_job_loop",
@@ -313,8 +333,9 @@
    "code": "agent/agent.py::sync_job_loop",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no (direct)",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "agent:mail_watch",
@@ -324,8 +345,9 @@
    "code": "agent/agent.py::mail_watch",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "yes",
+   "seen": true,
+   "sends_basis": "static scan of the function body (agent.py)"
   },
   {
    "id": "plugin:4m_report",
@@ -358,9 +380,10 @@
    "when": "every 60 min",
    "code": "C:/Users/walla/ppe-tracker/wa_plugin.py::backup_check",
    "group": "",
-   "approval": "?",
-   "sends": "?",
-   "seen": true
+   "approval": "none",
+   "sends": "owner_only",
+   "seen": true,
+   "sends_basis": "docstring + A.reply: warns the owner when the daily backup is late"
   },
   {
    "id": "plugin:4m_procurement",
@@ -369,9 +392,10 @@
    "when": "every 1 min",
    "code": "C:/Users/walla/ppe-tracker/wa_plugin.py::procurement_tick",
    "group": "",
-   "approval": "?",
-   "sends": "?",
-   "seen": true
+   "approval": "owner approved the text and schedule 10-11.11",
+   "sends": "yes (Bar Noy only)",
+   "seen": true,
+   "sends_basis": "docstring: one message, one recipient (allow=[phone] -> send -> allow=null), every 2 days"
   },
   {
    "id": "plugin:4m_pending_intake",
@@ -380,9 +404,10 @@
    "when": "every 5 min",
    "code": "C:/Users/walla/ppe-tracker/wa_plugin.py::pending_intake_tick",
    "group": "",
-   "approval": "?",
-   "sends": "?",
-   "seen": true
+   "approval": "none",
+   "sends": "no",
+   "seen": true,
+   "sends_basis": "docstring: takes in forms handed back from the backup PC"
   },
   {
    "id": "plugin:wa_plugin.py:intake_listener",
@@ -391,9 +416,10 @@
    "when": "continuous",
    "code": "C:/Users/walla/ppe-tracker/wa_plugin.py::intake_listener",
    "group": "",
-   "approval": "?",
-   "sends": "?",
-   "seen": true
+   "approval": "none",
+   "sends": "no",
+   "seen": true,
+   "sends_basis": "docstring: direct intake of encrypted form envelopes from a private ntfy topic"
   },
   {
    "id": "plugin:segment_d_auto.py:loop",
@@ -416,7 +442,8 @@
    "group": "",
    "approval": "?",
    "sends": "?",
-   "seen": true
+   "seen": false,
+   "alias_of": "scheduler:morning_summary"
   },
   {
    "id": "config:selftest_time",
@@ -427,7 +454,8 @@
    "group": "",
    "approval": "?",
    "sends": "?",
-   "seen": true
+   "seen": false,
+   "alias_of": "scheduler:selftest"
   },
   {
    "id": "config:update_check_time",
@@ -438,7 +466,8 @@
    "group": "",
    "approval": "?",
    "sends": "?",
-   "seen": true
+   "seen": false,
+   "alias_of": "scheduler:update_check"
   },
   {
    "id": "config:signin_check_time",
@@ -449,7 +478,8 @@
    "group": "",
    "approval": "?",
    "sends": "?",
-   "seen": true
+   "seen": false,
+   "alias_of": "scheduler:signin_check"
   },
   {
    "id": "config:group_check_time",
@@ -460,7 +490,8 @@
    "group": "",
    "approval": "?",
    "sends": "?",
-   "seen": true
+   "seen": false,
+   "alias_of": "scheduler:group_check"
   },
   {
    "id": "config:day_sync_time",
@@ -471,7 +502,8 @@
    "group": "",
    "approval": "?",
    "sends": "?",
-   "seen": true
+   "seen": false,
+   "alias_of": "scheduler:day_sync"
   },
   {
    "id": "config:auto_release_time",
@@ -482,7 +514,8 @@
    "group": "",
    "approval": "?",
    "sends": "?",
-   "seen": true
+   "seen": false,
+   "alias_of": "scheduler:auto_release"
   },
   {
    "id": "config:backup_time",
@@ -493,7 +526,8 @@
    "group": "",
    "approval": "?",
    "sends": "?",
-   "seen": true
+   "seen": false,
+   "alias_of": "scheduler:backup"
   },
   {
    "id": "config:auto_update_time",
@@ -504,7 +538,8 @@
    "group": "",
    "approval": "?",
    "sends": "?",
-   "seen": true
+   "seen": false,
+   "alias_of": "scheduler:auto_update"
   },
   {
    "id": "monthly:חשבון חודשי לציפורה לשליחה לדודו",
@@ -513,9 +548,10 @@
    "when": "day 30 of the month",
    "code": "agent/config.json:monthly_jobs",
    "group": "",
-   "approval": "?",
-   "sends": "?",
-   "seen": true
+   "approval": "a draft with a WhatsApp card (owner approves) before anything reaches Dudu",
+   "sends": "draft",
+   "seen": true,
+   "sends_basis": "config monthly_jobs prompt: the AI prepares the monthly statement; sending follows the bridge's draft rule"
   },
   {
    "id": "task:WhatsApp agent",
@@ -526,8 +562,9 @@
    "state": "Running",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no",
+   "seen": true,
+   "sends_basis": "Windows task that runs the bridge, the watchdog, a recording or a backup script (no message to others)"
   },
   {
    "id": "task:WhatsApp bridge",
@@ -538,8 +575,9 @@
    "state": "Running",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no",
+   "seen": true,
+   "sends_basis": "Windows task that runs the bridge, the watchdog, a recording or a backup script (no message to others)"
   },
   {
    "id": "task:WhatsApp watchdog",
@@ -550,8 +588,9 @@
    "state": "Ready",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no",
+   "seen": true,
+   "sends_basis": "Windows task that runs the bridge, the watchdog, a recording or a backup script (no message to others)"
   },
   {
    "id": "task:YB bridge 24h recording",
@@ -562,8 +601,9 @@
    "state": "Ready",
    "group": "",
    "approval": "?",
-   "sends": "?",
-   "seen": true
+   "sends": "no",
+   "seen": true,
+   "sends_basis": "Windows task that runs the bridge, the watchdog, a recording or a backup script (no message to others)"
   },
   {
    "id": "task:YB bridge NAS backup",
@@ -574,7 +614,296 @@
    "state": "Ready",
    "group": "",
    "approval": "?",
-   "sends": "?",
+   "sends": "no",
+   "seen": true,
+   "sends_basis": "Windows task that runs the bridge, the watchdog, a recording or a backup script (no message to others)"
+  },
+  {
+   "id": "scheduler:backup",
+   "kind": "daily",
+   "what": "backup",
+   "when": "daily 03:00",
+   "code": "agent/agent.py::backup",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:update_check",
+   "kind": "daily",
+   "what": "Daily: tell the owner once about each new release (they decide when to update).",
+   "when": "daily 09:00",
+   "code": "agent/agent.py::update_check",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:group_check",
+   "kind": "daily",
+   "what": "Daily: ask WhatsApp for each connected group's current name, compare with the bridge's stored name,",
+   "when": "daily 10:00",
+   "code": "agent/agent.py::group_check",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:selftest",
+   "kind": "daily",
+   "what": "tools/selftest.py --quiet every night (no test messages, no end-to-end step — that one fails when the agent is",
+   "when": "daily 04:30",
+   "code": "agent/agent.py::nightly_selftest",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:morning_summary",
+   "kind": "daily",
+   "what": "One short Claude run (light model, no session) summarizing the night's WhatsApp activity + who waits for an answer.",
+   "when": "daily 07:30",
+   "code": "agent/agent.py::morning_summary",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:signin_check",
+   "kind": "daily",
+   "what": "Once a day: warn the owner when Claude Code's sign-in on this PC ends within 3 days (claude auth login).",
+   "when": "daily 09:30",
+   "code": "agent/agent.py::signin_check",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:day_sync",
+   "kind": "daily",
+   "what": "Daily before the release, the midnight session change and the 23:50 update (config day_sync_time, default 23:15; day_sync false = off):",
+   "when": "daily 02:55",
+   "code": "agent/agent.py::day_sync",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:auto_release",
+   "kind": "daily",
+   "what": "Owner request 08.11: code changes go only to the shared repo (hub) during the day; once a day (config",
+   "when": "daily 04:00",
+   "code": "agent/agent.py::auto_release",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:nas_backup_check",
+   "kind": "daily",
+   "what": "Owner 21.11: the TrueNAS backup is the bridge's only backup — its result is checked every morning (tools/nas_backup.py,",
+   "when": "daily 08:05",
+   "code": "agent/agent.py::nas_backup_check",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:history_quota",
+   "kind": "daily",
+   "what": "Daily: each AI's folder on Y within its quota (300 GB); when full, the oldest days leave and the log group is told.",
+   "when": "daily 03:40",
+   "code": "agent/agent.py::history_quota_check",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:history_summaries",
+   "kind": "daily",
+   "what": "Daily (5.3): yesterday's summaries of summaries per AI on Y, and the bridge-wide table of contents by topic.",
+   "when": "daily 03:50",
+   "code": "agent/agent.py::history_summaries_job",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:owner_prompt_reminder",
+   "kind": "daily",
+   "what": "Daily: remind the owner (log group) to update his fixed prompt.",
+   "when": "daily 09:00",
+   "code": "agent/agent.py::owner_prompt_reminder",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:auto_update",
+   "kind": "daily",
+   "what": "Nightly (config auto_update_time, default 23:50): if a newer release exists, tell the owner and run tools/update.py",
+   "when": "daily 03:30",
+   "code": "agent/agent.py::auto_update",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:monthly_jobs",
+   "kind": "daily",
+   "what": "Owner 10.11: jobs that run once a month (config \"monthly_jobs\": [{\"name\", \"day\", \"prompt\"}], checked daily at",
+   "when": "daily 02:00",
+   "code": "agent/agent.py::monthly_jobs",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:weekly_health",
+   "kind": "daily",
+   "what": "weekly_health",
+   "when": "daily 08:00",
+   "code": "agent/agent.py::weekly_health",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:engine_response_probe",
+   "kind": "daily",
+   "what": "Owner 19.11 19:30: the fixed availability check, at 06:00 and 18:00: inventory, a real answer from every model,",
+   "when": "daily 06:00",
+   "code": "agent/agent.py::daily_engine_probe",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:reminders_check",
+   "kind": "periodic",
+   "what": "Fires due reminders into the control group (owner only). kind 'time': a plain reminder.",
+   "when": "every minute",
+   "code": "agent/agent.py::reminders_check",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:scheduled_check",
+   "kind": "periodic",
+   "what": "Due scheduled drafts: approve them in the bridge (one approval = one message) if they are still pending.",
+   "when": "every minute",
+   "code": "agent/agent.py::scheduled_check",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:expire_stale_drafts",
+   "kind": "periodic",
+   "what": "Owner 15.11: a draft card nobody approved within half an hour is cancelled (not deleted: status 'cancelled'), so",
+   "when": "every minute",
+   "code": "agent/agent.py::expire_stale_drafts",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:sync_all_group_names",
+   "kind": "periodic",
+   "what": "Every minute: the name follows the forced model (WhatsApp /מודל or dashboard) or, in auto, the last model that worked.",
+   "when": "every minute",
+   "code": "agent/agent.py::sync_all_group_names",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:queue_keeper",
+   "kind": "periodic",
+   "what": "Owner 21.11 19:45: the bridge itself never leaves a message stuck in its queue. A message whose reason to wait is over",
+   "when": "every 5 minutes",
+   "code": "agent/agent.py::queue_keeper",
+   "group": "",
+   "approval": "?",
+   "sends": "yes",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:transcribe_backfill_check",
+   "kind": "periodic",
+   "what": "Every minute: the dashboard asked to fill the gap (kv transcribe_backfill_request).",
+   "when": "every minute",
+   "code": "agent/agent.py::transcribe_backfill_check",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:phone_sync",
+   "kind": "periodic",
+   "what": "Copy the phone's new WhatsApp media and documents into its data folder (tools/phone_sync.py sync).",
+   "when": "hourly until a full sync succeeded today",
+   "code": "agent/agent.py::phone_sync",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
+   "seen": true
+  },
+  {
+   "id": "scheduler:home_sync",
+   "kind": "periodic",
+   "what": "Owner 10.11: personal files that both PCs use (config \"home_sync\": {\"peer\": \"<ssh host>\", \"files\": [...]}, paths",
+   "when": "hourly (config home_sync_minutes), or at once when the dictionary changed",
+   "code": "agent/agent.py::home_sync",
+   "group": "",
+   "approval": "?",
+   "sends": "no (direct)",
+   "sends_basis": "static scan of the function body (agent.py)",
    "seen": true
   }
  ]

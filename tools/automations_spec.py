@@ -117,8 +117,51 @@ def _groups():
     return {a: (v.get("name") or k) for k, v in g.items() if isinstance(v, dict) for a in (v.get("automations") or [])}
 
 
+def _scheduler_jobs():
+    """The daily jobs of agent.scheduler(): (CFG[...] or CFG.get(name, default), key, function) -> one row each, with the time the config really has."""
+    src = open(ROOT + "/agent/agent.py", encoding="utf-8", errors="replace").read()
+    i = src.index("def scheduler(")
+    seg = src[i:i + 6000]
+    try:
+        cfg = json.load(open(ROOT + "/agent/config.json", encoding="utf-8"))
+    except (OSError, ValueError):
+        cfg = {}
+    tree = ast.parse(src)
+    docs = {n.name: _first_line(ast.get_docstring(n)) for n in tree.body if isinstance(n, ast.FunctionDef)}
+    rx = re.compile(r'CFG(?:\["(\w+)"\]|\.get\("(\w+)"(?:, "(\d\d:\d\d)")?\)), "(\w+)", (\w+)\)')
+    out = []
+    for m in rx.finditer(seg):
+        k1, k2, default, key, fn = m.groups()
+        at = cfg.get(k1 or k2) or default or "?"
+        out.append({"id": f"scheduler:{key}", "kind": "daily", "what": docs.get(fn, "") or key, "when": f"daily {at}", "code": f"agent/agent.py::{fn}"})
+    for fn, when in (("reminders_check", "every minute"), ("scheduled_check", "every minute"), ("expire_stale_drafts", "every minute"),
+                     ("sync_all_group_names", "every minute"), ("queue_keeper", "every 5 minutes"), ("transcribe_backfill_check", "every minute"),
+                     ("phone_sync", "hourly until a full sync succeeded today"), ("home_sync", "hourly (config home_sync_minutes), or at once when the dictionary changed")):
+        out.append({"id": f"scheduler:{fn}", "kind": "periodic", "what": docs.get(fn, "") or fn, "when": when, "code": f"agent/agent.py::{fn}"})
+    return out
+
+
+SEND_CALLS = {"send", "reply", "wa_send", "send_message", "send_voice", "_adb_tell", "push_send_due", "notify_interrupted", "post"}
+
+
+def static_sends(rel_fn):
+    """'yes' when the function BODY itself calls send()/reply()...; else 'no (direct)': a call made through a helper is not seen, so the basis is written next to it."""
+    path, _, fn = rel_fn.partition("::")
+    if not path.endswith("agent/agent.py"):
+        return None
+    src = open(ROOT + "/" + path, encoding="utf-8", errors="replace").read()
+    for n in ast.parse(src).body:
+        if isinstance(n, ast.FunctionDef) and n.name == fn:
+            names = {c.func.id if isinstance(c.func, ast.Name) else getattr(c.func, "attr", "") for c in ast.walk(n) if isinstance(c, ast.Call)}
+            return "yes" if names & SEND_CALLS else "no (direct)"
+    return None
+
+
 def discover():
-    rows = _agent_loops() + _plugins() + _config_times() + _scheduled_tasks()
+    sched = _scheduler_jobs()
+    src = open(ROOT + "/agent/agent.py", encoding="utf-8", errors="replace").read()
+    seg = src[src.index("def scheduler("):][:6000]
+    rows = _agent_loops() + _plugins() + [c for c in _config_times() if not (c["code"].split(":")[-1] in seg and c["id"].startswith("config:"))] + _scheduled_tasks() + sched
     groups = _groups()
     for r in rows:
         r["group"] = next((gname for a, gname in groups.items() if a in r["id"] or a in r.get("code", "")), "")
@@ -148,12 +191,22 @@ def sync():
             continue
         r.setdefault("approval", "?")
         r.setdefault("sends", "?")
+        s = static_sends(r.get("code", ""))
+        if s and r["sends"] == "?":
+            r["sends"], r["sends_basis"] = s, "static scan of the function body (agent.py)"
         r["seen"] = True
         spec["automations"].append(r)
         added.append(r["id"])
     for a in spec["automations"]:
+        if a.get("sends") == "?" and not a.get("sends_basis"):
+            s = static_sends(a.get("code", ""))
+            if s:
+                a["sends"], a["sends_basis"] = s, "static scan of the function body (agent.py)"
         if a["id"] not in ids:
             a["seen"] = False
+            if a["id"].startswith("config:"):
+                key = a["id"][7:]
+                a["alias_of"] = next((r["id"] for r in found if r["id"].startswith("scheduler:") and key.replace("_time", "") in r["id"]), "scheduler")
     with open(SPEC, "w", encoding="utf-8", newline="\n") as f:
         json.dump(spec, f, ensure_ascii=False, indent=1)
     return added
@@ -170,6 +223,8 @@ def check():
             gaps.append(f"אוטומציה שאין לה שורה במפרט: {i}")
             props.append(f"python tools/automations_spec.py sync ({i})")
     for i, a in have.items():
+        if a.get("alias_of"):
+            continue
         if i not in rows:
             gaps.append(f"שורה במפרט בלי קוד שרץ: {i}")
             props.append(f"לבדוק אם {i} הוסרה בכוונה ולסמן במפרט, או להחזיר את הקוד")
