@@ -193,7 +193,7 @@ CAPS = [
     ("מה ווצאפ מאפשר / יכולות ומגבלות ווצאפ / סקר, אירוע, מיקום, ערוץ, קהילה, הודעות נעלמות, עריכה, מחיקה", "תוכן העניינים של ווצאפ: agent/home/whatsapp-capabilities.md — לכל יכולת: מצב בגשר, הכלי או נקודת הקצה, והמגבלה (28.11)"),
     ("מדבקות לווצאפ / חיתוך וידאו / כתוביות בעברית לסרטון / חילוץ שמע", "media_sticker, media_cut_video, media_extract_audio, media_auto_subtitle · tools/media_editor.py (מבוסס ffmpeg, pillow, rembg ו-ivrit-whisper)"),
     ("הפקת מסמכי PDF רשמיים / חוזים / כרטיסי אינפוגרפיקה ודוחות", "doc_render_typst, doc_render_card · tools/doc_twins.py (מנוע Typst ב-C:/Users/walla/tools/bin/typst.exe וכרטיסי Playwright לתמונות PNG בווצאפ)"),
-    ("הקראה חיה של טקסט / הודעה קולית בווצאפ / מהדורת שמע יומית", "audio_speak, audio_briefing · tools/audio_digest.py (מבוסס edge-tts בעברית טבעית ו-phonikud-onnx להודעות .ogg לווצאפ)"),
+    ("הקראה חיה של טקסט / הודעה קולית בווצאפ / מהדורת שמע יומית", "audio_speak, audio_briefing · tools/audio_digest.py (מבוסס edge-tts בעברית טבעית ו-phonikud-onnx להודעות .ogg לווצאפ; מנועי הקראה לגלגל ב-tools/tts_engines.py: Gemini ← ElevenLabs ← מקומי ← edge, בחירה ידנית ב-config tts_engine)"),
     ("זימון פגישה ליומן / קובץ ICS / תזכורות מתוזמנות בווצאפ", "calendar_create_ics, calendar_add_reminder, calendar_list_reminders · tools/calendar_reminders.py (קובץ .ics שנפתח בלחיצה ביומן, ומנוע SQLite agent/reminders.db)"),
     ("חיפוש קבצים מהיר בכל המחשב (בכל הכוננים)", "desktop_search_files · tools/desktop_search.py (מבוסס Everything CLI es.exe וחיפוש מקומי מהיר)"),
     ("המלצת כלים פרואקטיבית / בריאות ואיכות ההקשר / כלים שלא נוצלו", "context_recommend_tools, context_health_audit · tools/context_optimizer.py (סורק את ארגז הכלים ומציע ליקיר כלים רלוונטיים כדי שלא יישכחו)"),

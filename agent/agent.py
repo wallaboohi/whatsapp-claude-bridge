@@ -10592,10 +10592,27 @@ def tts_ogg(text, path, voice=None):
     import av
     import edge_tts
     mp3 = path[:-4] + ".mp3"
+    src = None
+    if voice is None:  # owner 28.11: engines Gemini > ElevenLabs > local, then edge-tts below; an explicit voice = edge
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("tts_engines", os.path.join(os.path.dirname(HERE), "tools", "tts_engines.py"))
+            te = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(te)
+            order = list(CFG.get("tts_engines") or te.DEFAULT_ORDER)
+            if CFG.get("tts_engine") in te.ENGINES:  # manual choice goes first
+                order = [CFG["tts_engine"]] + [e for e in order if e != CFG["tts_engine"]]
+            if CFG.get("tts_engine") != "edge":
+                src, _eng = te.synth(text, path[:-4] + ".tts", order, CFG)
+        except Exception as e:
+            src = None
+            log("tts engines failed, falling back to edge-tts", str(e)[:300])
     voice = voice or CFG.get("voice_name") or ("pt-BR-ThalitaMultilingualNeural" if LANG == "he" else "en-US-AvaMultilingualNeural")
     soft = CFG.get("voice_style") == "soft"  # "רך": a little slower and lower
-    asyncio.run(edge_tts.Communicate(text, voice, rate="-12%" if soft else "+0%", pitch="-6Hz" if soft else "+0Hz").save(mp3))
-    inp, out = av.open(mp3), av.open(path, "w", format="ogg")
+    if src is None:
+        asyncio.run(edge_tts.Communicate(text, voice, rate="-12%" if soft else "+0%", pitch="-6Hz" if soft else "+0Hz").save(mp3))
+        src = mp3
+    inp, out = av.open(src), av.open(path, "w", format="ogg")
     try:
         st = out.add_stream("libopus", rate=48000)
         st.layout = "mono"
@@ -10609,10 +10626,11 @@ def tts_ogg(text, path, voice=None):
     finally:
         out.close()
         inp.close()
-        try:
-            os.remove(mp3)
-        except OSError:
-            pass
+        for f in {src, mp3}:
+            try:
+                os.remove(f)
+            except OSError:
+                pass
     return path
 
 
