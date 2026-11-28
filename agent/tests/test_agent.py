@@ -3697,3 +3697,64 @@ def test_a_disconnected_mailbox_alerts_once_and_reports_when_back(agent, monkeyp
     assert len(sent) == n, "a passing network error is not a disconnection"
     mod.mail_watch(t + 1500 + 3 * 3600)
     assert "אין תשובה מגוגל כבר 3 שעות" in sent[-1], "but 3 hours in a row is"
+
+
+def test_the_weekly_unsubscribe_card_offers_unread_lists_only_and_acts_on_the_owners_numbers(agent, monkeypatch):
+    """Owner 28.11 (suggestions 1 + 2, accepted): a weekly card of mailing lists that go unread; 'בטל מינוי N' unsubscribes + mutes."""
+    mod, _ = agent
+    sent, cli = [], []
+    monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "UCARD")
+    monkeypatch.setattr(mod, "reply", lambda text, quoted=None: sent.append(text))
+    monkeypatch.setattr(mod, "react", lambda *a, **k: None)
+    monkeypatch.setattr(mod, "quoted_of", lambda chat, mid: "UCARD")
+    lists = [{"sender": "hello@ollama.com", "name": "Ollama", "count": 5, "unread": 5, "how": "one_click"},
+             {"sender": "noreply-accounts@google.com", "name": "Google", "count": 29, "unread": 26, "how": "one_click"},
+             {"sender": "noreply@postil.co.il", "name": "Israel Post", "count": 6, "unread": 1, "how": "one_click"},
+             {"sender": "team@mail.cursor.com", "name": "Cursor", "count": 3, "unread": 3, "how": "mailto"}]
+
+    def fake(*a, **k):
+        cli.append(a)
+        if a[0] == "newsletters":
+            return 0, "\n".join(json.dumps(x) for x in lists)
+        if a[0] == "search":
+            return 0, json.dumps({"id": "big1"})
+        if a[0] == "unsubscribe":
+            return 0, json.dumps({"ok": True, "method": "one_click"})
+        return 0, "{}"
+    monkeypatch.setattr(mod, "_gmail_cli", fake)
+    sunday = mod.dt.datetime(2026, 11, 29, 9, 0).timestamp()
+    mod.mail_weekly("work", sunday - 86400)
+    assert not cli, "only on Sunday"
+    mod.mail_weekly("work", sunday)
+    card = [x for x in sent if "ביטול מינויים" in x][0]
+    assert "Ollama" in card and "Cursor" in card
+    assert "Google" not in card, "account / security notices are never offered"
+    assert "Israel Post" not in card, "lists the owner opens are not offered"
+    assert ("trash_propose", "work", "big1") in cli, "old big mail -> the usual trash card"
+    mod.mail_weekly("work", sunday + 3600)
+    assert len([x for x in sent if "ביטול מינויים" in x]) == 1, "once a week"
+    assert mod.mail_from_reply(mod.PRIMARY, "r1", "בטל מינוי 1")
+    assert [c for c in cli if c[0] == "unsubscribe"] == [("unsubscribe", "work", "hello@ollama.com")]
+    assert "hello@ollama.com" in json.loads(mod.kv_get("mail_muted:work"))
+    assert mod.mail_from_reply(mod.PRIMARY, "r2", "בטל מינוי 2") and len([c for c in cli if c[0] == "unsubscribe"]) == 1, "never twice"
+
+
+def test_the_daily_routine_files_invoices_applies_labels_and_archives_muted_senders(agent, monkeypatch):
+    """Owner 28.11 (suggestion 3, accepted)."""
+    mod, _ = agent
+    sent, cli = [], []
+    monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "ok")
+    monkeypatch.setitem(mod.CFG, "mail_labels", {"ספקים": "from:(@supplier.co.il)"})
+    mod.kv_set("mail_muted:personal", json.dumps(["hello@ollama.com"]))
+
+    def fake(*a, **k):
+        cli.append(a)
+        return 0, {"invoices": '{"invoices": 4, "files": 3}', "label": '{"labelled": 2}', "archive": '{"archived": 5}'}[a[0]]
+    monkeypatch.setattr(mod, "_gmail_cli", fake)
+    t = mod.dt.datetime(2026, 11, 28, 7, 0).timestamp()
+    mod.mail_daily("personal", t)
+    mod.mail_daily("personal", t + 3600)
+    assert [c[0] for c in cli] == ["invoices", "label", "archive"], "once a day"
+    assert cli[0][2].endswith(os.path.join("חשבוניות", "personal")), "each mailbox has its own invoice folder"
+    assert "from:(hello@ollama.com)" in cli[2][2]
+    assert "🏠 פרטי" in sent[0] and "4 חשבוניות" in sent[0] and "'ספקים'" in sent[0] and "5 מיילים משולחים מושתקים" in sent[0]

@@ -14534,9 +14534,14 @@ def trash_from_reply(chat, mid, txt, card):
 
 
 def mail_from_reply(chat, mid, content):
-    """The owner answered a mail card: "שלח" sends that Gmail draft, "בטל" leaves it unsent; a trash card: "מחק" / "בטל".
-    True = handled (no AI run)."""
+    """The owner answered a mail card: "שלח" sends that Gmail draft, "בטל" leaves it unsent; a trash card: "מחק" / "בטל";
+    an unsubscribe card: "בטל מינוי 1 3" / "השתק 2" / "בטל". True = handled (no AI run)."""
     txt = (content or "").strip().rstrip(".!")
+    if UNSUB_RE.fullmatch(txt) or txt in CANCEL_WORDS:
+        card = quoted_of(chat, mid)
+        handled = unsub_from_reply(chat, mid, txt, card) if card else None
+        if handled is not None:
+            return handled
     if txt not in MAIL_SEND_WORDS and txt not in CANCEL_WORDS and txt not in MAIL_TRASH_WORDS:
         return False
     card = quoted_of(chat, mid)
@@ -14633,6 +14638,158 @@ def mail_health(acc, ok, out="", now=None):
                   f"חיבור מחדש (במחשב שמריץ את הסוכן): `python tools/gmail.py auth {acc}` ולאשר בדפדפן.")
 
 
+def _last_json(out):
+    try:
+        return json.loads((out or "").strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {}
+
+
+UNSUB_RE = re.compile(r"(בטל מינוי|ביטול מינוי|השתק)\s+(הכל|הכול|[\d\s,]+)")
+MAIL_UNSUB_DDL = ("CREATE TABLE IF NOT EXISTS mail_unsub (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT, items TEXT, "
+                  "status TEXT DEFAULT 'pending', card_mid TEXT, created TEXT, decided TEXT)")
+# never offered for unsubscribing: account / security / money notices, even when they go unread
+UNSUB_NEVER = re.compile(r"accounts?|security|secure|alert|verif|otp|login|signin|password|bank|paypal|payment|\bpay\b|\bbit\b|billing|invoice|receipt|"
+                         r"statement|gov\.il|post", re.I)
+MAIL_BIG_QUERY = "larger:2M older_than:6m -in:trash -is:starred -label:חשבוניות"
+
+
+def mail_weekly(acc, now):
+    """Owner 28.11 (suggestions 1 + 2, accepted), Sunday from 08:00, once a week per mailbox:
+    1. a card of mailing lists that mostly go unread (30 days) -> "בטל מינוי N" unsubscribes + mutes, "השתק N" only mutes;
+    2. old big mail (MAIL_BIG_QUERY, live 28.11: 40 in personal, none in work) -> the usual trash card ("מחק" = trash, 30 days)."""
+    day = dt.datetime.fromtimestamp(now)
+    week = day.strftime("%G-W%V")
+    if day.weekday() != 6 or day.hour < 8 or kv_get(f"mail_weekly:{acc}") == week:
+        return
+    code, out = _gmail_cli("newsletters", acc, "30", "3", timeout=600)
+    if code:
+        log("mail newsletters", acc, out.strip()[-200:])
+        return
+    muted = set(json.loads(kv_get(f"mail_muted:{acc}", "[]")))
+    items = []
+    for line in out.splitlines():
+        try:
+            g = json.loads(line)
+        except ValueError:
+            continue
+        if g["sender"] in muted or UNSUB_NEVER.search(g["sender"]) or g["unread"] < 0.6 * g["count"]:
+            continue
+        items.append(g)
+    items = items[:12]
+    if items:
+        with adb() as db:
+            db.execute(MAIL_UNSUB_DDL)
+            rid = db.execute("INSERT INTO mail_unsub (account, items, created) VALUES (?,?,?)",
+                             (acc, json.dumps(items, ensure_ascii=False), day.isoformat(timespec="seconds"))).lastrowid
+        how = {"one_click": "✂️ ביטול מיידי", "mailto": "✉️ ביטול במייל", "link": "🔗 דרך קישור", "none": "📭 השתקה בלבד"}
+        rows = "\n".join(f"{k}. {g['name'][:30]} ({g['sender']}) · {g['count']} מיילים, {g['unread']} לא נפתחו · {how.get(g['how'], '')}"
+                         for k, g in enumerate(items, 1))
+        mid = send(PRIMARY, f"✂️ *ביטול מינויים #{rid}* · {mail_label(acc)}\nדיוור מ-30 הימים האחרונים שרוב המיילים שלו לא נפתחו:\n\n{rows}\n\n"
+                            "↩️ השב לכרטיס בציטוט: *בטל מינוי 1 3* (או *בטל מינוי הכל*) = ביטול אצל השולח, והמיילים שלו יוצאים מהתיבה מעכשיו · "
+                            "*השתק 2* = רק להוציא מהתיבה מעכשיו · *בטל* = לא נוגעים", card_chat=PRIMARY, want_id=True)
+        if not mid:
+            with adb() as db:
+                db.execute("DELETE FROM mail_unsub WHERE id = ?", (rid,))
+            return  # the bridge did not take it: the next round tries again
+        with adb() as db:
+            db.execute("UPDATE mail_unsub SET card_mid = ? WHERE id = ?", (str(mid), rid))
+    code, out = _gmail_cli("search", acc, MAIL_BIG_QUERY, "25", timeout=300)
+    ids = [json.loads(l)["id"] for l in out.splitlines() if l.startswith("{") and '"id"' in l] if not code else []
+    if ids:
+        _gmail_cli("trash_propose", acc, *ids, timeout=300)  # -> mail_trash -> the trash card (trash_cards_post)
+    kv_set(f"mail_weekly:{acc}", week)
+
+
+def unsub_from_reply(chat, mid, txt, card):
+    """The owner answered an unsubscribe card. None = not an unsubscribe card."""
+    with adb() as db:
+        db.execute(MAIL_UNSUB_DDL)
+        row = db.execute("SELECT id, account, items, status FROM mail_unsub WHERE card_mid = ?", (card,)).fetchone()
+    if not row:
+        return None
+    rid, acc, items, status = row
+    items = json.loads(items)
+    _ctx.chat, _ctx.src, _ctx.sync = chat, "wa", 0
+    try:
+        if status != "pending":
+            reply(f"✂️ כרטיס ביטול המינויים #{rid} כבר טופל.", quoted=mid)
+            return True
+        now = dt.datetime.now().isoformat(timespec="seconds")
+        if txt in CANCEL_WORDS:
+            with adb() as db:
+                db.execute("UPDATE mail_unsub SET status = 'cancelled', decided = ? WHERE id = ?", (now, rid))
+            reply(f"✂️ בוטל: לא נגעתי באף מינוי (#{rid}).", quoted=mid)
+            react(mid, "✅")
+            return True
+        m = UNSUB_RE.fullmatch(txt)
+        if m[2] in ("הכל", "הכול"):
+            picks = list(range(1, len(items) + 1))
+        else:
+            picks = sorted({int(n) for n in re.findall(r"\d+", m[2]) if 1 <= int(n) <= len(items)})
+        if not picks:
+            reply(f"✂️ לא מצאתי מספרים מהרשימה (1-{len(items)}).", quoted=mid)
+            return True
+        muted = set(json.loads(kv_get(f"mail_muted:{acc}", "[]")))
+        lines = []
+        for k in picks:
+            g = items[k - 1]
+            muted.add(g["sender"])
+            if m[1] == "השתק":
+                lines.append(f"{k}. 📭 {g['name'][:30]}: הושתק")
+                continue
+            code, out = _gmail_cli("unsubscribe", acc, g["sender"], timeout=120)
+            r = _last_json(out) if not code else {}
+            if r.get("ok"):
+                lines.append(f"{k}. ✅ {g['name'][:30]}: בוטל" + (" (נשלח מייל ביטול)" if r.get("method") == "mailto" else ""))
+            elif r.get("url"):
+                lines.append(f"{k}. 🔗 {g['name'][:30]}: הושתק. לביטול מלא פתח: {r['url']}")
+            else:
+                lines.append(f"{k}. 📭 {g['name'][:30]}: הושתק (השולח לא אישר ביטול)")
+        kv_set(f"mail_muted:{acc}", json.dumps(sorted(muted)))
+        with adb() as db:
+            db.execute("UPDATE mail_unsub SET status = 'done', decided = ? WHERE id = ?", (now, rid))
+        reply(f"✂️ *ביטול מינויים #{rid}* · {mail_label(acc)}\n" + "\n".join(lines) +
+              "\n\nמושתק = מיילים חדשים מהשולח יוצאים מהתיבה בסידור היומי (לא נמחקים).", quoted=mid)
+        react(mid, "✅")
+        return True
+    finally:
+        _ctx.chat = None
+
+
+def mail_daily(acc, now):
+    """Owner 28.11, once a day from 06:00 per mailbox:
+    - suggestion 3 (accepted): invoices/receipts -> label "חשבוניות" + files to <mail_invoice_dir>/<mailbox>/<YYYY-MM>/
+      (default Documents\\חשבוניות); custom labels from config "mail_labels": {"<label>": "<gmail query>"};
+    - muted senders (unsubscribe card) leave the inbox (archived, not deleted)."""
+    day = dt.datetime.fromtimestamp(now)
+    if day.hour < 6 or kv_get(f"mail_daily:{acc}") == day.strftime("%Y-%m-%d"):
+        return
+    notes = []
+    base = CFG.get("mail_invoice_dir") or os.path.join(os.path.expanduser("~"), "Documents", "חשבוניות")
+    code, out = _gmail_cli("invoices", acc, os.path.join(base, acc), "50", timeout=900)
+    r = _last_json(out) if not code else {}
+    if code:
+        log("mail invoices", acc, out.strip()[-200:])
+    elif r.get("invoices"):
+        notes.append(f"🧾 {r['invoices']} חשבוניות/קבלות סומנו בתווית 'חשבוניות', {r.get('files', 0)} קבצים נשמרו ב-{os.path.join(base, acc)}")
+    for name, q in (CFG.get("mail_labels") or {}).items():
+        code, out = _gmail_cli("label", acc, name, q, "500", timeout=600)
+        n = _last_json(out).get("labelled", 0) if not code else 0
+        if n:
+            notes.append(f"🏷️ {n} מיילים סומנו '{name}'")
+    muted = json.loads(kv_get(f"mail_muted:{acc}", "[]"))
+    for k in range(0, len(muted), 20):
+        q = "in:inbox from:(" + " OR ".join(muted[k:k + 20]) + ")"
+        code, out = _gmail_cli("archive", acc, q, "1000", timeout=600)
+        n = _last_json(out).get("archived", 0) if not code else 0
+        if n:
+            notes.append(f"📭 {n} מיילים משולחים מושתקים יצאו מהתיבה")
+    kv_set(f"mail_daily:{acc}", day.strftime("%Y-%m-%d"))
+    if notes:
+        send(PRIMARY, f"📬 *סדר יומי · {mail_label(acc)}*\n" + "\n".join(notes))
+
+
 def mail_watch(now=None):
     """Owner 28.11 ("התראה על מייל חשוב מיד" + "ארכוב פרסומות/עדכונים ישנים" + "רלוונטי לכל החשבונות"), for every mailbox
     (mail_accounts(); config "mail_watch" limits it): important new mail -> an alert in the main group at once, labelled with the
@@ -14681,14 +14838,16 @@ def mail_watch(now=None):
             code, out = _gmail_cli("archive", acc, MAIL_ARCHIVE_QUERY, "2000", timeout=600)
             if code:
                 log("mail archive", acc, out.strip()[-200:])
-                continue
-            kv_set(f"mail_archive_day:{acc}", day.strftime("%Y-%m-%d"))
+            else:
+                kv_set(f"mail_archive_day:{acc}", day.strftime("%Y-%m-%d"))
+                n = _last_json(out).get("archived", 0)
+                if n:
+                    send(PRIMARY, f"🗂️ סדר ב{mail_label(acc)}: {n} פרסומות ועדכונים מעל 7 ימים יצאו מתיבת הדואר הנכנס (ארכיון, לא נמחקו).")
+        for job in (mail_daily, mail_weekly):
             try:
-                n = json.loads(out.strip().splitlines()[-1]).get("archived", 0)
-            except (ValueError, IndexError):
-                n = 0
-            if n:
-                send(PRIMARY, f"🗂️ סדר ב{mail_label(acc)}: {n} פרסומות ועדכונים מעל 7 ימים יצאו מתיבת הדואר הנכנס (ארכיון, לא נמחקו).")
+                job(acc, now)
+            except Exception as e:
+                log(job.__name__, acc, e)
 
 
 def mail_cards_loop():
