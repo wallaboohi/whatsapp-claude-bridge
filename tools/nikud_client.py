@@ -77,9 +77,50 @@ def _strip(s):
     return NIQQUD.sub("", s)
 
 
+def _cfg(key, default=True):
+    try:
+        return json.load(open(ROOT + "/agent/config.json", encoding="utf-8")).get(key, default)
+    except (OSError, ValueError):
+        return default
+
+
+def emphasize(text):
+    """בולד על המילים החשובות שחותמות את המסר (יקיר 28.11): מועד, סכום, פעולה נדרשת או מסקנה. מעט ובלבד: עד 1 להודעה קצרה, 2 לבינונית, 3 לארוכה.
+    הבחירה במודל מקומי קטן (tools/local_llm.py, ללא ספק ענן) והאימות בקוד: כל ביטוי חייב להיות תת-מחרוזת מדויקת, קצר, לא בתוך קישור או בולד קיים.
+    הודעה שכבר מודגשת, או קצרה מ-60 תווים, או כשל במודל: ללא שינוי."""
+    if not text or not _cfg("outgoing_bold") or len(text) < 60 or text.count("*") >= 2 or not HEB.search(text):
+        return text
+    n = 1 if len(text) < 140 else 2 if len(text) < 380 else 3
+    try:
+        sys.path.insert(0, ROOT + "/tools")
+        import local_llm
+        nl = chr(10)
+        prompt = (f"בחר מהטקסט עד {n} ביטויים קצרים (עד ארבע מילים כל אחד) שהם החשובים ביותר ושחותמים את המסר: מועד, סכום, פעולה נדרשת או מסקנה. "
+                  "אל תבחר מילים רגילות. כל ביטוי חייב להיות העתק מדויק מהטקסט. החזר רק רשימת JSON של מחרוזות, למשל [\"מחר ב-9:30\"]." + nl + nl + "טקסט:" + nl + text[:1500])
+        out, _who = local_llm.generate("fast", prompt, num_predict=80, timeout=25)
+        m = re.search(r"\[.*?\]", out, re.S)
+        picks = json.loads(m.group(0)) if m else []
+    except Exception:  # noqa: BLE001
+        return text
+    done = 0
+    for s in picks[:n]:
+        s = str(s).strip().strip("*.,;:!?\"'()")
+        if not (2 <= len(s) <= 40) or text.count(s) < 1 or "http" in s or "*" in s:
+            continue
+        i = text.index(s)
+        if text[max(0, i - 1):i] == "*" or "://" in text[max(0, i - 12):i + len(s) + 12]:
+            continue
+        text = text[:i] + "*" + s + "*" + text[i + len(s):]
+        done += 1
+    return text
+
+
 def outgoing(text):
-    """הטקסט עם ניקוד; הטקסט המקורי בכל כשל. כל שורה נשלחת שלמה (הקשר שלם נותן ניקוד מדויק יותר), ותוצאה שמשנה אות או תו אחר נפסלת ונעשה ניקוד לרצפי עברית בלבד."""
-    if not text or not enabled() or not HEB.search(text) or NIQQUD.search(text):
+    """הטקסט עם בולד על המשמעותי וניקוד; הטקסט המקורי בכל כשל. כל שורה נשלחת שלמה (הקשר שלם נותן ניקוד מדויק יותר), ותוצאה שמשנה אות או תו אחר נפסלת ונעשה ניקוד לרצפי עברית בלבד."""
+    if not text or not HEB.search(text):
+        return text
+    text = emphasize(text)  # קודם הבולד (לפני הניקוד, כדי שהביטוי יתאים לטקסט המקורי)
+    if not enabled() or NIQQUD.search(text):
         return text
     nl = chr(10)
     lines = text.split(nl)

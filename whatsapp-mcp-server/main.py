@@ -168,7 +168,7 @@ def _nikud_for_others(recipient, message):
         import json as _j, os as _o, importlib.util as _iu
         root = _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__)))
         cfg = _j.load(open(_o.path.join(root, "agent", "config.json"), encoding="utf-8"))
-        if not message or recipient == cfg.get("claude_group"):
+        if not message:
             return message
         spec = _iu.spec_from_file_location("nikud_client", _o.path.join(root, "tools", "nikud_client.py"))
         m = _iu.module_from_spec(spec)

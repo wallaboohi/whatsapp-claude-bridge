@@ -24,7 +24,8 @@ import socket
 PEER = os.environ.get("PEER_SYNC_HOST") or ("ybhw" if socket.gethostname().lower() in ("lap-yakir", "4-mine") else "4-MINE")
 HOME = os.path.expanduser("~").replace("\\", "/")  # the peer uses the same profile layout
 PEER_ROOT = f"{HOME}/whatsapp-mcp"
-MERGE = ["agent/home/bridge_rules.md", "agent/home/dictionary.md", "agent/home/learned.md", "TODO.md",
+AUTHORITATIVE = {"agent/home/bridge_rules.md", "agent/home/rules_retired.md"}  # יקיר 28.11: הנייח הוא המקור; הלפטופ מראה בלבד ולא כותב כללים (לא ממזגים ממנו שורות)
+MERGE = ["agent/home/rules_retired.md", "agent/home/bridge_rules.md", "agent/home/dictionary.md", "agent/home/learned.md", "TODO.md",
          "agent/home/AI-KNOWLEDGE.md", "agent/home/SESSION-TASKS.md"]  # 25.11: were compare-only, so the laptop mirror lacked sections 12-15
 JSON_MERGE = ["agent/config.json", "agent/groups.json"]  # only keys the other side lacks; values never replaced
 SECRET_WORDS = ("key", "token", "secret", "password", "pass")
@@ -177,6 +178,18 @@ def merge_files(tmp):
         if mine is None and theirs is None:
             continue
         mine, theirs = mine or "", theirs or ""
+        if rel in AUTHORITATIVE:
+            # הנייח כותב, הלפטופ מקבל העתק זהה: לא ממזגים שורות מהלפטופ לנייח (כך כללים ישנים לא חוזרים), ושינוי שנעשה בלפטופ נדרס בנוסח הנייח
+            if PEER == "4-MINE" and mine.strip() and mine.strip() != theirs.strip():
+                out = os.path.join(tmp, "peer_new_" + rel.replace("/", "_"))
+                open(out, "w", encoding="utf-8", newline="").write(mine.rstrip("\n") + "\n")
+                win = f"{PEER_ROOT}/{rel}".replace("/", "\\")
+                ssh(f'copy /Y "{win}" "{win}.bak-{stamp}-peersync"')
+                scp(out, f"{PEER}:{PEER_ROOT}/{rel}")
+                print(f"{rel}: הנייח הוא המקור: הלפטופ הוחלף בהעתק זהה (גיבוי *.bak-{stamp}-peersync)")
+            else:
+                print(f"{rel}: already in step")
+            continue
         to_peer, to_me = merged(theirs, mine), merged(mine, theirs)
         if not to_peer and not to_me:
             print(f"{rel}: already in step")

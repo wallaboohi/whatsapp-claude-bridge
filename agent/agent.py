@@ -581,9 +581,7 @@ def _nikud_out(recipient, text):
     (tools/nikud_client.py: a resident Nakdimon server, formatting, links, numbers and emoji untouched). Not for the owner's own control conversation, the
     bridge's own log/dev groups, and when config outgoing_nikud is false; any failure returns the plain text (a message is never held back by niqqud)."""
     try:
-        if not text or not re.search(r"[א-ת]", text) or recipient in (PRIMARY, LOCAL):
-            return text
-        if (load_groups().get(recipient) or {}).get("purpose", "x") in ("log", "dev", ""):
+        if not text or not re.search(r"[א-ת]", text) or recipient == LOCAL:  # LOCAL = חלון השיחה בלוח הבקרה במחשב (לא ווצאפ); כל השאר מנוקד ומודגש, בלי החרגות
             return text
         import importlib.util as _iu
         spec = _iu.spec_from_file_location("nikud_client", os.path.join(ROOT, "tools", "nikud_client.py"))

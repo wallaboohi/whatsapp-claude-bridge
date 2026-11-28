@@ -49,7 +49,7 @@ def _is_owner_side(rcpt):
 if body["message"] and not body["message"].startswith("🤖") and not _is_owner_side(to):
     body["message"] = "🤖 " + body["message"]
 # owner 28.11: every draft and message to another person gets niqqud automatically (exempt or not); never for the owner's side
-if body["message"] and not _is_owner_side(to):
+if body["message"]:  # בלי החרגות (יקיר 28.11): גם שיחת הבקרה
     try:
         import importlib.util as _iu
         _sp = _iu.spec_from_file_location("nikud_client", os.path.join(ROOT, "tools", "nikud_client.py"))
