@@ -14464,13 +14464,88 @@ def mail_cards_post():
             db.execute("UPDATE mail_drafts SET status = 'pending', card_mid = ? WHERE id = ?", (str(mid or ""), row[0]))
 
 
+MAIL_TRASH_WORDS = ("מחק", "מחיקה", "מחק הכל", "כן", "מאשר", "אשר", "בצע", "delete")
+MAIL_TRASH_DDL = ("CREATE TABLE IF NOT EXISTS mail_trash (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT, ids TEXT, listing TEXT, "
+                  "status TEXT DEFAULT 'new', card_mid TEXT, created TEXT, decided TEXT)")
+
+
+def trash_card_text(row):
+    rid, account, ids, listing = row
+    n = len(json.loads(ids or "[]"))
+    short = listing if len(listing) <= 2500 else listing[:2500] + "\n…"
+    return (f"🗑️ *הצעת מחיקה #{rid}* · {n} מיילים מתיבת {account}\n\n{short}\n\n"
+            "↩️ השב לכרטיס הזה בציטוט: *מחק* = לפח של ג'ימייל (אפשר לשחזר 30 יום) · *בטל* = לא נוגעים")
+
+
+def trash_cards_post():
+    """Owner 28.11 ("מחיקה לפח + כרטיס אישור"): every trash proposal (tools/gmail.py trash_propose) gets a WhatsApp card."""
+    try:
+        with adb() as db:
+            db.execute(MAIL_TRASH_DDL)
+            rows = db.execute("SELECT id, account, ids, listing FROM mail_trash WHERE status = 'new' ORDER BY id").fetchall()
+    except sqlite3.Error as e:
+        log("trash cards read failed", e)
+        return
+    for row in rows:
+        try:
+            mid = send(PRIMARY, trash_card_text(row), card_chat=PRIMARY, want_id=True)
+        except Exception as e:
+            log("trash card post failed", row[0], e)
+            continue
+        if mid:
+            with adb() as db:
+                db.execute("UPDATE mail_trash SET status = 'pending', card_mid = ? WHERE id = ?", (str(mid), row[0]))
+
+
+def trash_from_reply(chat, mid, txt, card):
+    """The owner answered a trash card: "מחק" moves those mails to Gmail's trash, "בטל" leaves them. None = not a trash card."""
+    if txt not in MAIL_TRASH_WORDS and txt not in CANCEL_WORDS:
+        return None
+    with adb() as db:
+        db.execute(MAIL_TRASH_DDL)
+        row = db.execute("SELECT id, account, ids, status FROM mail_trash WHERE card_mid = ?", (card,)).fetchone()
+    if not row:
+        return None
+    rid, account, ids, status = row
+    ids = json.loads(ids or "[]")
+    _ctx.chat, _ctx.src, _ctx.sync = chat, "wa", 0
+    try:
+        if status != "pending":
+            reply(f"🗑️ הצעת המחיקה #{rid} כבר {'בוצעה' if status == 'done' else 'בוטלה'}.", quoted=mid)
+            return True
+        now = dt.datetime.now().isoformat(timespec="seconds")
+        if txt in CANCEL_WORDS:
+            with adb() as db:
+                db.execute("UPDATE mail_trash SET status = 'cancelled', decided = ? WHERE id = ?", (now, rid))
+            reply(f"🗑️ בוטל: {len(ids)} המיילים של #{rid} נשארו במקומם.", quoted=mid)
+            react(mid, "✅")
+            return True
+        code, out = _gmail_cli("trash", account, *ids, timeout=300)
+        if code:
+            reply(f"⚠️ הצעת המחיקה #{rid} לא בוצעה: {out.strip()[-200:]}", quoted=mid)
+            return True
+        with adb() as db:
+            db.execute("UPDATE mail_trash SET status = 'done', decided = ? WHERE id = ?", (now, rid))
+        reply(f"🗑️ הועברו לפח: {len(ids)} מיילים (#{rid}). אפשר לשחזר מהפח של ג'ימייל במשך 30 יום.", quoted=mid)
+        react(mid, "✅")
+        return True
+    finally:
+        _ctx.chat = None
+
+
 def mail_from_reply(chat, mid, content):
-    """The owner answered a mail card: "שלח" sends that Gmail draft, "בטל" leaves it unsent. True = handled (no AI run)."""
+    """The owner answered a mail card: "שלח" sends that Gmail draft, "בטל" leaves it unsent; a trash card: "מחק" / "בטל".
+    True = handled (no AI run)."""
     txt = (content or "").strip().rstrip(".!")
-    if txt not in MAIL_SEND_WORDS and txt not in CANCEL_WORDS:
+    if txt not in MAIL_SEND_WORDS and txt not in CANCEL_WORDS and txt not in MAIL_TRASH_WORDS:
         return False
     card = quoted_of(chat, mid)
     if not card:
+        return False
+    handled = trash_from_reply(chat, mid, txt, card)
+    if handled is not None:
+        return handled
+    if txt not in MAIL_SEND_WORDS and txt not in CANCEL_WORDS:
         return False
     with adb() as db:
         db.execute("CREATE TABLE IF NOT EXISTS mail_drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT, draft_id TEXT, recipient TEXT, "
@@ -14504,9 +14579,70 @@ def mail_from_reply(chat, mid, content):
         _ctx.chat = None
 
 
+MAIL_ARCHIVE_QUERY = "in:inbox (category:promotions OR category:social OR category:updates OR category:forums) older_than:7d"
+
+
+def mail_watch(now=None):
+    """Owner 28.11 ("התראה על מייל חשוב מיד" + "ארכוב פרסומות/עדכונים ישנים"), for each watched mailbox connected on this PC
+    (config "mail_watch", default ["work"] = yakirb@4-mine.com): important new mail -> an alert in the main group at once;
+    once a day after 06:00, promotions/updates older than 7 days leave the inbox (archived, never deleted)."""
+    now = now or time.time()
+    for acc in CFG.get("mail_watch", ["work"]):
+        if not os.path.exists(os.path.join(ROOT, "secrets", f"gmail-{acc}.json")):
+            continue
+        since = kv_get(f"mail_watch_ts:{acc}")
+        if since is None:
+            kv_set(f"mail_watch_ts:{acc}", int(now))  # first run: from now on, no flood of old mail
+        else:
+            code, out = _gmail_cli("watch", acc, str(int(float(since)) - 120))
+            if code:
+                log("mail watch", acc, out.strip()[-200:])
+            else:
+                seen, failed = json.loads(kv_get(f"mail_watch_seen:{acc}", "[]")), False
+                for line in out.splitlines():
+                    try:
+                        m = json.loads(line)
+                    except ValueError:
+                        continue
+                    if m["id"] in seen:
+                        continue
+                    snip = (m.get("snippet") or "").strip()
+                    if send(PRIMARY, f"📬 *מייל חשוב* · תיבת {acc}\n*מאת:* {m.get('from')}\n*נושא:* {m.get('subject')}\n\n{snip[:400]}"):
+                        seen.append(m["id"])
+                    else:
+                        failed = True  # the bridge did not take it: keep the clock, the next round tries again
+                kv_set(f"mail_watch_seen:{acc}", json.dumps(seen[-300:]))
+                if not failed:
+                    kv_set(f"mail_watch_ts:{acc}", int(now))
+        day = dt.datetime.fromtimestamp(now)
+        if day.hour >= 6 and kv_get(f"mail_archive_day:{acc}") != day.strftime("%Y-%m-%d"):
+            code, out = _gmail_cli("archive", acc, MAIL_ARCHIVE_QUERY, "2000", timeout=600)
+            if code:
+                log("mail archive", acc, out.strip()[-200:])
+                continue
+            kv_set(f"mail_archive_day:{acc}", day.strftime("%Y-%m-%d"))
+            try:
+                n = json.loads(out.strip().splitlines()[-1]).get("archived", 0)
+            except (ValueError, IndexError):
+                n = 0
+            if n:
+                send(PRIMARY, f"🗂️ סדר בתיבת {acc}: {n} פרסומות ועדכונים מעל 7 ימים יצאו מתיבת הדואר הנכנס (ארכיון, לא נמחקו).")
+
+
 def mail_cards_loop():
-    """Every 20 s: cards for new mail drafts."""
+    """Every 20 s: cards for new mail drafts and trash proposals; every 5 minutes: important new mail + the daily inbox tidy."""
+    last_watch = 0
     while True:
+        try:
+            trash_cards_post()
+        except Exception as e:
+            log("trash cards failed", e)
+        if time.time() - last_watch >= 300:
+            last_watch = time.time()
+            try:
+                mail_watch()
+            except Exception as e:
+                log("mail watch failed", e)
         try:
             mail_cards_post()
         except Exception as e:

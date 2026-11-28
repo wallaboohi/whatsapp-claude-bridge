@@ -15,6 +15,13 @@ Usage (from the tool root):
     send_draft <account> <draft_id>      sends a draft — only after the owner approved it (same rule as WhatsApp drafts)
     events <account> [days] [query]      Google Calendar: events of every calendar from now on (default 7 days) -> JSON lines
     add_event <account> <title> <start> <end> [description]   start/end: YYYY-MM-DDTHH:MM (Israel time) or YYYY-MM-DD (all day)
+    trash_propose <account> <id> [id...] records a "move to trash" proposal; the bridge posts a WhatsApp card (owner answers 'מחק')
+    trash <account> <id> [id...]         moves to Gmail's trash (30 days to restore) — only after the owner answered the card
+    untrash <account> <id> [id...]       restores from the trash
+    archive <account> "<gmail query>" [N] removes matching mail from the inbox (not deleted; default up to 500)
+    watch <account> <after_epoch>        important new inbox mail since that time (Gmail's own importance, no promotions) -> JSON lines
+
+account "" / auto = "work" when that mailbox is connected on this PC, else "personal" (owner 28.11: yakirb@4-mine.com = work).
 """
 import base64
 import email.utils
@@ -41,6 +48,13 @@ def client_path(account):
 
 def token_path(account):
     return os.path.join(SECRETS, f"gmail-{account}.json")
+
+
+def resolve(account):
+    """owner 28.11: "" / auto -> the work mailbox when it is connected on this PC, else personal."""
+    if account and account not in ("auto", "default"):
+        return account
+    return "work" if os.path.exists(token_path("work")) else "personal"
 
 
 def service(account):
@@ -102,6 +116,30 @@ def record_draft(account, draft_id, to, subject, body):
         db.close()
 
 
+MAIL_TRASH_DDL = ("CREATE TABLE IF NOT EXISTS mail_trash (id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT, ids TEXT, listing TEXT, "
+                  "status TEXT DEFAULT 'new', card_mid TEXT, created TEXT, decided TEXT)")
+
+
+def record_trash(account, ids, listing):
+    """Owner 28.11 ("מחיקה לפח + כרטיס אישור"): the bridge posts a card; only the owner's 'מחק' moves the mail to the trash."""
+    import sqlite3
+    import datetime as dt
+    db = sqlite3.connect(AGENT_DB, timeout=30)
+    try:
+        db.execute(MAIL_TRASH_DDL)
+        cur = db.execute("INSERT INTO mail_trash (account, ids, listing, created) VALUES (?,?,?,?)",
+                         (account, json.dumps(ids), listing, dt.datetime.now().isoformat(timespec="seconds")))
+        db.commit()
+        return cur.lastrowid
+    finally:
+        db.close()
+
+
+def short_from(v):
+    name, addr = email.utils.parseaddr(v or "")
+    return name or addr or v
+
+
 def calendar(a):
     """Owner 28.11: Google Calendar on the same sign-in as the mail."""
     import datetime as dt
@@ -140,6 +178,9 @@ def main():
         names = sorted(f[6:-5] for f in os.listdir(SECRETS) if f.startswith("gmail-") and f.endswith(".json") and not f.startswith("gmail-client")) if os.path.isdir(SECRETS) else []
         print(json.dumps({"client": os.path.exists(CLIENT), "clients": sorted(f[13:-5] for f in os.listdir(SECRETS) if f.startswith("gmail-client-") and f.endswith(".json")) if os.path.isdir(SECRETS) else [], "accounts": names}, ensure_ascii=False))
         return
+    if len(a) < 2:
+        sys.exit("missing <account>")
+    a[1] = resolve(a[1])
     svc = service(a[1])
     if cmd == "search":
         n = int(a[3]) if len(a) > 3 else 20
@@ -180,6 +221,48 @@ def main():
     elif cmd == "send_draft":
         sent = svc.users().drafts().send(userId="me", body={"id": a[2]}).execute()
         print(json.dumps({"sent_id": sent.get("id"), "thread": sent.get("threadId")}))
+    elif cmd == "trash_propose":
+        ids = [i for i in a[2:] if i.strip()][:100]
+        if not ids:
+            sys.exit("no message ids")
+        lines = []
+        for i in ids:
+            m = svc.users().messages().get(userId="me", id=i, format="metadata", metadataHeaders=["From", "Subject"]).execute()
+            lines.append(f"• {short_from(header(m, 'From'))[:40]} — {header(m, 'Subject')[:80]}")
+        n = record_trash(a[1], ids, "\n".join(lines))
+        print(json.dumps({"card": n, "count": len(ids), "note": "nothing deleted yet. The bridge posts a WhatsApp card; the mail moves to "
+                                                                 "the trash only when Yakir answers it 'מחק'."}, ensure_ascii=False))
+    elif cmd in ("trash", "untrash"):
+        done = []
+        for i in a[2:]:
+            getattr(svc.users().messages(), cmd)(userId="me", id=i).execute()
+            done.append(i)
+        print(json.dumps({cmd: len(done)}))
+    elif cmd == "archive":
+        n = int(a[3]) if len(a) > 3 else 500
+        ids, token = [], None
+        while len(ids) < n:
+            r = svc.users().messages().list(userId="me", q=a[2], maxResults=min(500, n - len(ids)), pageToken=token).execute()
+            ids += [m["id"] for m in r.get("messages", [])]
+            token = r.get("nextPageToken")
+            if not token:
+                break
+        for k in range(0, len(ids), 1000):
+            svc.users().messages().batchModify(userId="me", body={"ids": ids[k:k + 1000], "removeLabelIds": ["INBOX"]}).execute()
+        print(json.dumps({"archived": len(ids), "query": a[2]}, ensure_ascii=False))
+    elif cmd == "watch":
+        q = (f"in:inbox is:important after:{int(a[2])} -category:promotions -category:social -category:updates -category:forums "
+             "-from:me")
+        for m in svc.users().messages().list(userId="me", q=q, maxResults=20).execute().get("messages", []):
+            full = svc.users().messages().get(userId="me", id=m["id"], format="metadata",
+                                              metadataHeaders=["From", "Subject", "List-Unsubscribe", "Precedence"]).execute()
+            # Gmail's "important" also marks newsletters (live 28.11: cloudHQ marketing) — bulk mail is never an alert
+            frm = header(full, "From").lower()
+            if (header(full, "List-Unsubscribe") or header(full, "Precedence").lower() in ("bulk", "list", "junk")
+                    or any(w in frm for w in ("noreply", "no-reply", "donotreply", "do-not-reply", "marketing", "newsletter"))):
+                continue
+            print(json.dumps({"id": m["id"], "ts": int(full.get("internalDate", 0)) // 1000, "from": short_from(header(full, "From")),
+                              "subject": header(full, "Subject"), "snippet": full.get("snippet", "")[:300]}, ensure_ascii=False))
     else:
         sys.exit(f"unknown command {cmd}")
 

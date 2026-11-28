@@ -616,48 +616,65 @@ import context_optimizer as _copt
 
 
 @mcp.tool()
-def gmail_search(query: str, limit: int = 15) -> Any:
-    """חיפוש במייל של יקיר (Gmail, תחביר החיפוש של ג'ימייל: from:, subject:, newer_than:7d, has:attachment). מחזיר מזהה, תאריך, שולח ונושא."""
-    return _gmail("search", "personal", query, str(max(1, min(int(limit or 15), 50))))
+def gmail_search(query: str, limit: int = 15, account: str = "") -> Any:
+    """חיפוש במייל של יקיר (Gmail; account ריק = תיבת העבודה yakirb@4-mine.com אם מחוברת במחשב הזה, אחרת "personal" = wallaboohi@gmail.com; תחביר החיפוש של ג'ימייל: from:, subject:, newer_than:7d, has:attachment). מחזיר מזהה, תאריך, שולח ונושא."""
+    return _gmail("search", account or "", query, str(max(1, min(int(limit or 15), 50))))
 
 
 @mcp.tool()
-def gmail_read(message_id: str) -> Any:
+def gmail_read(message_id: str, account: str = "") -> Any:
     """קריאת מייל אחד מלא (כותרות וגוף הטקסט) לפי המזהה מ-gmail_search."""
-    return _gmail("read", "personal", message_id)
+    return _gmail("read", account or "", message_id)
 
 
 @mcp.tool()
-def gmail_attachments(message_id: str) -> Any:
+def gmail_attachments(message_id: str, account: str = "") -> Any:
     """הורדת הקבצים המצורפים של מייל לתיקייה מקומית (agent/inbox/mail/<id>); מחזיר את הנתיבים."""
     import os
     out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent", "inbox", "mail", message_id)
-    return _gmail("attachments", "personal", message_id, out)
+    return _gmail("attachments", account or "", message_id, out)
 
 
 @mcp.tool()
-def gmail_draft(to: str, subject: str, body: str) -> Any:
+def gmail_draft(to: str, subject: str, body: str, account: str = "") -> Any:
     """טיוטת מייל בתיבה של יקיר — לא נשלחת. הגשר מפרסם עליה כרטיס אישור בווצאפ, והיא נשלחת רק כשיקיר עונה לכרטיס 'שלח'. אף פעם אל תכתוב שהמייל נשלח."""
     import os, tempfile
     f = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
     f.write(body or "")
     f.close()
     try:
-        return _gmail("draft", "personal", to, subject, f.name)
+        return _gmail("draft", account or "", to, subject, f.name)
     finally:
         os.unlink(f.name)
 
 
 @mcp.tool()
-def calendar_events(days: int = 7, query: str = "") -> Any:
+def calendar_events(days: int = 7, query: str = "", account: str = "") -> Any:
     """האירועים ביומני גוגל של יקיר מעכשיו ל-N ימים (ברירת מחדל 7), אפשר לסנן במילה."""
-    return _gmail("events", "personal", str(max(1, min(int(days or 7), 120))), *([query] if query else []))
+    return _gmail("events", account or "", str(max(1, min(int(days or 7), 120))), *([query] if query else []))
 
 
 @mcp.tool()
-def calendar_add(title: str, start: str, end: str, description: str = "") -> Any:
+def calendar_add(title: str, start: str, end: str, description: str = "", account: str = "") -> Any:
     """הוספת אירוע ליומן גוגל הראשי של יקיר. start/end: YYYY-MM-DDTHH:MM (שעון ישראל) או YYYY-MM-DD ליום שלם. רק כשיקיר ביקש."""
-    return _gmail("add_event", "personal", title, start, end, description or "")
+    return _gmail("add_event", account or "", title, start, end, description or "")
+
+
+@mcp.tool()
+def gmail_trash(message_ids: List[str], account: str = "") -> Any:
+    """הצעה להעביר מיילים לפח (לפי מזהים מ-gmail_search, עד 100). שום דבר לא נמחק כאן: הגשר מפרסם כרטיס בווצאפ עם הרשימה, והמיילים עוברים לפח
+    של ג'ימייל (30 יום לשחזור) רק כשיקיר עונה לכרטיס 'מחק'. אף פעם אל תכתוב שהמיילים נמחקו."""
+    ids = [str(i).strip() for i in (message_ids or []) if str(i).strip()][:100]
+    if not ids:
+        return {"error": "no message ids"}
+    return _gmail("trash_propose", account or "", *ids, timeout=300)
+
+
+@mcp.tool()
+def gmail_archive(query: str, limit: int = 200, account: str = "") -> Any:
+    """סדר בתיבה: מוציא מתיבת הדואר הנכנס (ארכיון, לא מחיקה) את כל המיילים שתואמים לחיפוש ג'ימייל, עד limit (ברירת מחדל 200, עד 1000).
+    רק כשיקיר ביקש סדר/ארכוב. דוגמה: "in:inbox category:promotions older_than:30d"."""
+    return _gmail("archive", account or "", query, str(max(1, min(int(limit or 200), 1000))), timeout=600)
 
 
 @mcp.tool()

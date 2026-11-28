@@ -3609,3 +3609,46 @@ def test_a_mail_draft_gets_a_whatsapp_card_and_is_sent_only_on_the_owners_answer
     assert not mod.mail_from_reply(mod.PRIMARY, "m2", "מה שלומך"), "other words: an ordinary message"
     assert mod.mail_from_reply(mod.PRIMARY, "m3", "שלח") and cli == [("send_draft", "personal", "r-1")]
     assert mod.mail_from_reply(mod.PRIMARY, "m4", "שלח") and len(cli) == 1, "never twice"
+
+
+def test_a_trash_proposal_gets_a_card_and_moves_to_the_trash_only_on_the_owners_answer(agent, monkeypatch):
+    """Owner 28.11: "מחיקה לפח + כרטיס אישור"."""
+    mod, _ = agent
+    sent, cli = [], []
+    monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "TCARD")
+    monkeypatch.setattr(mod, "reply", lambda text, quoted=None: sent.append(text))
+    monkeypatch.setattr(mod, "react", lambda *a, **k: None)
+    monkeypatch.setattr(mod, "_gmail_cli", lambda *a, **k: cli.append(a) or (0, "{}"))
+    monkeypatch.setattr(mod, "quoted_of", lambda chat, mid: "TCARD")
+    with mod.adb() as db:
+        db.execute(mod.MAIL_TRASH_DDL)
+        db.execute("INSERT INTO mail_trash (account, ids, listing) VALUES ('work', '[\"a1\", \"a2\"]', '• x — y')")
+    mod.trash_cards_post()
+    assert "הצעת מחיקה" in sent[0] and "2 מיילים" in sent[0] and not cli, "a card, nothing deleted"
+    assert not mod.mail_from_reply(mod.PRIMARY, "m1", "שלח") and not cli, "'send' on a trash card deletes nothing"
+    assert mod.mail_from_reply(mod.PRIMARY, "m2", "מחק") and cli == [("trash", "work", "a1", "a2")]
+    assert mod.mail_from_reply(mod.PRIMARY, "m3", "מחק") and len(cli) == 1, "never twice"
+
+
+def test_mail_watch_alerts_important_mail_once_and_archives_once_a_day(agent, monkeypatch, tmp_path):
+    """Owner 28.11: "התראה על מייל חשוב מיד" + "ארכוב פרסומות/עדכונים ישנים"."""
+    mod, _ = agent
+    os.makedirs(os.path.join(tmp_path, "secrets"), exist_ok=True)
+    open(os.path.join(tmp_path, "secrets", "gmail-work.json"), "w").write("{}")
+    monkeypatch.setattr(mod, "ROOT", str(tmp_path))
+    sent, cli = [], []
+    monkeypatch.setattr(mod, "send", lambda chat, text, **k: sent.append(text) or "ok")
+    mail = json.dumps({"id": "m1", "ts": 1, "from": "דביר", "subject": "חתימה", "snippet": "שלום"}, ensure_ascii=False)
+    def fake(*a, **k):
+        cli.append(a[0])
+        return (0, mail) if a[0] == "watch" else (0, '{"archived": 3}')
+    monkeypatch.setattr(mod, "_gmail_cli", fake)
+    t = mod.dt.datetime(2026, 11, 28, 9, 0).timestamp()
+    mod.mail_watch(t)
+    assert "watch" not in cli, "first run only sets the clock (no flood of old mail)"
+    assert cli == ["archive"] and "3 פרסומות" in sent[-1]
+    mod.mail_watch(t + 300)
+    mod.mail_watch(t + 600)
+    alerts = [x for x in sent if "מייל חשוב" in x]
+    assert len(alerts) == 1 and "דביר" in alerts[0], "each mail alerts once"
+    assert cli.count("archive") == 1, "the tidy runs once a day"
