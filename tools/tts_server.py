@@ -99,22 +99,86 @@ def eng_piper(text, base, c):
     return p
 
 
-ENGINES = {"gemini": eng_gemini, "edge": eng_edge, "piper": eng_piper}
-ORDER = ["gemini", "edge", "piper"]
+def _post_json(url, headers, body, timeout=60):
+    req = urllib.request.Request(url, json.dumps(body).encode("utf-8"), headers)
+    return urllib.request.urlopen(req, timeout=timeout).read()
 
 
-def speak(text, engine=None):
-    """(נתיב ogg, שם המנוע שהצליח). מטמון לפי טקסט ומנוע מועדף; כשל מנוע עובר לבא אחריו."""
+def eng_google(text, base, c):
+    """Google Cloud Text-to-Speech (WaveNet/Neural2) עם מפתח API; מיליון תווים חינם בחודש לקולות WaveNet. מפתח: secrets/google-tts.key"""
+    import tts_engines as te
+    key = te._key("google-tts.key")
+    if not key:
+        raise RuntimeError("no google-tts.key")
+    voice = c.get("google_voice", "he-IL-Wavenet-A")
+    raw = _post_json("https://texttospeech.googleapis.com/v1/text:synthesize?key=" + key, {"Content-Type": "application/json"},
+                     {"input": {"text": text}, "voice": {"languageCode": "he-IL", "name": voice}, "audioConfig": {"audioEncoding": "MP3"}})
+    p = base + ".mp3"
+    open(p, "wb").write(__import__("base64").b64decode(json.loads(raw)["audioContent"]))
+    usage("google", 1)
+    return p
+
+
+def eng_azure(text, base, c):
+    """Azure Speech (קולות עצביים), F0 חינמי: חצי מיליון תווים בחודש. מפתח: secrets/azure-speech.key, אזור: secrets/azure-speech.region (למשל westeurope)."""
+    import tts_engines as te
+    key, region = te._key("azure-speech.key"), te._key("azure-speech.region") or "westeurope"
+    if not key:
+        raise RuntimeError("no azure-speech.key")
+    voice = c.get("azure_voice", "he-IL-HilaNeural")
+    esc = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    ssml = f'<speak version="1.0" xml:lang="he-IL"><voice name="{voice}">{esc}</voice></speak>'
+    req = urllib.request.Request(f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1", ssml.encode("utf-8"),
+                                 {"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "bridge"})
+    p = base + ".mp3"
+    open(p, "wb").write(urllib.request.urlopen(req, timeout=60).read())
+    usage("azure", 1)
+    return p
+
+
+def eng_elevenlabs(text, base, c):
+    import tts_engines as te
+    p = te.elevenlabs(text, base, c)
+    usage("elevenlabs", 1)
+    return p
+
+
+ENGINES = {"gemini": eng_gemini, "edge": eng_edge, "piper": eng_piper, "google": eng_google, "azure": eng_azure, "elevenlabs": eng_elevenlabs}
+ORDER = ["gemini", "edge", "piper"]  # ברירת מחדל כשאין narration.json; בפועל הסדר נקבע בלשונית קריינות (narration.engine_order)
+VOICE_KEY = {"gemini": "gemini_tts_voice", "edge": "edge_voice_he", "google": "google_voice", "azure": "azure_voice", "elevenlabs": "elevenlabs_voice_id"}
+
+
+def _order():
+    try:
+        import narration
+        o = narration.engine_order()
+        return o or ORDER
+    except Exception:  # noqa: BLE001
+        return ORDER
+
+
+def speak(text, engine=None, voice=None):
+    """(נתיב ogg, שם המנוע שהצליח). מטמון לפי טקסט, מנוע מועדף וקול; כשל מנוע עובר לבא אחריו, לפי סדר העדיפויות מלשונית קריינות."""
     c = cfg()
+    try:  # הקולות שנבחרו בלשונית קריינות; voice מפורש גובר ורק על המנוע שנבחר
+        import narration
+        for e, v in narration.load().get("voices", {}).items():
+            if VOICE_KEY.get(e) and v:
+                c[VOICE_KEY[e]] = v
+    except Exception:  # noqa: BLE001
+        pass
+    if voice and engine in VOICE_KEY:
+        c[VOICE_KEY[engine]] = voice
     text = (text or "").strip()
     if not text:
         raise ValueError("טקסט ריק")
     os.makedirs(CACHE, exist_ok=True)
-    key = hashlib.sha1((text + "|" + (engine or "") + "|" + c.get("edge_voice_he", "") + c.get("gemini_tts_voice", "")).encode("utf-8")).hexdigest()[:20]
+    key = hashlib.sha1((text + "|" + (engine or "") + "|" + "|".join(str(c.get(k, "")) for k in VOICE_KEY.values())).encode("utf-8")).hexdigest()[:20]
     cached = f"{CACHE}/{key}.ogg"
     if os.path.exists(cached):
         return cached, "cache"
-    order = [engine] + [e for e in ORDER if e != engine] if engine in ENGINES else ORDER
+    base_order = _order()
+    order = [engine] + [e for e in base_order if e != engine] if engine in ENGINES else base_order
     errs = []
     for name in order:
         base = f"{CACHE}/{key}.{name}"
@@ -149,7 +213,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/status"):
             c = cfg()
-            return self._send({"engines": ORDER, "usage_today": usage(), "gemini_cap": int(c.get("gemini_daily_cap", 30)), "edge_voice": c.get("edge_voice_he", "he-IL-HilaNeural"),
+            return self._send({"engines": _order(), "usage_today": usage(), "gemini_cap": int(c.get("gemini_daily_cap", 30)), "edge_voice": c.get("edge_voice_he", "he-IL-HilaNeural"),
                                "gemini_blocked": os.path.exists(ROOT + "/agent/tts_gemini_block.json"), "piper_installed": os.path.exists(ROOT + "/agent/models/piper-he/he_IL-noa-medium.onnx")})
         return self._send({}, 404)
 
@@ -157,13 +221,13 @@ class H(http.server.BaseHTTPRequestHandler):
         try:
             d = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8"))
             with _lock:
-                path, eng = speak(d.get("text", ""), d.get("engine"))
+                path, eng = speak(d.get("text", ""), d.get("engine"), d.get("voice"))
             return self._send(open(path, "rb").read(), ctype="audio/ogg", extra={"X-Engine": eng})
         except Exception as e:  # noqa: BLE001
             return self._send({"error": str(e)}, 500)
 
 
-def say(text, engine=None, out="tts_out.ogg"):
+def say(text, engine=None, out="tts_out.ogg", voice=None):
     """לקוח: שולח לשרת (מפעיל אותו אם לא רץ) ושומר את הקובץ."""
     import subprocess
     try:
@@ -178,7 +242,7 @@ def say(text, engine=None, out="tts_out.ogg"):
                 break
             except Exception:  # noqa: BLE001
                 pass
-    req = urllib.request.Request(f"http://127.0.0.1:{PORT}/speak", json.dumps({"text": text, "engine": engine}).encode("utf-8"), {"Content-Type": "application/json"})
+    req = urllib.request.Request(f"http://127.0.0.1:{PORT}/speak", json.dumps({"text": text, "engine": engine, "voice": voice}).encode("utf-8"), {"Content-Type": "application/json"})
     r = urllib.request.urlopen(req, timeout=120)
     open(out, "wb").write(r.read())
     return r.headers.get("X-Engine")

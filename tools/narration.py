@@ -1,0 +1,225 @@
+"""ליבת הקריינות של הגשר (יקיר 28.11): הגדרות אחת (agent/narration.json), סדר עדיפויות של מנועי הקראה, קריינויות (תבניות עם משתנים), יומן שימוש,
+והשמעה בטלפון. הדשבורד (לשונית "קריינות"), המריע (phone_announcer.py), שרת ההקראה (tts_server.py) והארגז (runbooks) משתמשים כולם בקובץ הזה: מקור אחד.
+
+עיקרון: כל קריינות היא כלי. אחרי השימוש הראשון נרשמת לה פעולה בארגז ("הקראה-<שם>"), והיא מרכיבה את הטקסט מחדש בכל הפעלה
+מהנתונים של אותו רגע (תאריך, שעה, מספרים), ולכן לא משמיעה טקסט ישן. ביומן (narration_log.jsonl) נשמרים הטקסט, המנוע והקול של כל הקראה;
+האודיו עצמו במטמון (Y:/YB-bridge-memory/tts-cache) ולכן טקסט שחוזר לא מוקרא שוב ולא צורך מכסה.
+
+    python tools/pyenv.py run tools/narration.py state         הגדרות, סדר מנועים והקראות אחרונות (JSON)
+    python tools/pyenv.py run tools/narration.py render "<תבנית>"   מרכיב תבנית עם משתנים לטקסט של עכשיו"""
+import datetime as dt
+import json
+import os
+import sqlite3
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
+sys.path.insert(0, ROOT + "/tools")
+CFG = ROOT + "/agent/narration.json"
+LOG = ROOT + "/agent/home/context/narration_log.jsonl"
+INBOX = ROOT + "/agent/inbox.db"
+MSGDB = ROOT + "/whatsapp-bridge/store/messages.db"
+SECRETS = ROOT + "/secrets"
+
+# מנועי הקראה: מזהה, שם, איפה נרשמים, איזה קובץ מפתח נדרש (None = בלי מפתח), האם ענן. הסדר כאן הוא ברירת המחדל של סדר העדיפויות.
+ENGINES = [
+    {"id": "gemini", "label": "גמיני (4 דגמים, לכל אחד מכסה חינמית משלו)", "key": "gemini-tts.key", "cloud": True, "signup": ""},
+    {"id": "edge", "label": "Edge: קול עצבי עברי חינמי (הילה / אברי)", "key": None, "cloud": True, "signup": ""},
+    {"id": "piper", "label": "Piper: מקומי לגמרי (noa)", "key": None, "cloud": False, "signup": ""},
+    {"id": "google", "label": "Google Cloud WaveNet (מיליון תווים חינם בחודש)", "key": "google-tts.key", "cloud": True,
+     "signup": "https://console.cloud.google.com/apis/library/texttospeech.googleapis.com"},
+    {"id": "azure", "label": "Azure Speech (חצי מיליון תווים חינם בחודש)", "key": "azure-speech.key", "cloud": True,
+     "signup": "https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices"},
+    {"id": "elevenlabs", "label": "ElevenLabs (10,000 תווים חינם בחודש)", "key": "elevenlabs.key", "cloud": True, "signup": "https://elevenlabs.io/sign-up"},
+]
+DEFAULT_ORDER = ["gemini", "edge", "piper", "google", "azure", "elevenlabs"]
+ENABLED_BY_DEFAULT = {"gemini", "edge", "piper"}  # השאר מופעלים אוטומטית רק כשיש להם מפתח
+
+DEFAULT = {
+    "order": DEFAULT_ORDER, "disabled": [],
+    "voices": {"gemini": "Kore", "edge": "he-IL-HilaNeural", "google": "he-IL-Wavenet-A", "azure": "he-IL-HilaNeural", "elevenlabs": "21m00Tcm4TlvDq8ikWAM"},
+    # המריע: ברירות המחדל של יקיר 28.11 (כל 20 דקות רק אם יש חדש שלא נפתח, עוצמה 10, בשעות שקט שקט וההתראות הדחופות בצלצול הרגיל)
+    "enabled": True, "volume": 10, "min_interval_min": 20, "check_every_min": 5, "quiet": "23:00-07:00",
+    "announce": {"mail_personal": True, "mail_work": True, "whatsapp_important": True, "whatsapp_keywords": True, "alerts": True, "sms": False},
+    "keywords": [], "mention_names": ["יקיר"], "template_open": "יקיר, ", "last_ts": "", "last_at": "",
+    "narrations": {
+        "announcer": {"title": "מריע ההודעות החדשות", "kind": "dynamic", "template": "", "engine": "", "voice": "", "volume": None, "enabled": True},
+        "date-time": {"title": "מה התאריך והשעה", "kind": "template", "template": "היום יום {weekday}, {date}, והשעה {time}.", "engine": "", "voice": "", "volume": None, "enabled": True},
+    },
+}
+
+
+# ---------- הגדרות ----------
+def load():
+    c = json.loads(json.dumps(DEFAULT))
+    try:
+        d = json.load(open(CFG, encoding="utf-8"))
+    except (OSError, ValueError):
+        d = {}
+    for k, v in d.items():
+        if isinstance(v, dict) and isinstance(c.get(k), dict):
+            c[k] = {**c[k], **v}
+        else:
+            c[k] = v
+    for e in DEFAULT_ORDER:  # מנוע חדש שנוסף בקוד מופיע בסוף הסדר
+        if e not in c["order"]:
+            c["order"].append(e)
+    return c
+
+
+def save(c):
+    tmp = CFG + ".tmp"
+    json.dump(c, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    os.replace(tmp, CFG)
+
+
+def patch(changes):
+    """שינוי חלקי מהממשק; רק מפתחות מוכרים. מחזיר את ההגדרות החדשות."""
+    c = load()
+    ok = {"order", "disabled", "voices", "enabled", "volume", "min_interval_min", "check_every_min", "quiet", "announce", "keywords", "mention_names", "template_open"}
+    for k, v in (changes or {}).items():
+        if k not in ok:
+            continue
+        if k == "order":
+            v = [e for e in v if e in DEFAULT_ORDER] + [e for e in DEFAULT_ORDER if e not in v]
+        if k == "volume":
+            v = max(0, min(15, int(v)))
+        if k in ("min_interval_min", "check_every_min"):
+            v = max(1, int(v))
+        c[k] = {**c[k], **v} if isinstance(v, dict) and isinstance(c.get(k), dict) else v
+    save(c)
+    return c
+
+
+def has_key(eid):
+    e = next((x for x in ENGINES if x["id"] == eid), None)
+    if not e or not e["key"]:
+        return True
+    try:
+        return bool(open(os.path.join(SECRETS, e["key"]), encoding="utf-8").read().strip())
+    except OSError:
+        return False
+
+
+def engine_order(c=None):
+    """הסדר בפועל: לפי העדיפויות שנבחרו, בלי מנועים כבויים ובלי כאלה שחסר להם מפתח."""
+    c = c or load()
+    return [e for e in c["order"] if e not in c["disabled"] and has_key(e)]
+
+
+# ---------- משתנים בתבניות ----------
+WEEKDAYS = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון"]
+
+
+def variables():
+    """הערכים של עכשיו; מחושבים מחדש בכל הפעלה (תאריך, שעה, ספירות)."""
+    now = dt.datetime.now()
+    from phone_announcer import gather  # נטען כאן כדי למנוע תלות מעגלית
+    g = gather()
+    v = {"date": now.strftime("%d.%m.%Y"), "time": now.strftime("%H:%M"), "weekday": WEEKDAYS[now.weekday()], "name": "יקיר"}
+    v.update({k: val for k, val in g.items() if not k.startswith("_")})
+    return v
+
+
+def render(template, v=None):
+    v = v or variables()
+    out = template
+    for k, val in v.items():
+        out = out.replace("{" + str(k) + "}", str(val))
+    if "{" in out and "}" in out:
+        import re
+        missing = re.findall(r"\{(\w+)\}", out)
+        if missing:
+            raise ValueError("משתנה לא מוכר בתבנית: " + ", ".join(missing) + "; הזמינים: " + ", ".join(sorted(v)))
+    return out
+
+
+# ---------- יומן וארגז ----------
+def log_use(nid, text, engine, voice="", where="", ok=True):
+    try:
+        os.makedirs(os.path.dirname(LOG), exist_ok=True)
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": dt.datetime.now().isoformat(timespec="seconds"), "id": nid, "text": text, "engine": engine, "voice": voice, "where": where, "ok": ok}, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+    ensure_runbook(nid)
+
+
+def history(n=20):
+    try:
+        rows = [json.loads(x) for x in open(LOG, encoding="utf-8")]
+    except (OSError, ValueError):
+        rows = []
+    return rows[-n:][::-1]
+
+
+def ensure_runbook(nid):
+    """הפעלה ראשונה של קריינות יוצרת לה פעולה בארגז (כמו אוטומציה): מריצה אותה מחדש ומרכיבה את הטקסט מהנתונים של עכשיו."""
+    try:
+        import re
+        rid = "narration-" + re.sub(r"[^a-z0-9]+", "-", str(nid).lower()).strip("-")
+        p = ROOT + "/agent/home/context/runbooks.json"
+        rb = json.load(open(p, encoding="utf-8"))
+        if rid == "narration-" or any(r["id"] == rid for r in rb["runbooks"]):
+            return
+        n = load()["narrations"].get(nid)
+        if not n:  # ניסוי חופשי והגלגל אינם קריינות עם שם: אין להם פעולה בארגז
+            return
+        rb["runbooks"].append({"id": rid, "title": f"הקראה: {n.get('title', nid)}", "task": "להשמיע את הקריינות הזו עכשיו בטלפון; הטקסט מורכב מחדש מהנתונים של הרגע, לא מהקלטה ישנה",
+                               "command": f"phone_announcer.py run {nid}", "where": "tools/phone_announcer.py run → tools/narration.py", "level": "act",
+                               "notes": "נוצר אוטומטית אחרי ההקראה הראשונה. משמיע בטלפון בעוצמה שהוגדרה בלשונית קריינות. לשינוי תבנית, מנוע וקול: דשבורד ← הגדרות ← קריינות.",
+                               "exec": {"argv": ["{python}", "{root}/tools/phone_announcer.py", "run", str(nid)], "timeout": 180}, "updated": dt.datetime.now().strftime("%Y-%m-%d %H:%M")})
+        json.dump(rb, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+# ---------- הקראה והשמעה ----------
+def synth(text, engine=None, voice=None, out=None):
+    """(נתיב קובץ ogg, שם המנוע שהצליח). עובר דרך שרת ההקראה; voice רק למנוע הנבחר."""
+    import tts_server
+    return tts_server.say(text, engine or None, out or os.path.join(os.environ.get("TEMP", "/tmp"), "bridge-narration.ogg"), voice or None)
+
+
+def _vol_get(pa):
+    try:
+        rc, o = pa.adb("shell", "media volume --stream 3 --get", timeout=15)
+        import re
+        m = re.search(r"volume is (\d+)", o or "")
+        return int(m.group(1)) if m else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def play_on_phone(path, volume=None):
+    """דוחף את הקובץ לטלפון ומשמיע דרך Termux; העוצמה הקודמת חוזרת אחרי ההשמעה."""
+    import phone_access as pa
+    prev = _vol_get(pa) if volume is not None else None
+    if volume is not None:
+        pa.adb("shell", f"cmd audio set-volume 3 {int(volume)}", timeout=20)
+    rc, _ = pa.adb("push", path, "/sdcard/Download/bridge-announce.ogg", timeout=60)
+    rc2, _ = pa.termux("termux-media-player play /sdcard/Download/bridge-announce.ogg")
+    if prev is not None:
+        try:
+            import subprocess
+            dur = max(4, os.path.getsize(path) / 3000) + 3  # הערכה גסה: ogg קול ~24kbps
+            subprocess.Popen([sys.executable, "-c", f"import time,sys;time.sleep({dur});sys.path.insert(0,r'{ROOT}/tools');import phone_access as p;p.adb('shell','cmd audio set-volume 3 {prev}',timeout=20)"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
+        except Exception:  # noqa: BLE001
+            pass
+    return rc == 0 and rc2 == 0
+
+
+def state_summary():
+    c = load()
+    return {"order": engine_order(c), "config": {k: c[k] for k in ("order", "disabled", "voices", "volume", "quiet")}}
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    a = sys.argv[1:] or ["state"]
+    if a[0] == "state":
+        print(json.dumps(state_summary(), ensure_ascii=False, indent=1))
+    elif a[0] == "render":
+        print(render(a[1]))

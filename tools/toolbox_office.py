@@ -321,7 +321,7 @@ button.b{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px
 .msg{color:var(--warn);margin-top:6px;min-height:1.2em;white-space:pre-wrap}progress{width:100%}.note{font-size:14px;min-height:42px;margin-top:6px}
 .tag{font-size:12px;border-radius:10px;padding:0 8px;border:1px solid var(--line);color:var(--mut)}
 </style></head><body>
-<header><h1>🧰 עורף הכלים של הגשר</h1><nav class="tabs"><a href="#" onclick="location.hash='';location.reload();return false">🔊 קולות הקראה</a><a href="#ctx" onclick="location.hash='ctx';location.reload();return false">🗺️ מפת ההקשרים</a></nav><span id="st" style="margin-inline-start:auto;font-size:14px"></span></header>
+<header><h1>🧰 עורף הכלים של הגשר</h1><nav class="tabs"><a href="#" onclick="location.hash='';location.reload();return false">🔊 קולות (ישן: הקריינות בדשבורד ← הגדרות ← קריינות)</a><a href="#ctx" onclick="location.hash='ctx';location.reload();return false">🗺️ מפת ההקשרים</a></nav><span id="st" style="margin-inline-start:auto;font-size:14px"></span></header>
 <main id="m">טוען…</main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

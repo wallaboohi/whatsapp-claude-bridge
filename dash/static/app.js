@@ -1132,7 +1132,9 @@ $("sendResume").onclick = () => act({ do: "resume" }, L("השליחה חודשה
 function showSetTab() {
   document.querySelectorAll("#setTabs [data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === setTab));
   document.querySelectorAll("#setPanes .set-pane").forEach(p => p.hidden = p.dataset.pane !== setTab);
-  $("settings").classList.toggle("au-mode", setTab === "auto");  // automations save per card: no global save footer
+  $("settings").classList.toggle("au-mode", ["auto", "narr", "tools"].includes(setTab));  // these tabs save by themselves: no global save footer
+  if (setTab === "narr" && setOpen && window.narrLoad) window.narrLoad();
+  if (setTab === "tools" && setOpen && window.toolsLoad) window.toolsLoad();
   if (setTab === "auto" && setOpen) { loadAuto(!auData); auStartTimer(); }
 }
 function renderSettings() {

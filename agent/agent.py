@@ -10753,6 +10753,14 @@ VOICES = {"pt-BR-ThalitaMultilingualNeural": "תליטה", "en-US-AvaMultilingua
           "he-IL-HilaNeural": "הילה", "he-IL-AvriNeural": "אבי (גבר)", "en-US-AndrewMultilingualNeural": "אנדרו (גבר)"}
 
 
+def _narr_cfg():
+    try:
+        with open(os.path.join(HERE, "narration.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
 def tts_ogg(text, path, voice=None):
     """Speech → .ogg (Opus) voice note: edge-tts (free, online) + PyAV. Raises if unavailable. Default voice: Hila."""
     import asyncio
@@ -10760,6 +10768,17 @@ def tts_ogg(text, path, voice=None):
     import edge_tts
     mp3 = path[:-4] + ".mp3"
     src = None
+    if voice is None and CFG.get("tts_via_server", True):  # owner 28.11: ONE voice door — tools/tts_server.py (order, voice and fallbacks from the narration tab); the old chain below stays as a fallback
+        try:
+            _tp = os.path.join(os.path.dirname(HERE), "tools")
+            if _tp not in sys.path:
+                sys.path.insert(0, _tp)
+            import tts_server as _ts, narration as _nr
+            _eng = _ts.say(text, None, path)
+            _nr.log_use("wheel", text[:200], _eng, "", "wa", True)
+            return path
+        except Exception as e:  # noqa: BLE001
+            log("tts server failed, using the built-in chain", str(e)[:200])
     if voice is None:  # owner 28.11: engines Gemini > ElevenLabs > local, then edge-tts below; an explicit voice = edge
         try:
             import importlib.util
@@ -17547,6 +17566,14 @@ def scheduler():
                     kv_set("at:backup_retry", now.isoformat())
                     kv_set("day:backup", today)
                     slow.put(backup)
+                _nk = now.strftime("%H:%M")  # owner 28.11: the phone announcer (tools/phone_announcer.py) ticks every N minutes; it decides by itself whether anything new is worth saying
+                if kv_get("narr_tick") != _nk and now.minute % max(1, int((_narr_cfg() or {}).get("check_every_min", 5))) == 0:
+                    kv_set("narr_tick", _nk)
+                    try:
+                        subprocess.Popen([os.path.join(HERE, ".venv", "Scripts", "python.exe"), "-X", "utf8", os.path.join(os.path.dirname(HERE), "tools", "phone_announcer.py"), "announce"],
+                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
+                    except Exception as e:  # noqa: BLE001
+                        log("announcer tick failed", str(e)[:100])
                 rn = kv_get("run_now")  # owner 28.11: automation = a tool with a button; tools/automation_run.py run <key> sets this, the job runs once through the slow queue
                 if rn:
                     kv_set("run_now", "")

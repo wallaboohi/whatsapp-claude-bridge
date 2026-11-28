@@ -1,0 +1,80 @@
+"""בדיקות לקריינות והמריע (יקיר 28.11: "לוודא שלא יהיו טעויות בלחיצות הסקריפטים, תאריכים ודברים שכן משתנים שיבנו נכון")."""
+import datetime as dt
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import narration as nr  # noqa: E402
+import phone_announcer as pa  # noqa: E402
+
+
+class RenderTests(unittest.TestCase):
+    def test_variables_rebuilt_each_time(self):
+        a = nr.render("{weekday} {date} {time}", {"weekday": "שבת", "date": "01.01.2027", "time": "10:00"})
+        b = nr.render("{weekday} {date} {time}", {"weekday": "ראשון", "date": "02.01.2027", "time": "11:30"})
+        self.assertNotEqual(a, b)
+        self.assertEqual(b, "ראשון 02.01.2027 11:30")
+
+    def test_unknown_variable_is_an_error_not_silent(self):
+        with self.assertRaises(ValueError):
+            nr.render("שלום {nobody}", {"date": "x"})
+
+    def test_weekday_names_match_python(self):
+        for d, name in ((dt.date(2026, 11, 28), "שבת"), (dt.date(2026, 11, 29), "ראשון"), (dt.date(2026, 11, 30), "שני"), (dt.date(2026, 12, 4), "שישי")):
+            self.assertEqual(nr.WEEKDAYS[d.weekday()], name)
+
+
+class ComposeTests(unittest.TestCase):
+    G = {"mail_personal": 0, "mail_work": 0, "sms": 0, "whatsapp_important": 0, "whatsapp_keywords": 0, "alerts": 0}
+    C = {"template_open": "יקיר, "}
+
+    def test_nothing_new_is_silent(self):
+        self.assertEqual(pa.compose(dict(self.G), self.C), "")
+
+    def test_singular_and_plural(self):
+        one = pa.compose({**self.G, "mail_personal": 1}, self.C)
+        many = pa.compose({**self.G, "mail_personal": 3}, self.C)
+        self.assertIn("מייל חדש אחד", one)
+        self.assertIn("3 מיילים חדשים", many)
+
+    def test_joins_with_vav(self):
+        t = pa.compose({**self.G, "mail_personal": 2, "whatsapp_important": 1}, self.C)
+        self.assertIn(" וה", t)  # "... בג'ימייל הפרטי והודעת ווצאפ" או "ו" לפני הפריט האחרון
+        self.assertTrue(t.endswith("."))
+
+
+class QuietTests(unittest.TestCase):
+    def test_wraps_midnight(self):
+        c = {"quiet": "23:00-07:00"}
+        at = lambda h, m: dt.datetime(2026, 11, 28, h, m)
+        self.assertTrue(pa._quiet(c, at(23, 0)))
+        self.assertTrue(pa._quiet(c, at(2, 30)))
+        self.assertFalse(pa._quiet(c, at(7, 0)))
+        self.assertFalse(pa._quiet(c, at(15, 0)))
+
+    def test_empty_means_never_quiet(self):
+        self.assertFalse(pa._quiet({"quiet": ""}, dt.datetime(2026, 11, 28, 3, 0)))
+
+
+class OrderTests(unittest.TestCase):
+    def test_engine_without_key_is_skipped(self):
+        c = nr.load()
+        order = nr.engine_order(c)
+        for e in nr.ENGINES:
+            if e["key"] and not nr.has_key(e["id"]):
+                self.assertNotIn(e["id"], order)
+
+    def test_patch_order_keeps_every_engine(self):
+        c = nr.load()
+        saved = list(c["order"])
+        try:
+            r = nr.patch({"order": ["edge", "gemini"]})
+            self.assertEqual(sorted(r["order"]), sorted(nr.DEFAULT_ORDER))
+            self.assertEqual(r["order"][:2], ["edge", "gemini"])
+        finally:
+            nr.patch({"order": saved})
+
+
+if __name__ == "__main__":
+    unittest.main()

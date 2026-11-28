@@ -32,8 +32,10 @@
 - `C:/Users/walla/whatsapp-mcp/tools/adb_keeper.py` · *שומר ADB* — שומר שקישור adb לטלפון יישאר למעלה (יקיר 11.11)
 - `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_243.py` · *הקשרים ל-243 אייקונים* — הקשרים בעברית ל-243 האייקונים הבסיסיים האחרונים שהיו בלי הקשר ידני (23.11)
 - `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_rest.py` · *הקשרים לשאר האייקונים* — הקשר בעברית לכל שאר האייקונים (גווני עור, דגלים, רצפי ZWJ) (23.11)
+- `C:/Users/walla/whatsapp-mcp/tools/after_restart_once.py` · *(ללא תרגום עדיין)* — One-shot: after the bridge agent restarts, open the automation editor (WhatsApp view) on the weather message f
 - `C:/Users/walla/whatsapp-mcp/tools/asks.py` · *נושאים פתוחים (שורת פקודה)* — מנגנון הנושאים הפתוחים של יקיר משורת הפקודה, לכל בינה שעובדת בגשר
 - `C:/Users/walla/whatsapp-mcp/tools/audio_digest.py` · *הקראה חיה ומהדורת שמע* — קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן וסיכומים כהודעה קולית לווצאפ (25.11)
+- `C:/Users/walla/whatsapp-mcp/tools/automation_run.py` · *(ללא תרגום עדיין)* — כפתור הפעלה לאוטומציה, בלי בינה ובלי טעינת כלי (יקיר 28.11: "אוטומציה היא כלי; אחרי פעולה אחת נוצר סקריפט שיעת
 - `C:/Users/walla/whatsapp-mcp/tools/automations_spec.py` · *(ללא תרגום עדיין)* — One architectural source for every automation of the bridge (owner 28.11: "מפרטי אוטומציות חשוב מאוד לאחד, סדק
 - `C:/Users/walla/whatsapp-mcp/tools/bridge_call.py` · *(ללא תרגום עדיין)* — Call any tool of the bridge's MCP tool server straight from the shell (owner 28.11: "תשיג MCP לשירות הווצאפ בע
 - `C:/Users/walla/whatsapp-mcp/tools/bridge_read.py` · *(ללא תרגום עדיין)* — Runs on the desktop (where the live bridge is). Reads a JSON request from stdin, calls the local bridge API an
@@ -50,6 +52,9 @@
 - `C:/Users/walla/whatsapp-mcp/tools/chain_relay.py` · *העברת הפעלה לאורך השרשרת* — העברת הפעלה מחדש לאורך שרשרת 4 המחשבים, כל מחשב שיכול להחזיק את הגשר (20.11)
 - `C:/Users/walla/whatsapp-mcp/tools/chain_update.py` · *עדכון מתגלגל בשרשרת* — הפעלה מחדש לפי סדר השרשרת, מחשב אחרי מחשב (18.11)
 - `C:/Users/walla/whatsapp-mcp/tools/compress_server.py` · *שרת הכיווץ* — LLMLingua-2 בכונן Y: מכווץ תשובות קודמות של הבינה בהקשר (ניסוי, Groq), נתיבים ותאריכים לא מתכווצים; פורט 8797
+- `C:/Users/walla/whatsapp-mcp/tools/context_audit.py` · *(ללא תרגום עדיין)* — פיקוח על שמוליק ועל מערכת ההקשרים (יקיר 28.11: "מנגנון פיקוח על שמוליק שיוודא דיוק ואיבוד הקשרים ויציע פתרונות
+- `C:/Users/walla/whatsapp-mcp/tools/context_log.py` · *(ללא תרגום עדיין)* — יומני עבודה וחדר הסשנים של עץ ההקשרים (יקיר 28.11).
+- `C:/Users/walla/whatsapp-mcp/tools/context_nodes.py` · *(ללא תרגום עדיין)* — עץ ההקשרים של הגשר: חדר קבלה ← מסדרוני אב ← מסדרון ← 4 חלקים (יקיר 28.11). כל בינה נכנסת בחדר הקבלה, מקבלת את 
 - `C:/Users/walla/whatsapp-mcp/tools/context_optimizer.py` · *סוכן מיטוב הקשר והמלצת כלים* — מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק בריאות הקשר ומדווח על כלים לא מנוצלים (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/daily_ledger.py` · *(ללא תרגום עדיין)* — The bridge's daily ledger (owner 28.11): "בנה מנגנון בגשר שידע לשמור בכל יום את העניינים שבעבודה, את העניינים 
 - `C:/Users/walla/whatsapp-mcp/tools/desktop_ai.py` · *בינות בשולחן העבודה* — שיחה עם אפליקציות הבינה בשולחן העבודה (Claude, ChatGPT, Copilot, Grok ועוד)
@@ -68,24 +73,33 @@
 - `C:/Users/walla/whatsapp-mcp/tools/govmap_realestate.py` · *(ללא תרגום עדיין)* — איתור כתובות, נדל"ן ופנקסי מקרקעין בישראל (Real Estate, Cadastre & Address Geocoder)
 - `C:/Users/walla/whatsapp-mcp/tools/gsheet.py` · *גיליון מקטע D (קריאה)* — קריאה בלבד מהגיליון של מקטע D
 - `C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py` · *גיליון מקטע D (כתיבה)* — כתיבה לתאים רק אחרי אישור יקיר על הנוסח הממוספר המדויק
+- `C:/Users/walla/whatsapp-mcp/tools/gworkspace.py` · *(ללא תרגום עדיין)* — Tasks, calendar, Drive and monthly expenses across every connected Google account (owner 28.11: "החל וחבר משימ
 - `C:/Users/walla/whatsapp-mcp/tools/identity.py` · *נתיב זהויות אחד* — שם מוצג לכל אדם בגשר: שם בקובץ החברה, אחרת איש קשר בטלפון, אחרת שם בווצאפ; אף פעם לא מספר
+- `C:/Users/walla/whatsapp-mcp/tools/identity_learn.py` · *(ללא תרגום עדיין)* — Real-time learning of names and nicknames (owner 28.11: "חשוב מאד שמערכת הזהויות תתעדכן בזמן אמת מהודעות מאנשי
+- `C:/Users/walla/whatsapp-mcp/tools/identity_try.py` · *(ללא תרגום עדיין)* — ONE identity path for the whole bridge (owner 27.11.2026 20:47).
 - `C:/Users/walla/whatsapp-mcp/tools/inbox_log.py` · *(ללא תרגום עדיין)* — One journal of everything that reaches the owner (owner 28.11: "הודעה נכנסה — מאיפה — מתי — מה המסר; יומן סיכו
 - `C:/Users/walla/whatsapp-mcp/tools/insolvency_check.py` · *(ללא תרגום עדיין)* — מאגר חדלות פירעון, פירוק חברות ופשיטות רגל (Official Receiver & Insolvency Checker)
+- `C:/Users/walla/whatsapp-mcp/tools/invoice_index.py` · *(ללא תרגום עדיין)* — Invoice index (owner 28.11: "וודא שיש גישה הקשרית לחשבוניות ויש לך OCR ברמה מספיק גבוהה ... שהגשר ידע לגשת לפי
 - `C:/Users/walla/whatsapp-mcp/tools/israel_post.py` · *(ללא תרגום עדיין)* — מעקב דואר רשום וחבילות דואר ישראל (Israel Post & Registered Mail Tracker)
 - `C:/Users/walla/whatsapp-mcp/tools/kiosk_ledger.py` · *(ללא תרגום עדיין)* — Kiosk ledger ("סינוס שומר הקופה"): a small prepaid-account calculator, all in code (owner 28.11).
 - `C:/Users/walla/whatsapp-mcp/tools/legal_net_mishpat.py` · *נט המשפט והתיק המשפטי* — מעקב תיקים פעילים (69904-08-26, 23735-10-26), דואר בית משפט, ובדיקות פקיד הגשות (25.11)
+- `C:/Users/walla/whatsapp-mcp/tools/local_llm.py` · *(ללא תרגום עדיין)* — מארח המודלים המקומיים של סוכן הגשר, עם מעבר אוטומטי (יקיר 28.11: "הלפטופ כמעט נייח; אם כרטיס המסך נותן יתרון נ
 - `C:/Users/walla/whatsapp-mcp/tools/location_vcard.py` · *(ללא תרגום עדיין)* — מחולל כרטיסי ביקור (vCard .vcf) וכרטיסי מיקום לוויז וגוגל מפות עבור הגשר
 - `C:/Users/walla/whatsapp-mcp/tools/media_editor.py` · *עריכת מדיה ווידאו* — מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית (25.11)
 - `C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון
 - `C:/Users/walla/whatsapp-mcp/tools/nas_backup.py` · *גיבוי ל-NAS* — הגיבוי היומי המלא של הגשר ל-TrueNAS (21.11)
 - `C:/Users/walla/whatsapp-mcp/tools/nas_index.py` · *(ללא תרגום עדיין)* — Index and search of the TrueNAS share (owner 28.11: "אנדקס את תוכן הנס" and "בדוק חיפוש לנס").
+- `C:/Users/walla/whatsapp-mcp/tools/nextcloud_mirror.py` · *(ללא תרגום עדיין)* — Backup of the owner's Nextcloud (owner 28.11: "תסתכל בנקסטקלאוד מה גיביתי ותגבה אותו הדבר"): everything on the
 - `C:/Users/walla/whatsapp-mcp/tools/nikud.py` · *(ללא תרגום עדיין)* — Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 ("ניקוד מלא בווצאפ כחלק ממנגנון ה🛞").
+- `C:/Users/walla/whatsapp-mcp/tools/nikud_client.py` · *(ללא תרגום עדיין)* — לקוח הניקוד האוטומטי להודעות יוצאות (גשר, בינה, טיוטות). עובד בכל גרסת Python: מדבר עם tools/nikud_daemon.py, 
+- `C:/Users/walla/whatsapp-mcp/tools/nikud_daemon.py` · *(ללא תרגום עדיין)* — שרת ניקוד קבוע (יקיר 28.11: "כל הודעה שנכתבת על ידי הגשר או בינה החוצה לאדם אחר תנוקד באופן אוטומטי"). מחזיק א
 - `C:/Users/walla/whatsapp-mcp/tools/oai_proxy.py` · *מתרגם Anthropic ל-OpenAI* — ממיר בקשות Anthropic Messages לפורמט OpenAI Chat Completions (13.11)
 - `C:/Users/walla/whatsapp-mcp/tools/pdf_read.py` · *(ללא תרגום עדיין)* — כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.
 - `C:/Users/walla/whatsapp-mcp/tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
 - `C:/Users/walla/whatsapp-mcp/tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
 - `C:/Users/walla/whatsapp-mcp/tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
 - `C:/Users/walla/whatsapp-mcp/tools/phone_access.py` · *(ללא תרגום עדיין)* — The bridge's one door to the phone (owner 28.11): "הגישה של הגשר לפלאפון לא תהיה מוגבלת בכלל, תדע להרים את כל 
+- `C:/Users/walla/whatsapp-mcp/tools/phone_announcer.py` · *(ללא תרגום עדיין)* — המריע הקולי של הגשר בטלפון (יקיר 28.11: "שהיא תהיה המריעה שלי בפלאפון ותגיד לי מה קורה: יקיר, יש לך X מיילים ב
 - `C:/Users/walla/whatsapp-mcp/tools/phone_audio.py` · *(ללא תרגום עדיין)* — The phone as the bridge's ears (owner 28.11: "SCRCPY יכול לשמש גם מקליט שיחות וגם רשמקול עם תמלול וחיבור הקשר 
 - `C:/Users/walla/whatsapp-mcp/tools/phone_contacts.py` · *(ללא תרגום עדיין)* — חיפוש ואיתור אנשי קשר מהנייד (Android Contacts Reverse Lookup via ADB)
 - `C:/Users/walla/whatsapp-mcp/tools/phone_control.py` · *שליטה מלאה בטלפון* — שליטה בלתי מוגבלת באנדרואיד: לחיצה, הקלדה בעברית, חיוג, ניתוק, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט (25.11)
@@ -93,6 +107,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/phone_evening.py` · *(ללא תרגום עדיין)* — The evening report of the phone (owner 28.11: "תן לי דוח בערב מהתוצאות של המאזין ותמלולים שתפס"). Code only; t
 - `C:/Users/walla/whatsapp-mcp/tools/phone_map.py` · *(ללא תרגום עדיין)* — The phone's map and its monitoring (owner 28.11: "מפה את ההגדרות, הורד את מפרט מערכת ההפעלה כדי שתדע יותר ממני
 - `C:/Users/walla/whatsapp-mcp/tools/phone_net.py` · *רשת הטלפון לפי דרישה* — הגשר מדליק את Tailscale בטלפון לפי צורך (18.11)
+- `C:/Users/walla/whatsapp-mcp/tools/phone_packs.py` · *(ללא תרגום עדיין)* — אריזות הקשר מהקלטות הטלפון (יקיר 28.11: "תבנה את אריזות ההקשר, שורה תחתונה והתראות; אין טעם להקליט אם זה לא עו
 - `C:/Users/walla/whatsapp-mcp/tools/phone_photos.py` · *(ללא תרגום עדיין)* — The camera roll of the phone lives on Y: (owner 28.11: "סנכרון תמידי של כל גלריית המצלמה לתיקייה בY, ושכל תמונ
 - `C:/Users/walla/whatsapp-mcp/tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
 - `C:/Users/walla/whatsapp-mcp/tools/provider_check_all.py` · *בדיקת ספקים בכל המחשבים* — צ'ק-ליסט חי של ספקי הבינה בכל מחשב (18.11)
@@ -106,6 +121,7 @@
 - `C:/Users/walla/whatsapp-mcp/tools/routing_test.py` · *בדיקת ניתוב ספקים* — שאלות אמיתיות לספקים בלי זיכרון סשן (22.11–23.11)
 - `C:/Users/walla/whatsapp-mcp/tools/rules_keeper.py` · *(ללא תרגום עדיין)* — The keeper of ONE file: agent/home/bridge_rules.md (owner 28.11: "הסוכן ידאג שקובץ חוקי הגשר מסודר, בהיר וברור
 - `C:/Users/walla/whatsapp-mcp/tools/rules_tidy.py` · *(ללא תרגום עדיין)* — Puts the bridge's rule file in order WITHOUT changing a word of any rule (owner 28.11: "יש בלאגן ותוהו ובוהו; 
+- `C:/Users/walla/whatsapp-mcp/tools/runbook.py` · *(ללא תרגום עדיין)* — ארגז הסקריפטים של הגשר: פעולות קבועות שרצות בקוד, בלי בינה (יקיר 28.11: "במקום שאסביר חמש פעמים ביום ואתן הרשא
 - `C:/Users/walla/whatsapp-mcp/tools/selftest.py` · *בדיקה עצמית מלאה* — דוח בעברית (✔/✖) לכל שלב בגשר
 - `C:/Users/walla/whatsapp-mcp/tools/setup.py` · *אשף התקנה* — אשף ההתקנה של הגשר ב-Windows (setup.cmd)
 - `C:/Users/walla/whatsapp-mcp/tools/shmulik.py` · *(ללא תרגום עדיין)* — שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).
@@ -116,13 +132,17 @@
 - `C:/Users/walla/whatsapp-mcp/tools/suit_form.py` · *(ללא תרגום עדיין)* — טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.
 - `C:/Users/walla/whatsapp-mcp/tools/sync_job.py` · *משימת סנכרון שעתית* — סנכרון דו-כיווני בין שני המחשבים בכל שעה עגולה (23.11 13:55)
 - `C:/Users/walla/whatsapp-mcp/tools/toolbox.py` · *(ללא תרגום עדיין)* — ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
+- `C:/Users/walla/whatsapp-mcp/tools/toolbox_office.py` · *(ללא תרגום עדיין)* — עורף הכלים של הגשר (יקיר 28.11: "מנגנון עורף הכלים של הגשר, דומה לעורך האוטומציות, עם פונקציות משלו"). עמוד ני
 - `C:/Users/walla/whatsapp-mcp/tools/toolbox_sync.py` · *(ללא תרגום עדיין)* — איחוד ארגז הכלים (יקיר 27.11.2026): סורק את כל מקומות הכלים של הגשר ורושם אותם ב-tools/toolbox.json (רישום אחד
+- `C:/Users/walla/whatsapp-mcp/tools/tools_catalog.py` · *(ללא תרגום עדיין)* — קטלוג הכלים של הגשר: חדר הכלים שליד חדר הקבלה (יקיר 28.11: "כל ספק צריך לקבל מקרא הסבר על כל הכלים של הגשר, שת
 - `C:/Users/walla/whatsapp-mcp/tools/tts_engines.py` · *(ללא תרגום עדיין)* — TTS engines for the bridge voice notes (owner 28.11.2026): Gemini (default), ElevenLabs, local, with fall-thro
+- `C:/Users/walla/whatsapp-mcp/tools/tts_server.py` · *(ללא תרגום עדיין)* — שרת הקראה עם שרשרת מנועים, בלי תלות במכסה של ספק אחד (יקיר 28.11: "תקים שרת להחלפת ספקים; הגשר שלי לא יהיה תלו
 - `C:/Users/walla/whatsapp-mcp/tools/uniform_bulk_draft.py` · *(ללא תרגום עדיין)* — טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 
 - `C:/Users/walla/whatsapp-mcp/tools/update.py` · *עדכון גרסה* — מעדכן גשר מותקן לגרסה האחרונה עם חזרה אוטומטית אחורה
 - `C:/Users/walla/whatsapp-mcp/tools/versioning.py` · *חוק מספור הגרסאות* — חוק מספור הגרסאות של הגשר במקום אחד (14.11)
 - `C:/Users/walla/whatsapp-mcp/tools/video_frames.py` · *(ללא תרגום עדיין)* — פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.
 - `C:/Users/walla/whatsapp-mcp/tools/wa_admin.py` · *קריאה לנקודת ניהול בגשר* — קריאה בטוחה ל-endpoint ניהולי; JSON ב-UTF-8 מקובץ
+- `C:/Users/walla/whatsapp-mcp/tools/wa_design.py` · *(ללא תרגום עדיין)* — סקיל העיצוב של הגשר לווצאפ (יקיר 28.11: "סקיל העיצוב צריך להיבנות בקפידה, להשתפר מלמידת שינויי העיצוב שלי בעור
 - `C:/Users/walla/whatsapp-mcp/tools/wa_draft_cancel.py` · *ביטול טיוטות* — ביטול טיוטות ממתינות בהוראת יקיר, למשל 24 25 30-42
 - `C:/Users/walla/whatsapp-mcp/tools/wa_draft_card.py` · *פרסום מחדש של כרטיס טיוטה* — מפרסם שוב את כרטיס האישור של טיוטה ממתינה (נוסח מלא וקובץ)
 - `C:/Users/walla/whatsapp-mcp/tools/wa_history.py` · *טעינת היסטוריה מהטלפון* — טוען היסטוריה ישנה של שיחה מהטלפון עמוד אחרי עמוד עד שהיא שלמה
@@ -161,8 +181,14 @@
 - `C:/Users/walla/whatsapp-mcp/agent/emoji_translate_en.json` · *תרגומי מילים אנגליות* — 5,084 תרגומים של מילים אנגליות בהקשרי האייקונים
 - `C:/Users/walla/whatsapp-mcp/agent/emoji_unicode.json` · *שכבת יוניקוד* — הנתונים הרשמיים של יוניקוד לאייקונים
 - `C:/Users/walla/whatsapp-mcp/agent/engine.json` · *המנוע שנבחר* — מנוע הבינה שנבחר במחשב הזה, עם שעה
+- `C:/Users/walla/whatsapp-mcp/agent/google_contacts.json` · *(ללא תרגום עדיין)* — [{"account": "personal", "source": "otherContacts", "name": "", "aliases": [], "emails": ["razserv2010@gmail.c
+- `C:/Users/walla/whatsapp-mcp/agent/group_context.py` · *(ללא תרגום עדיין)* — A private group's OWN context (owner 28.11: "Rif gets a mechanism that builds her own context, Rita too; each 
 - `C:/Users/walla/whatsapp-mcp/agent/groups.json` · *קבוצות שהסוכן מאזין להן* — לכל קבוצה סשן, הוראות, מודל ותקרה משלה
+- `C:/Users/walla/whatsapp-mcp/agent/hebdate_cache.json` · *(ללא תרגום עדיין)* — {"2026-11-28": "י״ח בכסלו תשפ״ז", "2026-11-29": "י״ט בכסלו תשפ״ז", "2026-11-30": "כ׳ בכסלו תשפ״ז", "2026-11-24
 - `C:/Users/walla/whatsapp-mcp/agent/history.py` · *זיכרון ארוך טווח בכונן Y* — הזיכרון ארוך הטווח של כל בינה בכונן Y (22.11, CONTINUITY-SPEC חלק ב')
+- `C:/Users/walla/whatsapp-mcp/agent/identity_aliases.json` · *(ללא תרגום עדיין)* — {"built": "2026-11-28T22:45:39", "people": [{"name": "ליטל לוי", "aliases": ["ליטל לוי", "Lital Levy", "ליטל",
+- `C:/Users/walla/whatsapp-mcp/agent/identity_learn_state.json` · *(ללא תרגום עדיין)* — {"msg": 41833, "ev": {"דודו|דודו חייק ארגמן": {"alias": "דודו", "person": "דודו חייק ארגמן", "phones": ["97252
+- `C:/Users/walla/whatsapp-mcp/agent/identity_learned.json` · *(ללא תרגום עדיין)* — [
 - `C:/Users/walla/whatsapp-mcp/agent/model_catalog.json` · *קטלוג המודלים החי* — רשימת המודלים שכל ספק החזיר בבדיקה האחרונה, עם שעה
 - `C:/Users/walla/whatsapp-mcp/agent/model_limits.json` · *גודל הקשר ותשובה לכל מודל* — כמה טוקנים כל מודל מקבל ומחזיר, כפי שהספק פרסם
 - `C:/Users/walla/whatsapp-mcp/agent/model_override.json` · *המודל שנקבע* — המודל שנבחר בפקודה (/מודל) — כללי ולכל קבוצה, עם תוקף
@@ -186,6 +212,7 @@
 - `C:/Users/walla/whatsapp-mcp/agent/selftest.json` · *תוצאות הבדיקה העצמית* — התוצאה האחרונה של tools/selftest.py, בדיקה בדיקה
 - `C:/Users/walla/whatsapp-mcp/agent/state_he.py` · *תרגום מצבים לעברית* — טבלה אחת שמתרגמת כל מצב (סיבות ספק, סוגי ספק) לעברית (19.11)
 - `C:/Users/walla/whatsapp-mcp/agent/translate.py` · *כלי תרגום של הגשר* — תרגום אנגלית ← עברית ככלי של הגשר (22.11, ACTION-PLAN 2.3)
+- `C:/Users/walla/whatsapp-mcp/agent/tts_usage.json` · *(ללא תרגום עדיין)* — {"day": "2026-11-28", "edge": 3, "piper": 1, "gemini": 1}
 - `C:/Users/walla/whatsapp-mcp/agent/update_check.json` · *בדיקת עדכון* — הגרסה הנוכחית והאחרונה שפורסמה, עם הערות הגרסה
 - `C:/Users/walla/whatsapp-mcp/agent/wa_format.py` · *עיצוב טקסט בווצאפ* — עיצוב טקסט ווצאפ ככלים של הגשר (17.11)
 - `C:/Users/walla/whatsapp-mcp/agent/watchdog.json` · *מצב כלב השמירה* — הקומיט התקין האחרון שאליו חוזרים אם הסוכן נופל אחרי עדכון
@@ -195,9 +222,11 @@
 - `C:/Users/walla/whatsapp-mcp/agent/home/AI-KNOWLEDGE.md` · *ידע משותף לכל בינה* — ידע שעד 15.11 ידע רק Claude: טיוטות, טפסים, כללי פיתוח, שני המחשבים
 - `C:/Users/walla/whatsapp-mcp/agent/home/AUTOMATIONS.md` · *(ללא תרגום עדיין)* — כל האוטומציות של הגשר (נוצר אוטומטית ע"י שמוליק מ-`tools/automations.json`; לא לערוך ידנית)
 - `C:/Users/walla/whatsapp-mcp/agent/home/CLAUDE.md` · *הוראות Claude* — הוראות העוזר שרץ ברקע (עותק מקומי, לא בגיט)
+- `C:/Users/walla/whatsapp-mcp/agent/home/CONTEXT-ARCHITECTURE.md` · *(ללא תרגום עדיין)* — ארכיטקטורת ההקשרים של הגשר: חדרים, מסדרונות ודלתות
 - `C:/Users/walla/whatsapp-mcp/agent/home/DEAD-FEATURES.md` · *פיצ'רים שהושבתו* — פיצ'רים שהושבתו או בוטלו ולמה (תיעוד בלבד, לא להחיות)
 - `C:/Users/walla/whatsapp-mcp/agent/home/DOCS-GAPS.md` · *(ללא תרגום עדיין)* — פערים בין תוכן העניינים והמקרא לבין הקוד
 - `C:/Users/walla/whatsapp-mcp/agent/home/FILES-INDEX.md` · *תוכן עניינים של הקבצים* — הקובץ הזה; נבנה ב-tools/build_file_index.py
+- `C:/Users/walla/whatsapp-mcp/agent/home/IDENTITIES.md` · *(ללא תרגום עדיין)* — מקרא זהויות (נבנה אוטומטית — tools/identity.py rebuild; לא לערוך ביד, להוסיף כינוי: identity.py alias-add)
 - `C:/Users/walla/whatsapp-mcp/agent/home/INBOX.md` · *(ללא תרגום עדיין)* — יומן אירועים נכנסים (אינדקס; נוצר אוטומטית ע"י `tools/inbox_log.py`)
 - `C:/Users/walla/whatsapp-mcp/agent/home/LEDGER.md` · *(ללא תרגום עדיין)* — פנקס העניינים של הגשר (אינדקס; נוצר אוטומטית ע"י `tools/daily_ledger.py`)
 - `C:/Users/walla/whatsapp-mcp/agent/home/LUNCH-RULES.md` · *כללי הזמנת האוכל* — הכללים של יקיר לבדיקת הזמנת ארוחת הצהריים של מקטע D
@@ -212,6 +241,7 @@
 - `C:/Users/walla/whatsapp-mcp/agent/home/RULES-PROPOSAL-28-11.md` · *(ללא תרגום עדיין)* — הצעה: מסמך חוקים מסודר לגשר (28.11.2026) — לאישור, לא מיושם
 - `C:/Users/walla/whatsapp-mcp/agent/home/SESSION-TASKS.md` · *משימות הסשן* — זיכרון ארוך טווח של משימות לפי נושא (נוצר 23.11)
 - `C:/Users/walla/whatsapp-mcp/agent/home/SHEET-KNOWLEDGE.md` · *(ללא תרגום עדיין)* — ידע על קובץ החברה (גיליון מקטע D) — כך שלא בודקים אותו מחדש
+- `C:/Users/walla/whatsapp-mcp/agent/home/SHMULIK-CONTEXT.md` · *(ללא תרגום עדיין)* — שמוליק והקשרים: מדריך תחזוקה
 - `C:/Users/walla/whatsapp-mcp/agent/home/SHMULIK.md` · *(ללא תרגום עדיין)* — שמוליק — מצב המקרא ותוכני העניינים
 - `C:/Users/walla/whatsapp-mcp/agent/home/SYNC-LOG.md` · *יומן סנכרון* — כל סנכרון וכל שינוי קוד, עם הצלחה/כשלון וסיבה
 - `C:/Users/walla/whatsapp-mcp/agent/home/SYSTEM-MAP.md` · *מפת המערכת* — מזהים, נתיבים ותצורה אישית של יקיר; סעיף "מפת נתונים וקבצי עזר"

@@ -60,7 +60,7 @@ def _via_daemon(lines):
 
 def _via_tool(lines):
     py = shutil.which("py")
-    if not py or len(lines) > 2:  # הכלי האיטי (6 שניות לשורה) רק להודעה קצרה; בהודעה ארוכה בלי שרת הניקוד לא מעכבים את השליחה
+    if not py:
         return None
     out = []
     for ln in lines:
@@ -88,7 +88,7 @@ def emphasize(text):
     """בולד על המילים החשובות שחותמות את המסר (יקיר 28.11): מועד, סכום, פעולה נדרשת או מסקנה. מעט ובלבד: עד 1 להודעה קצרה, 2 לבינונית, 3 לארוכה.
     הבחירה במודל מקומי קטן (tools/local_llm.py, ללא ספק ענן) והאימות בקוד: כל ביטוי חייב להיות תת-מחרוזת מדויקת, קצר, לא בתוך קישור או בולד קיים.
     הודעה שכבר מודגשת, או קצרה מ-60 תווים, או כשל במודל: ללא שינוי."""
-    if not text or not _cfg("outgoing_bold") or len(text) < 60 or text.count("*") >= 2 or not HEB.search(text):
+    if not text or not _cfg("outgoing_bold") or len(text) < 25 or text.count("*") >= 2 or not HEB.search(text):
         return text
     n = 1 if len(text) < 140 else 2 if len(text) < 380 else 3
     try:

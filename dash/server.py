@@ -2171,6 +2171,28 @@ def editor_open(tab=""):
     return {"ok": up, "url": url, "started": True} if up else {"error": "העורך לא עלה (פורט 8796)"}
 
 
+TOOLS_PORT = 8801
+
+
+def tools_open():
+    """The tools back-office (tools/toolbox_office.py: context map, tools room, voices, notes) is started when it is not listening, and shown inside the dashboard."""
+    import socket
+
+    def up():
+        with socket.socket() as s:
+            s.settimeout(0.5)
+            return s.connect_ex(("127.0.0.1", TOOLS_PORT)) == 0
+    if not up():
+        py = os.path.join(ROOT, "agent", ".venv", "Scripts", "python.exe")
+        subprocess.Popen([py if os.path.exists(py) else sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "toolbox_office.py"), "--no-open"], cwd=ROOT,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        for _ in range(30):
+            time.sleep(0.25)
+            if up():
+                break
+    return {"ok": up(), "url": f"http://127.0.0.1:{TOOLS_PORT}/"} if up() else {"ok": False, "error": "עורף הכלים לא עלה (פורט 8801)"}
+
+
 def automation_action(a):
     kind = a.get("do")
     if kind == "automations":
@@ -2807,6 +2829,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(peers_status())
             except Exception as e:
                 return self.send_json({"error": str(e)}, 500)
+        if path == "/narration/state":  # owner 28.11: the narration tab (dash/narration_api.py)
+            try:
+                import narration_api
+                return self.send_json(narration_api.state())
+            except Exception as e:
+                return self.send_json({"error": str(e)[:200]}, 500)
+        if path == "/narration/audio":
+            import narration_api
+            f = narration_api.audio_path(urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("f", [""])[0])
+            if not f:
+                return self.send_json({"error": "no audio"}, 404)
+            return self.send_bytes(open(f, "rb").read(), "audio/ogg")
         if path == "/phone/screen.jpg":  # owner 28.11: the live phone screen (tools/phone_access.py is the one door)
             try:
                 import phone_api
@@ -2872,6 +2906,17 @@ class Handler(BaseHTTPRequestHandler):
             if self.client_address[0] != "127.0.0.1" or not host.startswith("127.0.0.1:") or not origin:
                 return self.send_json({"error": "forbidden"}, 403)
             return self.send_json({"text": read_clipboard()})
+        if self.path.split("?")[0] == "/narration/act":
+            try:
+                import narration_api
+                return self.send_json(narration_api.act(json.loads(self.rfile.read(n) or b"{}")))
+            except Exception as e:
+                return self.send_json({"ok": False, "error": str(e)[:200]}, 500)
+        if self.path.split("?")[0] == "/tools/open":  # owner 28.11: the tools office opens from inside the dashboard (an iframe, like the automation editor)
+            try:
+                return self.send_json(tools_open())
+            except Exception as e:
+                return self.send_json({"ok": False, "error": str(e)[:200]}, 500)
         if self.path.split("?")[0] == "/phone/act":  # owner 28.11: control the phone from the dashboard
             try:
                 import phone_api
