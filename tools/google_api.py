@@ -23,7 +23,13 @@ import gmail  # noqa: E402  (client_path, token_path)
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.modify", "https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/calendar",
           "https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/documents", "https://www.googleapis.com/auth/spreadsheets",
-          "https://www.googleapis.com/auth/presentations", "https://www.googleapis.com/auth/tasks", "https://www.googleapis.com/auth/contacts"]
+          "https://www.googleapis.com/auth/presentations", "https://www.googleapis.com/auth/tasks", "https://www.googleapis.com/auth/contacts",
+          # owner 28.11 ("הרשאות מירביות לחשבון העבודה, שלא יהיו הגבלות"): mail settings + filters, other contacts and the Workspace
+          # directory (who is who in 4M), Forms, Meet recordings/transcripts, the profile address
+          "https://www.googleapis.com/auth/gmail.settings.basic", "https://www.googleapis.com/auth/contacts.other.readonly",
+          "https://www.googleapis.com/auth/directory.readonly", "https://www.googleapis.com/auth/forms.body",
+          "https://www.googleapis.com/auth/forms.responses.readonly", "https://www.googleapis.com/auth/meetings.space.readonly",
+          "https://www.googleapis.com/auth/drive.activity.readonly", "https://www.googleapis.com/auth/userinfo.email", "openid"]
 REFUSED = {"delete", "emptytrash", "batchdelete", "send", "deletepermanently", "removeall"}
 
 

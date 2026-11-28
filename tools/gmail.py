@@ -123,7 +123,7 @@ def service(account):
     if not os.path.exists(p):
         sys.exit(f"mailbox '{account}' is not connected on this PC: run `gmail.py auth {account}` first")
     from google.auth.exceptions import RefreshError
-    creds = Credentials.from_authorized_user_file(p, SCOPES)
+    creds = Credentials.from_authorized_user_file(p)  # the scopes the token really has (google_api.py widens them; never narrow on save)
     if not creds.valid and creds.refresh_token:
         try:
             creds.refresh(Request())
@@ -345,7 +345,7 @@ def calendar(a):
     import datetime as dt
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
-    cal = build("calendar", "v3", credentials=Credentials.from_authorized_user_file(token_path(a[1]), SCOPES), cache_discovery=False)
+    cal = build("calendar", "v3", credentials=Credentials.from_authorized_user_file(token_path(a[1])), cache_discovery=False)
     tz = "Asia/Jerusalem"
     if a[0] == "events":
         days = int(a[2]) if len(a) > 2 and a[2].isdigit() else 7
