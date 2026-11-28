@@ -27,3 +27,7 @@
 - חדש: `tools/identity.py` (`names()`, `display_name()`): מאסטר `segment_d.db` people (sheet_name) ← איש קשר בטלפון ← שם בווצאפ ← 'איש קשר לא מזוהה'. מחובר ל-`agent._contact_names`, `dash/server.py names`, `tools/sms_send.py label_for`, `ppe-tracker/segment_d_auto.py name_of`. הכינוי של יקיר כבר לא שם מוצג.
 - תיקון: `tools/wa_push.py` בלפטופ כתב לתור של מסד הלפטופ (עותק ישן) ולכן התראות לטלפון לא הגיעו; עכשיו מועבר לנייח דרך ssh (טקסט ב-stdin). חזרה: `WA_PUSH_LOCAL=1`.
 - החזרה: למחוק את `tools/identity.py` ולהחזיר את גוף `_contact_names` מהקומיט הקודם.
+
+## 28.11.2026 — מייל: סיווג אוטומטי ופוש (agent/agent.py: mail_triage, mail_watch)
+- כל מייל חשוב מסווג 🔴/🟡/⚪ עם שורת "מה נדרש"; דחוף ← גם `push` לטלפון. ברירת המחדל כל התיבות (config mail_watch לא מוגדר).
+- החזרה: למחוק את `lvl, why = mail_triage(m)` ואת שורות icon/push, ולהחזיר את ההודעה לנוסח הקודם.
