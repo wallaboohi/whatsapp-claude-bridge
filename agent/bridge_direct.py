@@ -232,8 +232,17 @@ PRIVATE_TOOLS = re.compile(r"^(phone_\w+|gmail_\w+|calendar_events|calendar_add|
                            r"get_contact_chats|get_last_interaction|index_search)$")
 PRIVATE_SCRIPTS = re.compile(r"^(phone\w*|people|identity|sms\w*|gmail|contacts?|asks|branches|bridge_recording|history\w*|calendar\w*|"
                              r"segment\w*|wa_\w+|peer_sync|nas\w*)$")
-PRIVATE_PATHS = re.compile(r"(?i)(secrets|\.db\b|\.sqlite|whatsapp-bridge[\\/]store|phone|sms|gmail|contact|people|identit|handoff|segment|"
-                           r"history|asks|[\\/]now\.md|learned\.md|memory[\\/]|^y:|[\\/]y:[\\/]|ClaudeGuests(?![\\/]rita))")
+PRIVATE_PATHS = re.compile(r"(?i)(secrets|[\\/]\.claude|[\\/]\.ssh|credential|\.db\b|\.sqlite|whatsapp-bridge[\\/]store|phone|sms|gmail|contact|people|identit|handoff|segment|"
+                           r"history|asks|[\\/]now\.md|learned\.md|memory[\\/]|^y:|[\\/]y:[\\/])")
+
+
+def _private_may_write(target):
+    """Owner 28.11: a private group writes only in its own guest folder; a kiosk group (Rif's) may also change its own mechanism's code."""
+    t = os.path.abspath(_path(target)).replace("\\", "/").lower()
+    home = ("c:/claudeguests/" + (CTX.get("slug") or "rita")).lower() + "/"
+    if t.startswith(home):
+        return True
+    return bool(CTX.get("kiosk")) and t == os.path.join(ROOT, "tools", "kiosk_ledger.py").replace("\\", "/").lower()
 
 
 def private_refusal(name, args):
@@ -253,6 +262,11 @@ def private_refusal(name, args):
         if not target and name in ("list_files", "search_text"):
             return "בקבוצה הזו חיפוש קבצים רק בתיקייה של הקבוצה: תן path."
         if PRIVATE_PATHS.search(target.replace("\\", "/")):
+            return why
+        if name in ("write_file", "edit_file") and not _private_may_write(target):
+            return "בקבוצה הזו כותבים רק בתיקייה של הקבוצה" + (" ובקוד מנגנון הקופה (tools/kiosk_ledger.py)" if CTX.get("kiosk") else "") + "."
+        own = re.search(r"(?i)ClaudeGuests/([^/]+)", target.replace("\\", "/"))  # owner 28.11: a private group reaches only its own guest folder (Rita's, Rif's)
+        if own and own.group(1).lower() != (CTX.get("slug") or "rita").lower():
             return why
     if name == "draft_message" and not str((args or {}).get("to") or "") in ("", CTX.get("chat")):
         return "בקבוצה הזו טיוטה רק לקבוצה עצמה. " + why
@@ -591,10 +605,12 @@ def contents(provider, mcp=None):
     m = mcp or MCP
     rows = ["## כלי הווצאפ של הגשר"]
     try:
-        rows += [f"- {t['name']}: {_first_line(t.get('description'))}" for t in m.tools() if t["name"] not in BRIDGE_TOOLS]
+        rows += [f"- {t['name']}: {_first_line(t.get('description'))}" for t in m.tools()
+                 if t["name"] not in BRIDGE_TOOLS and not (CTX.get("private") and PRIVATE_TOOLS.match(t["name"]))]  # owner 28.11: a private group is not offered what it cannot use
     except Exception as e:
         rows.append(f"- (שרת כלי הווצאפ לא זמין כרגע: {str(e)[:80]})")
-    rows += ["## כלים כלליים של הגשר"] + [f"- {n}: {v[1]}" for n, v in BRIDGE_TOOLS.items()]
+    rows += ["## כלים כלליים של הגשר"] + [f"- {n}: {v[1]}" for n, v in BRIDGE_TOOLS.items()
+                                       if not (CTX.get("private") and (n == "run_command" or PRIVATE_TOOLS.match(n)))]
     own = _box_tools(toolbox_dir(provider))
     shared = _box_tools(toolbox_dir(SHARED))
     rows += ["## הכלים שלך (ארגז הכלים שלך)"] + ([f"- {t['name']}: {t.get('description', '')}" for t in own] or ["- (עדיין אין)"])
@@ -641,11 +657,40 @@ def run_script(path, argv, timeout=120):
     return ((r.stdout or "") + (("\n" + r.stderr) if r.returncode and r.stderr else "")).strip()[:OUT_CAP] or f"exit {r.returncode}"
 
 
+def _is_kiosk_code(path):
+    return os.path.abspath(_path(path)).replace("\\", "/").lower() == os.path.join(ROOT, "tools", "kiosk_ledger.py").replace("\\", "/").lower()
+
+
+def _kiosk_code_change(name, args):
+    """Owner 28.11: Rif may change her own mechanism (tools/kiosk_ledger.py). Every change is backed up first, must still compile and
+    still pass the ledger's own tests (agent/tests/test_kiosk.py), or it is put back and she is told why."""
+    import py_compile
+    import shutil
+    p = _path(args["path"])
+    bdir = "C:/ClaudeGuests/" + (CTX.get("slug") or "rif") + "/backups"
+    os.makedirs(bdir, exist_ok=True)
+    bak = os.path.join(bdir, "kiosk_ledger.py." + time.strftime("%Y%m%d-%H%M%S"))
+    shutil.copy2(p, bak)
+    out = str(BRIDGE_TOOLS[name][0](**(args or {})))
+    try:
+        py_compile.compile(p, doraise=True)
+        t = subprocess.run(["uv", "run", "-q", "--no-project", "--with", "pytest", "python", "-m", "pytest", "tests/test_kiosk.py", "-q", "-x", "-k", "not private_group"],
+                           cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, creationflags=NO_WINDOW)
+        if t.returncode:
+            raise RuntimeError("בדיקות הקופה נכשלו: " + (t.stdout or t.stderr)[-400:])
+    except Exception as e:  # noqa: BLE001
+        shutil.copy2(bak, p)
+        return f"השינוי בוטל והקוד הקודם הוחזר (גיבוי: {bak}). סיבה: {str(e)[:500]}"
+    return out + f" | הקוד עבר בדיקה; גיבוי קודם: {bak}"
+
+
 def call_tool(provider, name, args, mcp=None):
     refused = private_refusal(name, args)
     if refused:
         return refused
     if name in BRIDGE_TOOLS:
+        if name in ("write_file", "edit_file") and CTX.get("kiosk") and CTX.get("private") and _is_kiosk_code((args or {}).get("path")):
+            return _kiosk_code_change(name, args)
         try:
             return str(BRIDGE_TOOLS[name][0](**(args or {})))
         except TypeError as e:  # wrong argument names: the right definition comes back with the error, so the next call is right

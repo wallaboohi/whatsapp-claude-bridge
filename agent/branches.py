@@ -166,12 +166,28 @@ def ingest():
             for tp in topics_of(text):
                 _add(c, "topic:" + tp, "topic", tp, "voice", ref, t, title, text, facts)
             _meta(c, "last_voice", rowid)
+    # owner 28.11: the phone's listener (tools/phone_audio.py: dictaphone / room speech / calls kept as recordings with a transcript) files into the
+    # same topic branches, so a talk with the kiosk seller reaches the "קיוסק" topic like any other talk; no new channel, no special case
+    pa = os.environ.get("WA_PHONE_AUDIO_DB") or "Y:/YB-bridge-memory/phone-audio/phone_audio.db"
+    if os.path.exists(pa):
+        try:
+            ac = _ro(pa)
+            last = int(_meta(c, "last_ambient") or 0)
+            rows = ac.execute("SELECT id, started, transcript FROM rec WHERE id > ? AND status='transcribed' AND coalesce(transcript,'') != '' ORDER BY id",
+                              (last,)).fetchall()
+        except sqlite3.Error:
+            rows = []
+        for rid, started, text in rows:
+            facts, ref, t = facts_of(text), f"ambient:{rid}", str(started or "")[:16]
+            for tp in topics_of(text):
+                added["ambient"] = added.get("ambient", 0) + _add(c, "topic:" + tp, "topic", tp, "ambient", ref, t, "הקלטת סביבה", text, facts)
+            _meta(c, "last_ambient", rid)
     _meta(c, "ingested_at", dt.datetime.now().isoformat(timespec="seconds"))
     c.commit()
     return {"added": added, "branches": c.execute("SELECT COUNT(*) FROM branches").fetchone()[0]}
 
 
-SRC_HE = {"call": "שיחה", "wa_call": "שיחת ווצאפ", "voice": "הקלטה קולית"}
+SRC_HE = {"call": "שיחה", "wa_call": "שיחת ווצאפ", "voice": "הקלטה קולית", "ambient": "הקלטת סביבה"}
 
 
 def branch(key, limit=12):

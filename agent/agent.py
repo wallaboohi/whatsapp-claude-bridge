@@ -4855,6 +4855,44 @@ def guest_cfg(chat):
     return g if g and g.get("guest") and g.get("home") and not g.get("private") else None
 
 
+PRIVATE_CLAUDE_TOOLS = "WebSearch,WebFetch"
+PRIVATE_CLAUDE_NOTE = ("אתה רץ בקבוצה פרטית של הגשר. קבצים (read_file/write_file/edit_file/list_files דרך bridge_call): כתיבה רק בתיקיית הקבוצה. כל כלי הגשר פתוחים לך דרך "
+                       "mcp__bridge__bridge_tools (תוכן עניינים, או הגדרת כלי בשם) ו-mcp__bridge__bridge_call (הפעלה לפי שם; סקריפט של הגשר: name=\"tools/<x>.py\", "
+                       "args={\"args\": [...]}). כשצריך מידע או פעולה, הפעל כלי ואל תשער. אין גישה להודעות, לאנשי הקשר, לטלפון ולמייל של יקיר.")
+
+
+def private_context(chat, text):
+    """Owner 28.11: a private group builds its OWN context (agent/group_context.py: <home>/context.db + memory.md), separate from the owner's
+    branches and history; '' for any other conversation."""
+    g = load_groups().get(chat) or {}
+    if not g.get("private") or not g.get("home"):
+        return ""
+    try:
+        import group_context
+        return group_context.block(MSG_DB, chat, g["home"], g.get("speaker") or "המשתמשת", text or "")
+    except Exception:
+        log("group context failed", chat, traceback.format_exc())
+        return ""
+
+
+def private_home(chat):
+    g = load_groups().get(chat) or {}
+    return guest_home(g) if g.get("home") else HOME
+
+
+def private_mcp_config(chat):
+    """Owner 28.11: the MCP config that gives Claude Code the bridge's tools inside a private group (agent/private_mcp.py, per group)."""
+    g = load_groups().get(chat) or {}
+    slug = g.get("slug") or "group"
+    path = os.path.join(HERE, "tmp", f"private_mcp_{slug}.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    cfg = {"mcpServers": {"bridge": {"command": sys.executable, "args": ["-X", "utf8", os.path.join(HERE, "private_mcp.py")],
+                                      "env": {"WA_CHAT": chat, "WA_SLUG": slug, "WA_KIOSK": "1" if g.get("kiosk") else "0"}}}}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(cfg, f)
+    return path
+
+
 def private_chat(chat):
     """Owner 28.11 (Rita): "private": true = every tool and option of the bridge, on the direct providers, without the owner's messages,
     contacts, phone or mail (bridge_direct.private_refusal + a tool server scoped to this chat). It replaces "guest" for that group."""
@@ -7145,9 +7183,9 @@ def _run_direct(name, p, prompt, model, chat, on_stage, timeout):
         if alt and alt != m and not bd.exhausted_until(name, alt, len(keys)):
             log("direct run:", name, m, "daily quota used up until", time.strftime("%H:%M", time.localtime(bd.exhausted_until(name, m))), "->", alt)
             m = alt
-    system = "" if probe else ((group_prompt(chat) or "") + "\n\n" + HEBREW_RULE).strip()
+    system = "" if probe else ((group_prompt(chat) or "") + "\n\n" + private_context(chat, prompt) + "\n\n" + HEBREW_RULE).strip()
     # owner 22.11: the bridge's own tools follow this conversation's automations (draft_message adds 🤖 and the signature by itself)
-    bd.CTX.update(private=private_chat(chat), chat=chat or PRIMARY, automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []),
+    bd.CTX.update(private=private_chat(chat), chat=chat or PRIMARY, slug=(load_groups().get(chat or PRIMARY) or {}).get("slug") or "", kiosk=bool((load_groups().get(chat or PRIMARY) or {}).get("kiosk")), automations=list((load_groups().get(chat or PRIMARY) or {}).get("automations") or []),
                   provider=name, history_dir=CFG.get("history_dir") or "")
     tool_banner = ""
     if not probe:
@@ -7265,12 +7303,15 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
     eng = getattr(_ctx, "force_engine", None) or active_engine()
     if guest or tools == "" or not engine_ready(eng):
         eng = "claude"  # guests and restricted runs keep Claude Code's isolation; an engine that is not installed falls back
+    if private_chat(chat) and (providers().get(getattr(_ctx, "provider_used", None)) or {}).get("kind") == "claude" and tools != "":
+        eng = "claude"  # owner 28.11: a private group's Claude is always Claude Code (with the bridge's guarded tools), whatever engine the computer runs
     _ctx.engine_used = eng
     penv, pmodel = provider_env()  # owner 13.11: another provider behind the same engine (same tools and permissions)
     if (providers().get(getattr(_ctx, "provider_used", None)) or {}).get("kind") == "opencode" and not guest and tools != "":
         eng = _ctx.engine_used = "opencode"
     _pc = providers().get(getattr(_ctx, "provider_used", None)) or {}
-    if private_chat(chat) and not (_pc.get("kind") == "anthropic" and _pc.get("upstream")):
+    private_claude = bool(private_chat(chat) and _pc.get("kind") == "claude" and eng == "claude" and tools != "")  # owner 28.11: Claude is the default of the private groups
+    if private_chat(chat) and not private_claude and not (_pc.get("kind") == "anthropic" and _pc.get("upstream")):
         # owner 28.11: a private group never runs where a shell or file tool sees the whole computer; the next provider is tried
         raise ProviderDown(getattr(_ctx, "provider_used", None) or "claude", "bridge", 0, raw="קבוצה פרטית: רק ספקים ישירים")
     if _pc.get("kind") == "anthropic" and _pc.get("upstream") and not guest and tools != "":  # owner 21.11: no Claude Code, no translator
@@ -7328,11 +7369,18 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
                 cmd += ["--input-format", "stream-json", "--replay-user-messages"]
         if model:
             cmd += ["--model", model]
+        if private_claude:  # owner 28.11: the group's own context (its memory file + the facts of its own conversation) rides with the tool note
+            append = "\n\n".join(x for x in (append, PRIVATE_CLAUDE_NOTE, private_context(chat, prompt)) if x)
         if append:
             cmd += ["--append-system-prompt", append]
         if guest:
             cmd += ["--restricted", "--safe-mode", "--strict-mcp-config", "--tools", GUEST_TOOLS if tools is None else tools,
                     "--allowedTools", GUEST_TOOLS if tools is None else tools]
+        elif private_claude:
+            # live test 28.11: --restricted / --safe-mode switch the MCP off, so the isolation is the tool list: only web search / fetch are Claude Code's own,
+            # and files, scripts and every other tool go through the bridge's guarded door (bridge_call -> private_refusal)
+            cmd += ["--strict-mcp-config", "--mcp-config", private_mcp_config(chat), "--tools", PRIVATE_CLAUDE_TOOLS,
+                    "--allowedTools", PRIVATE_CLAUDE_TOOLS + ",mcp__bridge__bridge_tools,mcp__bridge__bridge_call"]
         elif tools is not None:
             cmd += ["--tools", tools, "--strict-mcp-config"]  # --tools alone still loads MCP connector tools (e.g. Gmail send)
         elif CFG.get("strict_mcp"):
@@ -7363,10 +7411,12 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
     run_env = qwen_env or penv
     if wa_scope:
         run_env = dict(run_env or os.environ, WA_CHAT_SCOPE=wa_scope)
+    if private_claude and CFG.get("private_claude_config_dir") and os.path.isdir(CFG["private_claude_config_dir"]):
+        run_env = dict(run_env or os.environ, CLAUDE_CONFIG_DIR=CFG["private_claude_config_dir"])  # owner 28.11: a Claude config without the owner's CLAUDE.md
     cc = card_chat_for(chat)
     if cc and not guest:  # owner 15.11: tools run here (wa_send.py) post their draft cards in this group
         run_env = dict(run_env or os.environ, WA_CARD_CHAT=cc)
-    proc = _track(subprocess.Popen(cmd, cwd=guest_home(guest) if guest else HOME, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    proc = _track(subprocess.Popen(cmd, cwd=guest_home(guest) if guest else (private_home(chat) if private_claude else HOME), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", env=run_env), chat)
     errbuf = []
 
@@ -8582,6 +8632,48 @@ def side_answer(chat, text, msg_id=None):
         _ctx.chat = None
 
 
+def kiosk_module(g):
+    """Owner 28.11 (סינוס שומר הקופה): the kiosk calculator is plain code, tools/kiosk_ledger.py; a group has it when groups.json says "kiosk": true
+    (optionally "kiosk_db": path). The AI only turns the child's words into its commands; every sum comes from here."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("kiosk_ledger", os.path.join(ROOT, "tools", "kiosk_ledger.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.DB = g.get("kiosk_db") or mod.DB
+    return mod
+
+
+KIOSK_STATUS_RE = re.compile(r"^\s*/\s*(מה\s*המצב|מצב|יתרה|קופה)\s*[?!.]*\s*$")
+
+
+def kiosk_command(text, chat):
+    """'/מה המצב' (also /יתרה, /קופה) in a kiosk group: the current balance from the ledger, no AI. None = not a kiosk command."""
+    g = load_groups().get(chat) or {}
+    if not g.get("kiosk") or not KIOSK_STATUS_RE.match(text or ""):
+        return None
+    try:
+        return kiosk_module(g).run(["status"])
+    except Exception:
+        log("kiosk status failed", traceback.format_exc())
+        return "⚠️ לא הצלחתי לקרוא את היתרה כרגע. שום רישום לא נפגע; נסי שוב בעוד רגע."
+
+
+def kiosk_daily():
+    """Owner 28.11: every Sunday-Thursday at 07:50 (config kiosk_daily_time) each kiosk group gets its daily summary: use, balance, a warm line.
+    A bridge that was down at 07:50 still sends until 11:00, never later and never on Friday / Saturday."""
+    n = dt.datetime.now()
+    if n.weekday() in (4, 5) or n.hour >= 11:
+        return
+    for chat, g in load_groups().items():
+        if g.get("kiosk") and g.get("enabled", True):
+            try:
+                text = kiosk_module(g).run(["daily"])
+                if not send(chat, text):
+                    log("kiosk daily send failed", chat)
+            except Exception:
+                log("kiosk daily failed", chat, traceback.format_exc())
+
+
 def instant_command(msg_id, text, chat):
     """Owner 15.11: a bridge command (/gemini, /מודל, /בריאות...) is answered by the bridge at once, never queued behind a running answer.
     True when it was one; anything the bridge does not know (or "/מודל X <request>") goes to the queue as before."""
@@ -8593,6 +8685,8 @@ def instant_command(msg_id, text, chat):
     _ctx.chat, _ctx.src, _ctx.sync = chat, "wa", 0
     try:
         out = login_code_reply(t)
+        if out is None:
+            out = kiosk_command(t, chat)
         if out is None:
             if not owner_command_known(t):
                 return False
@@ -14792,6 +14886,21 @@ def mail_daily(acc, now):
         send(PRIMARY, f"📬 *סדר יומי · {mail_label(acc)}*\n" + "\n".join(notes))
 
 
+MAIL_URGENT_RE = re.compile(r"(?i)דחוף|urgent|בית משפט|התראת אבטחה|security alert|suspicious|new sign.?in|כניסה חדשה|תשלום (נכשל|נדחה)|payment (failed|declined)|פג תוקף|expir|final notice|התראה אחרונה|מועד אחרון|deadline|due today|עד היום|חסימ|suspend|overdue|פיגור")
+MAIL_ACTION_RE = re.compile(r"(?i)נא (לאשר|לחתום|להשיב|לענות|לשלוח|לעדכן)|אנא|מבקש(ת)?|תשובה|ממתין|action required|please (confirm|reply|review|sign|approve)|rsvp|לאישור|לחתימה|\?\s*$")
+
+
+def mail_triage(m):
+    """Owner 28.11: the bridge itself decides, in code (works without any model), whether a mail needs the owner and what:
+    (level, one line). level 2 = urgent (phone push too), 1 = needs handling, 0 = for information."""
+    t = f"{m.get('subject') or ''} {m.get('snippet') or ''}"
+    if MAIL_URGENT_RE.search(t):
+        return 2, "דחוף: " + ("בדוק שזו הכניסה שלך" if re.search(r"(?i)אבטחה|security|sign.?in|כניסה", t) else "יש בו דחיפות/מועד/חיוב, לקרוא עכשיו")
+    if MAIL_ACTION_RE.search(t):
+        return 1, "דורש טיפול: מבקשים ממך משהו (תשובה/אישור/חתימה)"
+    return 0, "לידיעה, לא דורש ממך כלום"
+
+
 def mail_watch(now=None):
     """Owner 28.11 ("התראה על מייל חשוב מיד" + "ארכוב פרסומות/עדכונים ישנים" + "רלוונטי לכל החשבונות"), for every mailbox
     (mail_accounts(); config "mail_watch" limits it): important new mail -> an alert in the main group at once, labelled with the
@@ -14832,6 +14941,8 @@ def mail_watch(now=None):
             icon = {2: "🔴", 1: "🟡", 0: "⚪"}[lvl]
             if send(PRIMARY, f"📬 *מייל חשוב* · {mail_label(acc)}\n*מאת:* {m.get('from')}\n*נושא:* {m.get('subject')}\n{icon} *{why}*\n\n{snip[:400]}"):
                 seen.append(m["id"])
+                if lvl == 2:
+                    push(f"{MAIL_ICONS.get(acc, acc)}: {m.get('from')} — {m.get('subject')}", PRIMARY, "mail")
             else:
                 failed = True  # the bridge did not take it: keep the clock, the next round tries again
         kv_set(f"mail_watch_seen:{acc}", json.dumps(seen[-300:]))
@@ -14873,21 +14984,6 @@ def phone_audio_supervisor():
     while True:
         for mode in ("watch", "listen"):
             p = procs.get(mode)
-MAIL_URGENT_RE = re.compile(r"(?i)דחוף|urgent|בית משפט|התראת אבטחה|security alert|suspicious|new sign.?in|כניסה חדשה|תשלום (נכשל|נדחה)|payment (failed|declined)|פג תוקף|expir|final notice|התראה אחרונה|מועד אחרון|deadline|due today|עד היום|חסימ|suspend|overdue|פיגור")
-MAIL_ACTION_RE = re.compile(r"(?i)נא (לאשר|לחתום|להשיב|לענות|לשלוח|לעדכן)|אנא|מבקש(ת)?|תשובה|ממתין|action required|please (confirm|reply|review|sign|approve)|rsvp|לאישור|לחתימה|\?\s*$")
-
-
-def mail_triage(m):
-    """Owner 28.11: the bridge itself decides, in code (works without any model), whether a mail needs the owner and what:
-    (level, one line). level 2 = urgent (phone push too), 1 = needs handling, 0 = for information."""
-    t = f"{m.get('subject') or ''} {m.get('snippet') or ''}"
-    if MAIL_URGENT_RE.search(t):
-        return 2, "דחוף: " + ("בדוק שזו הכניסה שלך" if re.search(r"(?i)אבטחה|security|sign.?in|כניסה", t) else "יש בו דחיפות/מועד/חיוב, לקרוא עכשיו")
-    if MAIL_ACTION_RE.search(t):
-        return 1, "דורש טיפול: מבקשים ממך משהו (תשובה/אישור/חתימה)"
-    return 0, "לידיעה, לא דורש ממך כלום"
-
-
             if p is not None and p.poll() is None:
                 continue
             if p is not None and p.returncode != 3:
@@ -14926,8 +15022,6 @@ def phone_evening_report():
     text = (r.stdout or "").strip()
     if not text:
         log("phone evening report empty", (r.stderr or "")[-200:])
-                if lvl == 2:
-                    push(f"{MAIL_ICONS.get(acc, acc)}: {m.get('from')} — {m.get('subject')}", PRIMARY, "mail")
         return
     _ctx.chat = PRIMARY
     try:
@@ -15422,6 +15516,15 @@ def sms_card_reaction(mid, emoji):
         log("sms card reaction failed", e)
 
 
+def is_voice_message(chat, mid):
+    try:
+        with mdb() as db:
+            r = db.execute("SELECT media_type FROM messages WHERE id = ? AND chat_jid = ?", (mid, chat)).fetchone()
+        return bool(r and r[0] in ("audio", "ptt", "voice"))
+    except sqlite3.Error:
+        return False
+
+
 def handle_reaction_event(ev):
     cj = ev.get("chat_jid", "")
     mid = ev.get("message_id", "")
@@ -15445,7 +15548,8 @@ def handle_reaction_event(ev):
             return
         if not ((_groups_last or {}).get(cj) or {}).get("host") and not watches_people():
             return
-        queue_wheel(cj, mid, lambda cj=cj, mid=mid: read_aloud(cj, mid))
+        # owner 28.11 (Rif): in a group of the bridge too, 🛞 on a voice note = its transcript, on a text = a voice reading it
+        queue_wheel(cj, mid, lambda cj=cj, mid=mid: (read_other if is_voice_message(cj, mid) else read_aloud)(cj, mid))
     elif cj and CFG.get("read_aloud_others", True) and watches_people():
         queue_wheel(cj, mid, lambda cj=cj, mid=mid: read_other(cj, mid))
 
@@ -16890,7 +16994,7 @@ def scheduler():
                          (CFG.get("monthly_jobs_time", "02:00"), "monthly_jobs", monthly_jobs),
                          (CFG.get("health_report_time", "08:00"), "weekly_health", weekly_health),
                          (CFG.get("engine_probe_time", "06:00"), "engine_response_probe", daily_engine_probe),
-                         (CFG.get("phone_evening_time", "22:00"), "phone_evening", phone_evening_report)]  # owner 22.11: once a day, 06:00 (the 18:00 run removed)
+                         (CFG.get("kiosk_daily_time", "07:50"), "kiosk_daily", kiosk_daily),                         (CFG.get("phone_evening_time", "22:00"), "phone_evening", phone_evening_report)]  # owner 22.11: once a day, 06:00 (the 18:00 run removed)
                 # owner 11.11: the PC slept in the middle of the 03:00 backup and the day was already marked: retry
                 # until it really finished today (backup_done), at most every 30 minutes
                 if (now.strftime("%H:%M") >= CFG["backup_time"] and (kv_get("backup_done") or "")[:10] != today
