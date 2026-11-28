@@ -10969,6 +10969,10 @@ def fire_icons(chat, mid):
     except Exception as e:
         log("fire iconize failed", e)
         return
+    if CFG.get("fire_nikud", True):  # owner 28.11 15:44: 🔥 also adds niqqud (icons stay; an "only niqqud" marker comes later when he marks it)
+        nk = nikud_text(new)
+        if nk:
+            new = nk
     if new == content:
         log("fire: no fitting icon", chat, mid)
         tell(f"לא מצאתי אייקון שמתאים ל\"{content.strip()[:60]}\" (המילים לא בטבלה). ההודעה לא שונתה.")
@@ -14832,6 +14836,8 @@ def mail_watch(now=None):
             icon = {2: "🔴", 1: "🟡", 0: "⚪"}[lvl]
             if send(PRIMARY, f"📬 *מייל חשוב* · {mail_label(acc)}\n*מאת:* {m.get('from')}\n*נושא:* {m.get('subject')}\n{icon} *{why}*\n\n{snip[:400]}"):
                 seen.append(m["id"])
+                if lvl == 2:
+                    push(f"{MAIL_ICONS.get(acc, acc)}: {m.get('from')} — {m.get('subject')}", PRIMARY, "mail")
             else:
                 failed = True  # the bridge did not take it: keep the clock, the next round tries again
         kv_set(f"mail_watch_seen:{acc}", json.dumps(seen[-300:]))
@@ -14854,6 +14860,21 @@ def mail_watch(now=None):
                 log(job.__name__, acc, e)
 
 
+MAIL_URGENT_RE = re.compile(r"(?i)דחוף|urgent|בית משפט|התראת אבטחה|security alert|suspicious|new sign.?in|כניסה חדשה|תשלום (נכשל|נדחה)|payment (failed|declined)|פג תוקף|expir|final notice|התראה אחרונה|מועד אחרון|deadline|due today|עד היום|חסימ|suspend|overdue|פיגור")
+MAIL_ACTION_RE = re.compile(r"(?i)נא (לאשר|לחתום|להשיב|לענות|לשלוח|לעדכן)|אנא|מבקש(ת)?|תשובה|ממתין|action required|please (confirm|reply|review|sign|approve)|rsvp|לאישור|לחתימה|\?\s*$")
+
+
+def mail_triage(m):
+    """Owner 28.11: the bridge itself decides, in code (works without any model), whether a mail needs the owner and what:
+    (level, one line). level 2 = urgent (phone push too), 1 = needs handling, 0 = for information."""
+    t = f"{m.get('subject') or ''} {m.get('snippet') or ''}"
+    if MAIL_URGENT_RE.search(t):
+        return 2, "דחוף: " + ("בדוק שזו הכניסה שלך" if re.search(r"(?i)אבטחה|security|sign.?in|כניסה", t) else "יש בו דחיפות/מועד/חיוב, לקרוא עכשיו")
+    if MAIL_ACTION_RE.search(t):
+        return 1, "דורש טיפול: מבקשים ממך משהו (תשובה/אישור/חתימה)"
+    return 0, "לידיעה, לא דורש ממך כלום"
+
+
 # ---- owner 28.11: the phone's ears and camera roll, supervised by the bridge itself (no AI provider involved) ----
 # tools/phone_audio.py: `listen` (speech only, noise deleted at once) and `watch` (both sides of every call); tools/phone_photos.py: the camera roll to drive Y:;
 # tools/phone_evening.py: the evening report. Config "phone_audio": {"enabled": true, "hours": "00-24"}, "phone_photos": {"enabled": true}, "phone_evening_time": "22:00".
@@ -14873,21 +14894,6 @@ def phone_audio_supervisor():
     while True:
         for mode in ("watch", "listen"):
             p = procs.get(mode)
-MAIL_URGENT_RE = re.compile(r"(?i)דחוף|urgent|בית משפט|התראת אבטחה|security alert|suspicious|new sign.?in|כניסה חדשה|תשלום (נכשל|נדחה)|payment (failed|declined)|פג תוקף|expir|final notice|התראה אחרונה|מועד אחרון|deadline|due today|עד היום|חסימ|suspend|overdue|פיגור")
-MAIL_ACTION_RE = re.compile(r"(?i)נא (לאשר|לחתום|להשיב|לענות|לשלוח|לעדכן)|אנא|מבקש(ת)?|תשובה|ממתין|action required|please (confirm|reply|review|sign|approve)|rsvp|לאישור|לחתימה|\?\s*$")
-
-
-def mail_triage(m):
-    """Owner 28.11: the bridge itself decides, in code (works without any model), whether a mail needs the owner and what:
-    (level, one line). level 2 = urgent (phone push too), 1 = needs handling, 0 = for information."""
-    t = f"{m.get('subject') or ''} {m.get('snippet') or ''}"
-    if MAIL_URGENT_RE.search(t):
-        return 2, "דחוף: " + ("בדוק שזו הכניסה שלך" if re.search(r"(?i)אבטחה|security|sign.?in|כניסה", t) else "יש בו דחיפות/מועד/חיוב, לקרוא עכשיו")
-    if MAIL_ACTION_RE.search(t):
-        return 1, "דורש טיפול: מבקשים ממך משהו (תשובה/אישור/חתימה)"
-    return 0, "לידיעה, לא דורש ממך כלום"
-
-
             if p is not None and p.poll() is None:
                 continue
             if p is not None and p.returncode != 3:
@@ -14926,8 +14932,6 @@ def phone_evening_report():
     text = (r.stdout or "").strip()
     if not text:
         log("phone evening report empty", (r.stderr or "")[-200:])
-                if lvl == 2:
-                    push(f"{MAIL_ICONS.get(acc, acc)}: {m.get('from')} — {m.get('subject')}", PRIMARY, "mail")
         return
     _ctx.chat = PRIMARY
     try:
