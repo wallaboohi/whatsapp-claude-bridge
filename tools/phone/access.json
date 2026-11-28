@@ -88,7 +88,10 @@
   "tools/phone_db.py",
   "tools/call_recorder.py",
   "tools/phone_contacts.py",
-  "tools/sms_send.py"
+  "tools/sms_send.py",
+  "tools/phone_map.py",
+  "tools/bridge_call.py",
+  "tools/phone_audio.py"
  ],
  "doc": "agent/home/PHONE-ACCESS.md",
  "owner_permission": "28.11: the bridge and every AI open the phone on the owner's order and raise every channel by themselves, without asking again."
