@@ -92,6 +92,17 @@ def phone_access(live=True):
                 props.append("python tools/phone_access.py ensure מרים את הערוצים לבד")
         except Exception as e:
             gaps.append(f"בדיקת adb נכשלה: {str(e)[:80]}")
+    # 7. the phone's state (owner 28.11: "תנטר מצבוי ותן לי דיווחים"): one cheap reading per run, its alerts become gaps
+    if live:
+        try:
+            import phone_map
+            rd = phone_map.monitor()
+            for al in rd.get("alerts", []):
+                gaps.append(f"התראת טלפון: {al}")
+            if rd.get("alerts"):
+                props.append("python tools/phone_access.py ensure מרים ערוצים; python tools/phone_map.py optimize מציע שיפורים")
+        except Exception as e:
+            gaps.append(f"ניטור הטלפון נכשל: {str(e)[:80]}")
     # the readable document, always regenerated from the spec
     L = ["# הגישה של הגשר לטלפון (נוצר אוטומטית ע\"י שמוליק מ-`tools/phone/access.json`; לא לערוך ידנית — לערוך את המפרט)", "",
          f"מכשיר: {spec['device'].get('model')} · Android {spec['device'].get('android')} · מסך {spec['device'].get('screen')} · Tailscale {spec['device'].get('tailscale_ip')}", "",

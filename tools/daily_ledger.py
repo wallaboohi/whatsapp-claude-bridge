@@ -116,6 +116,14 @@ def write_day(day):
     L += [f"- #{i} ({d}) [{st.get(s, s)}] {clean(x)}" for i, d, s, x in still[:40]] or ["- אין"]
     if len(still) > 40:
         L.append(f"- ועוד {len(still) - 40}")
+    try:
+        import phone_map
+        pr = phone_map.report(day)
+        if pr.get("readings"):
+            L += ["", "## מצב הטלפון", f"- {pr['readings']} קריאות · adb לא ענה {pr['adb_down']} פעמים · סוללה {pr['battery'][0]}-{pr['battery'][1]}% · חום סוללה מרבי {pr['battery_c_max']}° · חום מעבד מרבי {pr['soc_c_max']}°"
+                  + (" · התראות: " + "; ".join(f"{k} ({v})" for k, v in pr["alerts"].items()) if pr["alerts"] else " · בלי התראות")]
+    except Exception:
+        pass
     if traffic:
         L += ["", "## תנועה בקבוצות (מספר הודעות, בלי תוכן)"] + [f"- {n}: {c}" for n, c in traffic]
     path = f"{OUT}/{day}.md"

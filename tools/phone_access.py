@@ -224,6 +224,61 @@ def ready():
 
 
 
+def termux_up():
+    """sshd and the ntfy listener live inside Termux. When they are down the phone's Termux was killed (a reboot, the battery manager): open Termux on the
+    unlocked screen and type the two start commands, then check that port 8022 answers. Returns what is up after."""
+    s = unlock()
+    if not s.get("ok"):
+        return {"ok": False, "step": "phone locked", **s}
+    adb("shell", "am start -n com.termux/.app.TermuxActivity")
+    time.sleep(3)
+    for cmd in ("sshd", "nohup sh ~/bin/bridge-phone.sh > /dev/null 2>&1 &"):
+        adb("shell", "input text '" + cmd.replace(" ", "%s") + "'")
+        adb("shell", "input keyevent 66")
+        time.sleep(1.5)
+    adb("shell", "input keyevent 3")  # back to the home screen
+    time.sleep(2)
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", "echo ok"], capture_output=True, timeout=30, creationflags=NO_WINDOW)
+    n = _helper("phone_net.py", "status", timeout=60)
+    return {"ok": b"ok" in (r.stdout or b""), "ssh": b"ok" in (r.stdout or b""), "ntfy_listener": bool(n.get("listener"))}
+
+
+def nav(what, arg=""):
+    """Navigation and volume from the calibration (tools/phone/calibration.json): home | back | recents | drawer | notifications | quicksettings |
+    volume get|up|down|set N | screenshot <file>. Opens the phone first when it is locked."""
+    ready()
+    c = calibration()
+    w = (what or "").lower()
+    if w in ("home", "back", "recents"):
+        adb("shell", f"input keyevent {c['nav']['keyevents'][w]}")
+        return {"ok": True, "did": w}
+    if w == "drawer":
+        adb("shell", "input keyevent 3; sleep 1; input swipe 610 2300 610 800 300")
+        return {"ok": True, "did": "app drawer"}
+    if w == "notifications":
+        adb("shell", "input swipe 900 20 900 900 300")
+        return {"ok": True, "did": "notification shade"}
+    if w == "quicksettings":
+        adb("shell", "input swipe 300 20 300 900 300")
+        return {"ok": True, "did": "quick settings"}
+    if w == "volume":
+        stream = c.get("volume", {}).get("music_stream", 3)
+        if arg in ("up", "down"):
+            adb("shell", f"input keyevent {24 if arg == 'up' else 25}")
+        elif str(arg).isdigit():
+            adb("shell", f"cmd media_session volume --stream {stream} --set {int(arg)}")
+        rc, o = adb("shell", f"cmd media_session volume --stream {stream} --get")
+        m = re.search(r"volume is (\d+)(?: in range \[(\d+)\.\.(\d+)\])?", o or "")
+        return {"ok": rc == 0, "volume": m.group(1) if m else o[-80:], "range": [m.group(2), m.group(3)] if m and m.group(2) else None}
+    if w == "screenshot":
+        out = arg or os.path.join(ROOT, "scratch", "phone-screen.png")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        r = subprocess.run([phone_sync.adb_exe(), "-s", DEVICE, "exec-out", "screencap", "-p"], capture_output=True, timeout=40, creationflags=NO_WINDOW)
+        open(out, "wb").write(r.stdout)
+        return {"ok": len(r.stdout) > 1000, "file": out, "bytes": len(r.stdout)}
+    return {"ok": False, "error": "home|back|recents|drawer|notifications|quicksettings|volume|screenshot"}
+
+
 def channels():
     """What every channel is: answers now or not."""
     out = {}
@@ -261,13 +316,17 @@ def ensure():
     if not (rc == 0 and "ok" in o):
         return {"ok": False, "done": done, "problem": "adb does not answer after heal and Tailscale-up: phone off, or adb authorisation lost", "adb": o[:100]}
     u = unlock()
+    if u.get("ok"):
+        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", "echo ok"], capture_output=True, timeout=30, creationflags=NO_WINDOW)
+        if b"ok" not in (r.stdout or b""):
+            done.append({"termux_up": termux_up()})  # sshd + ntfy listener were down: start them in Termux
     return {"ok": bool(u.get("ok")), "done": done, "screen": {k: u.get(k) for k in ("awake", "locked", "focus")}, "step": u.get("step", "")}
 
 
 if __name__ == "__main__":
     cmd = (sys.argv[1] if len(sys.argv) > 1 else "status")
-    fn = {"status": status, "ensure": ensure, "wake": wake, "unlock": unlock, "channels": lambda: json.load(open(SPEC, encoding="utf-8")), "calibrate": calibrate, "shizuku": shizuku,
-          "tap": lambda: tap_text(sys.argv[2])}.get(cmd)
+    fn = {"status": status, "ensure": ensure, "wake": wake, "unlock": unlock, "channels": lambda: json.load(open(SPEC, encoding="utf-8")), "calibrate": calibrate, "shizuku": shizuku, "termux": termux_up,
+          "tap": lambda: tap_text(sys.argv[2]), "nav": lambda: nav(*(sys.argv[2:4]))}.get(cmd)
     if not fn:
         print(__doc__)
         sys.exit(2)

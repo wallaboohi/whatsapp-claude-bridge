@@ -50,5 +50,68 @@
   "tool": "scrcpy (winget Genymobile.scrcpy 5.0.1)",
   "cmd": "scrcpy -s <serial> --no-video --no-window --no-control --audio-source=output|mic|voice-call --record=<file>.opus",
   "verified": "mic 5 s = real audio (71 KB); output = silence when nothing plays (28.11)"
+ },
+ "nav": {
+  "mode": "three buttons (secure navigation_mode=0)",
+  "bar": [
+   0,
+   2551,
+   1220,
+   2712
+  ],
+  "back": [
+   340,
+   2630
+  ],
+  "home": [
+   612,
+   2630
+  ],
+  "recents": [
+   884,
+   2630
+  ],
+  "keyevents": {
+   "back": 4,
+   "home": 3,
+   "recents": 187
+  },
+  "measured": "28.11 POCO launcher, density 546"
+ },
+ "launcher": {
+  "package": "com.mi.android.globallauncher",
+  "drawer_open": "swipe 610 2300 -> 610 800 (300 ms) from the home screen",
+  "drawer_ids": [
+   "apps_view",
+   "all_apps_viewpager"
+  ],
+  "drawer_tabs": [
+   "הכל",
+   "תקשורת",
+   "בידור",
+   "צילום",
+   "כלים"
+  ],
+  "search_pill_home": [
+   610,
+   2217
+  ],
+  "dock_y": 2400
+ },
+ "shade": {
+  "notifications": "swipe 900 20 -> 900 900 (top RIGHT; Hebrew layout)",
+  "quick_settings": "swipe 300 20 -> 300 900 (top LEFT)",
+  "close": "keyevent 4 (back)"
+ },
+ "volume": {
+  "music_stream": 3,
+  "get": "cmd media_session volume --stream 3 --get",
+  "set": "cmd media_session volume --stream 3 --set N",
+  "keys": {
+   "up": 24,
+   "down": 25,
+   "mute": 164
+  },
+  "measured": "STREAM_MUSIC was 12"
  }
 }
