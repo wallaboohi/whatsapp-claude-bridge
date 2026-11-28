@@ -162,6 +162,22 @@ def get_message_context(
     context = whatsapp_get_message_context(message_id, before, after)
     return context
 
+def _nikud_for_others(recipient, message):
+    """ניקוד אוטומטי להודעה לאדם אחר (tools/nikud_client.py); לא לשיחת הבקרה של יקיר. כשל מחזיר את הטקסט המקורי."""
+    try:
+        import json as _j, os as _o, importlib.util as _iu
+        root = _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__)))
+        cfg = _j.load(open(_o.path.join(root, "agent", "config.json"), encoding="utf-8"))
+        if not message or recipient == cfg.get("claude_group"):
+            return message
+        spec = _iu.spec_from_file_location("nikud_client", _o.path.join(root, "tools", "nikud_client.py"))
+        m = _iu.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m.outgoing(message)
+    except Exception:  # noqa: BLE001
+        return message
+
+
 @mcp.tool()
 def send_message(
     recipient: str,
@@ -189,6 +205,7 @@ def send_message(
             "message": "Recipient must be provided"
         }
     
+    message = _nikud_for_others(recipient, message)  # יקיר 28.11: כל טיוטה והודעה לאדם אחר מנוקדת אוטומטית
     # Call the whatsapp_send_message function with the unified recipient parameter
     success, status_message = whatsapp_send_message(recipient, message, quoted_message_id)
     return {
@@ -863,13 +880,18 @@ def phone_access(action: str = "status", text: str = "") -> Any:
 def phone_audio(action: str = "status", arg: str = "") -> Any:
     """אוזני הגשר בטלפון: הקלטת שיחות (סלולר, ווצאפ ושאר VoIP) ורשמקול דרך scrcpy מהמחשב, בלי אפליקציה בטלפון; ניקוי רעש ותמלול עברי; תקציר יומי.
     action: start = להתחיל הקלטת רשמקול (arg = שם; ממשיכה עד stop); stop = לעצור (וקובץ תקין); status = מה מקליט ומה ממתין לתמלול; transcribe = לתמלל מה שהוקלט;
+    search = חיפוש טקסט מלא בכל התמלולים של כל ההקלטות (arg = הטקסט), summary = סיכום רזה של היום (שיחות ווצאפ, רגילות, קטעי רקע ענייניים, דורשים התייחסות), build = בניית אריזות הקשר עם סיכום ושורה תחתונה, reindex = בניית האינדקס מחדש.
     digest = קובץ היום (arg = תאריך YYYY-MM-DD, ריק = היום): כל ההקלטות עם התמלול המלא ומשימות/תזכורות שהקוד זיהה. מאזין השיחות האוטומטי (watch) מופעל רק באישור יקיר."""
     import json, os, subprocess
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     a = (action or "status").strip().lower()
-    if a not in ("start", "stop", "status", "transcribe", "digest"):
-        return {"error": "action must be start|stop|status|transcribe|digest"}
     venv = os.path.join(root, "agent", ".venv", "Scripts", "python.exe")
+    if a in ("search", "summary", "build", "reindex"):  # אינדקס ואריזות הקשר מהקלטות (tools/phone_packs.py), יקיר 28.11
+        cmd = [venv if os.path.exists(venv) else _sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "phone_packs.py"), a] + ([arg] if arg else [])
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return {"output": (r.stdout or "").strip()[-5000:], "error": (r.stderr or "")[-300:] if r.returncode else ""}
+    if a not in ("start", "stop", "status", "transcribe", "digest"):
+        return {"error": "action must be start|stop|status|transcribe|digest|search|summary|build|reindex"}
     cmd = [venv if os.path.exists(venv) else _sys.executable, "-I", "-X", "utf8", os.path.join(root, "tools", "phone_audio.py"), a] + ([arg] if arg else [])
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1500, cwd=root, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     out = (r.stdout or "").strip().splitlines()

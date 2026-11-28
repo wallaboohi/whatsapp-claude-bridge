@@ -194,6 +194,11 @@ def transcribe(which="pending"):
         json.dump(items, open(base + ".json", "w", encoding="utf-8"), ensure_ascii=False)
         c.execute("UPDATE rec SET status = 'transcribed', transcript = ? WHERE id = ?", (text, rid))
         c.commit()
+        try:
+            import phone_packs
+            phone_packs.on_transcribed(rid)
+        except Exception as e:  # noqa: BLE001
+            print("packs error", type(e).__name__, str(e)[:100], flush=True)
         res.append({"id": rid, "chars": len(text)})
     return res
 
@@ -244,7 +249,8 @@ def digest(day=None):
     return {"day": day, "recordings": len(rows), "candidates": len(cands), "file": p}
 
 
-RETENTION_DAYS = 14   # owner 28.11: the audio of a recording is deleted after 14 days; the transcript stays
+RETENTION_DAYS = 14   # owner 28.11: the audio of the 24h background recorder is deleted after 14 days; the transcript stays and is indexed
+CALL_RETENTION_DAYS = 30  # owner 28.11 (later): the audio of calls (cellular and WhatsApp) stays 30 days
 MIN_SPEECH_SECONDS = 2.0
 
 
@@ -296,6 +302,11 @@ def judge(rid):
         os.remove(wav)  # the cleaned copy was only for the transcriber
     c.execute("UPDATE rec SET status = 'transcribed', transcript = ?, seconds = ? WHERE id = ?", (text, round(speech, 1), rid))
     c.commit()
+    try:  # אינדוקס לחיפוש, אריזות הקשר והתראות (tools/phone_packs.py); כשל שם לא פוגע בתמלול
+        import phone_packs
+        phone_packs.on_transcribed(rid)
+    except Exception as e:  # noqa: BLE001
+        print("packs error", type(e).__name__, str(e)[:100], flush=True)
     return "kept"
 
 
@@ -355,14 +366,16 @@ def purge(days=RETENTION_DAYS):
     for rid, in c.execute("SELECT id FROM rec WHERE status IN ('recorded','recording') AND kind = 'LISTEN'").fetchall():
         judge(rid)
     cutoff = (dt.datetime.now() - dt.timedelta(days=days)).isoformat(timespec="seconds")
+    cutoff_calls = (dt.datetime.now() - dt.timedelta(days=CALL_RETENTION_DAYS)).isoformat(timespec="seconds")
     n = 0
-    for rid, f in c.execute("SELECT id, file FROM rec WHERE started < ? AND file != ''", (cutoff,)).fetchall():
+    for rid, f in c.execute("SELECT id, file FROM rec WHERE file != '' AND ((kind IN ('IN_CALL','IN_COMMUNICATION') AND started < ?) OR (kind NOT IN ('IN_CALL','IN_COMMUNICATION') AND started < ?))",
+                            (cutoff_calls, cutoff)).fetchall():
         if f and os.path.exists(f):
             os.remove(f)
             n += 1
             c.execute("UPDATE rec SET note = coalesce(note, '') || ' audio deleted after retention' WHERE id = ?", (rid,))
     c.commit()
-    return {"audio_deleted": n, "retention_days": days}
+    return {"audio_deleted": n, "retention_days": days, "call_retention_days": CALL_RETENTION_DAYS}
 
 
 def status():

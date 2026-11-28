@@ -23,6 +23,8 @@ def main(day=None):
         phone_audio.judge_pending() if hasattr(phone_audio, "judge_pending") else None
         dg = phone_audio.digest(day)
         pg = phone_audio.purge()
+        import phone_packs
+        phone_packs.build(day)  # אריזות הקשר עם סיכום ושורה תחתונה (יקיר 28.11)
     except Exception as e:
         dg, pg = {"error": str(e)[:80]}, {}
     try:
@@ -42,6 +44,13 @@ def main(day=None):
         L += [f"• {hm} ({k}): {t}…" for hm, k, t in top]
     L.append(f"📄 תמלול מלא ומשימות שזוהו: agent/home/phone-audio/{day}.md")
     try:
+        import phone_packs
+        lean = phone_packs.lean_text(day)
+        L.append(lean)
+        phone_packs.post(lean)  # הסיכום הרזה גם ליומן הגשר
+    except Exception as e:
+        L.append(f"🎙️ סיכום רזה: לא נבנה ({str(e)[:50]})")
+    try:
         import phone_photos
         ps = phone_photos.status()
         pc = sqlite3.connect(phone_photos.DEST + "/photos_sync.db")
@@ -57,7 +66,7 @@ def main(day=None):
         L += ["", f"📱 *מצב הטלפון:* סוללה {pr['battery'][0]}–{pr['battery'][1]}%, חום מעבד מרבי {pr['soc_c_max']}°, adb לא ענה {pr['adb_down']} פעמים"
               + (" · התראות: " + "; ".join(pr["alerts"]) if pr["alerts"] else ".")]
     if pg.get("audio_deleted"):
-        L.append(f"🧹 נמחק אודיו ישן (מעל 14 יום): {pg['audio_deleted']} קבצים; התמלולים נשארו.")
+        L.append(f"🧹 נמחק אודיו ישן (רקע מעל 14 יום, שיחות מעל 30): {pg['audio_deleted']} קבצים; התמלולים נשארו.")
     print("\n".join(L))
 
 

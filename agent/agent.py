@@ -576,12 +576,31 @@ def _mirror_generic(recipient, text, media):
     threading.Thread(target=run, daemon=True, name="mirror-generic").start()
 
 
+def _nikud_out(recipient, text):
+    """Owner 28.11: "כל הודעה שנכתבת על ידי הגשר או בינה החוצה לאדם אחר תנוקד באופן אוטומטי, מוחרגת ולא מוחרגת". Every text sent to another person gets niqqud
+    (tools/nikud_client.py: a resident Nakdimon server, formatting, links, numbers and emoji untouched). Not for the owner's own control conversation, the
+    bridge's own log/dev groups, and when config outgoing_nikud is false; any failure returns the plain text (a message is never held back by niqqud)."""
+    try:
+        if not text or not re.search(r"[א-ת]", text) or recipient in (PRIMARY, LOCAL):
+            return text
+        if (load_groups().get(recipient) or {}).get("purpose", "x") in ("log", "dev", ""):
+            return text
+        import importlib.util as _iu
+        spec = _iu.spec_from_file_location("nikud_client", os.path.join(ROOT, "tools", "nikud_client.py"))
+        m = _iu.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m.outgoing(text)
+    except Exception as e:  # noqa: BLE001
+        log("outgoing nikud failed", str(e)[:120])
+        return text
+
+
 def send(recipient, text, media=None, quoted=None, read_aloud_of=None, card_chat=None, want_id=False):
     """Send through the bridge (send policy + pacing apply there). Never retried: a retry could double-send.
     read_aloud_of = the message the owner reacted 🛞 on: the bridge lets that one voice note skip the draft.
     want_id=True returns the real WhatsApp message id from /api/send (used by the status message to edit itself)."""
     raw_text = text
-    text = rtl(owner_texts.apply(text))
+    text = rtl(_nikud_out(recipient, owner_texts.apply(text)))
     body = {"recipient": recipient, "message": text}
     if media:
         try:  # remember our own voice note: its echo comes back as an "owner voice message" under another id (owner 13.11)

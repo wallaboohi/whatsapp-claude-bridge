@@ -48,6 +48,16 @@ def _is_owner_side(rcpt):
 # so the mark is added here, before the draft is created
 if body["message"] and not body["message"].startswith("🤖") and not _is_owner_side(to):
     body["message"] = "🤖 " + body["message"]
+# owner 28.11: every draft and message to another person gets niqqud automatically (exempt or not); never for the owner's side
+if body["message"] and not _is_owner_side(to):
+    try:
+        import importlib.util as _iu
+        _sp = _iu.spec_from_file_location("nikud_client", os.path.join(ROOT, "tools", "nikud_client.py"))
+        _m = _iu.module_from_spec(_sp)
+        _sp.loader.exec_module(_m)
+        body["message"] = _m.outgoing(body["message"])
+    except Exception:
+        pass
 token = open(os.path.join(ROOT, "whatsapp-bridge", "store", "api_token")).read().strip()  # bridge API password
 req = urllib.request.Request("http://127.0.0.1:8765/api/send", data=json.dumps(body).encode(),
                              headers={"Content-Type": "application/json", "Authorization": "Bearer " + token})
