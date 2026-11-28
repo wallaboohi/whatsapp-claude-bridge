@@ -159,9 +159,16 @@ def context_tree():
     return [f"עץ ההקשרים: {x}" for x in f], (["הנחיות התחזוקה: agent/home/SHMULIK-CONTEXT.md"] if f else []), ["agent/home/CONTEXT-ARCHITECTURE.md", "agent/home/SHMULIK-CONTEXT.md"]
 
 
+def context_audit():
+    """פיקוח על שמוליק ועל עץ ההקשרים (tools/context_audit.py): אובדן, התיישנות, חריגת גודל, קטלוג לא עדכני. ממצא = הצעה לשמוליק, לא פער בדוח."""
+    import context_audit as ca
+    f = ca.run()
+    return [], [f"[{k}] {v}" for k, v in f], ["agent/home/context/audit.md"]
+
+
 def run_all(live=True):
     gaps, props, docs = [], [], []
-    for name, fn in (("טלפון", lambda: phone_access(live)), ("אוטומציות", automations), ("סביבת Python", python_env), ("חוקים", rules_file), ("הקשרים", context_tree)):
+    for name, fn in (("טלפון", lambda: phone_access(live)), ("אוטומציות", automations), ("סביבת Python", python_env), ("חוקים", rules_file), ("הקשרים", context_tree), ("פיקוח הקשרים", context_audit)):
         try:
             g, p, d = fn()
         except Exception as e:

@@ -65,6 +65,29 @@ def run(rid, approved=False, extra=None, timeout=600):
     return res
 
 
+def register(rid, title, task, argv, where="", level="read", notes=""):
+    """רישום פעולה כניתוב קבוע (יקיר 28.11: "כל פעולה מייצרת סקריפט לדרך פעולה, ללא התערבות בינה או ספק"). אחרי כל פעולה חדשה: argv = הפקודה המדויקת
+    (בלי פקודות מעטפת; {python} ו-{root} מוחלפים). כך הגשר מריץ אותה בקוד ובינה אחרת קוראת לה ב-bridge_run במקום לגלות מחדש."""
+    import re
+    rid = re.sub(r"[^a-z0-9-]+", "-", rid.lower()).strip("-")
+    j = json.load(open(FILE, encoding="utf-8"))
+    row = next((r for r in j["runbooks"] if r["id"] == rid), None)
+    if row is None:
+        row = {"id": rid}
+        j["runbooks"].append(row)
+    row.update({"title": title, "task": task, "command": " ".join(argv), "where": where, "notes": notes, "level": level, "exec": {"argv": argv, "timeout": 600},
+                "updated": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "disabled": False})
+    tmp = FILE + ".tmp"
+    json.dump(j, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    os.replace(tmp, FILE)
+    try:
+        import tools_catalog
+        tools_catalog.build()
+    except Exception:  # noqa: BLE001
+        pass
+    return rid
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     a = sys.argv[1:] or ["list"]
@@ -77,6 +100,13 @@ if __name__ == "__main__":
     elif a[0] == "show":
         r = find(a[1])
         print(json.dumps(r, ensure_ascii=False, indent=1) if r else "לא נמצא")
+    elif a[0] == "register":
+        # register <id> "<כותרת>" "<משימה>" [--level act] [--where "<איפה>"] -- <argv...>
+        sep = a.index("--") if "--" in a else len(a)
+        opt = a[4:sep]
+        lv = opt[opt.index("--level") + 1] if "--level" in opt else "read"
+        wh = opt[opt.index("--where") + 1] if "--where" in opt else ""
+        print("נרשם:", register(a[1], a[2], a[3], a[sep + 1:], wh, lv))
     elif a[0] == "run":
         approved = "--approved" in a
         extra = a[a.index("--") + 1:] if "--" in a else []

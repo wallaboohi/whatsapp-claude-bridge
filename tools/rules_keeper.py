@@ -170,6 +170,8 @@ def apply(path, target=None, approved=False):
         else:
             out_blocks.append([f"- *{title}* {body}"])
             changed_log.append(f"{rid or 'NEW'}: {title[:70]}")
+    retired = retire([ids[c]["raw"][0] for c in cancelled_ids if c in ids]
+                     + [ids[rid]["raw"][0] for rid, title, body in new if rid in ids and title.strip() != ids[rid]["title"].strip()])
     os.makedirs(RECYCLE, exist_ok=True)
     bak = f"{RECYCLE}/bridge_rules.md.before-keeper-{dt.datetime.now():%Y%m%d-%H%M%S}"
     shutil.copy2(live, bak)
@@ -179,6 +181,28 @@ def apply(path, target=None, approved=False):
     with open(FOLDER + "/CHANGELOG.md", "a", encoding="utf-8") as f:
         f.write(f"\n## {dt.datetime.now():%d.%m.%Y %H:%M} (אושר ע\"י יקיר)\n- גיבוי: {bak}\n" + "".join(f"- {x}\n" for x in changed_log) + "".join(f"- בוטל {c}\n" for c in sorted(cancelled_ids)) + "".join(f"- הוסר בכוונה מ-{x['id']}: {x['reason']}\n" for x in rep.get("intentional", [])))
     return {"ok": True, "backup": bak, "changed": len(changed_log), "cancelled": sorted(cancelled_ids), "rules_now": len(out_blocks), "target": live}
+
+
+RETIRED = ROOT + "/agent/home/rules_retired.md"
+
+
+def _nk(line):
+    t = line.strip().lstrip("﻿")
+    return " ".join((t.split(":*", 1)[0] if t.startswith("- *") and ":*" in t else t).split())
+
+
+def retire(lines):
+    """רושם בקובץ rules_retired.md את הנוסח הישן של כלל שבוטל, אוחד או שונתה כותרתו. בלי זה הסנכרון בין המחשבים "משלים מה שחסר" מהלפטופ ומחייה אותו
+    כל שעה (קרה ב-28.11 21:00 בכללי הדוח לדולב והזהויות). המפתח הוא הכותרת, כמו ב-peer_sync."""
+    try:
+        have = {_nk(l) for l in open(RETIRED, encoding="utf-8").read().splitlines() if l.lstrip().startswith("- ")}
+    except OSError:
+        have = set()
+    add = [l for l in lines if l.lstrip().startswith("- ") and _nk(l) not in have]
+    if add:
+        with open(RETIRED, "a", encoding="utf-8", newline="\n") as f:
+            f.write("\n# " + dt.datetime.now().strftime("%d.%m.%Y %H:%M") + " (rules_keeper)\n" + "\n".join(add) + "\n")
+    return len(add)
 
 
 def edit_rule(title, body, intentional=False, reason=""):
