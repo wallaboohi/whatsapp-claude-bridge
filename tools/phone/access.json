@@ -95,7 +95,8 @@
   "tools/phone_photos.py",
   "tools/phone_evening.py",
   "tools/inbox_log.py",
-  "tools/rules_tidy.py"
+  "tools/rules_tidy.py",
+  "tools/rules_keeper.py"
  ],
  "doc": "agent/home/PHONE-ACCESS.md",
  "owner_permission": "28.11: the bridge and every AI open the phone on the owner's order and raise every channel by themselves, without asking again."

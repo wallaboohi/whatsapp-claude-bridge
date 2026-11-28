@@ -38,7 +38,7 @@ HOME_DOC = ROOT + "/agent/home/phone-audio"
 DB = STORE + "/phone_audio.db"
 FFMPEG = os.path.expanduser("~/tools/bin/ffmpeg.exe")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-SOURCES = {"IN_CALL": ["voice-call"], "IN_COMMUNICATION": ["mic", "output"], "MANUAL": ["mic"]}
+SOURCES = {"IN_CALL": ["voice-call-uplink", "voice-call-downlink"], "IN_COMMUNICATION": ["mic", "output"], "MANUAL": ["mic"]}
 TASK_WORDS = re.compile(r"תזכיר|תזכורת|לא לשכוח|צריך ל|צריכה ל|חייב ל|חייבת ל|מחר|עד יום|עד סוף|בשבוע הבא|לשלוח|להתקשר|תתקשר|לקבוע|פגישה|לבדוק|תעשה|תטפל|דחוף|חשוב")
 
 
@@ -198,21 +198,45 @@ def transcribe(which="pending"):
     return res
 
 
+SPEAKER = {"voice-call-uplink": "אני", "voice-call-downlink": "הצד השני", "mic": "אני", "output": "השמעה בטלפון", "voice-call": "השיחה"}
+
+
+def dialogue(rows):
+    """The two sides of one call as one dialogue, ordered by the time inside the call (each side is its own file; the start offsets are approximate: both files start together)."""
+    segs = []
+    for rid, started, kind, source, secs, tr, cid, f in rows:
+        try:
+            items = json.load(open(f.rsplit(".", 1)[0] + ".json", encoding="utf-8"))
+        except (OSError, ValueError):
+            items = [{"start": 0, "text": tr}] if tr else []
+        segs += [(it.get("start", 0), SPEAKER.get(source, source), it.get("text", "")) for it in items]
+    segs.sort(key=lambda x: x[0])
+    return [f"{who}: {text}" for _, who, text in segs if text]
+
+
 def digest(day=None):
     day = day or dt.date.today().isoformat()
     transcribe("pending")
     c = db()
-    rows = c.execute("SELECT id, started, kind, source, seconds, transcript, call_id FROM rec WHERE day = ? AND status IN ('transcribed','recorded') ORDER BY started", (day,)).fetchall()
+    rows = c.execute("SELECT id, started, kind, source, seconds, transcript, call_id, file FROM rec WHERE day = ? AND status IN ('transcribed','recorded') ORDER BY started", (day,)).fetchall()
     L = [f"# ההקלטות של {day} (נוצר אוטומטית ע\"י `tools/phone_audio.py digest`; הרעש הוסר לפני התמלול, האודיו המקורי נשמר ב-`{STORE}/{day}`)", "",
          f"{len(rows)} הקלטות. סיכום מחשבה (בינה) נכתב מעל התמלול כשיקיר מבקש; כאן רק מה שהקוד מחלץ.", "", "## משימות ותזכורות שהקוד זיהה (לבדיקה, לא סופי)"]
     cands = []
-    for rid, st, kind, src, secs, tr, cid in rows:
+    for rid, st, kind, src, secs, tr, cid, _f in rows:
         for sent in re.split(r"(?<=[.!?])\s+", tr or ""):
             if TASK_WORDS.search(sent) and 12 < len(sent) < 300:
                 cands.append(f"- [{st[11:16]} #{rid}] {sent.strip()}")
     L += cands or ["- לא זוהו"]
     L += ["", "## כל התמלולים"]
-    for rid, st, kind, src, secs, tr, cid in rows:
+    calls = {}
+    for r in rows:
+        if r[6]:
+            calls.setdefault(r[6], []).append(r)
+    for cid, grp in calls.items():
+        L += ["", f"### שיחה {cid} · {grp[0][1][11:16]} · {len(grp)} צדדים"] + (dialogue(grp) or ["(אין טקסט)"])
+    for rid, st, kind, src, secs, tr, cid, _f in rows:
+        if cid:
+            continue
         L += ["", f"### #{rid} · {st[11:16]} · {kind} · מקור {src} · {int(secs or 0)} שניות" + (f" · שיחה {cid}" if cid else ""), tr or "(אין טקסט)"]
     os.makedirs(HOME_DOC, exist_ok=True)
     p = f"{HOME_DOC}/{day}.md"

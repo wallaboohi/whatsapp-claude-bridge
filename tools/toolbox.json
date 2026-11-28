@@ -2333,6 +2333,21 @@
    "kw": "rules tidy tools/rules_tidy.py",
    "use": "tools/rules_tidy.py",
    "auto": "shmulik"
+  },
+  {
+   "id": "rules_keeper",
+   "he": "The keeper of ONE file: agent/home/bridge_rules.md (owner 28.11: \"הסוכן ידאג שקובץ חוקי הגשר מסודר, בהיר וברור ויתעסק רק בקובץ הזה: מיטוב המסר, חידוד ההנחיות וה",
+   "kind": "script",
+   "probe": "rules_keeper",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/rules_keeper.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "The keeper of ONE file: agent/home/bridge_rules.md (owner 28.11: \"הסוכן ידאג שקובץ חוקי הגשר מסודר, בהיר וברור ויתעסק רק בקובץ הזה: מיטוב המסר, חידוד ההנחיות וה",
+   "kw": "rules keeper tools/rules_keeper.py",
+   "use": "tools/rules_keeper.py",
+   "auto": "shmulik"
   }
  ]
 }

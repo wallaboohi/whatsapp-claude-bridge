@@ -143,9 +143,17 @@ def python_env():
     return gaps, props, ["agent/home/PYTHON-ENV.md"]
 
 
+def rules_file():
+    """The rules file's quality (tools/rules_keeper.py lint). Findings are PROPOSALS for the agent / the owner, not gaps: the file is edited only through an approved proposal."""
+    import rules_keeper
+    r = rules_keeper.lint()
+    props = [f"קובץ החוקים: {r['findings']} ממצאי איכות (ארוכים, כפילויות, כללים שגוברים על אחרים). הרצה: python tools/rules_keeper.py lint"] if r["findings"] else []
+    return [], props, []
+
+
 def run_all(live=True):
     gaps, props, docs = [], [], []
-    for name, fn in (("טלפון", lambda: phone_access(live)), ("אוטומציות", automations), ("סביבת Python", python_env)):
+    for name, fn in (("טלפון", lambda: phone_access(live)), ("אוטומציות", automations), ("סביבת Python", python_env), ("חוקים", rules_file)):
         try:
             g, p, d = fn()
         except Exception as e:
