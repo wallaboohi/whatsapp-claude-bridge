@@ -50,6 +50,7 @@ def test_faults_reach_the_log_group_in_an_hourly_digest(agent, monkeypatch):
     mod, _ = agent
     sent = []
     monkeypatch.setattr(mod, "broadcast_system_notice", lambda t, **k: sent.append(t))
+    monkeypatch.setattr(mod, "bridge_translate", lambda s, *a, **k: (s, "test"))  # 28.11: בלי רשת; תרגום אמיתי רושם תקלות 429 לתוך התקציר עצמו
     mod._faults.clear()
     mod._faults_prev.clear()
     mod.log("live_steps save failed database is locked")
