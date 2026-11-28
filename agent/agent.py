@@ -15258,6 +15258,22 @@ def phone_evening_report():
         _ctx.chat = None
 
 
+def nextcloud_mirror_daily():
+    """Daily 03:40 (owner 28.11): copies what is new on the owner's Nextcloud server to Y: (read-only on the server) until the bridge replaces it. Silent unless something failed."""
+    r = subprocess.run(_phone_tool("nextcloud_mirror.py", "sync"), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=6 * 3600, creationflags=NO_WINDOW, cwd=ROOT)
+    try:
+        d = json.loads(r.stdout or "{}")
+    except ValueError:
+        d = {}
+    log("nextcloud mirror", {k: d.get(k) for k in ("files_on_server", "ok", "skip", "bad", "err", "seconds")})
+    if d.get("bad") or d.get("err") or not d:
+        _ctx.chat = PRIMARY
+        try:
+            reply("גיבוי Nextcloud ל-Y: סיים עם בעיות: " + (str(d.get("errors") or (r.stderr or "")[-200:])[:300]))
+        finally:
+            _ctx.chat = None
+
+
 def mail_cards_loop():
     """Every 20 s: cards for new mail drafts and trash proposals; every 5 minutes: important new mail + the daily inbox tidy."""
     last_watch = 0
@@ -17330,7 +17346,8 @@ def scheduler():
                          (CFG.get("monthly_jobs_time", "02:00"), "monthly_jobs", monthly_jobs),
                          (CFG.get("health_report_time", "08:00"), "weekly_health", weekly_health),
                          (CFG.get("engine_probe_time", "06:00"), "engine_response_probe", daily_engine_probe),
-                         (CFG.get("kiosk_daily_time", "07:50"), "kiosk_daily", kiosk_daily),                         (CFG.get("phone_evening_time", "22:00"), "phone_evening", phone_evening_report)]  # owner 22.11: once a day, 06:00 (the 18:00 run removed)
+                         (CFG.get("kiosk_daily_time", "07:50"), "kiosk_daily", kiosk_daily),                         (CFG.get("phone_evening_time", "22:00"), "phone_evening", phone_evening_report),
+                         (CFG.get("nextcloud_mirror_time", "03:40"), "nextcloud_mirror", nextcloud_mirror_daily)]  # owner 22.11: once a day, 06:00 (the 18:00 run removed)
                 # owner 11.11: the PC slept in the middle of the 03:00 backup and the day was already marked: retry
                 # until it really finished today (backup_done), at most every 30 minutes
                 if (now.strftime("%H:%M") >= CFG["backup_time"] and (kv_get("backup_done") or "")[:10] != today
