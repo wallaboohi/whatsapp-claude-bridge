@@ -6546,6 +6546,48 @@ def _run_desktop_app(name, p, prompt, chat, on_stage, timeout):
 _remote_cli_cache = {}
 
 
+REMOTE_MEDIA_RE = re.compile(r"\[(?:\u05e7\u05d5\u05d1\u05e5 \u05de\u05e6\u05d5\u05e8\u05e3|attached file): ([^\]]+)\]")
+REMOTE_RUN_NOTE = ("\u05d4\u05de\u05e1\u05d3 \u05d5\u05d4\u05e7\u05d1\u05e6\u05d9\u05dd \u05d4\u05e2\u05d3\u05db\u05e0\u05d9\u05d9\u05dd \u05e0\u05de\u05e6\u05d0\u05d9\u05dd \u05d1\u05e0\u05d9\u05d9\u05d7, \u05dc\u05d0 \u05d1\u05de\u05e8\u05d0\u05ea \u05d4\u05dc\u05e4\u05d8\u05d5\u05e4: "
+                   "\u05e7\u05d5\u05e8\u05d0\u05d9\u05dd \u05d0\u05d5\u05ea\u05dd \u05d3\u05e8\u05da ssh ybhw. \u05e7\u05d5\u05d1\u05e5 \u05de\u05e6\u05d5\u05e8\u05e3 \u05dc\u05d4\u05d5\u05d3\u05e2\u05d4 \u05d4\u05d5\u05e2\u05ea\u05e7 \u05dc\u05dc\u05e4\u05d8\u05d5\u05e4 \u05d1\u05e0\u05ea\u05d9\u05d1 \u05e9\u05de\u05d5\u05e4\u05d9\u05e2 \u05d1\u05d4\u05d5\u05d3\u05e2\u05d4.")
+
+
+def push_media_to_remote(prompt, rp):
+    """Owner 28.11 (#961): a run on the laptop (claude-remote) could not see the images the owner sent -- the file lives on this
+    computer and the laptop only has an hourly mirror. Before the run, every attached file named in the prompt is copied to the
+    laptop and its path in the prompt is replaced with the laptop's path. A failed copy leaves the path as it was and is noted
+    by the bridge itself (_fault_note), never by the AI."""
+    host, home = rp.get("ssh"), (rp.get("home") or "").replace("\\", "/").rstrip("/")
+    if not host or not home or not REMOTE_MEDIA_RE.search(prompt or ""):
+        return prompt
+    rdir = home + "/remote_media"
+    scp = os.path.join(os.path.dirname(ssh_exe()), "scp.exe")
+    scp = scp if os.path.exists(scp) else (shutil.which("scp") or "scp")
+    made = False
+    done = {}
+    for m in REMOTE_MEDIA_RE.finditer(prompt):
+        src = m.group(1).strip()
+        if src in done or not os.path.isfile(src):
+            continue
+        try:
+            if not made:
+                subprocess.run([ssh_exe(), "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", host,
+                                'if not exist "' + rdir.replace("/", "\\") + '" mkdir "' + rdir.replace("/", "\\") + '"'],
+                               capture_output=True, timeout=60)
+                made = True
+            dst = rdir + "/" + os.path.basename(src)
+            r = subprocess.run([scp, "-q", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", src, host + ":" + dst],
+                               capture_output=True, timeout=180)
+            if r.returncode == 0:
+                done[src] = dst
+            else:
+                _fault_note("\u26a0 remote media copy failed (" + os.path.basename(src) + "): " + (r.stderr or b"").decode("utf8", "replace")[:200])
+        except Exception as e:
+            _fault_note("\u26a0 remote media copy failed (" + os.path.basename(src) + "): " + str(e)[:200])
+    for src, dst in done.items():
+        prompt = prompt.replace(src, dst)
+    return prompt
+
+
 RUN_ALIVE = ["-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=8"]
 # Owner 19.11 18:55: a long run on another PC over ssh (Codex / Claude work on the laptop) hung 2+ hours after the link
 # dropped (laptop asleep / Tailscale path change): the remote side was gone, the local ssh waited forever and the group's
@@ -7259,6 +7301,8 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
                    f'cd /d {rp.get("home")} && claude -p --output-format stream-json --verbose --permission-mode {mode}'
                    + (" --input-format stream-json --replay-user-messages" if live else "")
                    + (f" --model {model}" if model and re.fullmatch(r"[\w.\[\]-]+", model) else "")]
+            prompt = push_media_to_remote(prompt, rp)  # owner 28.11 (#961): the laptop sees the images sent to the desktop
+            append = ((append + "\n\n") if append else "") + REMOTE_RUN_NOTE
             if append:  # no quoting of long Hebrew text through the remote shell: the rules ride in the prompt
                 prompt = append + "\n\n---\n" + prompt
                 append = None
