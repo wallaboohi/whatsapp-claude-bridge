@@ -223,25 +223,37 @@ def _phone_unlock(f):
 
 
 def _wait_played(pa, est, limit=180):
-    """מחכה שההשמעה בטלפון תיגמר (termux-media-player info); אם אי אפשר לדעת, מחכה לפי הערכת האורך."""
-    time.sleep(1.5)
+    """מחכה שההשמעה בטלפון תיגמר (termux-media-player info). מחזיר True אם הנגן נצפה במצב Playing (יקיר 29.11: ההקראה נרשמה כהצלחה גם כשלא הושמעה
+    כלום כשהטלפון נעול); False אם לא נצפה אף פעם; None אם אי אפשר לדעת (אין מענה), ואז מחכים לפי הערכת האורך."""
     end = time.time() + min(limit, est + 20)
+    seen = False
     while time.time() < end:
         try:
             rc, o = pa.termux("termux-media-player info", timeout=20)
         except Exception:  # noqa: BLE001
-            break
-        if rc == 0 and o and "Playing" not in o and "Paused" not in o:
-            return
+            time.sleep(est)
+            return True if seen else None
+        if rc == 0 and o:
+            if "Playing" in o or "Paused" in o:
+                seen = True
+            elif seen or "No track" in o:
+                return seen if (seen or est > 6) else None  # קטע קצר נגמר לפני הדגימה הראשונה: אי אפשר להכריע
         time.sleep(1)
-    else:
-        return
-    time.sleep(est)
+    return seen
+
+
+def _start_play(pa, path, remote):
+    rc, _ = pa.adb("push", path, remote, timeout=60)
+    rc2, _ = pa.termux(f"termux-media-player play {remote}")
+    if rc != 0 or rc2 != 0:
+        return False
+    return _wait_played(pa, max(4, os.path.getsize(path) / 3000)) is not False
 
 
 def play_on_phone(path, volume=None):
     """דוחף את הקובץ לטלפון ומשמיע דרך Termux; העוצמה הקודמת חוזרת אחרי ההשמעה. הקראות מסודרות בתור (נעילה), כל אחת בקובץ משלה,
-    והנעילה נשמרת עד שההשמעה נגמרת, כדי שהקראה חדשה לא תקטע את הקודמת."""
+    והנעילה נשמרת עד שההשמעה נגמרת, כדי שהקראה חדשה לא תקטע את הקודמת. הצלחה נקבעת רק אם הנגן באמת התחיל להשמיע; נגן שלא התחיל
+    (טלפון נעול ב-Doze) ← הדלקת מסך (בלי פתיחה) וניסיון נוסף."""
     import phone_access as pa
     lk = _phone_lock()
     if lk is None:
@@ -251,17 +263,19 @@ def play_on_phone(path, volume=None):
         if volume is not None:
             pa.adb("shell", f"cmd audio set-volume 3 {int(volume)}", timeout=20)
         remote = f"/sdcard/Download/bridge-announce-{int(time.time() * 1000)}.ogg"
-        rc, _ = pa.adb("push", path, remote, timeout=60)
-        rc2, _ = pa.termux(f"termux-media-player play {remote}")
-        if rc == 0 and rc2 == 0:
-            _wait_played(pa, max(4, os.path.getsize(path) / 3000))
+        ok = _start_play(pa, path, remote)
+        if not ok:
+            pa.adb("shell", "input keyevent 224", timeout=20)
+            pa.termux("termux-media-player stop")
+            time.sleep(2)
+            ok = _start_play(pa, path, remote)
         try:
             pa.adb("shell", f"rm -f {remote}", timeout=20)
             if prev is not None:
                 pa.adb("shell", f"cmd audio set-volume 3 {prev}", timeout=20)
         except Exception:  # noqa: BLE001
             pass
-        return rc == 0 and rc2 == 0
+        return ok
     finally:
         _phone_unlock(lk)
 
