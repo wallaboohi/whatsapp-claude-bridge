@@ -9274,6 +9274,7 @@ class StatusMsg:
         self.steps, self.tick, self.ended = [], 0, None
         self.resumed = session_active(self.chat)
         self.source_content = ""  # owner's own WhatsApp message, when it can carry the live status itself
+        self.resume_mid = None  # set by the caller when this run resumes a cut one
         self.hold, self.loop_done = False, threading.Event()  # owner 17.11 15:15: hold = the answer will be merged into this message
         if not getattr(_ctx, "side_run", False):
             note_progress(self.chat)
@@ -9576,8 +9577,16 @@ class StatusMsg:
     def _start(self):
         if self.done.is_set():
             return
-        source_edit = self._load_editable_source()
+        source_edit = None if self.resume_mid else self._load_editable_source()
         text = self._edit_payload(self._text())
+        if self.resume_mid:  # owner 29.11 17:48: a run resumed after a restart edits its previous progress message and continues it
+            try:
+                r = bridge("/edit_message", {"jid": self.chat, "id": self.resume_mid, "text": text}, timeout=20)
+                if r.get("success") is False or r.get("error"):
+                    raise RuntimeError(r.get("error") or r.get("message") or "edit failed")
+                self.mid = self.resume_mid
+            except Exception as e:
+                log("resumed status edit failed; sending a new status message", e)
         # Owner 19.11: /api/send now returns the real id. Searching by text could catch an older status message with
         # the same text (⏳ 0:08) when the echo was late, so edits jumped to that old message while the owner scrolled.
         if source_edit:
@@ -9594,6 +9603,8 @@ class StatusMsg:
             mid = send(self.chat, text, want_id=True)
             if mid:
                 self.mid = mid
+        if self.mid and self.wa and not source_edit:
+            kv_set(K("status_mid", self.chat), self.mid)  # owner 29.11: a restart keeps it, so the resumed run continues in this message
         if not self.mid:
             log("status send id missing: falling back to echo lookup")
             since = dt.datetime.fromtimestamp(self.t0 - 5).strftime("%Y-%m-%d %H:%M:%S")
@@ -10625,6 +10636,8 @@ def run_command(row):
         threading.Thread(target=sync_group_name, args=(chat, effective_model(model)), daemon=True).start()  # the name shows who is answering
         started = time.time()
         status = StatusMsg(effective_model(model), chat, wa=not pc_only(), react_to=mid if src == "wa" else None)
+        if cut:
+            status.resume_mid = kv_get(K("status_mid", chat)) or None
         limit_min = run_timeout_minutes(chat)
         try:
             with _run_procs_lock:
