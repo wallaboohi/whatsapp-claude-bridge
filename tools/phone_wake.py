@@ -13,10 +13,12 @@ import os
 import re
 import sqlite3
 import sys
+import subprocess
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 sys.path.insert(0, ROOT + "/tools")
+import phone_audio  # noqa: E402
 STATE = ROOT + "/agent/phone_wake.json"
 AGENT_DB = ROOT + "/agent/agent.db"
 CFG = ROOT + "/agent/config.json"
@@ -91,7 +93,44 @@ def submit(text):
         con.close()
 
 
-def on_utterance(text):
+def _clip(audio, items, text, sr):
+    """יקיר 29.11 (#59): הקטע שבו נאמרה מילת ההפעלה, כדי ללמוד איך בדיוק קוראים לה. הפריט שהמילה נמצאה בו ± חצי שנייה (ברירת מחדל: 4 השניות הראשונות)."""
+    a, b = 0.0, 4.0
+    for it in items or []:
+        if detect(it.get("text", ""))[0]:
+            a, b = max(0.0, it["start"] - 0.5), it["end"] + 0.5
+            break
+    return audio[int(a * sr):int(min(b, a + 8) * sr)]
+
+
+def post_clip(audio, items, text, sr=16000):
+    """שולח ללוג הגשר (ברקע, בלי טיוטה) הקלטה קצרה עם המילה שהפעילה את ויויאן, והתמלול שלה. כשל לא עוצר את הפנייה."""
+    import tempfile
+    import threading
+    import phone_packs
+
+    def _run():
+        try:
+            clip = _clip(audio, items, text, sr)
+            pcm = (clip.clip(-1, 1) * 32767).astype("<i2").tobytes()
+            d = tempfile.mkdtemp(prefix="wake-")
+            ogg = os.path.join(d, "wake.ogg")
+            subprocess.run([phone_audio.FFMPEG, "-v", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "1", "-i", "-", "-c:a", "libopus", "-b:a", "24k", ogg],
+                           input=pcm, creationflags=0x08000000, timeout=60)
+            jid = phone_packs._log_group()
+            if not jid:
+                return
+            txt = os.path.join(d, "wake.txt")
+            open(txt, "w", encoding="utf-8").write("🎙️ מילת הפעלה זוהתה: «" + text.strip()[:200] + "»")
+            venv = ROOT + "/agent/.venv/Scripts/python.exe"
+            subprocess.run([venv if os.path.exists(venv) else sys.executable, "-X", "utf8", ROOT + "/tools/wa_send.py", jid, txt, ogg],
+                           capture_output=True, timeout=120, creationflags=0x08000000)
+        except Exception as e:  # noqa: BLE001
+            print("wake clip failed", type(e).__name__, str(e)[:100], flush=True)
+    threading.Thread(target=_run, daemon=True).start()
+
+
+def on_utterance(text, audio=None, items=None):
     """נקרא מ-phone_live אחרי כל משפט מהמיקרופון, לפי הסדר (תהליכון אחד, בלי מרוץ בין קטעים). מילת ההפעלה פותחת פנייה;
     משפטים שאחריה נצברים אליה עד PENDING_SECONDS. מחזיר None / 'pending'. השליחה עצמה ב-tick, אחרי SILENCE שניות שקט."""
     if not enabled():
@@ -107,7 +146,10 @@ def on_utterance(text):
         found, cmd = detect(text)
         if not found:
             return None
+    fresh = st.get("pending_until", 0) <= now
     _save({"pending_until": now + PENDING_SECONDS, "cmd": cmd})
+    if fresh and audio is not None:
+        post_clip(audio, items, text)
     return "pending"
 
 
