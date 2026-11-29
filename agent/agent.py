@@ -623,6 +623,8 @@ def send(recipient, text, media=None, quoted=None, read_aloud_of=None, card_chat
     read_aloud_of = the message the owner reacted 🛞 on: the bridge lets that one voice note skip the draft.
     want_id=True returns the real WhatsApp message id from /api/send (used by the status message to edit itself)."""
     raw_text = text
+    if text and not media and CFG.get("log_group") and recipient == CFG["log_group"] and kv_get("read_reports") and getattr(_ctx, "chat", "") != recipient:
+        phone_push_say(tts_clean(text, 300))  # owner 29.11: /🛞 דוחות — bridge-log reports (not answers to a conversation in that group) are read on the phone
     text = rtl(_nikud_out(recipient, owner_texts.apply(text)))
     body = {"recipient": recipient, "message": text}
     if media:
@@ -9707,7 +9709,7 @@ def commands_index():
             "", "*🧩 מודלים:* /מודל אוטו (מודל לפי מורכבות, בתוך הספק שבחרת) · /ספק (הרשימה המלאה) · /N M (מודל M של בינה N) · /מודל (מודלי Claude) · /sonnet /opus /haiku · /מודל חינמי",
             "*🔎 בדיקות:* /זמינות (מצב בינות ופקודת הפעלה) · /בדוק מענה (תשובה אמיתית מכל בינה) · /יומן (ציונים לפי ימים) · /רמות (איזה מודל אוטו בוחר) · /מצב <בינה>",
             "*⚙️ שליטה:* /ספק כאן איפוס · /ספק מחשב <שם> · /הוספת ספק חדש (אשף, בלי בינה) · /מנוע · /הפעל מחדש · /סשן חדש · /תקרה (שימוש) · /בריאות · /מחכים",
-            "*🖥️ מחשבים וחשבונות:* /חשבונות · /גיבוי (מעבר בין הנייח לנייד) · /העבר גשר <חדר|סלון|לפטופ|נייח> · /גרסה · /🛞 (הקראה)",
+            "*🖥️ מחשבים וחשבונות:* /חשבונות · /גיבוי (מעבר בין הנייח לנייד) · /העבר גשר <חדר|סלון|לפטופ|נייח> · /גרסה · /🛞 (הקראה; /🛞 הכל · /🛞 דוחות) · /📣 (דחיפת תשובות לרמקול הטלפון)",
             "*📑 אחר:* /חפש <מלל> · /כלל בסיס <כלל> · /פתוחים (נושאים פתוחים; /פתוחים סגור N) · /כרום · /טלפון (מדליק Tailscale בטלפון) · /תוכן (זה)"]
     return "\n".join(out)
 
@@ -9807,6 +9809,21 @@ def owner_command(text, chat=None):
     m = re.match(r"^/\s*(חפש|search)(?:\s+(.*))?$", text.strip(), re.S)
     if m:
         return search_messages(m.group(2) or "")
+    m = re.match(r"^/\s*🛞\s*(הכל|דוחות)\s*$", text.strip())
+    if m and guest_cfg(chat):
+        return "🛞 המצבים הגורפים (הכל, דוחות) זמינים רק לבעלים. בשיחה הזו: /🛞."
+    if m:  # owner 29.11: /🛞 הכל = every answer in every chat as a voice note (question + answer only); /🛞 דוחות = bridge-log reports read on the phone
+        key, label, what = (("read_all_global", "הכל", "כל תשובה בכל שיחה תגיע גם כהודעה קולית (השאלה והתשובה בלבד, בלי הודעת התהליך)") if m.group(1) == "הכל"
+                            else ("read_reports", "דוחות", "דוחות הגשר (קבוצת הלוג: מצב הגשר, סיכומי אוטומציה) יושמעו ברמקול הטלפון, בשעות הפעילות"))
+        on = not kv_get(key)
+        kv_set(key, "1" if on else "")
+        return f"🛞 *הקראה — {label}: " + ("פועלת*" if on else "כבויה*") + (f" — {what}. לביטול: /🛞 {label}" if on else f". להפעלה: /🛞 {label}")
+    if re.match(r"^/\s*📣\s*$", text.strip()):  # owner 29.11: the answer-push mechanism (tools/phone_push.py): answers + phone-notification summary on the phone speaker
+        on = not kv_get("phone_push")
+        kv_set("phone_push", "1" if on else "")
+        hrs = _phone_push_hours()
+        return ("📣 *דחיפת תשובות: פועלת* — כל תשובה אליך ותקציר התראות הטלפון (ווצאפ, SMS, שיחות שלא נענו, מייל) יושמעו ברמקול הטלפון גם כשהמסך כבוי, "
+                f"בין {hrs}. מחוץ לשעות: בלי הקראה. הטלפון מנותק: התראה בקבוצת לוג הגשר. לביטול: /📣" if on else "📣 *דחיפת תשובות: כבויה.* להפעלה: /📣")
     if text.strip() in ("/🛞", "/ 🛞"):
         key = K("read_all", chat or PRIMARY)
         on = not kv_get(key)
@@ -10715,8 +10732,12 @@ def run_command(row):
         if answer and not stopped and src == "wa" and not pc_only():
             if kv_get(K("read_all", chat)):  # /🛞 mode: every answer is also read aloud
                 read_text(chat, out)
+            elif kv_get("read_all_global"):  # owner 29.11: /🛞 הכל — question + answer only, in every chat
+                read_text(chat, _qa_speech(text, out))
             elif text.startswith(T["voice"]):
                 voice_reply(chat, out)
+        if answer and not stopped and not guest and kv_get("phone_push"):  # owner 29.11: /📣 — the answer is spoken on the phone speaker (hours + connection are checked in tools/phone_push.py)
+            phone_push_say(_qa_speech(text, out))
         react(mid, "✅" if answer else "❌")
         if answer and not stopped and not guest:
             note_resume(chat, answer, started)
@@ -11189,6 +11210,38 @@ def read_text(chat, text):
         send(chat, "", media=tts_ogg(t, os.path.join(VOICE_DIR, f"read_{int(time.time() * 1000)}.ogg")))
     except Exception as e:
         log("read_text failed", e)
+
+
+def _phone_push_hours():
+    try:
+        with open(os.path.join(ROOT, "agent", "phone_push.json"), encoding="utf-8") as f:
+            h = json.load(f).get("hours")
+    except (OSError, ValueError):
+        h = None
+    return (h or "05:00-22:00").replace("-", " ל-")
+
+
+def _qa_speech(question, answer):
+    """Owner 29.11: what is spoken = the owner's question and the answer only (never the progress/process message)."""
+    q = tts_clean((question or "").replace(T["voice"], ""), 200)
+    a = tts_clean(answer, 600)
+    return (f"שאלה: {q}. תשובה: {a}" if q else a)
+
+
+def phone_push_say(text):
+    """Owner 29.11: speak on the phone speaker (screen off too) in a background thread; hours and the phone connection are decided in tools/phone_push.py."""
+    t = (text or "").strip()
+    if len(t) < 2:
+        return
+
+    def _run():
+        try:
+            r = subprocess.run([os.path.join(HERE, ".venv", "Scripts", "python.exe"), "-X", "utf8", os.path.join(ROOT, "tools", "phone_push.py"), "say", t],
+                               capture_output=True, timeout=300, creationflags=NO_WINDOW, cwd=ROOT)
+            log("phone push:", (r.stdout or b"").decode("utf-8", "replace").strip()[-200:])
+        except Exception as e:  # noqa: BLE001
+            log("phone push failed", str(e)[:150])
+    threading.Thread(target=_run, daemon=True).start()
 
 
 def voice_reply(chat, text):
@@ -17576,6 +17629,13 @@ def scheduler():
                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
                     except Exception as e:  # noqa: BLE001
                         log("announcer tick failed", str(e)[:100])
+                if kv_get("phone_push") and now.minute % 2 == 0 and kv_get("push_notif_tick") != now.strftime("%H:%M"):  # owner 29.11: /📣 — summary of the notifications popping up on the phone, every 2 minutes
+                    kv_set("push_notif_tick", now.strftime("%H:%M"))
+                    try:
+                        subprocess.Popen([os.path.join(HERE, ".venv", "Scripts", "python.exe"), "-X", "utf8", os.path.join(os.path.dirname(HERE), "tools", "phone_push.py"), "notify"],
+                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
+                    except Exception as e:  # noqa: BLE001
+                        log("phone push notify tick failed", str(e)[:100])
                 _hc = (_narr_cfg() or {}).get("hourly") or {"enabled": True, "from": 5, "to": 17}  # owner 28.11: the round hour, 05:00-17:00 every day, spoken on the phone
                 if _hc.get("enabled", True) and now.minute <= 1 and int(_hc.get("from", 5)) <= now.hour <= int(_hc.get("to", 17)) and kv_get("hourly_tick") != now.strftime("%Y%m%d%H"):
                     kv_set("hourly_tick", now.strftime("%Y%m%d%H"))  # once per hour even if the loop sees minute 0 and 1
