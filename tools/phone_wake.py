@@ -3,7 +3,8 @@
 phone_audio.judge קורא לכאן אחרי כל תמלול של קטע מהמיקרופון. נמצאה המילה "ויויאן": מה שנאמר אחריה הוא פנייה ליקיר-הגשר.
 הגשר מקריא מיד "קיבלתי, יקיר, המתן לתשובה" (מהמטמון, בלי מנוע הקראה), שולח את הפנייה כהודעה של יקיר בקבוצת הבקרה, והתשובה (עם שורת שאלה קצרה
 ואז כל התשובה) מוקראת ברמקול הטלפון גם כשדחיפת התשובות כבויה (agent.run_command: הודעה שמזהה שלה מתחיל ב-voice-).
-המילה נאמרה בסוף הקטע בלי המשך: הקטע הבא של המיקרופון (עד 45 שניות) הוא הפנייה. רק המיקרופון (יקיר), לא השמעת הטלפון.
+מאז 29.11 הזרם רציף (tools/phone_live.py): כל משפט מגיע ל-on_utterance לפי הסדר, והפנייה נשלחת ב-tick אחרי 4 שניות שקט. רק המיקרופון (יקיר), לא השמעת הטלפון;
+הקראות הגשר עצמו (כולל אישור הקבלה, שמכיל את המילה) מסוננות כהד לפני שהן מגיעות לכאן.
 
     python tools/pyenv.py run tools/phone_wake.py test "<טקסט>"     מה היה מזוהה ומה הפנייה (בלי לשלוח)"""
 import datetime as dt
@@ -22,8 +23,8 @@ CFG = ROOT + "/agent/config.json"
 PENDING_SECONDS = 45
 SILENCE = 4  # שניות שקט אחרי הפנייה = סיימתי לדבר (יקיר 29.11)
 ACK = "ויויאן קיבלה את ההודעה. אנא המתן, התשובה תגיע כשתהיה מוכנה."
-# נמדד 29.11 בהקלטות: Whisper מתמלל גם ויביאן / ויואין / ויוען. התמלול של "ויויאן" משתנה: ויויאן / וויויאן / ויוויאן / ויויין / וִיוִיאן / Vivian / Vivienne
-WAKE = re.compile(r"(?<![\w\u0590-\u05ff])(?:ו{1,2}י{1,2}ו{1,2}י{1,2}[אע]?[ןנ]|ו{1,2}[יו]{1,2}[בו]?[יו]?[אע][יו]?[ןנ])(?![\w\u0590-\u05ff])|vivi?e?nn?e?|vivian", re.I)
+# נמדד 29.11 בהקלטות: Whisper מתמלל גם ויביאן / ויואין / ויוען / רוויביאם (15.11 29.11). התמלול של "ויויאן" משתנה: ויויאן / וויויאן / ויוויאן / ויויין / וִיוִיאן / Vivian / Vivienne
+WAKE = re.compile(r"(?<![\w\u0590-\u05ff])(?:ר?ו{1,2}י{1,2}ו{1,2}י{1,2}[אע]?[ןנם]|ר?ו{1,2}[יו]{1,2}[בו]?[יו]?[אע][יו]?[ןנם])(?![\w\u0590-\u05ff])|vivi?e?nn?e?|vivian", re.I)
 
 
 def _strip_marks(t):
@@ -84,30 +85,38 @@ def submit(text):
         con.close()
 
 
-def on_transcript(text, source, started, tail=0):
-    """נקרא מ-phone_audio.judge אחרי כל קטע מיקרופון (עשר שניות). tail = שניות השקט בסוף הקטע (99 = קטע שקט כולו).
-    הפנייה נשלחת כשיש אחרי המילה לפחות שתי מילים וגם SILENCE שניות של שקט אחריהן; עד אז היא ממתינה (עד PENDING_SECONDS).
-    מחזיר: None / 'pending' / 'sent'."""
-    if source != "mic" or not enabled():
+def on_utterance(text):
+    """נקרא מ-phone_live אחרי כל משפט מהמיקרופון, לפי הסדר (תהליכון אחד, בלי מרוץ בין קטעים). מילת ההפעלה פותחת פנייה;
+    משפטים שאחריה נצברים אליה עד PENDING_SECONDS. מחזיר None / 'pending'. השליחה עצמה ב-tick, אחרי SILENCE שניות שקט."""
+    if not enabled():
         return None
     st = _load()
     now = time.time()
-    pend = st.get("pending_until", 0) > now
     text = _strip_marks(text).strip()
     if not text:
-        if pend and len(st.get("cmd", "").split()) >= 2:  # קטע שקט אחרי הפנייה: סיימת לדבר
-            return _send(st["cmd"])
         return None
-    found, cmd = detect(text)
-    if pend:
-        cmd = (st.get("cmd", "") + " " + (cmd if found else text)).strip()
-        found = True
-    if not found:
-        return None
-    if len(cmd.split()) >= 2 and tail >= SILENCE:
-        return _send(cmd)
+    if st.get("pending_until", 0) > now:
+        cmd = (st.get("cmd", "") + " " + text).strip()
+    else:
+        found, cmd = detect(text)
+        if not found:
+            return None
     _save({"pending_until": now + PENDING_SECONDS, "cmd": cmd})
     return "pending"
+
+
+def tick(silence):
+    """נקרא מ-phone_live כשאין משפט שממתין לתמלול. silence = שניות מאז סוף הדיבור האחרון. פנייה עם שתי מילים לפחות ו-SILENCE שניות
+    שקט נשלחת; פנייה שפג זמנה בלי תוכן נמחקת. מחזיר None / 'sent' / 'expired'."""
+    st = _load()
+    if not st:
+        return None
+    if len(st.get("cmd", "").split()) >= 2 and silence >= SILENCE:
+        return _send(st["cmd"])
+    if st.get("pending_until", 0) <= time.time():
+        _save({})
+        return "expired"
+    return None
 
 
 def _send(cmd):
