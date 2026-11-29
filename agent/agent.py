@@ -9521,7 +9521,7 @@ class StatusMsg:
         self.refresh_ai()
         self.finish()
         if self.mid and self.wa:
-            base = float(CFG.get("status_edit_seconds", 5))
+            base = float(CFG.get("status_edit_seconds", 3))
             self.loop_done.wait(max(30, 3 * base + 15))
         elif self.wa and answer:  # a quick answer never had a status message: one message with the finished details and the answer
             if self._load_editable_source():
@@ -9619,7 +9619,8 @@ class StatusMsg:
         # (config status_edit_seconds, never below 15), every 60 s after the first 10 edits
         # owner 17.11 16:24: every 10 s (config status_edit_seconds, never below 10); every 30 s after the first 30 edits
         # owner 20.11 21:06: dots and clock every 5 s, fixed (no slowdown after many edits)
-        while self.mid and not self.done.wait(max(5.0, float(CFG.get("status_edit_seconds", 5)))):
+        # owner 29.11: the progress update arrived every 5-6 s; now every 3 s (config status_edit_seconds, never below 2)
+        while self.mid and not self.done.wait(max(2.0, float(CFG.get("status_edit_seconds", 3)))):
             self.tick += 1
             new = self._edit_payload(self._text())
             if new != last:

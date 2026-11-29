@@ -24,6 +24,7 @@ AGENT_DB = ROOT + "/agent/agent.db"
 CFG = ROOT + "/agent/config.json"
 PENDING_SECONDS = 45
 SILENCE = 4  # שניות שקט אחרי הפנייה = סיימתי לדבר (יקיר 29.11)
+WAKE_GROUP = "120363412177199876@g.us"
 ACK = "ויויאן קיבלה את ההודעה. אנא המתן, התשובה תגיע כשתהיה מוכנה."
 # נמדד 29.11 בהקלטות: Whisper מתמלל גם ויביאן / ויואין / ויוען / רוויביאם (15.11 29.11). התמלול של "ויויאן" משתנה: ויויאן / וויויאן / ויוויאן / ויויין / וִיוִיאן / Vivian / Vivienne
 # יקיר 29.11: גם "ויוי ויוי" (פעמיים ברצף; "ויוי" לבד לא מפעיל) ו"וי וי וי וי" — מילה שלא אומרים ביום-יום
@@ -81,7 +82,8 @@ def _ack():
 def submit(text):
     """הפנייה נכנסת כהודעה של יקיר בקבוצת הבקרה (כמו הודעה מהלוח: נענית גם בווצאפ)."""
     cfg = json.load(open(CFG, encoding="utf-8"))
-    chat = cfg["claude_group"]
+    # יקיר 29.11: כל פנייה לויויאן מתומללת ומעובדת בקבוצה של ויויאן ("גשר ויוי", הקבוצה היחידה עם השם בגשר); הגדרה: phone_audio.wake_group
+    chat = (cfg.get("phone_audio") or {}).get("wake_group") or WAKE_GROUP
     now = dt.datetime.now()
     con = sqlite3.connect(AGENT_DB, timeout=30)
     try:
@@ -174,9 +176,20 @@ def _send(cmd):
     return "sent"
 
 
+def latency(limit=10):
+    """יקיר 29.11: כמה זמן עבר מהרגע שהפנייה נשלחה (מזהה voice-<ms>) ועד שהתשובה נרשמה (commands.answered)."""
+    con = sqlite3.connect("file:" + AGENT_DB + "?mode=ro", uri=True)
+    for mid, text, ans, st in con.execute("SELECT msg_id, text, answered, status FROM commands WHERE msg_id LIKE 'voice-%' ORDER BY id DESC LIMIT ?", (limit,)):
+        sent = dt.datetime.fromtimestamp(int(mid.split("-")[1]) / 1000)
+        took = (dt.datetime.fromisoformat(ans) - sent).total_seconds() if ans else None
+        print(sent.strftime("%d.%m %H:%M:%S"), st, f"{took:.0f}s" if took is not None else "עדיין בלי תשובה", "|", text[:60])
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    if len(sys.argv) > 2 and sys.argv[1] == "test":
+    if len(sys.argv) > 1 and sys.argv[1] == "latency":
+        latency()
+    elif len(sys.argv) > 2 and sys.argv[1] == "test":
         print(detect(" ".join(sys.argv[2:])))
     else:
         print(__doc__)
