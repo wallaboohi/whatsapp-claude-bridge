@@ -10754,8 +10754,8 @@ VOICE_DIR = os.path.join(HERE, "voice_tmp")
 _EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]")
 
 
-def tts_clean(text, limit=800):
-    """Text for speech: no WhatsApp markers, emoji, links or code; about a minute at most (cut at a sentence)."""
+def tts_clean(text, limit=4000):
+    """Text for speech: no WhatsApp markers, emoji, links or code; owner 29.11: the whole answer is read (limit only guards extreme length; cut at a sentence)."""
     t = re.sub(r"https?://\S+", " קישור " if LANG == "he" else " link ", text or "")
     t = re.sub(r"`[^`]*`", " ", t)
     t = _EMOJI.sub(" ", t)
