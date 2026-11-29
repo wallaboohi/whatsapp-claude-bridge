@@ -74,7 +74,7 @@ def start(kind="MANUAL", source="mic", name="", call_id=""):
     d = f"{STORE}/{now:%Y-%m-%d}"
     os.makedirs(d, exist_ok=True)
     f = f"{d}/{now:%H%M%S}-{(name or kind).lower()}-{source}.opus"
-    cmd = [scrcpy_exe(), "-s", pa.DEVICE, "--no-video", "--no-window", "--no-control", "--no-playback", f"--audio-source={source}", f"--record={f}",
+    cmd = [scrcpy_exe(), "-s", pa.DEVICE, "--no-video", "--no-window", "--no-control", "--no-playback", *audio_source_args(source), f"--record={f}",
            "--time-limit=14400"]
     p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
     c = db()
@@ -254,13 +254,21 @@ CALL_RETENTION_DAYS = 30  # owner 28.11 (later): the audio of calls (cellular an
 MIN_SPEECH_SECONDS = 2.0
 
 
+def audio_source_args(source):
+    """scrcpy "output" משתיק את הרמקול של הטלפון כל עוד הקטע מוקלט (יקיר 29.11: ההקראה נקטעת ויש חלון בלי קול בזמן שההשמעה ממשיכה). לכן ההשמעה נלכדת
+    כ-playback עם --audio-dup: ההקלטה נשמרת והרמקול ממשיך להשמיע. מקורות אחרים (mic ושיחות) ללא שינוי."""
+    if source == "output":
+        return ["--audio-source=playback", "--audio-dup"]
+    return [f"--audio-source={source}"]
+
+
 def _chunk(source, seconds, kind="LISTEN"):
     """One self-closing capture of `seconds` (scrcpy ends by itself, so the file is always valid). Returns (row id, process)."""
     now = dt.datetime.now()
     d = f"{STORE}/{now:%Y-%m-%d}"
     os.makedirs(d, exist_ok=True)
     f = f"{d}/{now:%H%M%S}-listen-{source}.opus"
-    cmd = [scrcpy_exe(), "-s", pa.DEVICE, "--no-video", "--no-window", "--no-control", "--no-playback", f"--audio-source={source}", f"--record={f}", f"--time-limit={int(seconds)}"]
+    cmd = [scrcpy_exe(), "-s", pa.DEVICE, "--no-video", "--no-window", "--no-control", "--no-playback", *audio_source_args(source), f"--record={f}", f"--time-limit={int(seconds)}"]
     p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP)
     c = db()
     cur = c.execute("INSERT INTO rec (day, started, kind, source, file, pid) VALUES (?,?,?,?,?,?)", (f"{now:%Y-%m-%d}", now.isoformat(timespec="seconds"), kind, source, f, p.pid))
