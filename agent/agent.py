@@ -9461,7 +9461,7 @@ class StatusMsg:
         meter = ctx_meter_line(self.chat, self.t0 - 1)
         m = re.search(r"\((\d+)%\)", meter or "")
         rows = [
-            f"_🖥️ נתיב: *{pc}*_",
+            f"_🖥️ נתיב: *{pc}* · ⏱️ *{self._elapsed()}*_",
             f"_🧠 ספק: *{self.ai_short or 'לא ידוע'}*_",
             f"_🧬 מודל: *{self.ai_model or 'לא דווח'}*_",
             f"_{loc_icon} דרך: *{where}*_",
@@ -9472,8 +9472,6 @@ class StatusMsg:
             rows.append(f"🔎 פרט: _{det}_")
             rows.append(f"_🔧 כלי: *{cur}*_")
             rows.append(f"_📂 יעד: *{det}*_")
-        if final:
-            rows.append("_✅ *סיימתי*_")
         icons = []
         for n in self.steps:
             ic = stage_icon(n["text"].split(" · ", 1)[0].strip())
@@ -9482,10 +9480,9 @@ class StatusMsg:
         rows.append(f"_🪜 שלבים: *{len(self.steps)}*_")
         if icons:
             rows.append("_" + " ".join(icons[-6:]) + "_")
-        ctx = re.search(r"הקשר:\s*([^·]+)", meter or "")
-        rows.append(f"_🧮 הקשר: *{ctx.group(1).strip() if ctx else 'לא נמדד'}*_")
         rows.append(f"_🪫 מכסה: *{self._quota_text()}*_")
-        rows.append(f"_⏱️ *{self._elapsed()}* · 📊 *{m.group(1) + '%' if m else '—'}* · 💰 *{self._cost():.2f}$*_")
+        if final:
+            rows.append("_✅ *סיימתי*_")  # owner 29.11: the finished row sits at the bottom of the message
         return rows
 
     def _block(self, final=False):
@@ -15362,7 +15359,7 @@ def phone_audio_supervisor():
             if fails.get(mode, 0) > 30:
                 continue  # something is really wrong: stop restarting; the evening report and Shmulik show it
             try:
-                extra = ["--hours", pc.get("hours", "00-24"), "--chunk", str(pc.get("chunk", 20))] if mode == "listen" else []  # owner 29.11: short chunks so the wake word "ויויאן" is answered within seconds
+                extra = ["--hours", pc.get("hours", "00-24"), "--chunk", str(pc.get("chunk", 20))] if mode == "listen" else []  # chunk unused since 29.11: listen is a continuous stream (tools/phone_live.py)
                 procs[mode] = subprocess.Popen(_phone_tool("phone_audio.py", mode, *extra), cwd=ROOT, creationflags=NO_WINDOW, stdout=open(os.path.join(ROOT, "agent", f"phone_audio_{mode}.log"), "a"),
                                                stderr=subprocess.STDOUT)
             except Exception as e:
