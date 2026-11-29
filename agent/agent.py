@@ -6114,7 +6114,7 @@ def engine_endpoint(name, model=None):
 BRIDGE_NOTICE_RE = re.compile(r"^(_|[✅📝🛣🔥⏳⏸▶⚠📎📋🤖🔀🔌🕐🔧🔁🖥💻📅📥📤🔄⛔🔎📊⚙🔖]|\{|קיבלתי את ההודעה שלך)")
 
 
-EXCHANGE_LINE = "━━━━━━━ ✦ ━━━━━━━"
+EXCHANGE_LINE = "━━━━━━━━ ✦✦ ━━━━━━━━"
 SPEAKER_RX = re.compile(r"^\W*🗣\S*\s*\*?מדבר")
 DECOR_RX = re.compile("[\u200e\u200f*_~`\ufe0f\u2600-\u27bf\u2190-\u21ff\u2b00-\u2bff\U0001f000-\U0001faff]")
 
@@ -6167,7 +6167,7 @@ def pack_speaker(text, mine):
         return ""
     if t.startswith(pre):
         return "" if BRIDGE_NOTICE_RE.match(t[len(pre):].lstrip()) else "הבינה"
-    if mine and ("━━━━━━━ ✦ ━━━━━━━" in t[:200] or "━━━━━━━━━━━━━━✦" in t[:200]):
+    if mine and ("━━━━━━━━ ✦✦ ━━━━━━━━" in t[:200] or "━━━━━━━━━━━━━━✦" in t[:200] or "━━━━━━━ ✦ ━━━━━━━" in t[:200]):
         return "הבינה"
     return "הבעלים" if mine else "אחר"
 
@@ -9374,7 +9374,7 @@ class StatusMsg:
         return [speaker_line(self.ai_short, self.ai_model, self.ai_location or "☁️ ענן")]
 
     # Owner 21.11 17:11 (exact format): italic rows "icon label: *value*", the divider and the metrics line in italic.
-    DIVIDER = "_*━━━━━━━ ✦ ━━━━━━━*_"
+    DIVIDER = "_*━━━━━━━━ ✦✦ ━━━━━━━━*_"
 
     def _route_row(self):
         pc = pc_he(CFG.get("host_label") or socket.gethostname())
