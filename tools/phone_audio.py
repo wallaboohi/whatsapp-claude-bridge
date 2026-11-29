@@ -268,6 +268,11 @@ def _chunk(source, seconds, kind="LISTEN"):
     return cur.lastrowid, p
 
 
+_WHISPER_LOCK = __import__("threading").Lock()
+MIC_OVERLAP = 3
+MIC_CHUNK = 10  # שניות לקטע מיקרופון: מילת ההפעלה "ויויאן" נענית תוך שניות ולא אחרי שתי דקות (יקיר 29.11)
+
+
 def judge(rid):
     """Transcribes a finished chunk with the voice-activity filter. Speech under MIN_SPEECH_SECONDS or an empty text = noise: the audio is deleted at once
     (owner 28.11: "להקליט רק מילים ושיחות ולא סתם"). Real speech stays with its transcript."""
@@ -277,20 +282,28 @@ def judge(rid):
     if not row or not os.path.exists(row[0]) or os.path.getsize(row[0]) < 2000:
         c.execute("UPDATE rec SET status = 'empty' WHERE id = ?", (rid,))
         c.commit()
+        if row and row[1] == "mic":  # קטע שקט: סוגר פנייה ממתינה למילת ההפעלה (tools/phone_wake.py)
+            try:
+                import phone_wake
+                print("wake", phone_wake.on_transcript("", "mic", None, 99), flush=True)
+            except Exception as e:  # noqa: BLE001
+                print("wake error", type(e).__name__, str(e)[:100], flush=True)
         return "empty"
     f = row[0]
     cfg = json.load(open(ROOT + "/agent/config.json", encoding="utf-8"))
     if _WHISPER is None:
         from faster_whisper import WhisperModel
         _WHISPER = WhisperModel(cfg.get("whisper_model", "large-v3"), device="cpu", compute_type="int8")
-    segs, info = _WHISPER.transcribe(decode_audio(clean(f)), language=cfg.get("whisper_language", "he"), vad_filter=True, beam_size=1)
-    items = [{"start": round(s.start, 1), "end": round(s.end, 1), "text": s.text.strip(), "p": round(s.avg_logprob, 2)} for s in segs if s.text.strip()]
+    with _WHISPER_LOCK:  # קטעי המיקרופון קצרים (עשר שניות): תמלול אחד בכל פעם, כדי שלא יצטברו תהליכונים
+        segs, info = _WHISPER.transcribe(decode_audio(clean(f)), language=cfg.get("whisper_language", "he"), vad_filter=True, beam_size=1)
+        items = [{"start": round(s.start, 1), "end": round(s.end, 1), "text": s.text.strip(), "p": round(s.avg_logprob, 2)} for s in segs if s.text.strip()]
+    tail = float(getattr(info, "duration", 0) or 0) - (items[-1]["end"] if items else 0)  # שניות השקט בסוף הקטע
     speech = float(getattr(info, "duration_after_vad", 0) or 0)
     text = " ".join(i["text"] for i in items)
     wav = f.rsplit(".", 1)[0] + ".clean.wav"
     try:  # מילת הפעלה "ויויאן" (tools/phone_wake.py): גם משפט קצר מתחת לסף הדיבור נבדק, לפני המחיקה
         import phone_wake
-        w = phone_wake.on_transcript(text, row[1], None)
+        w = phone_wake.on_transcript(text, row[1], None, tail)
         if w:
             print("wake", w, flush=True)
     except Exception as e:  # noqa: BLE001
@@ -327,8 +340,28 @@ def ime_shown():
     return "mInputShown=true" in (o or "")
 
 
+_IME = [0.0, False]
+
+
+def ime_shown_cached():
+    """בדיקת המקלדת רק אחת ל-6 שניות (הלולאה בודקת כל שנייה, ו-adb איטי)."""
+    if time.time() - _IME[0] > 6:
+        _IME[0], _IME[1] = time.time(), ime_shown()
+    return _IME[1]
+
+
 def _release_mic():
     pa.adb("shell", "pkill -f com.genymobile.scrcpy.Server", timeout=15)  # כך הקובץ נסגר תקין (הרג של תהליך המחשב משאיר קובץ ריק)
+
+
+def _reap(job):
+    rid, proc = job
+    try:
+        proc.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        proc.terminate()
+    import threading
+    threading.Thread(target=lambda: print("chunk", rid, judge(rid), flush=True), daemon=True).start()
 
 
 def listen(chunk=120, sources=("mic", "output"), hours="00-24", max_hours=24):
@@ -338,6 +371,8 @@ def listen(chunk=120, sources=("mic", "output"), hours="00-24", max_hours=24):
     import threading
     h0, h1 = [int(x) for x in hours.split("-")]
     t_end = time.time() + max_hours * 3600
+    prev = None
+    out_job = None  # קטע ההשמעה (output) נשאר באורך המקורי; רק המיקרופון בקטעים קצרים
     while time.time() < t_end:
         try:
             hour = dt.datetime.now().hour
@@ -348,20 +383,24 @@ def listen(chunk=120, sources=("mic", "output"), hours="00-24", max_hours=24):
             if os.path.exists(PAUSE) or ime_shown():
                 time.sleep(3)
                 continue
-            jobs = [_chunk(s, chunk) for s in sources]
+            if "output" in sources and out_job and out_job[1].poll() is not None:  # קטע ההשמעה הארוך הסתיים: נשפט, וחדש מתחיל
+                threading.Thread(target=lambda r=out_job[0]: print("chunk", r, judge(r), flush=True), daemon=True).start()
+                out_job = None
+            if "output" in sources and not out_job:
+                out_job = _chunk("output", chunk)
+            cur = _chunk("mic", MIC_CHUNK) if "mic" in sources else None
             t0 = time.time()
-            while time.time() - t0 < chunk + 60 and any(p.poll() is None for _, p in jobs):
-                time.sleep(3)
-                if os.path.exists(PAUSE) or ime_shown():  # הקלדה בקול או השהיה: משחררים את המיקרופון מיד
+            if prev:  # הקטע הקודם נגמר בערך עכשיו (חפיפה, ראו למטה): ממתינים לסגירת הקובץ ושופטים
+                _reap(prev)
+            prev = cur
+            while time.time() - t0 < MIC_CHUNK - MIC_OVERLAP:  # הקטע הבא מתחיל לפני שהנוכחי נגמר: שמירה על הפער של הפעלת scrcpy (3-4 שניות) מבלי לאבד דיבור
+                time.sleep(1)
+                if os.path.exists(PAUSE) or ime_shown_cached():  # הקלדה בקול או השהיה: משחררים את המיקרופון מיד
                     _release_mic()
+                    if prev:
+                        _reap(prev)
+                        prev = None
                     break
-            for rid, proc in jobs:
-                try:
-                    proc.wait(timeout=30)
-                except subprocess.TimeoutExpired:
-                    proc.terminate()
-            for rid, proc in jobs:
-                threading.Thread(target=lambda r=rid: print("chunk", r, judge(r), flush=True), daemon=True).start()
         except Exception as e:
             print("listen error", type(e).__name__, str(e)[:100], flush=True)
             time.sleep(10)

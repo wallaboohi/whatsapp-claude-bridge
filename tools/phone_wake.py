@@ -20,7 +20,8 @@ STATE = ROOT + "/agent/phone_wake.json"
 AGENT_DB = ROOT + "/agent/agent.db"
 CFG = ROOT + "/agent/config.json"
 PENDING_SECONDS = 45
-ACK = "קיבלתי, יקיר. המתן לתשובה."
+SILENCE = 4  # שניות שקט אחרי הפנייה = סיימתי לדבר (יקיר 29.11)
+ACK = "קיבלתי, יקיר. המתן לתשובה, ויויאן עובדת על זה."
 # התמלול של "ויויאן" משתנה: ויויאן / וויויאן / ויוויאן / ויויין / וִיוִיאן / Vivian / Vivienne
 WAKE = re.compile(r"(?<![\w\u0590-\u05ff])ו{1,2}י{1,2}ו{1,2}י{1,2}[אע]?[ןנ](?![\w\u0590-\u05ff])|vivi?e?nn?e?|vivian", re.I)
 
@@ -82,21 +83,33 @@ def submit(text):
         con.close()
 
 
-def on_transcript(text, source, started):
-    """נקרא מ-phone_audio.judge. מחזיר מה נעשה: None / 'pending' / 'sent'."""
-    if source != "mic" or not enabled() or not (text or "").strip():
+def on_transcript(text, source, started, tail=0):
+    """נקרא מ-phone_audio.judge אחרי כל קטע מיקרופון (עשר שניות). tail = שניות השקט בסוף הקטע (99 = קטע שקט כולו).
+    הפנייה נשלחת כשיש אחרי המילה לפחות שתי מילים וגם SILENCE שניות של שקט אחריהן; עד אז היא ממתינה (עד PENDING_SECONDS).
+    מחזיר: None / 'pending' / 'sent'."""
+    if source != "mic" or not enabled():
         return None
     st = _load()
     now = time.time()
-    pending = st.get("pending_until", 0) > now
+    pend = st.get("pending_until", 0) > now
+    text = _strip_marks(text).strip()
+    if not text:
+        if pend and len(st.get("cmd", "").split()) >= 2:  # קטע שקט אחרי הפנייה: סיימת לדבר
+            return _send(st["cmd"])
+        return None
     found, cmd = detect(text)
-    if not found and pending:
-        found, cmd = True, _strip_marks(text).strip()
+    if pend:
+        cmd = (st.get("cmd", "") + " " + (cmd if found else text)).strip()
+        found = True
     if not found:
         return None
-    if len(cmd.split()) < 2:
-        _save({"pending_until": now + PENDING_SECONDS})
-        return "pending"
+    if len(cmd.split()) >= 2 and tail >= SILENCE:
+        return _send(cmd)
+    _save({"pending_until": now + PENDING_SECONDS, "cmd": cmd})
+    return "pending"
+
+
+def _send(cmd):
     _save({})
     _ack()
     submit(cmd)
