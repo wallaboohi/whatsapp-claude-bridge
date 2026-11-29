@@ -273,7 +273,7 @@ def judge(rid):
     (owner 28.11: "להקליט רק מילים ושיחות ולא סתם"). Real speech stays with its transcript."""
     global _WHISPER
     c = db()
-    row = c.execute("SELECT file FROM rec WHERE id = ?", (rid,)).fetchone()
+    row = c.execute("SELECT file, source FROM rec WHERE id = ?", (rid,)).fetchone()
     if not row or not os.path.exists(row[0]) or os.path.getsize(row[0]) < 2000:
         c.execute("UPDATE rec SET status = 'empty' WHERE id = ?", (rid,))
         c.commit()
@@ -288,6 +288,13 @@ def judge(rid):
     speech = float(getattr(info, "duration_after_vad", 0) or 0)
     text = " ".join(i["text"] for i in items)
     wav = f.rsplit(".", 1)[0] + ".clean.wav"
+    try:  # מילת הפעלה "ויויאן" (tools/phone_wake.py): גם משפט קצר מתחת לסף הדיבור נבדק, לפני המחיקה
+        import phone_wake
+        w = phone_wake.on_transcript(text, row[1], None)
+        if w:
+            print("wake", w, flush=True)
+    except Exception as e:  # noqa: BLE001
+        print("wake error", type(e).__name__, str(e)[:100], flush=True)
     if speech < MIN_SPEECH_SECONDS or not text:
         for x in (f, wav):
             if os.path.exists(x):
@@ -399,7 +406,7 @@ if __name__ == "__main__":
         watch()
     elif cmd == "listen":
         single("listen")
-        listen(hours=a[a.index("--hours") + 1] if "--hours" in a else "00-24")
+        listen(chunk=int(a[a.index("--chunk") + 1]) if "--chunk" in a else 120, hours=a[a.index("--hours") + 1] if "--hours" in a else "00-24")
     elif cmd == "purge":
         print(json.dumps(purge(int(a[1]) if len(a) > 1 else RETENTION_DAYS)))
     elif cmd == "transcribe":

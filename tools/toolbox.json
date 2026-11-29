@@ -2140,6 +2140,21 @@
    "auto": "shmulik"
   },
   {
+   "id": "phone_wake",
+   "he": "מילת הפעלה בהקלטת הרקע: אומרים \"ויויאן\" והפנייה נשלחת לגשר, התשובה מוקראת ברמקול הטלפון בלי לגעת בו (יקיר 29.11).",
+   "kind": "script",
+   "probe": "phone_wake",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_wake.py"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "שיחה עם הגשר בקול בלי לפתוח את הטלפון: זיהוי המילה בתמלול הרקע, אישור מיידי מהמטמון, התשובה מוקראת.",
+   "kw": "phone wake word ויויאן voice hands-free tools/phone_wake.py",
+   "use": "tools/phone_wake.py",
+   "auto": "shmulik"
+  },
+  {
    "id": "bridge_call",
    "he": "Call any tool of the bridge's MCP tool server straight from the shell (owner 28.11: \"תשיג MCP לשירות הווצאפ בעצמך\").",
    "kind": "script",

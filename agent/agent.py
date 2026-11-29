@@ -10736,7 +10736,7 @@ def run_command(row):
                 read_text(chat, _qa_speech(text, out))
             elif text.startswith(T["voice"]):
                 voice_reply(chat, out)
-        if answer and not stopped and not guest and kv_get("phone_push"):  # owner 29.11: /📣 — the answer is spoken on the phone speaker (hours + connection are checked in tools/phone_push.py)
+        if answer and not stopped and not guest and (kv_get("phone_push") or str(mid).startswith("voice-")):  # voice-: a request said to the wake word "ויויאן" (tools/phone_wake.py) is always answered aloud; owner 29.11: /📣 — the answer is spoken on the phone speaker (hours + connection are checked in tools/phone_push.py)
             phone_push_say(_qa_speech(text, out))
         react(mid, "✅" if answer else "❌")
         if answer and not stopped and not guest:
@@ -11223,8 +11223,10 @@ def _phone_push_hours():
 
 def _qa_speech(question, answer):
     """Owner 29.11: what is spoken = the owner's question and the answer only (never the progress/process message)."""
-    q = tts_clean((question or "").replace(T["voice"], ""), 200)
-    a = tts_clean(answer, 600)
+    q = tts_clean((question or "").replace(T["voice"], "").strip().split(chr(10))[0], 400)  # owner 29.11: the question is one short line, then the WHOLE answer
+    if len(q) > 90:
+        q = q[:90].rsplit(" ", 1)[0]
+    a = tts_clean(answer, 4000)
     return (f"שאלה: {q}. תשובה: {a}" if q else a)
 
 
@@ -11237,7 +11239,7 @@ def phone_push_say(text):
     def _run():
         try:
             r = subprocess.run([os.path.join(HERE, ".venv", "Scripts", "python.exe"), "-X", "utf8", os.path.join(ROOT, "tools", "phone_push.py"), "say", t],
-                               capture_output=True, timeout=300, creationflags=NO_WINDOW, cwd=ROOT)
+                               capture_output=True, timeout=900, creationflags=NO_WINDOW, cwd=ROOT)
             log("phone push:", (r.stdout or b"").decode("utf-8", "replace").strip()[-200:])
         except Exception as e:  # noqa: BLE001
             log("phone push failed", str(e)[:150])
@@ -15359,7 +15361,7 @@ def phone_audio_supervisor():
             if fails.get(mode, 0) > 30:
                 continue  # something is really wrong: stop restarting; the evening report and Shmulik show it
             try:
-                extra = ["--hours", pc.get("hours", "00-24")] if mode == "listen" else []
+                extra = ["--hours", pc.get("hours", "00-24"), "--chunk", str(pc.get("chunk", 20))] if mode == "listen" else []  # owner 29.11: short chunks so the wake word "ויויאן" is answered within seconds
                 procs[mode] = subprocess.Popen(_phone_tool("phone_audio.py", mode, *extra), cwd=ROOT, creationflags=NO_WINDOW, stdout=open(os.path.join(ROOT, "agent", f"phone_audio_{mode}.log"), "a"),
                                                stderr=subprocess.STDOUT)
             except Exception as e:
