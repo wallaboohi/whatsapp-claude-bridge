@@ -10768,10 +10768,11 @@ def run_command(row):
             if not own:  # owner 10.11: say what came out (first line of the answer), not his own request back to him
                 first = next((ln for ln in answer.splitlines() if re.sub(r"[*_~`\s]", "", ln)), "")
                 push(f"✅ סיימתי ({int((time.time() - started) // 60)} דק'): {re.sub(r'[*_~`]', '', first).strip()[:70]}", chat, "done")
-        if answer and not stopped and src == "wa" and not pc_only():
+        _phone_reads = not guest and bool(kv_get("phone_push") or str(mid).startswith("voice-"))  # owner 29.11 #67: the phone speaker already reads this answer, so no second readout as a WhatsApp voice note, in any mode
+        if answer and not stopped and src == "wa" and not pc_only() and not _phone_reads:
             if kv_get(K("read_all", chat)):  # /🛞 mode: every answer is also read aloud
                 read_text(chat, out)
-            elif kv_get("read_all_global") and not (not guest and (kv_get("phone_push") or str(mid).startswith("voice-"))):  # owner 29.11: /🛞 הכל — question + answer only, in every chat; owner 29.11 #58: when the phone speaker reads it (/📣 or wake word) the voice note is skipped, so the same answer is not heard twice
+            elif kv_get("read_all_global"):  # owner 29.11: /🛞 הכל — question + answer only, in every chat; owner 29.11 #58: when the phone speaker reads it (/📣 or wake word) the voice note is skipped, so the same answer is not heard twice
                 read_text(chat, _qa_speech(text, out))
             elif text.startswith(T["voice"]):
                 voice_reply(chat, out)
