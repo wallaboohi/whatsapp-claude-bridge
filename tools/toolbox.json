@@ -2393,6 +2393,16 @@
    "kw": "toolbox ctx tools/toolbox_ctx.js",
    "use": "tools/toolbox_ctx.js",
    "auto": "shmulik"
+  },
+  {
+   "id": "plate_lookup",
+   "he": "פרטי רכב לפי לוחית",
+   "kind": "script",
+   "probe": "plate_lookup",
+   "status": "proposed",
+   "install": "",
+   "why": "שליפת נתוני רכב (דגם, שנה, טסט, בעלות) ממאגר משרד התחבורה data.gov.il; tools/plate_lookup.py <לוחית>",
+   "kw": "רכב,לוחית,רישוי,plate,טסט"
   }
  ]
 }
