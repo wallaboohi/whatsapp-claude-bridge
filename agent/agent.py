@@ -624,7 +624,7 @@ def send(recipient, text, media=None, quoted=None, read_aloud_of=None, card_chat
     want_id=True returns the real WhatsApp message id from /api/send (used by the status message to edit itself)."""
     raw_text = text
     if text and not media and CFG.get("log_group") and recipient == CFG["log_group"] and kv_get("read_reports") and getattr(_ctx, "chat", "") != recipient:
-        phone_push_say(tts_clean(text, 300))  # owner 29.11: /🛞 דוחות — bridge-log reports (not answers to a conversation in that group) are read on the phone
+        phone_push_say(tts_clean(text, 4000))  # owner 29.11: /🛞 דוחות — bridge-log reports (not answers to a conversation in that group) are read on the phone
     text = rtl(_nikud_out(recipient, owner_texts.apply(text)))
     body = {"recipient": recipient, "message": text}
     if media:
@@ -10764,7 +10764,7 @@ def tts_clean(text, limit=4000):
     t = re.sub(r"(\. ){2,}", ". ", t)
     if len(t) > limit:
         cut = max(t.rfind(". ", 0, limit), t.rfind("? ", 0, limit), t.rfind("! ", 0, limit))
-        t = t[:cut + 1 if cut > limit // 2 else limit].rstrip() + (" ההמשך בהודעה הכתובה." if LANG == "he" else " The rest is in the text message.")
+        t = t[:cut + 1 if cut > limit // 2 else limit].rstrip()  # owner 29.11: never announce "the rest is in the written message" — speech replaces WhatsApp
     return t
 
 

@@ -815,7 +815,7 @@ def test_tts_text_cleaning(agent):
     full = "משפט ארוך שחוזר על עצמו. " * 100  # owner 29.11: ~2500 chars are read in full, no "rest is in the text"
     assert "ההמשך בהודעה הכתובה" not in mod.tts_clean(full)
     c = mod.tts_clean(full * 3)
-    assert len(c) < 4100 and c.endswith("ההמשך בהודעה הכתובה.")
+    assert len(c) < 4100 and "ההמשך בהודעה הכתובה" not in c
 
 
 def test_auto_update_is_scheduled_and_reports(agent, monkeypatch, tmp_path):
