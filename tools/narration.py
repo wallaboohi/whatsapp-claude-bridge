@@ -195,23 +195,75 @@ def _vol_get(pa):
         return None
 
 
-def play_on_phone(path, volume=None):
-    """דוחף את הקובץ לטלפון ומשמיע דרך Termux; העוצמה הקודמת חוזרת אחרי ההשמעה."""
-    import phone_access as pa
-    prev = _vol_get(pa) if volume is not None else None
-    if volume is not None:
-        pa.adb("shell", f"cmd audio set-volume 3 {int(volume)}", timeout=20)
-    rc, _ = pa.adb("push", path, "/sdcard/Download/bridge-announce.ogg", timeout=60)
-    rc2, _ = pa.termux("termux-media-player play /sdcard/Download/bridge-announce.ogg")
-    if prev is not None:
+def _phone_lock(timeout=240):
+    """נעילה בין-תהליכית: הקראה אחת בכל רגע בטלפון (יקיר 29.11: הקראה שנייה דרסה את הקובץ והפסיקה את הראשונה באמצע מילה). מחזיר ידית או None."""
+    import msvcrt
+    f = open(os.path.join(os.environ.get("TEMP", "/tmp"), "bridge-phone-play.lock"), "a+")
+    end = time.time() + timeout
+    while True:
         try:
-            import subprocess
-            dur = max(4, os.path.getsize(path) / 3000) + 3  # הערכה גסה: ogg קול ~24kbps
-            subprocess.Popen([sys.executable, "-c", f"import time,sys;time.sleep({dur});sys.path.insert(0,r'{ROOT}/tools');import phone_access as p;p.adb('shell','cmd audio set-volume 3 {prev}',timeout=20)"],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            return f
+        except OSError:
+            if time.time() > end:
+                f.close()
+                return None
+            time.sleep(0.5)
+
+
+def _phone_unlock(f):
+    import msvcrt
+    try:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+    except OSError:
+        pass
+    f.close()
+
+
+def _wait_played(pa, est, limit=180):
+    """מחכה שההשמעה בטלפון תיגמר (termux-media-player info); אם אי אפשר לדעת, מחכה לפי הערכת האורך."""
+    time.sleep(1.5)
+    end = time.time() + min(limit, est + 20)
+    while time.time() < end:
+        try:
+            rc, o = pa.termux("termux-media-player info", timeout=20)
+        except Exception:  # noqa: BLE001
+            break
+        if rc == 0 and o and "Playing" not in o and "Paused" not in o:
+            return
+        time.sleep(1)
+    else:
+        return
+    time.sleep(est)
+
+
+def play_on_phone(path, volume=None):
+    """דוחף את הקובץ לטלפון ומשמיע דרך Termux; העוצמה הקודמת חוזרת אחרי ההשמעה. הקראות מסודרות בתור (נעילה), כל אחת בקובץ משלה,
+    והנעילה נשמרת עד שההשמעה נגמרת, כדי שהקראה חדשה לא תקטע את הקודמת."""
+    import phone_access as pa
+    lk = _phone_lock()
+    if lk is None:
+        return False
+    try:
+        prev = _vol_get(pa) if volume is not None else None
+        if volume is not None:
+            pa.adb("shell", f"cmd audio set-volume 3 {int(volume)}", timeout=20)
+        remote = f"/sdcard/Download/bridge-announce-{int(time.time() * 1000)}.ogg"
+        rc, _ = pa.adb("push", path, remote, timeout=60)
+        rc2, _ = pa.termux(f"termux-media-player play {remote}")
+        if rc == 0 and rc2 == 0:
+            _wait_played(pa, max(4, os.path.getsize(path) / 3000))
+        try:
+            pa.adb("shell", f"rm -f {remote}", timeout=20)
+            if prev is not None:
+                pa.adb("shell", f"cmd audio set-volume 3 {prev}", timeout=20)
         except Exception:  # noqa: BLE001
             pass
-    return rc == 0 and rc2 == 0
+        return rc == 0 and rc2 == 0
+    finally:
+        _phone_unlock(lk)
 
 
 def state_summary():
