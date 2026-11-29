@@ -54,6 +54,10 @@ def validation_block(s, sid, c):
     return ""
 
 
+# יקיר 29.11.2026: לא כותבים ולא מעדכנים בלינה ובאוכל בקובץ החברה (יש מי שעושה זאת); חסום גם לבינה וגם לאוטומציות.
+BLOCKED_TABS = {"לינה": "יקיר 29.11: לא כותבים בלשונית הלינה (יש מי שמעדכן אותה)", "א.צהריים": "יקיר 29.11: לא כותבים בלשונית האוכל (יש מי שמעדכן אותה)"}
+
+
 def main(argv):
     approved = "--approved" in argv
     args = [a for a in argv if not a.startswith("--")]
@@ -69,7 +73,7 @@ def main(argv):
     if not undo:
         ok = []
         for c in changes:
-            why = validation_block(s, sid, c)
+            why = BLOCKED_TABS.get(c['tab']) or validation_block(s, sid, c)
             if why:
                 print(f"⛔ {c['tab']} {c['cell']}: לא נכתב. {why}")
             else:
