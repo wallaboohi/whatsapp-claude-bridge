@@ -145,10 +145,14 @@ def _quiet(c, now=None):
 def play(text, volume=None, engine=None, voice=None, nid="free"):
     """הקול משרת ההקראה, השמעה בטלפון, ורישום ביומן (שיוצר פעולה בארגז בשימוש הראשון). מחזיר (מנוע, הצלחה)."""
     import tempfile
-    out = os.path.join(tempfile.gettempdir(), "bridge-announce.ogg")
+    out = os.path.join(tempfile.gettempdir(), f"bridge-announce-{os.getpid()}-{int(time.time() * 1000)}.ogg")  # קובץ משלו לכל הקראה: בתור לא דורסים זה את זה
     eng = nr.synth(text, engine, voice, out)
     ok = nr.play_on_phone(out, volume)
     nr.log_use(nid, text, eng, voice or "", "phone", ok)
+    try:
+        os.remove(out)
+    except OSError:
+        pass
     return eng, ok
 
 

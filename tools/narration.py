@@ -195,7 +195,7 @@ def _vol_get(pa):
         return None
 
 
-def _phone_lock(timeout=240):
+def _phone_lock(timeout=1200):
     """נעילה בין-תהליכית: הקראה אחת בכל רגע בטלפון (יקיר 29.11: הקראה שנייה דרסה את הקובץ והפסיקה את הראשונה באמצע מילה). מחזיר ידית או None."""
     import msvcrt
     f = open(os.path.join(os.environ.get("TEMP", "/tmp"), "bridge-phone-play.lock"), "a+")
@@ -210,6 +210,28 @@ def _phone_lock(timeout=240):
                 f.close()
                 return None
             time.sleep(0.5)
+
+
+SPEAK = os.path.join(os.environ.get("TEMP", "/tmp"), "bridge-phone-speaking.flag")
+
+
+def _speaking(on):
+    """סימון לשירות הקלטת הרקע: בזמן הקראה הוא משחרר את המיקרופון (יקיר 29.11). נכתב מחדש גם בסיום, כדי שיישאר מושתק כמה שניות אחרי."""
+    try:
+        with open(SPEAK, "w") as f:
+            f.write("1" if on else "0")
+    except OSError:
+        pass
+
+
+def speaking_now():
+    try:
+        age = time.time() - os.path.getmtime(SPEAK)
+        with open(SPEAK) as f:
+            on = f.read().strip() == "1"
+    except OSError:
+        return False
+    return (on and age < 600) or age < 8
 
 
 def _phone_unlock(f):
@@ -258,6 +280,17 @@ def play_on_phone(path, volume=None):
     lk = _phone_lock()
     if lk is None:
         return False
+    try:  # בשיחת טלפון/ווצאפ ההקראה ממתינה בתור (יקיר 29.11) עד שהשיחה נגמרת, עד שעה
+        import phone_audio
+        end = time.time() + 3600
+        while time.time() < end:
+            mode, cs = phone_audio.audio_mode()
+            if not (mode in ("IN_CALL", "IN_COMMUNICATION") or cs == 2):
+                break
+            time.sleep(10)
+    except Exception:  # noqa: BLE001
+        pass
+    _speaking(True)
     try:
         prev = _vol_get(pa) if volume is not None else None
         if volume is not None:
@@ -277,6 +310,7 @@ def play_on_phone(path, volume=None):
             pass
         return ok
     finally:
+        _speaking(False)
         _phone_unlock(lk)
 
 

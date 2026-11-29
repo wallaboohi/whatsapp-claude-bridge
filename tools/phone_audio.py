@@ -348,6 +348,15 @@ def ime_shown():
     return "mInputShown=true" in (o or "")
 
 
+def _tts_on():
+    """בזמן הקראה בטלפון ההקלטה לא עובדת (יקיר 29.11): אחרת המיקרופון תופס את הרמקול ומעלים את ההקראה."""
+    try:
+        import narration
+        return narration.speaking_now()
+    except Exception:  # noqa: BLE001
+        return False
+
+
 _IME = [0.0, False]
 
 
@@ -388,7 +397,7 @@ def listen(chunk=120, sources=("mic", "output"), hours="00-24", max_hours=24):
             if mode in ("IN_CALL", "IN_COMMUNICATION") or cs == 2 or not (h0 <= hour < h1 or (h1 == 24 and hour >= h0)):
                 time.sleep(15)
                 continue
-            if os.path.exists(PAUSE) or ime_shown():
+            if os.path.exists(PAUSE) or ime_shown() or _tts_on():
                 time.sleep(3)
                 continue
             if "output" in sources and out_job and out_job[1].poll() is not None:  # קטע ההשמעה הארוך הסתיים: נשפט, וחדש מתחיל
@@ -403,7 +412,7 @@ def listen(chunk=120, sources=("mic", "output"), hours="00-24", max_hours=24):
             prev = cur
             while time.time() - t0 < MIC_CHUNK - MIC_OVERLAP:  # הקטע הבא מתחיל לפני שהנוכחי נגמר: שמירה על הפער של הפעלת scrcpy (3-4 שניות) מבלי לאבד דיבור
                 time.sleep(1)
-                if os.path.exists(PAUSE) or ime_shown_cached():  # הקלדה בקול או השהיה: משחררים את המיקרופון מיד
+                if os.path.exists(PAUSE) or ime_shown_cached() or _tts_on():  # הקלדה בקול או השהיה: משחררים את המיקרופון מיד
                     _release_mic()
                     if prev:
                         _reap(prev)
