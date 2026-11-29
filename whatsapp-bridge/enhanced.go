@@ -199,6 +199,7 @@ type pacer struct {
 	day      string
 	sentDay  int
 	newToday map[string]bool
+	rng      *rand.Rand
 }
 
 var sendPacer = &pacer{lastTo: map[string]time.Time{}, newToday: map[string]bool{}}
@@ -239,9 +240,12 @@ func todaySends() (int, map[string]bool) {
 		}
 	}
 	rows.Close()
+	policyMu.Lock()
+	pol := loadPolicy()
+	policyMu.Unlock()
 	for _, r := range recips {
 		j, err := types.ParseJID(r)
-		if err != nil || isOwnTarget(j) {
+		if err != nil || ownIn(pol, j) {
 			continue
 		}
 		n++
@@ -259,43 +263,89 @@ func todaySends() (int, map[string]bool) {
 // (replies, draft cards and alerts must never be blocked by a busy day); they keep only the short global gap.
 func (p *pacer) wait(client *whatsmeow.Client, jid types.JID, textLen int) error {
 	own := isOwnTarget(jid)
+	key := jid.String()
+	var typing time.Duration
+	if textLen > 0 && !own {
+		typing = time.Duration(min(800+textLen*25, 4000)) * time.Millisecond
+	}
+
+	// Reserve daily caps and per-chat spacing under p.mu, then sleep outside the lock
+	// so a 20s same-chat wait never blocks sends to the owner or other chats.
+	var chatAt time.Time
 	p.mu.Lock()
-	defer p.mu.Unlock()
+	if p.lastTo == nil {
+		p.lastTo = map[string]time.Time{}
+	}
+	if p.newToday == nil {
+		p.newToday = map[string]bool{}
+	}
+	if p.rng == nil {
+		p.rng = rand.New(rand.NewSource(time.Now().UnixNano()))
+	}
 	today := time.Now().Format("2006-01-02")
 	if p.day != today {
 		p.day = today
 		p.sentDay, p.newToday = todaySends()
 	}
-	key := jid.String()
 	if !own {
 		if p.sentDay >= envInt("WA_DAILY_CAP", 150) {
+			p.mu.Unlock()
 			return fmt.Errorf("daily send cap reached (%d)", p.sentDay)
 		}
 		if !knownChat(key) && !p.newToday[key] {
 			if len(p.newToday) >= envInt("WA_NEW_CHATS_PER_DAY", 15) {
+				p.mu.Unlock()
 				return fmt.Errorf("daily cap for new chats reached")
 			}
 			p.newToday[key] = true
 		}
+		if jid.Server != types.GroupServer {
+			sameGap := time.Duration(envInt("WA_SAME_CHAT_GAP_MS", 20000)) * time.Millisecond
+			chatAt = p.lastTo[key].Add(sameGap)
+			now := time.Now()
+			if now.After(chatAt) {
+				chatAt = now
+			}
+			p.lastTo[key] = chatAt.Add(typing)
+		}
+		p.sentDay++
 	}
-	gap := time.Duration(envInt("WA_MIN_GAP_MS", 3000)+rand.Intn(envInt("WA_JITTER_MS", 4000))) * time.Millisecond
-	if d := time.Until(p.last.Add(gap)); d > 0 {
+	p.mu.Unlock()
+
+	if d := time.Until(chatAt); d > 0 {
 		time.Sleep(d)
 	}
-	if d := time.Until(p.lastTo[key].Add(time.Duration(envInt("WA_SAME_CHAT_GAP_MS", 20000)) * time.Millisecond)); !own && d > 0 && jid.Server != types.GroupServer {
+
+	// Reserve the short global spacing slot under p.mu, then sleep and show typing outside the lock.
+	p.mu.Lock()
+	minGap := envInt("WA_MIN_GAP_MS", 3000)
+	jitter := envInt("WA_JITTER_MS", 4000)
+	jitterWait := 0
+	if jitter > 0 {
+		jitterWait = p.rng.Intn(jitter)
+	}
+	gap := time.Duration(minGap+jitterWait) * time.Millisecond
+	globalAt := p.last.Add(gap)
+	now := time.Now()
+	if now.After(globalAt) {
+		globalAt = now
+	}
+	finishAt := globalAt.Add(typing)
+	p.last = finishAt
+	if !own && finishAt.After(p.lastTo[key]) {
+		p.lastTo[key] = finishAt
+	}
+	p.mu.Unlock()
+
+	if d := time.Until(globalAt); d > 0 {
 		time.Sleep(d)
 	}
+
 	// look human: show "typing…" for a moment proportional to the text length
-	if textLen > 0 && !own {
+	if typing > 0 && client != nil {
 		client.SendChatPresence(context.Background(), jid, types.ChatPresenceComposing, types.ChatPresenceMediaText)
-		typing := time.Duration(min(800+textLen*25, 4000)) * time.Millisecond
 		time.Sleep(typing)
 		client.SendChatPresence(context.Background(), jid, types.ChatPresencePaused, types.ChatPresenceMediaText)
-	}
-	p.last = time.Now()
-	p.lastTo[key] = p.last
-	if !own {
-		p.sentDay++
 	}
 	return nil
 }

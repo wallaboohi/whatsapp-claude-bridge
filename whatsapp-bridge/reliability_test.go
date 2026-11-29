@@ -107,3 +107,118 @@ func TestBuildSpecial(t *testing.T) {
 		t.Fatal("unknown kind must be rejected")
 	}
 }
+func TestStoreChatPreservesForeignKeysAndName(t *testing.T) {
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	if _, err := db.Exec(`PRAGMA foreign_keys = ON;
+		CREATE TABLE chats (jid TEXT PRIMARY KEY, name TEXT, last_message_time TIMESTAMP);
+		CREATE TABLE messages (id TEXT, chat_jid TEXT, sender TEXT, content TEXT, timestamp TIMESTAMP, is_from_me BOOLEAN,
+			media_type TEXT, filename TEXT, url TEXT, media_key BLOB, file_sha256 BLOB, file_enc_sha256 BLOB, file_length INTEGER,
+			edited INTEGER DEFAULT 0, deleted INTEGER DEFAULT 0, PRIMARY KEY (id, chat_jid),
+			FOREIGN KEY (chat_jid) REFERENCES chats(jid));`); err != nil {
+		t.Fatal(err)
+	}
+	s := &MessageStore{db: db}
+	t1 := time.Date(2026, 11, 28, 10, 0, 0, 0, time.UTC)
+	t2 := t1.Add(time.Minute)
+	t3 := t2.Add(time.Minute)
+	if err := s.StoreChat("c@g.us", "Old Name", t1); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.StoreMessage("m1", "c@g.us", "u", "hi", t1, false, "", "", "", nil, nil, nil, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.StoreChat("c@g.us", "New Name", t2); err != nil {
+		t.Fatalf("StoreChat failed with existing message FK: %v", err)
+	}
+	if err := s.StoreChat("c@g.us", "", t3); err != nil {
+		t.Fatalf("StoreChat failed on empty name update: %v", err)
+	}
+	var name string
+	var msgCount int
+	if err := db.QueryRow("SELECT name FROM chats WHERE jid = 'c@g.us'").Scan(&name); err != nil {
+		t.Fatal(err)
+	}
+	if name != "New Name" {
+		t.Fatalf("expected name 'New Name' preserved, got %q", name)
+	}
+	if err := db.QueryRow("SELECT COUNT(*) FROM messages WHERE chat_jid = 'c@g.us'").Scan(&msgCount); err != nil {
+		t.Fatal(err)
+	}
+	if msgCount != 1 {
+		t.Fatalf("expected message kept, got %d", msgCount)
+	}
+}
+
+func TestMediaExtAndPlaceholderWaveform(t *testing.T) {
+	cases := map[string]string{
+		"dir.with.dots/noext": "",
+		"noext":               "",
+		"/tmp/Report.PDF":     "pdf",
+		"photo.JPG":           "jpg",
+	}
+	for in, want := range cases {
+		if got := mediaExt(in); got != want {
+			t.Fatalf("mediaExt(%q) = %q, want %q", in, got, want)
+		}
+	}
+	w1 := placeholderWaveform(15)
+	w2 := placeholderWaveform(15)
+	if len(w1) != 64 {
+		t.Fatalf("expected 64-byte waveform, got %d", len(w1))
+	}
+	for i := range w1 {
+		if w1[i] > 100 {
+			t.Fatalf("waveform byte %d out of 0..100: %d", i, w1[i])
+		}
+		if w1[i] != w2[i] {
+			t.Fatalf("waveform not deterministic at %d: %d vs %d", i, w1[i], w2[i])
+		}
+	}
+}
+
+func TestPacerDoesNotHoldLockAcrossSameChatSleep(t *testing.T) {
+	t.Setenv("WA_MIN_GAP_MS", "10")
+	t.Setenv("WA_JITTER_MS", "1")
+	t.Setenv("WA_SAME_CHAT_GAP_MS", "350")
+
+	dir := t.TempDir()
+	wd, _ := os.Getwd()
+	defer os.Chdir(wd)
+	os.Chdir(dir)
+	os.MkdirAll(filepath.Join(dir, "store"), 0755)
+	os.WriteFile(filepath.Join(dir, "store", "send_policy.json"),
+		[]byte(`{"mode":"draft","owner":["972500000001@s.whatsapp.net"],"control_group":"1203630000@g.us"}`), 0644)
+	prev := globalStore
+	defer func() { globalStore = prev }()
+	globalStore = memStore(t)
+
+	p := &pacer{lastTo: map[string]time.Time{}, newToday: map[string]bool{}}
+	other := types.NewJID("972500000009", types.DefaultUserServer)
+	owner := types.NewJID("972500000001", types.DefaultUserServer)
+
+	if err := p.wait(nil, other, 0); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() {
+		done <- p.wait(nil, other, 0)
+	}()
+	time.Sleep(25 * time.Millisecond)
+
+	start := time.Now()
+	if err := p.wait(nil, owner, 0); err != nil {
+		t.Fatal(err)
+	}
+	elapsed := time.Since(start)
+	if elapsed > 180*time.Millisecond {
+		t.Fatalf("owner send waited %v for other chat's same-chat sleep", elapsed)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
