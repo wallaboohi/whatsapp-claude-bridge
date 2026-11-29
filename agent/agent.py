@@ -10732,7 +10732,7 @@ def run_command(row):
         if answer and not stopped and src == "wa" and not pc_only():
             if kv_get(K("read_all", chat)):  # /🛞 mode: every answer is also read aloud
                 read_text(chat, out)
-            elif kv_get("read_all_global"):  # owner 29.11: /🛞 הכל — question + answer only, in every chat
+            elif kv_get("read_all_global") and not (not guest and (kv_get("phone_push") or str(mid).startswith("voice-"))):  # owner 29.11: /🛞 הכל — question + answer only, in every chat; owner 29.11 #58: when the phone speaker reads it (/📣 or wake word) the voice note is skipped, so the same answer is not heard twice
                 read_text(chat, _qa_speech(text, out))
             elif text.startswith(T["voice"]):
                 voice_reply(chat, out)
