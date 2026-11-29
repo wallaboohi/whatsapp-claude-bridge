@@ -5984,10 +5984,14 @@ def _settle_pushed(lst):
     if not ids:
         return
     answered = any(r for r in lst["results"])
+    # owner 29.11 #67: "seen" only means Claude read the message, not that the answer covers it (the answer to the first message
+    # swallowed 3 pushed ones). The answer rule gives every message a numbered section: fewer sections than messages -> the rest
+    # go back to the queue and are answered on their own.
+    sections = len(re.findall(r"(?m)^\W{0,6}\d+\s*[-.)]", "\n".join(r for r in lst["results"] if r)))
     requeued = 0
     with adb() as db:
         for i, cid in enumerate(ids):
-            if answered and lst["seen"] >= i + 2:
+            if answered and lst["seen"] >= i + 2 and sections >= i + 2:
                 db.execute("UPDATE commands SET status = 'done', answered = ? WHERE id = ? AND status = 'pushed'",
                            (dt.datetime.now().isoformat(), cid))
             else:
