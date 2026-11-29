@@ -176,6 +176,7 @@ def speak(text, engine=None, voice=None):
     key = hashlib.sha1((text + "|" + (engine or "") + "|" + "|".join(str(c.get(k, "")) for k in VOICE_KEY.values())).encode("utf-8")).hexdigest()[:20]
     cached = f"{CACHE}/{key}.ogg"
     if os.path.exists(cached):
+        _index(key, text, None)
         return cached, "cache"
     base_order = _order()
     order = [engine] + [e for e in base_order if e != engine] if engine in ENGINES else base_order
@@ -190,10 +191,29 @@ def speak(text, engine=None, voice=None):
                     os.remove(x)
                 except OSError:
                     pass
+            _index(key, text, name)
             return cached, name
         except Exception as e:  # noqa: BLE001
             errs.append(f"{name}: {str(e)[:90]}")
     raise RuntimeError("כל המנועים נכשלו: " + " | ".join(errs))
+
+
+def _index(key, text, engine):
+    """אינדוק קריא של תיקיית ההקראות החוזרות (index.json בתוך המטמון): מפתח ← טקסט, מנוע, כמה פעמים הושמע (יקיר 29.11: הקלטות שחוזרות נשמרות ולא מבקשים שוב)."""
+    p = f"{CACHE}/index.json"
+    try:
+        try:
+            with open(p, encoding="utf-8") as f:
+                idx = json.load(f)
+        except (OSError, ValueError):
+            idx = {}
+        e = idx.setdefault(key, {"text": text[:200], "engine": engine or "", "created": time.strftime("%Y-%m-%d %H:%M"), "uses": 0})
+        e["uses"] += 1
+        e["last"] = time.strftime("%Y-%m-%d %H:%M")
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(idx, f, ensure_ascii=False, indent=1)
+    except OSError:
+        pass
 
 
 class H(http.server.BaseHTTPRequestHandler):
