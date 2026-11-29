@@ -132,6 +132,23 @@ def _draw_cmds(pts):
     return cmds
 
 
+RELOCK_IDLE = 75  # seconds without a screen action before the phone is put back to sleep (owner 29.11: it stayed open forever)
+_RELOCK_SH = ("echo $$ > /data/local/tmp/_relock.pid; while :; do sleep 15; l=$(cat /data/local/tmp/_lastuse 2>/dev/null || echo 0); n=$(date +%s); "
+              "if [ $((n-l)) -ge " + str(RELOCK_IDLE) + " ]; then input keyevent 223; rm -f /data/local/tmp/_relock.pid; exit; fi; done")
+
+
+def touch_use():
+    """Marks 'the screen was just used' on the phone itself; the relock watcher there sleeps the screen after RELOCK_IDLE quiet seconds."""
+    adb("shell", "date +%s > /data/local/tmp/_lastuse", timeout=15)
+
+
+def arm_relock():
+    """Owner 29.11: open the phone only while work needs it, then leave it locked and wait. Runs ON the phone (survives this process); one watcher at a time."""
+    touch_use()
+    adb("shell", "[ -f /data/local/tmp/_relock.pid ] && kill -0 $(cat /data/local/tmp/_relock.pid) 2>/dev/null || "
+                 "(nohup sh -c '" + _RELOCK_SH + "' >/dev/null 2>&1 &)", timeout=20)
+
+
 def unlock():
     """Wake, open the pattern screen and draw the pattern in ONE shell command on the phone: the pattern screen closes within seconds,
     and every adb call over Tailscale takes about a second. The grid comes from the last live measurement (agent/phone_grid.json)."""
@@ -156,7 +173,8 @@ def unlock():
         time.sleep(1.5)
         s = screen()
         if s.get("answers") and not s.get("locked"):
-            return {"ok": True, **s}
+            arm_relock()  # we opened it, so we close it when the work is over
+            return {"ok": True, "opened": True, **s}
         # not open: measure the real grid once and retry with it
         adb("shell", "input keyevent 224; sleep 1; input swipe 610 2200 610 700 250; sleep 2; input swipe 40 2200 40 600 350; sleep 2; "
                      "uiautomator dump /data/local/tmp/_lock.xml >/dev/null 2>&1")
@@ -231,6 +249,12 @@ def shizuku():
 def ready():
     """Called before any work on the phone (phone_control.adb_cmd does it): the screen is on and unlocked. Checked at most once a minute."""
     if _READY["busy"] or time.time() - _READY["at"] < 60:
+        if not _READY["busy"]:
+            try:
+                import threading
+                threading.Thread(target=touch_use, daemon=True).start()  # still working: postpone the relock
+            except Exception:  # noqa: BLE001
+                pass
         return {"ok": True, "skipped": True}
     _READY["busy"] = True
     try:
