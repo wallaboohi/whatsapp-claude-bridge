@@ -5,6 +5,8 @@
 מהנתונים של אותו רגע (תאריך, שעה, מספרים), ולכן לא משמיעה טקסט ישן. ביומן (narration_log.jsonl) נשמרים הטקסט, המנוע והקול של כל הקראה;
 האודיו עצמו במטמון (Y:/YB-bridge-memory/tts-cache) ולכן טקסט שחוזר לא מוקרא שוב ולא צורך מכסה.
 
+בזמן הקראה בטלפון (יקיר 29.11): ווליום-למעלה מוחזק ~1 שנ' = ביטול ההקראה והתור; ווליום-למטה = עצירה, ולחיצה נוספת = המשך (האזנה ל-getevent דרך ADB).
+
     python tools/pyenv.py run tools/narration.py state         הגדרות, סדר מנועים והקראות אחרונות (JSON)
     python tools/pyenv.py run tools/narration.py render "<תבנית>"   מרכיב תבנית עם משתנים לטקסט של עכשיו"""
 import datetime as dt
@@ -244,12 +246,14 @@ def _phone_unlock(f):
     f.close()
 
 
-def _wait_played(pa, est, limit=180):
+def _wait_played(pa, est, limit=180, ctl=None):
     """מחכה שההשמעה בטלפון תיגמר (termux-media-player info). מחזיר True אם הנגן נצפה במצב Playing (יקיר 29.11: ההקראה נרשמה כהצלחה גם כשלא הושמעה
     כלום כשהטלפון נעול); False אם לא נצפה אף פעם; None אם אי אפשר לדעת (אין מענה), ואז מחכים לפי הערכת האורך."""
     end = time.time() + min(limit, est + 20)
     seen = False
     while time.time() < end:
+        if ctl and ctl.get("cancel"):
+            return True
         try:
             rc, o = pa.termux("termux-media-player info", timeout=20)
         except Exception:  # noqa: BLE001
@@ -258,6 +262,8 @@ def _wait_played(pa, est, limit=180):
         if rc == 0 and o:
             if "Playing" in o or "Paused" in o:
                 seen = True
+                if "Paused" in o:
+                    end += 1.3  # השהיה בכפתור הווליום לא נחשבת לזמן ההשמעה
             elif seen or "No track" in o:
                 return seen if (seen or est > 6) else None  # קטע קצר נגמר לפני הדגימה הראשונה: אי אפשר להכריע
         time.sleep(1)
@@ -283,13 +289,13 @@ def _phone_cached(pa, path):
     return (remote if rc == 0 else None), False
 
 
-def _start_play(pa, path, remote):
+def _start_play(pa, path, remote, ctl=None):
     if remote is None:
         return False
     rc2, _ = pa.termux(f"termux-media-player play {remote}")
     if rc2 != 0:
         return False
-    return _wait_played(pa, max(4, os.path.getsize(path) / 3000)) is not False
+    return _wait_played(pa, max(4, os.path.getsize(path) / 3000), ctl=ctl) is not False
 
 
 ECHO = ROOT + "/agent/phone_echo.json"
@@ -313,6 +319,84 @@ def _echo(text, start, end=None):
         pass
 
 
+CANCEL_FILE = ROOT + "/agent/narration_cancel.json"
+HOLD_CANCEL = 0.8   # שניות החזקת ווליום-למעלה שמבטלות את ההקראה (ואת מה שממתין אחריה בתור)
+MAX_PAUSED = 600    # השהיה ארוכה מזה מבטלת את ההקראה
+
+
+def cancelled_since(ts):
+    try:
+        return float(json.load(open(CANCEL_FILE, encoding="utf-8")).get("ts", 0)) > ts
+    except (OSError, ValueError):
+        return False
+
+
+def _keys_watch(pa, ctl, volume):
+    """כפתורי הווליום בטלפון בזמן הקראה (יקיר 29.11): ווליום-למעלה מוחזק = ביטול ההקראה וההמשך שבתור; ווליום-למטה = עצירה, ולחיצה נוספת = המשך.
+    האזנה ל-getevent דרך ADB (עובד גם כשהמסך כבוי). מחזיר כשההקראה נגמרת (ctl['done'])."""
+    import subprocess
+    import threading
+    import phone_sync
+    cmd = [phone_sync.adb_exe()] + (["-s", pa.DEVICE] if pa.DEVICE else []) + ["shell", "getevent", "-l"]
+    try:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=pa.NO_WINDOW)
+    except OSError:
+        return
+    timer = {"t": None}
+    last = {"toggle": 0.0, "paused_at": 0.0}
+
+    def do_cancel():
+        ctl["cancel"] = True
+        try:
+            json.dump({"ts": time.time()}, open(CANCEL_FILE, "w", encoding="utf-8"))
+        except OSError:
+            pass
+        pa.termux("termux-media-player stop")
+        print("phone play: cancelled by volume-up hold", flush=True)
+
+    def toggle():
+        now = time.time()
+        if now - last["toggle"] < 0.4:
+            return
+        last["toggle"] = now
+        if ctl.get("paused"):
+            pa.termux("termux-media-player play")
+            ctl["paused"] = False
+            if volume is not None:
+                pa.adb("shell", f"cmd audio set-volume 3 {int(volume)}", timeout=20)
+        else:
+            pa.termux("termux-media-player pause")
+            ctl["paused"] = True
+            last["paused_at"] = now
+        print("phone play:", "paused" if ctl["paused"] else "resumed", flush=True)
+
+    def watchdog():
+        while not ctl.get("done"):
+            time.sleep(1)
+            if ctl.get("paused") and time.time() - last["paused_at"] > MAX_PAUSED:
+                do_cancel()
+        proc.kill()
+
+    threading.Thread(target=watchdog, daemon=True).start()
+    try:
+        for raw in iter(proc.stdout.readline, b""):
+            line = raw.decode("utf-8", "replace")
+            if "KEY_VOLUMEUP" in line:
+                if "DOWN" in line:
+                    timer["t"] = threading.Timer(HOLD_CANCEL, do_cancel)
+                    timer["t"].start()
+                elif "UP" in line and timer["t"]:
+                    timer["t"].cancel()
+            elif "KEY_VOLUMEDOWN" in line and "DOWN" in line:
+                threading.Thread(target=toggle, daemon=True).start()
+            if ctl.get("done"):
+                break
+    finally:
+        if timer["t"]:
+            timer["t"].cancel()
+        proc.kill()
+
+
 def play_on_phone(path, volume=None, text=""):
     """דוחף את הקובץ לטלפון ומשמיע דרך Termux; העוצמה הקודמת חוזרת אחרי ההשמעה. הקראות מסודרות בתור (נעילה), כל אחת בקובץ משלה,
     והנעילה נשמרת עד שההשמעה נגמרת, כדי שהקראה חדשה לא תקטע את הקודמת. הצלחה נקבעת רק אם הנגן באמת התחיל להשמיע; נגן שלא התחיל
@@ -321,6 +405,10 @@ def play_on_phone(path, volume=None, text=""):
     t_wait = time.time()
     lk = _phone_lock()
     if lk is None:
+        return False
+    if cancelled_since(t_wait):  # בוטלה בכפתור הווליום בזמן שההקראה חיכתה בתור
+        _phone_unlock(lk)
+        print("phone play: dropped (cancelled while queued)", flush=True)
         return False
     if time.time() - t_wait > STALE_WAIT:  # יקיר 29.11: תור הקראות שהצטבר השמיע תשובות ישנות בזו אחר זו; הקראה שהתאחרה בתור נזרקת
         _phone_unlock(lk)
@@ -337,6 +425,7 @@ def play_on_phone(path, volume=None, text=""):
     except Exception:  # noqa: BLE001
         pass
     _speaking(True)
+    ctl = {}
     try:
         prev = _vol_get(pa) if volume is not None else None
         if volume is not None:
@@ -344,12 +433,16 @@ def play_on_phone(path, volume=None, text=""):
         remote, hit = _phone_cached(pa, path)
         t0 = time.time()
         _echo(text, t0)
-        ok = _start_play(pa, path, remote)
+        import threading
+        threading.Thread(target=_keys_watch, args=(pa, ctl, volume), daemon=True).start()
+        ok = _start_play(pa, path, remote, ctl)
+        if ctl.get("cancel"):
+            ok = True
         if not ok:
             pa.adb("shell", "input keyevent 224", timeout=20)
             pa.termux("termux-media-player stop")
             time.sleep(2)
-            ok = _start_play(pa, path, remote)
+            ok = _start_play(pa, path, remote, ctl)
         _echo(text, t0, time.time())
         print("phone play", "cache" if hit else "push", ok, flush=True)
         try:
@@ -359,6 +452,7 @@ def play_on_phone(path, volume=None, text=""):
             pass
         return ok
     finally:
+        ctl["done"] = True
         _speaking(False)
         _phone_unlock(lk)
 
