@@ -28,7 +28,41 @@ def _db(path=None):
     db.execute("""CREATE TABLE IF NOT EXISTS owner_asks (id INTEGER PRIMARY KEY, at TEXT, chat TEXT, mid TEXT, text TEXT,
                   status TEXT DEFAULT 'open', ref TEXT DEFAULT '', note TEXT DEFAULT '', closed_at TEXT DEFAULT '')""")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS owner_asks_mid ON owner_asks(chat, mid)")
+    db.execute("""CREATE TABLE IF NOT EXISTS owner_asks_archive (id INTEGER, at TEXT, chat TEXT, mid TEXT, text TEXT,
+                  status TEXT, ref TEXT, note TEXT, closed_at TEXT, archived_at TEXT)""")
     return db
+
+
+_CLOSED = ("done", "not", "dup")
+
+
+def _archive_closed(db):
+    """Owner 29.11 #1081: numbering restarts from the smallest free number. A closed ask leaves the live table (kept, with its old
+    number, in owner_asks_archive), so its number is free for the next new ask."""
+    now = dt.datetime.now().isoformat(timespec="seconds")
+    db.execute("INSERT INTO owner_asks_archive SELECT id, at, chat, mid, text, status, ref, note, closed_at, ? FROM owner_asks "
+               "WHERE status IN ('done','not','dup')", (now,))
+    db.execute("DELETE FROM owner_asks WHERE status IN ('done','not','dup')")
+
+
+def _smallest_free(db):
+    used = {r[0] for r in db.execute("SELECT id FROM owner_asks")}
+    n = 1
+    while n in used:
+        n += 1
+    return n
+
+
+def compact(path=None):
+    """One-time/anytime: archive closed asks and renumber the open ones 1..n by time. Returns {old: new}."""
+    with _db(path) as db:
+        _archive_closed(db)
+        rows = db.execute("SELECT id FROM owner_asks ORDER BY at, id").fetchall()
+        mapping = {old: i for i, (old,) in enumerate(rows, 1)}
+        db.execute("UPDATE owner_asks SET id = -id")
+        for old, new in mapping.items():
+            db.execute("UPDATE owner_asks SET id = ? WHERE id = ?", (new, -old))
+    return mapping
 
 
 def is_request(text):
@@ -44,7 +78,10 @@ def record(chat, mid, when, text, path=None):
         return None
     at = str(when or dt.datetime.now().isoformat(timespec="seconds"))[:19].replace("T", " ")
     with _db(path) as db:
-        db.execute("INSERT OR IGNORE INTO owner_asks (at, chat, mid, text) VALUES (?, ?, ?, ?)", (at, chat or "", str(mid or at), text.strip()))
+        if not db.execute("SELECT 1 FROM owner_asks WHERE chat = ? AND mid = ?", (chat or "", str(mid or at))).fetchone():
+            _archive_closed(db)
+            db.execute("INSERT INTO owner_asks (id, at, chat, mid, text) VALUES (?, ?, ?, ?, ?)",
+                       (_smallest_free(db), at, chat or "", str(mid or at), text.strip()))
         row = db.execute("SELECT id FROM owner_asks WHERE chat = ? AND mid = ?", (chat or "", str(mid or at))).fetchone()
     return row[0] if row else None
 
@@ -55,6 +92,9 @@ def close(ask_id, status="done", note="", ref="", path=None):
     with _db(path) as db:
         n = db.execute("UPDATE owner_asks SET status = ?, note = ?, ref = COALESCE(NULLIF(?, ''), ref), closed_at = ? WHERE id = ?",
                        (status, note, ref, "" if status == "open" else dt.datetime.now().isoformat(timespec="seconds"), int(ask_id))).rowcount
+        if not n:  # already archived (its number may be taken by a newer ask): update the archived record
+            n = db.execute("UPDATE owner_asks_archive SET status = ?, note = ?, closed_at = ? WHERE rowid = (SELECT max(rowid) FROM owner_asks_archive WHERE id = ?)",
+                           (status, note, dt.datetime.now().isoformat(timespec="seconds"), int(ask_id))).rowcount
     return bool(n)
 
 
@@ -135,6 +175,7 @@ def report(chat=None, path=None):
         cut = (dt.datetime.now() - dt.timedelta(days=1)).isoformat(timespec="seconds")
         q = "SELECT id, at, text, status, ref, note FROM owner_asks WHERE status != 'open' AND closed_at >= ?" + (" AND chat = ?" if chat else "")
         closed = db.execute(q + " ORDER BY closed_at", [cut] + ([chat] if chat else [])).fetchall()
+        closed += db.execute(q.replace("owner_asks", "owner_asks_archive") + " ORDER BY closed_at", [cut] + ([chat] if chat else [])).fetchall()
     out = [f"📌 *נושאים שהעלית ועדיין לא מומשו:* {len(rows)}"]
     now = dt.datetime.now()
     for i, at, _c, t, *_ in rows:
