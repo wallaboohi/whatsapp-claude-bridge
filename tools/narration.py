@@ -266,6 +266,7 @@ def _wait_played(pa, est, limit=180):
 
 PHONE_CACHE = "/sdcard/Download/bridge-tts-cache"  # מטמון הקראות בטלפון (יקיר 29.11): הקראה שחוזרת לא נדחפת שוב, רק מושמעת
 PHONE_CACHE_DAYS = 30
+STALE_WAIT = 90  # שניות המתנה מקסימליות בתור ההקראות לפני שההקראה נחשבת ישנה
 
 
 def _phone_cached(pa, path):
@@ -317,8 +318,13 @@ def play_on_phone(path, volume=None, text=""):
     והנעילה נשמרת עד שההשמעה נגמרת, כדי שהקראה חדשה לא תקטע את הקודמת. הצלחה נקבעת רק אם הנגן באמת התחיל להשמיע; נגן שלא התחיל
     (טלפון נעול ב-Doze) ← הדלקת מסך (בלי פתיחה) וניסיון נוסף."""
     import phone_access as pa
+    t_wait = time.time()
     lk = _phone_lock()
     if lk is None:
+        return False
+    if time.time() - t_wait > STALE_WAIT:  # יקיר 29.11: תור הקראות שהצטבר השמיע תשובות ישנות בזו אחר זו; הקראה שהתאחרה בתור נזרקת
+        _phone_unlock(lk)
+        print("phone play stale: dropped after", int(time.time() - t_wait), "s in queue", flush=True)
         return False
     try:  # בשיחת טלפון/ווצאפ ההקראה ממתינה בתור (יקיר 29.11) עד שהשיחה נגמרת, עד שעה
         import phone_audio
