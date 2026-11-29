@@ -51,6 +51,12 @@ def get_weather(location, days=3):
 
 
 if __name__ == "__main__":
+    # owner 29.11: a pipe on Windows is not UTF-8 by default: the Hebrew place name arrived garbled and the answer went out garbled
+    # ("encoding error"); stdin is read as UTF-8 and the answer is ASCII-escaped JSON, which any reader decodes the same way
+    try:
+        sys.stdin.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
     args = {}
     if len(sys.argv) > 1:
         args = {"location": sys.argv[1], "days": int(sys.argv[2]) if len(sys.argv) > 2 else 3}
@@ -63,4 +69,4 @@ if __name__ == "__main__":
         res = get_weather(args.get("location") or "Tel Aviv", args.get("days") or 3)
     except Exception as e:
         res = {"error": f"{type(e).__name__}: {str(e)[:200]}"}
-    print(json.dumps(res, ensure_ascii=False))
+    print(json.dumps(res, ensure_ascii=True))
