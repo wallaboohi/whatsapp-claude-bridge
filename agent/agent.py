@@ -10574,11 +10574,11 @@ def run_command(row):
                 prompt = gc + "\n\n---\n" + prompt
         if qctx:
             prompt += "\n\n" + qctx
-        hints = None if guest else dictionary_hints(body)
+        hints = None if guest or g.get("private") else dictionary_hints(body)
         if hints:
             prompt += "\n\n" + hints
         ctx_blocks = {} if guest or not head else {"reply": reply_rules}  # owner 20.11 10:55 + 11:30: standing context, once per AI session
-        if not guest and not getattr(_ctx, "automation_cmd", False):  # owner 19.11 21:14: every request is kept until it is done
+        if not guest and not g.get("private") and not getattr(_ctx, "automation_cmd", False):  # owner 19.11 21:14: every request is kept until it is done; owner 29.11: not in a private group (Rif's messages were recorded as the owner's asks and the owner's open asks leaked into her prompt)
             try:
                 ask_id = asks.record(chat, mid, when, raw_text(body), path=AGENT_DB)
                 asks.sync_commits(path=AGENT_DB)
@@ -10589,7 +10589,7 @@ def run_command(row):
                     ctx_blocks["asks"] = block
             except Exception as e:
                 log("owner asks failed", e)
-        if not guest:  # owner 17.11 07:54: learned preferences + the order to record a new correction
+        if not guest and not g.get("private"):  # owner 17.11 07:54: learned preferences + the order to record a new correction; owner 29.11: not in a private group
             hints_txt = learned_hints()
             if hints_txt:
                 ctx_blocks["learned"] = hints_txt
