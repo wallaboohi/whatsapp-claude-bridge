@@ -295,7 +295,12 @@ def _start_play(pa, path, remote, ctl=None):
     rc2, _ = pa.termux(f"termux-media-player play {remote}")
     if rc2 != 0:
         return False
-    return _wait_played(pa, max(4, os.path.getsize(path) / 3000), ctl=ctl) is not False
+    est = max(4, os.path.getsize(path) / 3000)
+    t = time.time()
+    res = _wait_played(pa, est, ctl=ctl)
+    # יקיר 29.11: ההקראה יצאה פעמיים בהפרש ~2 דקות — הדגימה פספסה את ה-Playing (קריאות termux איטיות) והניסיון החוזר השמיע שוב.
+    # נגן שלא נצפה, אבל הזמן שחלף מכסה את אורך הקטע, נחשב כמי שהושמע; ניסיון חוזר רק לכישלון מהיר.
+    return res is not False or (time.time() - t) >= est * 0.6
 
 
 ECHO = ROOT + "/agent/phone_echo.json"
