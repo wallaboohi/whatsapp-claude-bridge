@@ -21,7 +21,7 @@ AGENT_DB = ROOT + "/agent/agent.db"
 CFG = ROOT + "/agent/config.json"
 PENDING_SECONDS = 45
 SILENCE = 4  # שניות שקט אחרי הפנייה = סיימתי לדבר (יקיר 29.11)
-ACK = "קיבלתי, יקיר. המתן לתשובה, ויויאן עובדת על זה."
+ACK = "ויויאן קיבלה את ההודעה. אנא המתן לתשובה."
 # נמדד 29.11 בהקלטות: Whisper מתמלל גם ויביאן / ויואין / ויוען. התמלול של "ויויאן" משתנה: ויויאן / וויויאן / ויוויאן / ויויין / וִיוִיאן / Vivian / Vivienne
 WAKE = re.compile(r"(?<![\w\u0590-\u05ff])(?:ו{1,2}י{1,2}ו{1,2}י{1,2}[אע]?[ןנ]|ו{1,2}[יו]{1,2}[בו]?[יו]?[אע][יו]?[ןנ])(?![\w\u0590-\u05ff])|vivi?e?nn?e?|vivian", re.I)
 
@@ -63,7 +63,8 @@ def enabled():
 def _ack():
     try:
         import phone_push
-        phone_push.say(ACK, "wake-ack")
+        r = phone_push.say(ACK, "wake-ack")
+        print("wake ack", r, flush=True)
     except Exception as e:  # noqa: BLE001
         print("wake ack failed", type(e).__name__, str(e)[:100], flush=True)
 
