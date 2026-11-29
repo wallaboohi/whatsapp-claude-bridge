@@ -14,6 +14,7 @@ import hashlib
 import http.server
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -49,20 +50,87 @@ def usage(engine=None, add=0):
     return u.get(engine, 0) if engine else u
 
 
-def to_ogg(src, dst):
+def _pcm(src):
+    """קובץ שמע ← מערך s16 מונו 48k, בלי שקט בתחילה ובסוף (יקיר 29.11: שקט בהתחלת ההקלטה)."""
     import av
-    inp, out = av.open(src), av.open(dst, "w", format="ogg")
-    st = out.add_stream("libopus", rate=48000)
-    st.layout = "mono"
+    import numpy as np
+    inp = av.open(src)
     rs = av.AudioResampler(format="s16", layout="mono", rate=48000)
-    for fr in inp.decode(audio=0):
-        for r in rs.resample(fr):
-            for pkt in st.encode(r):
-                out.mux(pkt)
-    for pkt in st.encode(None):
-        out.mux(pkt)
+    parts = []
+    try:
+        for fr in inp.decode(audio=0):
+            for r in rs.resample(fr):
+                parts.append(r.to_ndarray().reshape(-1))
+        for r in rs.resample(None) or []:
+            parts.append(r.to_ndarray().reshape(-1))
+    finally:
+        inp.close()
+    a = np.concatenate(parts) if parts else np.zeros(0, dtype=np.int16)
+    loud = np.nonzero(np.abs(a.astype(np.int32)) > 400)[0]
+    if not len(loud):
+        return a[:0]
+    return a[max(0, loud[0] - 2400):loud[-1] + 4800]  # נשאר רווח של 50ms לפני ו-100ms אחרי
+
+
+def to_ogg(src, dst):
+    """src: קובץ או רשימת קבצים (מקטעים) ← ogg/opus אחד. נכתב לקובץ זמני ומוחלף בסוף: הקלטה חלקית לעולם לא נשארת במטמון. מחזיר אורך בשניות."""
+    import av
+    import numpy as np
+    srcs = [src] if isinstance(src, str) else list(src)
+    gap = np.zeros(7200, dtype=np.int16)  # 150ms בין מקטעים
+    tmp = dst + ".part"
+    out = av.open(tmp, "w", format="ogg")
+    total = 0
+    try:
+        st = out.add_stream("libopus", rate=48000)
+        st.layout = "mono"
+        pts = 0
+        for i, s in enumerate(srcs):
+            a = _pcm(s)
+            if i:
+                a = np.concatenate([gap, a])
+            for k in range(0, len(a), 48000):
+                blk = a[k:k + 48000]
+                fr = av.AudioFrame.from_ndarray(blk.reshape(1, -1), format="s16", layout="mono")
+                fr.sample_rate = 48000
+                fr.pts = pts
+                pts += len(blk)
+                for pkt in st.encode(fr):
+                    out.mux(pkt)
+            total += len(a)
+        for pkt in st.encode(None):
+            out.mux(pkt)
+    except BaseException:
+        out.close()
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
     out.close()
-    inp.close()
+    os.replace(tmp, dst)
+    return total / 48000
+
+
+def _chunks(text, n=380):
+    """מקטעים לפי סוף משפט (יקיר 29.11: ב-Gemini טקסט ארוך מגיע חתוך או עם שקט, אז כל מקטע מוקרא בנפרד ומחוברים)."""
+    out, cur = [], ""
+    for sent in re.split(r"(?<=[.!?])\s+", text):
+        while len(sent) > n:  # משפט ארוך במיוחד: חתך בפסיק או ברווח
+            cut = max(sent.rfind(", ", 0, n), sent.rfind(" ", 0, n))
+            cut = cut if cut > n // 2 else n
+            if cur:
+                out.append(cur)
+                cur = ""
+            out.append(sent[:cut + 1].strip())
+            sent = sent[cut + 1:].strip()
+        if cur and len(cur) + len(sent) + 1 > n:
+            out.append(cur)
+            cur = ""
+        cur = (cur + " " + sent).strip()
+    if cur:
+        out.append(cur)
+    return [c for c in out if re.search(r"\w", c)]
 
 
 def eng_gemini(text, base, c):
@@ -144,6 +212,7 @@ def eng_elevenlabs(text, base, c):
 
 
 ENGINES = {"gemini": eng_gemini, "edge": eng_edge, "piper": eng_piper, "google": eng_google, "azure": eng_azure, "elevenlabs": eng_elevenlabs}
+CHUNKED = {"gemini", "google", "azure", "elevenlabs"}  # מנועים שמוקראים במקטעי משפטים
 ORDER = ["gemini", "edge", "piper"]  # ברירת מחדל כשאין narration.json; בפועל הסדר נקבע בלשונית קריינות (narration.engine_order)
 VOICE_KEY = {"gemini": "gemini_tts_voice", "edge": "edge_voice_he", "google": "google_voice", "azure": "azure_voice", "elevenlabs": "elevenlabs_voice_id"}
 
@@ -184,13 +253,17 @@ def speak(text, engine=None, voice=None):
     for name in order:
         base = f"{CACHE}/{key}.{name}"
         try:
-            src = ENGINES[name](text, base, c)
-            to_ogg(src, cached)
-            for x in (src, ):
+            parts = _chunks(text) if name in CHUNKED and len(text) > 420 else [text]
+            srcs = [ENGINES[name](t, f"{base}.{i}", c) for i, t in enumerate(parts)]
+            secs = to_ogg(srcs, cached)
+            for x in srcs:
                 try:
                     os.remove(x)
                 except OSError:
                     pass
+            if secs < len(text) / 14 * 0.4:  # קצר מדי לטקסט (נחתך): מנוע אחר, ולא נשארת הקלטה חלקית במטמון
+                os.remove(cached)
+                raise RuntimeError(f"audio too short ({secs:.0f}s for {len(text)} chars)")
             _index(key, text, name)
             return cached, name
         except Exception as e:  # noqa: BLE001
@@ -263,7 +336,7 @@ def say(text, engine=None, out="tts_out.ogg", voice=None):
             except Exception:  # noqa: BLE001
                 pass
     req = urllib.request.Request(f"http://127.0.0.1:{PORT}/speak", json.dumps({"text": text, "engine": engine, "voice": voice}).encode("utf-8"), {"Content-Type": "application/json"})
-    r = urllib.request.urlopen(req, timeout=120)
+    r = urllib.request.urlopen(req, timeout=900)
     open(out, "wb").write(r.read())
     return r.headers.get("X-Engine")
 
