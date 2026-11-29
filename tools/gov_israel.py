@@ -43,7 +43,38 @@ def _ds(res_id: str, plate: str, field: str = "mispar_rechev", limit: int = 50) 
         return [{"_error": str(e)}]
 
 
-def vehicle_info(plate: str) -> Dict[str, Any]:
+def _plate_variants(plate: str) -> List[str]:
+    """מספרים שונים מהמקורי בספרה אחת פחות או אחת יותר (יקיר 29.11.2026: מספר רישוי עלול להגיע עם ספרה חסרה או מיותרת);
+    רק באורך 7-8 ספרות, כי כך נראים מספרי רישוי בישראל."""
+    out = set()
+    for i in range(len(plate)):
+        out.add(plate[:i] + plate[i + 1:])
+    for i in range(len(plate) + 1):
+        for d in "0123456789":
+            out.add(plate[:i] + d + plate[i:])
+    out.discard(plate)
+    return sorted(v for v in out if len(v) in (7, 8) and not v.startswith("0"))
+
+
+def _known_plates(plates: List[str]) -> List[str]:
+    """אילו מהמספרים קיימים במאגר הפעילים או הלא-פעילים (שאילתה אחת לכל מאגר, ערכים מרובים)."""
+    from concurrent.futures import ThreadPoolExecutor
+    found = set()
+
+    def one(key):
+        flt = urllib.parse.quote(json.dumps({"mispar_rechev": [int(p) for p in plates]}))
+        url = f"https://data.gov.il/api/3/action/datastore_search?resource_id={_VEH[key]}&filters={flt}&limit=200"
+        try:
+            return [str(r.get("mispar_rechev")) for r in _get_json(url).get("result", {}).get("records", [])]
+        except Exception:
+            return []
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        for res in ex.map(one, ("main", "off_all", "inactive")):
+            found.update(res)
+    return sorted(found)
+
+
+def vehicle_info(plate: str, _near: bool = False) -> Dict[str, Any]:
     """כל הפרטים הפומביים על רכב לפי מספר רישוי, תמיד כולם (יקיר 28.11.2026):
     מפרט ורישוי, בעלות נוכחית ובעלויות קודמות (סוג בעלות ותאריך, בלי שם בעלים: אינו במאגרים פתוחים),
     ק"מ בטסט האחרון, שינויי מבנה/גפ"מ/צבע/צמיגים, ירידה מהכביש וביטול סופי, ריקול פתוח, תו נכה,
@@ -81,6 +112,16 @@ def vehicle_info(plate: str) -> Dict[str, Any]:
     base = main or off or inact
     if not base:
         out = {"found": False, "plate": clean_plate, "message": "רכב לא נמצא במאגרי הרישוי (פעילים, לא פעילים, ירדו מהכביש)"}
+        if not _near:
+            near = _known_plates(_plate_variants(clean_plate))
+            if len(near) == 1:  # ספרה אחת חסרה/מיותרת ויש רק מספר אחד קרוב: מחזירים את פרטיו עם סימון שזה לא המספר שנמסר
+                r = vehicle_info(near[0], _near=True)
+                r["searched_plate"] = clean_plate
+                r["note"] = f"המספר {clean_plate} לא נמצא; נמצא מספר קרוב אחד (ספרה אחת שונה): {near[0]}. לאמת מול המבקש."
+                return r
+            if near:
+                out["near_plates"] = near
+                out["message"] += "; מספרים קרובים בספרה אחת (חסרה או מיותרת): " + ", ".join(near)
         if errors:
             out["incomplete_sources"] = errors
         return out

@@ -8,6 +8,8 @@ the model, and the model only words the answer. Pure software: plan() reads the 
 import re
 
 PHONE_RE = re.compile(r"(?<![\d-])(0\d{1,2}[-\s]?\d{7}|\+?972[-\s]?\d{8,9})(?![\d-])")
+PLATE_RE = re.compile(r"(?<![\d-])([1-9]\d{5,8})(?![\d-])")
+PLATE_WORDS = re.compile(r"רישוי|לוחית|לוחית|רכב|פרטים|תן\s+לי|תבדוק|בדוק|מספר|של|על|את|ה|מה|לי|צריך|תוציא|להוציא|שלוף|תשלוף|לבדוק|טסט|בעלות")
 WEATHER_RE = re.compile(r"מזג[\s-]*האוויר|תחזית|כמה מעלות|יהיה גשם|ירד גשם")
 CITIES = ("תל אביב", "ירושלים", "חיפה", "באר שבע", "אילת", "נתניה", "אשדוד", "ראשון לציון", "פתח תקווה", "רעננה", "הרצליה", "חולון",
           "רמת גן", "כפר סבא", "מודיעין", "טבריה", "צפת", "אשקלון", "חדרה", "עכו", "נהריה", "קריית שמונה", "דימונה", "עפולה")
@@ -22,6 +24,11 @@ def plan(text):
     m = PHONE_RE.search(t)
     if m and re.search(r"מי\s+זה|מי\s+זו|של\s+מי|למי\s+שייך|מי\s+המספר|מי\s+מתקשר|זהה|מי\s+הבעלים", t):
         out.append(("phone_who", {"query": re.sub(r"[-\s]", "", m.group(1))}))
+    pm = PLATE_RE.search(t)
+    if pm and not out and not PHONE_RE.search(t):
+        rest = PLATE_WORDS.sub("", t.replace(pm.group(1), "")).strip(" ?!.,:;-–\n")
+        if len(rest) <= 6:  # הודעה שהיא בעצם מספר + לכל היותר מילת בקשה: לוחית רישוי (7-8 ספרות, סטייה של ספרה נבדקת בכלי עצמו)
+            out.append(("gov_vehicle", {"plate": pm.group(1)}))
     if WEATHER_RE.search(t):
         city = next((c for c in CITIES if c in t), None)
         if city:
