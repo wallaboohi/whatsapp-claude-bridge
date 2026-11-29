@@ -58,7 +58,14 @@ def validation_block(s, sid, c):
 BLOCKED_TABS = {"לינה": "יקיר 29.11: לא כותבים בלשונית הלינה (יש מי שמעדכן אותה)", "א.צהריים": "יקיר 29.11: לא כותבים בלשונית האוכל (יש מי שמעדכן אותה)"}
 
 
+# יקיר 29.11.2026 14:50: כל הקובץ לקריאה בלבד. אין כתיבה לשום לשונית, לא לבינה ולא לאוטומציות (גם לא ביטול).
+READ_ONLY = True
+
+
 def main(argv):
+    if READ_ONLY:
+        print("⛔ קובץ החברה לקריאה בלבד (יקיר 29.11.2026). לא נכתב דבר.")
+        return 0
     approved = "--approved" in argv
     args = [a for a in argv if not a.startswith("--")]
     undo = "--undo" in argv
