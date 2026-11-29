@@ -216,7 +216,7 @@ SPEAK = os.path.join(os.environ.get("TEMP", "/tmp"), "bridge-phone-speaking.flag
 
 
 def _speaking(on):
-    """סימון לשירות הקלטת הרקע: בזמן הקראה הוא משחרר את המיקרופון (יקיר 29.11). נכתב מחדש גם בסיום, כדי שיישאר מושתק כמה שניות אחרי."""
+    """סימון "מקריא עכשיו" (speaking_now). הקלטת הרקע כבר לא נעצרת בזמן הקראה (יקיר 29.11): היא מסננת את ההקראה כהד לפי _echo."""
     try:
         with open(SPEAK, "w") as f:
             f.write("1" if on else "0")
@@ -264,15 +264,55 @@ def _wait_played(pa, est, limit=180):
     return seen
 
 
-def _start_play(pa, path, remote):
+PHONE_CACHE = "/sdcard/Download/bridge-tts-cache"  # מטמון הקראות בטלפון (יקיר 29.11): הקראה שחוזרת לא נדחפת שוב, רק מושמעת
+PHONE_CACHE_DAYS = 30
+
+
+def _phone_cached(pa, path):
+    """הנתיב בטלפון של הקובץ, לפי תוכנו. קיים שם כבר: בלי דחיפה. אחרת נדחף פעם אחת ונשאר לפעם הבאה. מחזיר (נתיב, היה במטמון)."""
+    import hashlib
+    with open(path, "rb") as f:
+        key = hashlib.sha1(f.read()).hexdigest()[:20]
+    remote = f"{PHONE_CACHE}/{key}.ogg"
+    rc, o = pa.adb("shell", f"test -s {remote} && touch {remote} && echo hit", timeout=20)
+    if "hit" in (o or ""):
+        return remote, True
+    pa.adb("shell", f"mkdir -p {PHONE_CACHE}; find {PHONE_CACHE} -name '*.ogg' -mtime +{PHONE_CACHE_DAYS} -delete", timeout=30)
     rc, _ = pa.adb("push", path, remote, timeout=60)
+    return (remote if rc == 0 else None), False
+
+
+def _start_play(pa, path, remote):
+    if remote is None:
+        return False
     rc2, _ = pa.termux(f"termux-media-player play {remote}")
-    if rc != 0 or rc2 != 0:
+    if rc2 != 0:
         return False
     return _wait_played(pa, max(4, os.path.getsize(path) / 3000)) is not False
 
 
-def play_on_phone(path, volume=None):
+ECHO = ROOT + "/agent/phone_echo.json"
+
+
+def _echo(text, start, end=None):
+    """חלון ההקראה לשירות הקלטת הרקע (tools/phone_live.py): מה שהמיקרופון קלט בזמן הזה ותואם את הטקסט הוא הגשר עצמו ולא יקיר."""
+    if not text:
+        return
+    try:
+        try:
+            rows = json.load(open(ECHO, encoding="utf-8"))
+        except (OSError, ValueError):
+            rows = []
+        rows = [r for r in rows if r.get("start", 0) != start and (r.get("end") or start) > time.time() - 900][-30:]
+        rows.append({"text": text, "start": start, "end": end})
+        tmp = ECHO + ".tmp"
+        json.dump(rows, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
+        os.replace(tmp, ECHO)
+    except OSError:
+        pass
+
+
+def play_on_phone(path, volume=None, text=""):
     """דוחף את הקובץ לטלפון ומשמיע דרך Termux; העוצמה הקודמת חוזרת אחרי ההשמעה. הקראות מסודרות בתור (נעילה), כל אחת בקובץ משלה,
     והנעילה נשמרת עד שההשמעה נגמרת, כדי שהקראה חדשה לא תקטע את הקודמת. הצלחה נקבעת רק אם הנגן באמת התחיל להשמיע; נגן שלא התחיל
     (טלפון נעול ב-Doze) ← הדלקת מסך (בלי פתיחה) וניסיון נוסף."""
@@ -295,15 +335,18 @@ def play_on_phone(path, volume=None):
         prev = _vol_get(pa) if volume is not None else None
         if volume is not None:
             pa.adb("shell", f"cmd audio set-volume 3 {int(volume)}", timeout=20)
-        remote = f"/sdcard/Download/bridge-announce-{int(time.time() * 1000)}.ogg"
+        remote, hit = _phone_cached(pa, path)
+        t0 = time.time()
+        _echo(text, t0)
         ok = _start_play(pa, path, remote)
         if not ok:
             pa.adb("shell", "input keyevent 224", timeout=20)
             pa.termux("termux-media-player stop")
             time.sleep(2)
             ok = _start_play(pa, path, remote)
+        _echo(text, t0, time.time())
+        print("phone play", "cache" if hit else "push", ok, flush=True)
         try:
-            pa.adb("shell", f"rm -f {remote}", timeout=20)
             if prev is not None:
                 pa.adb("shell", f"cmd audio set-volume 3 {prev}", timeout=20)
         except Exception:  # noqa: BLE001
