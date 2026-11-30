@@ -2433,6 +2433,16 @@
    "kw": "walkman page tools/walkman_page.html",
    "use": "tools/walkman_page.html",
    "auto": "shmulik"
+  },
+  {
+   "id": "preview",
+   "he": "תצוגה ובדיקת נגישות לקבצים",
+   "kind": "py",
+   "probe": "",
+   "status": "installed",
+   "install": "",
+   "why": "הופך xlsx/docx/pptx/PDF לתמונות עמודים לצפייה בעין ובודק RTL, גופן קטן, ניגודיות, כותרת קפואה וגלישה · הפעלה: uv run -q --no-project python -X utf8 C:/Users/walla/whatsapp-mcp/tools/preview.py all <קובץ>",
+   "kw": "תצוגה,preview,נגישות,עיצוב,טבלה,אקסל,render"
   }
  ]
 }
