@@ -55,6 +55,8 @@ def validation_block(s, sid, c):
 
 
 # יקיר 29.11.2026: לא כותבים ולא מעדכנים בלינה ובאוכל בקובץ החברה (יש מי שעושה זאת); חסום גם לבינה וגם לאוטומציות.
+# יקיר 30.11.2026: כל הקובץ לקריאה בלבד (משכורות=משאבי אנוש, העותק מעודכן ע"י אנשי המקטע); אין כתיבה לאף כרטיסייה.
+READ_ONLY_ALL = "יקיר 30.11: הקובץ לקריאה בלבד, אין כתיבה לאף כרטיסייה"
 BLOCKED_TABS = {"לינה": "יקיר 29.11: לא כותבים בלשונית הלינה (יש מי שמעדכן אותה)", "א.צהריים": "יקיר 29.11: לא כותבים בלשונית האוכל (יש מי שמעדכן אותה)"}
 
 
@@ -80,7 +82,7 @@ def main(argv):
     if not undo:
         ok = []
         for c in changes:
-            why = BLOCKED_TABS.get(c['tab']) or validation_block(s, sid, c)
+            why = READ_ONLY_ALL or BLOCKED_TABS.get(c['tab']) or validation_block(s, sid, c)
             if why:
                 print(f"⛔ {c['tab']} {c['cell']}: לא נכתב. {why}")
             else:
