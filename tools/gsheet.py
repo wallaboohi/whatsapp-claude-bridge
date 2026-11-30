@@ -88,6 +88,11 @@ class Sheet:
         for sh in m["sheets"]:
             t = sh["properties"]["title"]
             out["tabs"][t] = self.values(t)
+        # owner 30.11 #69: "עותק של משכורות" is the attendance source. Aliased HERE (a fresh process on every dump), not in the
+        # long-running automation, so a code change takes effect at once and no loaded old code can read the stale tab.
+        if "עותק של משכורות" in out["tabs"]:
+            out["tabs"]["משכורות (מקור ישן)"] = out["tabs"].get("משכורות")
+            out["tabs"]["משכורות"] = out["tabs"]["עותק של משכורות"]
         return out
 
     def file_info(self):
