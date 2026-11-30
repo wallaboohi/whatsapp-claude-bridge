@@ -292,7 +292,7 @@
   {
    "id": "agent:fault_digest_loop",
    "kind": "loop",
-   "what": "דוח תקלות מרוכז, כל שעה כברירת מחדל (fault_digest_minutes)",
+   "what": "דוח תקלות מרוכז, פעמיים ביום: 08:00 ו-20:00 (fault_digest_times)",
    "when": "continuous",
    "code": "agent/agent.py::fault_digest_loop",
    "group": "",

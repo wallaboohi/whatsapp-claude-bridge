@@ -180,7 +180,7 @@ def fault_digest():
     lines = [f"• {'🔁 חוזרת · ' if k in _faults_prev else ''}*{f['n']}×* {he(k)}\n   _אחרונה: {f['last'][1:20]} {he(f['last'][22:180])}_"
              for k, f in items[:12]]
     _faults_prev = {k for k, _ in items}
-    text = f"🧯 *תקלות בשעה האחרונה ({sum(f['n'] for _, f in items)}):*\n" + "\n".join(lines) + \
+    text = f"🧯 *תקלות מאז הדיווח הקודם ({sum(f['n'] for _, f in items)}):*\n" + "\n".join(lines) + \
            (f"\n_ועוד {len(items) - 12} סוגים — agent/agent.log_" if len(items) > 12 else "")
     try:
         broadcast_system_notice(text, translate=False)  # owner 27.11: machine translation garbled the digest frame ("האמא הגדולה")
@@ -189,9 +189,20 @@ def fault_digest():
     return text
 
 
+def next_digest_time(now, times=("08:00", "20:00")):
+    """Owner 01.12: the fault digest goes out twice a day (08:00 and 20:00), not hourly. The next of those times after `now`."""
+    out = []
+    for t in times:
+        h, m = (int(x) for x in str(t).split(":"))
+        c = now.replace(hour=h, minute=m, second=0, microsecond=0)
+        out.append(c if c > now else c + dt.timedelta(days=1))
+    return min(out)
+
+
 def fault_digest_loop():
     while True:
-        time.sleep(int(CFG.get("fault_digest_minutes", 60)) * 60)
+        nxt = next_digest_time(dt.datetime.now(), CFG.get("fault_digest_times", ["08:00", "20:00"]))
+        time.sleep(max(1, (nxt - dt.datetime.now()).total_seconds()))
         fault_digest()
 
 
