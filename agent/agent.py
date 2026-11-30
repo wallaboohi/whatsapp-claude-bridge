@@ -15501,6 +15501,19 @@ def phone_evening_report():
 
 def nextcloud_mirror_daily():
     """Daily 03:40 (owner 28.11): copies what is new on the owner's Nextcloud server to Y: (read-only on the server) until the bridge replaces it. Silent unless something failed."""
+    # owner 01.12: the camera photos moved from the phone to Y: are uploaded to Nextcloud (CamBackup-POCO) first, so Nextcloud backs them up
+    try:
+        u = subprocess.run(_phone_tool("nextcloud_photos_up.py", "sync"), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=6 * 3600, creationflags=NO_WINDOW, cwd=ROOT)
+        ud = json.loads(u.stdout or "{}")
+        log("nextcloud photos upload", {k: ud.get(k) for k in ("ok", "skip", "err", "bytes")})
+        if ud.get("err") or not ud:
+            _ctx.chat = PRIMARY
+            try:
+                reply("העלאת תמונות המצלמה ל-Nextcloud סיימה עם בעיות: " + (str(ud.get("errors") or (u.stderr or "")[-200:])[:300]))
+            finally:
+                _ctx.chat = None
+    except Exception as e:  # noqa: BLE001
+        log("nextcloud photos upload failed", {"err": str(e)[:200]})
     r = subprocess.run(_phone_tool("nextcloud_mirror.py", "sync"), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=6 * 3600, creationflags=NO_WINDOW, cwd=ROOT)
     try:
         d = json.loads(r.stdout or "{}")

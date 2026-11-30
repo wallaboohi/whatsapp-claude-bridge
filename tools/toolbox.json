@@ -2443,6 +2443,16 @@
    "install": "",
    "why": "הופך xlsx/docx/pptx/PDF לתמונות עמודים לצפייה בעין ובודק RTL, גופן קטן, ניגודיות, כותרת קפואה וגלישה · הפעלה: uv run -q --no-project python -X utf8 C:/Users/walla/whatsapp-mcp/tools/preview.py all <קובץ>",
    "kw": "תצוגה,preview,נגישות,עיצוב,טבלה,אקסל,render"
+  },
+  {
+   "id": "nextcloud_photos_up",
+   "he": "גיבוי תמונות המצלמה מ-Y: ל-Nextcloud",
+   "kind": "py",
+   "probe": "",
+   "status": "installed",
+   "install": "",
+   "why": "מעלה את תמונות המצלמה שהועברו מהטלפון ל-Y: אל התיקייה CamBackup-POCO בשרת Nextcloud (רק מה שחסר, מאומת לפי גודל); רץ אוטומטית כל לילה 03:40 לפני שיקוף Nextcloud · הפעלה: uv run -q --no-project python tools/pyenv.py run tools/nextcloud_photos_up.py sync|status",
+   "kw": "nextcloud,נקסטקלאוד,גיבוי,תמונות,מצלמה,העלאה,POCO"
   }
  ]
 }

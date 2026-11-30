@@ -62,6 +62,8 @@ def walk(rel=""):
     while stack:
         cur = stack.pop()
         for name, isdir, size, _ in listdir(cur):
+            if cur == "" and name == "CamBackup-POCO":  # our own upload of Y:'s camera photos: copying it back would only duplicate them
+                continue
             q = cur + urllib.parse.quote(name) + ("/" if isdir else "")
             if isdir:
                 stack.append(q)
