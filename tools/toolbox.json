@@ -2441,7 +2441,7 @@
    "probe": "",
    "status": "installed",
    "install": "",
-   "why": "הופך xlsx/docx/pptx/PDF לתמונות עמודים לצפייה בעין ובודק RTL, גופן קטן, ניגודיות, כותרת קפואה וגלישה · הפעלה: uv run -q --no-project python -X utf8 C:/Users/walla/whatsapp-mcp/tools/preview.py all <קובץ>",
+   "why": "הופך xlsx/docx/pptx/PDF לתמונות עמודים לצפייה בעין ובודק RTL, גופן קטן, ניגודיות, כותרת קפואה וגלישה · הפעלה: PYTHONUTF8=1 uv run -q --script C:/Users/walla/whatsapp-mcp/tools/preview.py render|check|all|axe|html2pdf <קובץ> (axe=נגישות HTML, html2pdf=PDF מ-HTML דרך Chromium; תלויות: xlsxwriter matplotlib pillow jinja2 playwright axe נטענות לבד)",
    "kw": "תצוגה,preview,נגישות,עיצוב,טבלה,אקסל,render"
   },
   {
@@ -2453,6 +2453,16 @@
    "install": "",
    "why": "מעלה את תמונות המצלמה שהועברו מהטלפון ל-Y: אל התיקייה CamBackup-POCO בשרת Nextcloud (רק מה שחסר, מאומת לפי גודל); רץ אוטומטית כל לילה 03:40 לפני שיקוף Nextcloud · הפעלה: uv run -q --no-project python tools/pyenv.py run tools/nextcloud_photos_up.py sync|status",
    "kw": "nextcloud,נקסטקלאוד,גיבוי,תמונות,מצלמה,העלאה,POCO"
+  },
+  {
+   "id": "weasyprint-skip",
+   "he": "WeasyPrint (לא הותקן)",
+   "kind": "py",
+   "probe": "weasyprint-skip",
+   "status": "proposed",
+   "install": "",
+   "why": "נכשל בנייח: סתירת DLL עם Tesseract; במקומו html2pdf דרך Chromium+jinja2 ב-preview.py",
+   "kw": "weasyprint"
   }
  ]
 }

@@ -1,12 +1,14 @@
 # /// script
-# dependencies = ["pymupdf", "openpyxl", "python-docx"]
+# dependencies = ["pymupdf", "openpyxl", "python-docx", "playwright", "axe-playwright-python", "jinja2", "xlsxwriter", "matplotlib", "pillow"]
 # ///
 """תצוגה מקדימה ובדיקת נגישות לקבצים שהגשר יוצר (יקיר 01.12.2026) — לכל בינה.
 
-הרצה: uv run -q --no-project python -X utf8 C:/Users/walla/whatsapp-mcp/tools/preview.py <פקודה> <קובץ> [--out <תיקייה>] [--zoom 1.5]
+הרצה: PYTHONUTF8=1 uv run -q --script C:/Users/walla/whatsapp-mcp/tools/preview.py <פקודה> <קובץ> [--out <תיקייה>] [--zoom 1.5]
   render <קובץ>  : xlsx/docx/pptx/html/pdf -> PNG לכל עמוד (דרך LibreOffice ל-PDF); מדפיס נתיבי תמונות לצפייה בעין
   check  <קובץ>  : בדיקת נגישות ופריסה: גופן קטן, ניגודיות, כותרת/שורה קפואה, RTL, עמודות צרות (xlsx/docx), עמודים כמעט ריקים/גלישה (PDF)
   all    <קובץ>  : שניהם
+  axe    <html>  : בדיקת נגישות מלאה (axe-core) לדף HTML, למשל טפסי חתימה; מדפיס הפרות וחומרה
+  html2pdf <html> : PDF מ-HTML/CSS עם Chromium (עברית RTL), בלי GTK; עם jinja2 מרנדרים תבנית ל-HTML קודם
 קובץ המקור לא משתנה. פלט ב-%TEMP%/preview_<שם> אם לא צוין --out.
 """
 import argparse
@@ -145,12 +147,30 @@ def check(src: Path, out: Path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["render", "check", "all"])
+    ap.add_argument("cmd", choices=["render", "check", "all", "axe", "html2pdf"])
     ap.add_argument("file")
     ap.add_argument("--out")
     ap.add_argument("--zoom", type=float, default=1.5)
     a = ap.parse_args()
     src = Path(a.file).resolve()
+    if a.cmd in ("axe", "html2pdf"):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            b = p.chromium.launch()
+            pg = b.new_page()
+            pg.set_content(src.read_text(encoding='utf-8'))
+            if a.cmd == "axe":
+                from axe_playwright_python.sync_playwright import Axe
+                r = Axe().run(pg)
+                print(f"הפרות: {r.violations_count}")
+                for v in r.response["violations"]:
+                    print(f"- [{v['impact']}] {v['id']}: {v['help']} ({len(v['nodes'])} אלמנטים)")
+            else:
+                dst = Path(a.out) if a.out else src.with_suffix(".pdf")
+                pg.pdf(path=str(dst), format="A4", print_background=True)
+                print(dst)
+            b.close()
+        return
     out = Path(a.out) if a.out else Path(tempfile.gettempdir()) / f"preview_{src.stem}"
     out.mkdir(parents=True, exist_ok=True)
     if a.cmd in ("render", "all"):
