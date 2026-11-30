@@ -226,6 +226,15 @@ def _order():
         return ORDER
 
 
+FIXED = CACHE + "/gemini-fixed"
+
+
+def fixed_path(text, c):
+    """הנתיב של הקלטה קבועה בגמיני לטקסט הזה ולקול הנוכחי (שינוי קול = הקלטה חדשה)."""
+    k = hashlib.sha1((text.strip() + "|" + str(c.get("gemini_tts_voice", "Kore"))).encode("utf-8")).hexdigest()[:20]
+    return f"{FIXED}/{k}.ogg"
+
+
 def speak(text, engine=None, voice=None):
     """(נתיב ogg, שם המנוע שהצליח). מטמון לפי טקסט, מנוע מועדף וקול; כשל מנוע עובר לבא אחריו, לפי סדר העדיפויות מלשונית קריינות."""
     c = cfg()
@@ -242,6 +251,11 @@ def speak(text, engine=None, voice=None):
     if not text:
         raise ValueError("טקסט ריק")
     os.makedirs(CACHE, exist_ok=True)
+    if engine in (None, "", "gemini"):  # יקיר 29.11: הקראות קבועות שהוקלטו מראש בגמיני (tools/narration_prerecord.py) גוברות על הקלטת Edge שנשמרה במטמון
+        fx = fixed_path(text, c)
+        if os.path.exists(fx):
+            _index(os.path.basename(fx)[:-4], text, "gemini-fixed")
+            return fx, "gemini-fixed"
     key = hashlib.sha1((text + "|" + (engine or "") + "|" + "|".join(str(c.get(k, "")) for k in VOICE_KEY.values())).encode("utf-8")).hexdigest()[:20]
     cached = f"{CACHE}/{key}.ogg"
     if os.path.exists(cached):

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<title>ווקמן הגשר</title>
+<style>
+:root{--bg:#14161a;--card:#1d2026;--line:#2a2e36;--tx:#eceff4;--mut:#9aa3b2;--acc:#4cc38a;--red:#e5534b;--blue:#5aa2ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,Segoe UI,Arial,sans-serif;padding:env(safe-area-inset-top) 14px 90px}
+h1{font-size:18px;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.mode{font-size:12px;color:var(--mut);font-weight:400}
+.now{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.now .t{font-size:17px;font-weight:600;min-height:24px}
+.now .s{color:var(--mut);font-size:13px;margin-top:2px}
+input[type=range]{width:100%;margin:12px 0 2px;accent-color:var(--acc);direction:ltr}
+.times{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;direction:ltr}
+.ctl{display:flex;gap:8px;justify-content:center;margin-top:10px;direction:ltr}
+.ctl button{flex:1;min-width:0;height:54px;border-radius:14px;border:1px solid var(--line);background:#252932;color:var(--tx);font-size:22px}
+.ctl button.main{background:var(--acc);color:#07140d;border-color:var(--acc)}
+.ctl button:active{transform:scale(.96)}
+.row2{display:flex;gap:8px;margin-top:8px}
+.row2 button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:#252932;color:var(--tx);font-size:14px}
+.row2 .reset{color:var(--red);border-color:#5a2a27}
+.row2 .reset.arm{background:var(--red);color:#fff}
+.tabs{display:flex;gap:8px;margin:12px 0 6px}
+.tabs button{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:14px}
+.tabs button.on{background:#252932;color:var(--tx)}
+.list{display:flex;flex-direction:column;gap:8px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.it.cur{border-color:var(--acc)}
+.it.played{opacity:.55}
+.it .tm{font-variant-numeric:tabular-nums;color:var(--blue);font-size:14px;min-width:44px}
+.it .b{flex:1;min-width:0}
+.it .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.it .ss{color:var(--mut);font-size:12px}
+.it .d{color:var(--mut);font-size:12px;direction:ltr}
+.empty{color:var(--mut);text-align:center;padding:30px 0}
+.hint{color:var(--mut);font-size:12px;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<h1><span>ווקמן הגשר</span><span class="mode" id="mode"></span></h1>
+
+<div class="now">
+  <div class="t" id="nt">אין הקראה פעילה</div>
+  <div class="s" id="ns">לחץ על הקראה מהרשימה, או על ▶</div>
+  <input type="range" id="bar" min="0" max="1000" value="0">
+  <div class="times"><span id="el">0:00</span><span id="du">0:00</span></div>
+  <div class="ctl">
+    <button id="prev" aria-label="הקודם">⏮</button>
+    <button id="back" aria-label="אחורה 15 שניות">⏪</button>
+    <button id="play" class="main" aria-label="נגן או השהה">▶</button>
+    <button id="fwd" aria-label="קדימה 15 שניות">⏩</button>
+    <button id="next" aria-label="הבא">⏭</button>
+  </div>
+  <div class="row2">
+    <button id="stop">⏹ עצור</button>
+    <button id="speed">מהירות 1x</button>
+    <button id="reset" class="reset">⬛ אפס תור</button>
+  </div>
+</div>
+
+<div class="tabs"><button id="tw" class="on">ממתינות</button><button id="ta">הכל</button></div>
+<div class="list" id="list"></div>
+<div class="hint" id="hint"></div>
+<audio id="au" preload="auto"></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const au = $('au');
+let items = [], curId = null, tab = 'wait', speeds = [1, 1.25, 1.5, 2], si = 0, armed = null, lastSync = 0;
+
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const hhmm = iso => iso.slice(11, 16);
+
+async function api(path, body) {
+  try {
+    const r = await fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
+    return await r.json();
+  } catch (e) { return null; }
+}
+
+function cur() { return items.find(i => i.id === curId) || null; }
+function waiting() { return items.filter(i => i.status === 'new'); }
+
+function render() {
+  const c = cur();
+  $('nt').textContent = c ? c.title : 'אין הקראה פעילה';
+  $('ns').textContent = c ? `${c.source} · מהשעה ${hhmm(c.at)}` : 'לחץ על הקראה מהרשימה, או על ▶';
+  $('play').textContent = (c && !au.paused) ? '⏸' : '▶';
+  const list = (tab === 'wait' ? waiting() : items.slice().reverse());
+  const el = $('list');
+  el.innerHTML = '';
+  if (!list.length) { el.innerHTML = '<div class="empty">' + (tab === 'wait' ? 'אין הקראות ממתינות' : 'התור ריק') + '</div>'; }
+  for (const i of list) {
+    const d = document.createElement('div');
+    d.className = 'it' + (i.id === curId ? ' cur' : '') + (i.status !== 'new' ? ' played' : '');
+    d.innerHTML = `<span class="tm">${hhmm(i.at)}</span><div class="b"><div class="tt"></div><div class="ss"></div></div><span class="d">${fmt(i.seconds)}</span>`;
+    d.querySelector('.tt').textContent = i.title;
+    d.querySelector('.ss').textContent = i.source + (i.status === 'played' ? ' · הושמעה' : i.status === 'dismissed' ? ' · בוטלה' : '');
+    d.onclick = () => playItem(i.id);
+    el.appendChild(d);
+  }
+  $('hint').textContent = waiting().length ? `${waiting().length} ממתינות בתור` : '';
+}
+
+function playItem(id) {
+  const i = items.find(x => x.id === id);
+  if (!i) return;
+  curId = id;
+  au.src = '/audio/' + id + '.ogg';
+  au.playbackRate = speeds[si];
+  au.play().catch(() => {});
+  setSession(i);
+  render();
+}
+
+function nextWaiting(after) {
+  const w = waiting();
+  if (!w.length) return null;
+  const n = after ? w.find(i => i.id > after) : w[0];
+  return n || null;
+}
+
+function toggle() {
+  if (!cur()) { const n = nextWaiting(null) || items[items.length - 1]; if (n) playItem(n.id); return; }
+  if (au.paused) au.play().catch(() => {}); else au.pause();
+}
+
+function skip(dir) {
+  const ids = items.map(i => i.id);
+  const k = ids.indexOf(curId);
+  if (dir > 0) { const n = nextWaiting(curId) || items.find(i => i.id > curId); if (n) playItem(n.id); }
+  else if (au.currentTime > 3) { au.currentTime = 0; }
+  else if (k > 0) playItem(ids[k - 1]);
+}
+
+au.onended = async () => {
+  const c = cur();
+  if (c) { c.status = 'played'; api('/api/status', {id: c.id, status: 'played'}); }
+  const n = nextWaiting(c ? c.id : null) || nextWaiting(null);
+  if (n && n.id !== (c && c.id)) playItem(n.id); else render();
+};
+au.onplay = au.onpause = render;
+au.ontimeupdate = () => {
+  if (au.duration) { $('bar').value = Math.round(au.currentTime / au.duration * 1000); $('du').textContent = fmt(au.duration); }
+  $('el').textContent = fmt(au.currentTime);
+};
+$('bar').oninput = e => { if (au.duration) au.currentTime = au.duration * e.target.value / 1000; };
+$('play').onclick = toggle;
+$('back').onclick = () => { au.currentTime = Math.max(0, au.currentTime - 15); };
+$('fwd').onclick = () => { au.currentTime = Math.min(au.duration || 1e9, au.currentTime + 15); };
+$('next').onclick = () => skip(1);
+$('prev').onclick = () => skip(-1);
+$('stop').onclick = () => { au.pause(); au.currentTime = 0; render(); fetch('/api/stopwa', {method: 'POST'}).catch(() => {}); };
+$('speed').onclick = () => { si = (si + 1) % speeds.length; au.playbackRate = speeds[si]; $('speed').textContent = 'מהירות ' + speeds[si] + 'x'; };
+$('reset').onclick = async () => {
+  if (armed) {
+    clearTimeout(armed); armed = null; $('reset').classList.remove('arm'); $('reset').textContent = '⬛ אפס תור';
+    au.pause(); await api('/api/reset', {}); await load();
+  } else {
+    $('reset').classList.add('arm'); $('reset').textContent = 'לחץ שוב לאישור';
+    armed = setTimeout(() => { armed = null; $('reset').classList.remove('arm'); $('reset').textContent = '⬛ אפס תור'; }, 3000);
+  }
+};
+$('tw').onclick = () => { tab = 'wait'; $('tw').className = 'on'; $('ta').className = ''; render(); };
+$('ta').onclick = () => { tab = 'all'; $('ta').className = 'on'; $('tw').className = ''; render(); };
+
+function setSession(i) {
+  if (!('mediaSession' in navigator)) return;
+  navigator.mediaSession.metadata = new MediaMetadata({title: i.title, artist: i.source + ' · ' + hhmm(i.at), album: 'ווקמן הגשר'});
+  const h = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);
+  try {
+    h('play', () => au.play()); h('pause', () => au.pause());
+    h('previoustrack', () => skip(-1)); h('nexttrack', () => skip(1));
+    h('seekbackward', () => { au.currentTime = Math.max(0, au.currentTime - 15); });
+    h('seekforward', () => { au.currentTime = Math.min(au.duration || 1e9, au.currentTime + 15); });
+    h('stop', () => { au.pause(); au.currentTime = 0; });
+  } catch (e) {}
+}
+
+let autoStarted = false;
+async function load() {
+  const r = await api('/api/queue');
+  if (!r) return;
+  items = r.items;
+  $('mode').textContent = r.mode === 'player' ? 'מצב: הנגן משמיע' : 'מצב: היסטוריה (ההשמעה ב-ADB)';
+  // במצב נגן: הקראה חדשה מתחילה לבד כשאין השמעה (אחרי שנגעת בדף פעם אחת, הדפדפן מרשה)
+  if (r.mode === 'player' && au.paused && !au.ended && (!cur() || cur().status !== 'new')) {
+    const n = nextWaiting(null);
+    if (n && autoStarted) playItem(n.id);
+  }
+  render();
+}
+document.addEventListener('pointerdown', () => { autoStarted = true; }, {once: true});
+load();
+setInterval(load, 4000);
+</script>
+</body>
+</html>

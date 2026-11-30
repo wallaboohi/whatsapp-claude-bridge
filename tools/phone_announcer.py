@@ -147,8 +147,30 @@ def play(text, volume=None, engine=None, voice=None, nid="free"):
     import tempfile
     out = os.path.join(tempfile.gettempdir(), f"bridge-announce-{os.getpid()}-{int(time.time() * 1000)}.ogg")  # קובץ משלו לכל הקראה: בתור לא דורסים זה את זה
     eng = nr.synth(text, engine, voice, out)
-    ok = nr.play_on_phone(out, volume)
-    nr.log_use(nid, text, eng, voice or "", "phone", ok)
+    iid, where = None, "phone"
+    try:  # הווקמן (tools/walkman.py): כל הקראה נכנסת לתור, גם כשההשמעה ב-ADB (היסטוריה); במצב "player" הנגן בטלפון משמיע ואין ADB
+        import walkman
+        iid = walkman.enqueue(out, nid, text)
+        if walkman.mode() in ("player", "wa"):
+            where = walkman.mode()
+    except Exception as e:  # noqa: BLE001
+        print("walkman enqueue failed:", str(e)[:120], flush=True)
+    if where == "wa":  # יקיר 30.11: ווצאפ כערוץ מסירה; אם הטלפון לא אישר, חוזרים להשמעה ב-ADB כדי לא לאבד הקראה
+        import wa_transport
+        ok, why = wa_transport.deliver(out, iid)
+        if not ok:
+            print("wa transport failed:", why, flush=True)
+            where = "phone"
+            ok = nr.play_on_phone(out, volume, text)
+        if ok and iid:
+            walkman.set_status(iid, "played")
+    elif where == "player":
+        ok = True
+    else:
+        ok = nr.play_on_phone(out, volume, text)
+        if ok and iid:
+            walkman.set_status(iid, "played")
+    nr.log_use(nid, text, eng, voice or "", where, ok)
     try:
         os.remove(out)
     except OSError:
@@ -192,7 +214,9 @@ def announce(force=False):
             return {"ok": False, "why": "כבוי בהגדרות"}
         if _quiet(c, now):
             return urgent_push(c, now)
-        if c["last_at"] and (now - dt.datetime.fromisoformat(c["last_at"])).total_seconds() < c["min_interval_min"] * 60:
+        # המרווח נמדד גם מניסיון שנכשל (יקיר 29.11: השמעה שנכשלה לא עודכנה, והמייל הוכרז שוב כל 5 דקות)
+        last = max([x for x in (c.get("last_at"), c.get("last_try_at")) if x] or [""])
+        if last and (now - dt.datetime.fromisoformat(last)).total_seconds() < c["min_interval_min"] * 60:
             return {"ok": False, "why": "עוד לא עבר המרווח מההכרזה הקודמת"}
         try:
             import phone_audio
@@ -202,12 +226,23 @@ def announce(force=False):
         except Exception:  # noqa: BLE001
             pass
     g = gather(c)
+    mail_said = False
+    if g["mail_personal"] or g["mail_work"]:
+        if force or nr.mail_voice_allowed(now):
+            mail_said = True
+        else:  # יקיר 29.11: מייל בקול פעם ב-12 שעות; בשאר הזמן לא נספר (ההתראה הרגילה של הטלפון מספיקה)
+            g["mail_personal"] = g["mail_work"] = 0
     text = compose(g, c)
     if not text:
         return {"ok": False, "why": "אין חדש שלא נפתח", "counts": {k: v for k, v in g.items() if not k.startswith("_")}}
     vol = n.get("volume") if n.get("volume") is not None else c["volume"]
+    c = conf()
+    c["last_try_at"] = now.isoformat(timespec="seconds")
+    nr.save(c)
     eng, ok = play(text, vol, n.get("engine") or None, n.get("voice") or None, "announcer")
     if ok:
+        if mail_said:
+            nr.mail_voice_mark(now)
         c = conf()
         c["last_ts"] = c["last_at"] = now.isoformat(timespec="seconds")
         nr.save(c)

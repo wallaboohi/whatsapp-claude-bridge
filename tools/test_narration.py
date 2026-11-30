@@ -89,3 +89,43 @@ class OrderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MailAndFixedTests(unittest.TestCase):
+    def test_mail_voice_once_per_12_hours(self):
+        import json
+        import tempfile
+        old = nr.MAIL_STATE
+        nr.MAIL_STATE = os.path.join(tempfile.mkdtemp(), "m.json")
+        try:
+            now = dt.datetime(2026, 11, 29, 12, 0)
+            self.assertTrue(nr.mail_voice_allowed(now))
+            nr.mail_voice_mark(now)
+            self.assertFalse(nr.mail_voice_allowed(now + dt.timedelta(hours=11, minutes=59)))
+            self.assertTrue(nr.mail_voice_allowed(now + dt.timedelta(hours=12, minutes=1)))
+        finally:
+            nr.MAIL_STATE = old
+
+    def test_fixed_recording_beats_cache(self):
+        import tempfile
+        import tts_server as ts
+        d = tempfile.mkdtemp()
+        old_c, old_f = ts.CACHE, ts.FIXED
+        ts.CACHE, ts.FIXED = d, d + "/fx"
+        try:
+            os.makedirs(ts.FIXED)
+            c = {"gemini_tts_voice": "Kore"}
+            p = ts.fixed_path("השעה 09:00.", c)
+            open(p, "wb").write(b"x")
+            self.assertEqual(ts.fixed_path("השעה 09:00.", {"gemini_tts_voice": "Puck"}) != p, True)
+            ts.cfg = lambda: dict(c)
+            self.assertEqual(ts.speak("השעה 09:00.", None, None), (p, "gemini-fixed"))
+        finally:
+            ts.CACHE, ts.FIXED = old_c, old_f
+
+
+class WalkmanTests(unittest.TestCase):
+    def test_title_uses_question_for_answers(self):
+        import walkman
+        self.assertEqual(walkman.title_for("push", "שאלה: מה השעה. תשובה: עשר."), "מה השעה")
+        self.assertEqual(walkman.title_for("hourly-time", "השעה 09:00."), "השעה")

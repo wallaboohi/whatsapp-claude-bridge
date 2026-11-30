@@ -44,6 +44,7 @@ DEFAULT = {
     # המריע: ברירות המחדל של יקיר 28.11 (כל 20 דקות רק אם יש חדש שלא נפתח, עוצמה 10, בשעות שקט שקט וההתראות הדחופות בצלצול הרגיל)
     "enabled": True, "volume": 10, "min_interval_min": 20, "check_every_min": 5, "quiet": "23:00-07:00",
     "announce": {"mail_personal": True, "mail_work": True, "whatsapp_important": True, "whatsapp_keywords": True, "alerts": True, "sms": False},
+    "player": {"mode": "adb"},  # adb = השמעה ב-ADB (היסטוריה בווקמן); player = הנגן בטלפון משמיע (tools/walkman.py)
     "hourly": {"enabled": True, "from": 5, "to": 17},  # השעה העגולה בקול, כל יום (יקיר 28.11)
     "keywords": [], "mention_names": ["יקיר"], "template_open": "יקיר, ", "last_ts": "", "last_at": "",
     "narrations": {
@@ -81,7 +82,7 @@ def save(c):
 def patch(changes):
     """שינוי חלקי מהממשק; רק מפתחות מוכרים. מחזיר את ההגדרות החדשות."""
     c = load()
-    ok = {"order", "disabled", "voices", "enabled", "volume", "min_interval_min", "check_every_min", "quiet", "announce", "keywords", "mention_names", "template_open", "hourly"}
+    ok = {"order", "disabled", "voices", "enabled", "volume", "min_interval_min", "check_every_min", "quiet", "announce", "keywords", "mention_names", "template_open", "hourly", "player"}
     for k, v in (changes or {}).items():
         if k not in ok:
             continue
@@ -138,6 +139,28 @@ def render(template, v=None):
         if missing:
             raise ValueError("משתנה לא מוכר בתבנית: " + ", ".join(missing) + "; הזמינים: " + ", ".join(sorted(v)))
     return out
+
+
+# ---------- הכרזת מייל: לכל היותר פעם ב-12 שעות (יקיר 29.11) ----------
+MAIL_STATE = ROOT + "/agent/mail_voice_state.json"
+MAIL_EVERY_H = 12
+
+
+def mail_voice_allowed(now=None):
+    """מייל מוכרז בקול לכל היותר פעם ב-MAIL_EVERY_H שעות, בכל הערוצים (המריע ותקציר ההתראות של הטלפון). ההתראה הרגילה של הטלפון ממשיכה לצלצל."""
+    try:
+        last = json.load(open(MAIL_STATE, encoding="utf-8")).get("last")
+        return not last or ((now or dt.datetime.now()) - dt.datetime.fromisoformat(last)).total_seconds() >= MAIL_EVERY_H * 3600
+    except (OSError, ValueError):
+        return True
+
+
+def mail_voice_mark(now=None):
+    try:
+        with open(MAIL_STATE, "w", encoding="utf-8") as f:
+            json.dump({"last": (now or dt.datetime.now()).isoformat(timespec="seconds")}, f)
+    except OSError:
+        pass
 
 
 # ---------- יומן וארגז ----------
@@ -392,8 +415,7 @@ def _keys_watch(pa, ctl, volume):
                     timer["t"].start()
                 elif "UP" in line and timer["t"]:
                     timer["t"].cancel()
-            elif "KEY_VOLUMEDOWN" in line and "DOWN" in line:
-                threading.Thread(target=toggle, daemon=True).start()
+            # ווליום-למטה כבר לא עוצר (יקיר 29.11: הוא משמש אותו לכוונון עוצמה); עצירה והמשך יהיו בנגן
             if ctl.get("done"):
                 break
     finally:
@@ -431,28 +453,30 @@ def play_on_phone(path, volume=None, text=""):
         pass
     _speaking(True)
     ctl = {}
+    raised = None  # (הווליום שהיה, הווליום שהוגדר): רק אם הוגבר בגלל ווליום נמוך
     try:
-        prev = _vol_get(pa) if volume is not None else None
-        if volume is not None:
-            pa.adb("shell", f"cmd audio set-volume 3 {int(volume)}", timeout=20)
-        remote, hit = _phone_cached(pa, path)
-        t0 = time.time()
-        _echo(text, t0)
-        import threading
-        threading.Thread(target=_keys_watch, args=(pa, ctl, volume), daemon=True).start()
-        ok = _start_play(pa, path, remote, ctl)
-        if ctl.get("cancel"):
-            ok = True
-        if not ok:
-            pa.adb("shell", "input keyevent 224", timeout=20)
-            pa.termux("termux-media-player stop")
-            time.sleep(2)
-            ok = _start_play(pa, path, remote, ctl)
-        _echo(text, t0, time.time())
-        print("phone play", "cache" if hit else "push", ok, flush=True)
+        # יקיר 29.11: הגשר לא משנה ווליום. רק אם הוא מתחת ל-MIN_VOLUME הוא מגביר להשמעה, אומר על זה משפט, ומחזיר למה שהיה (אלא אם יקיר שינה בינתיים)
+        cur = _vol_get(pa)
+        if cur is not None and cur < MIN_VOLUME:
+            target = max(MIN_VOLUME, min(15, int(volume))) if volume is not None else MIN_VOLUME
+            pa.adb("shell", f"cmd audio set-volume 3 {target}", timeout=20)
+            raised = (cur, target)
+        if raised:
+            try:
+                import tts_server
+                low_path = os.path.join(os.environ.get("TEMP", "/tmp"), f"bridge-lowvol-{os.getpid()}.ogg")
+                tts_server.say(LOW_VOLUME_TEXT, None, low_path)
+                _play_file(pa, low_path, LOW_VOLUME_TEXT, ctl)
+                try:
+                    os.remove(low_path)
+                except OSError:
+                    pass
+            except Exception as e:  # noqa: BLE001
+                print("phone play: low-volume notice failed:", str(e)[:120], flush=True)
+        ok = _play_file(pa, path, text, ctl)
         try:
-            if prev is not None:
-                pa.adb("shell", f"cmd audio set-volume 3 {prev}", timeout=20)
+            if raised and _vol_get(pa) == raised[1]:  # יקיר לא שינה בזמן ההשמעה: מחזירים
+                pa.adb("shell", f"cmd audio set-volume 3 {raised[0]}", timeout=20)
         except Exception:  # noqa: BLE001
             pass
         return ok
@@ -460,6 +484,32 @@ def play_on_phone(path, volume=None, text=""):
         ctl["done"] = True
         _speaking(False)
         _phone_unlock(lk)
+
+
+MIN_VOLUME = 11
+LOW_VOLUME_TEXT = "יקיר, הווליום של הטלפון נמוך. הגברתי אותו להודעה הזו, ואחזיר אותו אחריה."
+
+
+def _play_file(pa, path, text, ctl):
+    """דוחף (או לוקח מהמטמון בטלפון) ומשמיע; ניסיון נוסף אחרי הדלקת מסך אם הנגן לא התחיל. מחזיר הצלחה."""
+    remote, hit = _phone_cached(pa, path)
+    t0 = time.time()
+    _echo(text, t0)
+    import threading
+    if not ctl.get("watching"):
+        ctl["watching"] = True
+        threading.Thread(target=_keys_watch, args=(pa, ctl, None), daemon=True).start()
+    ok = _start_play(pa, path, remote, ctl)
+    if ctl.get("cancel"):
+        ok = True
+    if not ok:
+        pa.adb("shell", "input keyevent 224", timeout=20)
+        pa.termux("termux-media-player stop")
+        time.sleep(2)
+        ok = _start_play(pa, path, remote, ctl)
+    _echo(text, t0, time.time())
+    print("phone play", "cache" if hit else "push", ok, flush=True)
+    return ok
 
 
 def state_summary():

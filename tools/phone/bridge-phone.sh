@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # Bridge phone helper (owner 19.11.2026): turns Tailscale on/off on request of the bridge, over ntfy (plain internet,
-# works while Tailscale is off). Messages on the private topic: "up" | "down" | "ping" | "sshd".
+# works while Tailscale is off). Messages on the private topic: "up" | "down" | "ping" | "sshd" | "stopwa" (stops narration) | "playwa <bytes> <id>" (plays the voice note the bridge just sent to its group).
 # Optional idle off: ~/.bridge_idle_min = minutes with no "up" -> Tailscale off (0 / missing = never).
 TOPIC=$(cat ~/.bridge_topic)
 LOG=~/bridge-phone.log
@@ -29,6 +29,8 @@ while true; do
       ping) # owner 22.11: the phone helper's state too (phone-ack/status.json: connected, linked, queued, last_ack)
             ACK=$(tr -d '\n ' < ~/phone-ack/status.json 2>/dev/null); pgrep -f "phone-ack/phone-ack" > /dev/null && RUN=1 || RUN=0
             reply "pong $(date +%T) bat=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null) ack_run=$RUN ack=${ACK:-none}";;
+      playwa*) set -- $line; nohup sh ~/bin/play-wa.sh "$2" "$3" > /dev/null 2>&1 & log "playwa $3";;
+      stopwa*) nohup sh ~/bin/stopwa.sh > /dev/null 2>&1 &;;
       sshd) pgrep -x sshd > /dev/null || sshd; reply "sshd-ok";;
       *) [ -n "$line" ] && log "ignored: $line";;
     esac

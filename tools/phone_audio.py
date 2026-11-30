@@ -55,8 +55,14 @@ def db():
     return d
 
 
+PAUSE_FLAG = ROOT + "/agent/phone_audio_paused.flag"  # owner 29.11: background capture off until the recording helpers are built (battery); delete the file to resume
+
+
 def single(name):
-    """One instance per mode: the bridge restarts, the old listener may still run. Exits with code 3 when another live one holds the lock."""
+    """One instance per mode: the bridge restarts, the old listener may still run. Exits with code 3 when another live one holds the lock,
+    or when the pause flag exists (the bridge supervisor restarts it every 90 s and it exits at once: no capture, no battery)."""
+    if os.path.exists(PAUSE_FLAG):
+        sys.exit(3)
     os.makedirs(STORE, exist_ok=True)
     lock = f"{STORE}/.{name}.pid"
     try:
@@ -277,8 +283,6 @@ def _chunk(source, seconds, kind="LISTEN"):
 
 
 _WHISPER_LOCK = __import__("threading").Lock()
-MIC_OVERLAP = 3
-MIC_CHUNK = 10  # שניות לקטע מיקרופון: מילת ההפעלה "ויויאן" נענית תוך שניות ולא אחרי שתי דקות (יקיר 29.11)
 
 
 def judge(rid):
@@ -290,32 +294,18 @@ def judge(rid):
     if not row or not os.path.exists(row[0]) or os.path.getsize(row[0]) < 2000:
         c.execute("UPDATE rec SET status = 'empty' WHERE id = ?", (rid,))
         c.commit()
-        if row and row[1] == "mic":  # קטע שקט: סוגר פנייה ממתינה למילת ההפעלה (tools/phone_wake.py)
-            try:
-                import phone_wake
-                print("wake", phone_wake.on_transcript("", "mic", None, 99), flush=True)
-            except Exception as e:  # noqa: BLE001
-                print("wake error", type(e).__name__, str(e)[:100], flush=True)
         return "empty"
     f = row[0]
     cfg = json.load(open(ROOT + "/agent/config.json", encoding="utf-8"))
     if _WHISPER is None:
         from faster_whisper import WhisperModel
         _WHISPER = WhisperModel(cfg.get("whisper_model", "large-v3"), device="cpu", compute_type="int8")
-    with _WHISPER_LOCK:  # קטעי המיקרופון קצרים (עשר שניות): תמלול אחד בכל פעם, כדי שלא יצטברו תהליכונים
+    with _WHISPER_LOCK:  # תמלול אחד בכל פעם, כדי שלא יצטברו תהליכונים
         segs, info = _WHISPER.transcribe(decode_audio(clean(f)), language=cfg.get("whisper_language", "he"), vad_filter=True, beam_size=1)
         items = [{"start": round(s.start, 1), "end": round(s.end, 1), "text": s.text.strip(), "p": round(s.avg_logprob, 2)} for s in segs if s.text.strip()]
-    tail = float(getattr(info, "duration", 0) or 0) - (items[-1]["end"] if items else 0)  # שניות השקט בסוף הקטע
     speech = float(getattr(info, "duration_after_vad", 0) or 0)
     text = " ".join(i["text"] for i in items)
     wav = f.rsplit(".", 1)[0] + ".clean.wav"
-    try:  # מילת הפעלה "ויויאן" (tools/phone_wake.py): גם משפט קצר מתחת לסף הדיבור נבדק, לפני המחיקה
-        import phone_wake
-        w = phone_wake.on_transcript(text, row[1], None, tail)
-        if w:
-            print("wake", w, flush=True)
-    except Exception as e:  # noqa: BLE001
-        print("wake error", type(e).__name__, str(e)[:100], flush=True)
     if speech < MIN_SPEECH_SECONDS or not text:
         for x in (f, wav):
             if os.path.exists(x):
@@ -348,79 +338,11 @@ def ime_shown():
     return "mInputShown=true" in (o or "")
 
 
-def _tts_on():
-    """בזמן הקראה בטלפון ההקלטה לא עובדת (יקיר 29.11): אחרת המיקרופון תופס את הרמקול ומעלים את ההקראה."""
-    try:
-        import narration
-        return narration.speaking_now()
-    except Exception:  # noqa: BLE001
-        return False
-
-
-_IME = [0.0, False]
-
-
-def ime_shown_cached():
-    """בדיקת המקלדת רק אחת ל-6 שניות (הלולאה בודקת כל שנייה, ו-adb איטי)."""
-    if time.time() - _IME[0] > 6:
-        _IME[0], _IME[1] = time.time(), ime_shown()
-    return _IME[1]
-
-
-def _release_mic():
-    pa.adb("shell", "pkill -f com.genymobile.scrcpy.Server", timeout=15)  # כך הקובץ נסגר תקין (הרג של תהליך המחשב משאיר קובץ ריק)
-
-
-def _reap(job):
-    rid, proc = job
-    try:
-        proc.wait(timeout=30)
-    except subprocess.TimeoutExpired:
-        proc.terminate()
-    import threading
-    threading.Thread(target=lambda: print("chunk", rid, judge(rid), flush=True), daemon=True).start()
-
-
 def listen(chunk=120, sources=("mic", "output"), hours="00-24", max_hours=24):
-    """Continuous speech capture, all processing on the PC: every `chunk` seconds each source is a closed file on Y: (written there in real time, nothing
-    stays on the phone), judged by speech detection; noise is deleted. Pauses during a call (the call watcher owns those), outside `hours` (HH-HH),
-    while the keyboard is open (the microphone is released for voice typing) and while agent/phone_audio.pause exists."""
-    import threading
-    h0, h1 = [int(x) for x in hours.split("-")]
-    t_end = time.time() + max_hours * 3600
-    prev = None
-    out_job = None  # קטע ההשמעה (output) נשאר באורך המקורי; רק המיקרופון בקטעים קצרים
-    while time.time() < t_end:
-        try:
-            hour = dt.datetime.now().hour
-            mode, cs = audio_mode()
-            if mode in ("IN_CALL", "IN_COMMUNICATION") or cs == 2 or not (h0 <= hour < h1 or (h1 == 24 and hour >= h0)):
-                time.sleep(15)
-                continue
-            if os.path.exists(PAUSE) or ime_shown() or _tts_on():
-                time.sleep(3)
-                continue
-            if "output" in sources and out_job and out_job[1].poll() is not None:  # קטע ההשמעה הארוך הסתיים: נשפט, וחדש מתחיל
-                threading.Thread(target=lambda r=out_job[0]: print("chunk", r, judge(r), flush=True), daemon=True).start()
-                out_job = None
-            if "output" in sources and not out_job:
-                out_job = _chunk("output", chunk)
-            cur = _chunk("mic", MIC_CHUNK) if "mic" in sources else None
-            t0 = time.time()
-            if prev:  # הקטע הקודם נגמר בערך עכשיו (חפיפה, ראו למטה): ממתינים לסגירת הקובץ ושופטים
-                _reap(prev)
-            prev = cur
-            while time.time() - t0 < MIC_CHUNK - MIC_OVERLAP:  # הקטע הבא מתחיל לפני שהנוכחי נגמר: שמירה על הפער של הפעלת scrcpy (3-4 שניות) מבלי לאבד דיבור
-                time.sleep(1)
-                if os.path.exists(PAUSE) or ime_shown_cached() or _tts_on():  # הקלדה בקול או השהיה: משחררים את המיקרופון מיד
-                    _release_mic()
-                    if prev:
-                        _reap(prev)
-                        prev = None
-                    break
-        except Exception as e:
-            print("listen error", type(e).__name__, str(e)[:100], flush=True)
-            time.sleep(10)
+    """הקלטת הרקע: זרם רציף מהטלפון (tools/phone_live.py, יקיר 29.11), לא עוד קטעים של עשר שניות. chunk נשאר לתאימות ואינו בשימוש.
+    המילה "ויויאן" מזוהה בזרם; הרמקול ממשיך להשמיע בזמן ההקלטה, והקראות הגשר מסוננות כהד."""
+    import phone_live
+    phone_live.run(sources, hours, max_hours)
 
 
 def purge(days=RETENTION_DAYS):
