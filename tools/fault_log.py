@@ -108,6 +108,8 @@ def cmd_verify(a):
 
 def record(provider, error, details="", session="", machine=None, network="", verify=""):
     """לשימוש הגשר עצמו (agent.py): רישום תקלה בלי שורת פקודה. provider = "הגשר" לתקלה שהגשר זיהה, אחרת שם הספק."""
+    if os.environ.get("PYTEST_CURRENT_TEST"):  # 30.11: tests must never write to the real fault log (nightly runs filled it with fake faults)
+        return
     from types import SimpleNamespace
     cmd_add(SimpleNamespace(provider=provider, error=error, details=details, session=session,
                             machine=machine if machine is not None else os.environ.get("COMPUTERNAME", ""),
