@@ -151,19 +151,81 @@ def _fault_note(line):
         f["last"] = line[:300]
         first = f["n"] == 1
     # owner 30.11: a test's own deliberate failures ("transcription failed") filled the REAL fault log (#97-#112): under pytest the in-memory
-    # tally still works (the digest test needs it) but nothing is written to the central log
-    if first and not os.environ.get("PYTEST_CURRENT_TEST"):  # owner 23.11: a fault the bridge itself detected also goes to the central fault log (once per kind per digest period)
+    # tally still works (the digest test needs it) but nothing is written to the central store unless a test points FAULTS_DB at a temp file
+    if _fault_store_on():  # owner 01.12: every occurrence goes to the v2 store (fingerprint, state, count); bursts are coalesced per kind
+        _fault_store_note(line, k)
+
+
+def _fault_store_on():
+    return CFG.get("fault_store", True) and (not os.environ.get("PYTEST_CURRENT_TEST") or bool(os.environ.get("FAULTS_DB")))
+
+
+_fs_pending, _fs_lock = {}, threading.Lock()  # kind -> [pending count, last flush time, last line]
+
+
+def _fault_store_note(line, k, flush_all=False):
+    """Coalesce bursts: the first occurrence is written at once, then at most one write per 10 s per kind (or 50 occurrences)."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import fault_store
+        with _fs_lock:
+            if line:
+                p = _fs_pending.setdefault(k, [0, 0.0, ""])
+                p[0] += 1
+                p[2] = line
+            due = [(kk, p[0], p[2]) for kk, p in _fs_pending.items()
+                   if p[0] and (flush_all or (kk == k and (p[1] == 0.0 or time.time() - p[1] >= 10 or p[0] >= 50)))]
+            for kk, _, _ in due:
+                _fs_pending[kk][0], _fs_pending[kk][1] = 0, time.time()
+        for _, n, ln in due:
+            fault_store.record(ln[:6000], component="agent", n=n)
+    except Exception:  # noqa: BLE001  (the fault log must never break the agent)
+        pass
+
+
+def _fault_digest_store():
+    """Owner 01.12: the twice-a-day report is built from the v2 store: new / fixed / needs help / recurring / still open."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import fault_store
+    _fault_store_note("", "", flush_all=True)
+    with _faults_lock:
+        _faults.clear()
+    first_run = not fault_store.meta_get("migrated_v1")
+    if first_run:  # one-time: bring the old JSONL history in, quiet-close what is long silent, and do not announce that as news
+        fault_store.migrate_legacy()
+        fault_store.sweep()
+        log("fault store: legacy log migrated")
+    else:
+        fault_store.sweep()
+    since = fault_store.meta_get("last_digest") or (dt.datetime.now() - dt.timedelta(hours=12)).strftime("%Y-%m-%d %H:%M:%S")
+
+    def he(s):
+        if hebrew_share(s) >= 0.35:
+            return s
         try:
-            sys.path.insert(0, os.path.join(ROOT, "tools"))
-            import fault_log
-            fault_log.record("הגשר (זוהה על ידי הגשר)", k, details=line[:6000])  # owner 30.11: the full traceback, not the first 300 characters
-        except Exception:
-            pass
+            tr, _ = bridge_translate(s)
+        except Exception:  # noqa: BLE001
+            tr = ""
+        return tr.strip().replace("\n", " ") if tr else s
+    upto = fault_store.now()  # the report covers (since, upto]; the next one starts exactly at upto
+    text = fault_store.format_digest(fault_store.digest_data(since, upto), he)
+    fault_store.meta_set("last_digest", upto)
+    if text:
+        try:
+            broadcast_system_notice(text, translate=False)
+        except Exception as e:  # noqa: BLE001
+            print("fault digest send failed", e, flush=True)
+    return text
 
 
 def fault_digest():
     """The faults since the last digest, to the bridge-log group (nothing when there were none)."""
     global _faults_prev
+    if _fault_store_on():
+        try:
+            return _fault_digest_store()
+        except Exception as e:  # noqa: BLE001  (fall back to the in-memory digest below)
+            log("fault digest from the store failed, using the in-memory tally:", type(e).__name__, str(e)[:120])
     with _faults_lock:
         items = sorted(_faults.items(), key=lambda kv: -kv[1]["n"])
         _faults.clear()

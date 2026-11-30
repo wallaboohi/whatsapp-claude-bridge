@@ -40,7 +40,22 @@ def norm(s):
     return " ".join("".join(c if c.isalnum() else " " for c in s.lower()).split())
 
 
+def _store():
+    """The v2 store (tools/fault_store.py) when it is usable here; None under pytest without FAULTS_DB or on any problem."""
+    try:
+        import fault_store
+        fault_store.db_path()
+        return fault_store
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def cmd_add(a):
+    fs = _store()
+    if fs:  # owner 01.12: one funnel — the store (fingerprint + state + count); the old JSONL is frozen as an archive
+        fid, new, reopened = fs.record(f"{a.error}\n{a.details}".strip(), component=a.provider, machine=a.machine)
+        print(f"תקלה #{fid} {'נפתחה' if new else 'נפתחה מחדש' if reopened else 'קיימת, נוסף אירוע'}")
+        return
     items = load()
     key = (a.provider.lower(), norm(a.error))
     event = {"at": now(), "provider": a.provider, "session": a.session, "machine": a.machine,
@@ -66,6 +81,9 @@ def _hist_max():
 
 
 def cmd_list(a):
+    fs = _store()
+    if fs and os.path.exists(fs.db_path()):
+        return fs.cmd_list(a.all)
     for it in load():
         if it["status"] == "fixed" and not a.all:
             continue
