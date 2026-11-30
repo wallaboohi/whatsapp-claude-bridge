@@ -104,6 +104,15 @@ TOKEN_FILE = os.path.join(STORE, "api_token")
 
 def log(*a):
     line = f"[{dt.datetime.now():%Y-%m-%d %H:%M:%S}] " + " ".join(str(x) for x in a)
+    # owner 30.11: a fault logged from inside an except block keeps its full traceback (before: only the message, "database is locked",
+    # with no hint of who or where). Only when the caller did not already include one.
+    if FAULT_RE.search(line) and "Traceback (most recent call last)" not in line:
+        try:
+            _ei = sys.exc_info()
+            if _ei[0] is not None:
+                line += "\n" + "".join(traceback.format_exception(*_ei)).rstrip()
+        except Exception:  # noqa: BLE001  (logging must never raise)
+            pass
     print(line, flush=True)
     try:
         if os.path.exists(LOG) and os.path.getsize(LOG) > LOG_MAX:  # keep agent.log, agent.log.1, agent.log.2
@@ -141,11 +150,13 @@ def _fault_note(line):
         f["n"] += 1
         f["last"] = line[:300]
         first = f["n"] == 1
-    if first:  # owner 23.11: a fault the bridge itself detected also goes to the central fault log (once per kind per digest period)
+    # owner 30.11: a test's own deliberate failures ("transcription failed") filled the REAL fault log (#97-#112): under pytest the in-memory
+    # tally still works (the digest test needs it) but nothing is written to the central log
+    if first and not os.environ.get("PYTEST_CURRENT_TEST"):  # owner 23.11: a fault the bridge itself detected also goes to the central fault log (once per kind per digest period)
         try:
             sys.path.insert(0, os.path.join(ROOT, "tools"))
             import fault_log
-            fault_log.record("הגשר (זוהה על ידי הגשר)", k, details=line[:300])
+            fault_log.record("הגשר (זוהה על ידי הגשר)", k, details=line[:6000])  # owner 30.11: the full traceback, not the first 300 characters
         except Exception:
             pass
 
@@ -284,7 +295,15 @@ def db_lock_watch(every=20, after=30):
                           if "agent" in f.filename or "plugin" in f.filename or "segment" in f.filename][-6:]
                     if st:
                         stacks.append(f"  [{names.get(ident, ident)}] " + " > ".join(st))
-                log(f"db lock: agent.db locked for writing {int(time.time() - since)} s — the agent's threads now:\n" + "\n".join(stacks))
+                # owner 30.11: first the write transactions open inside this process (the likely holder), then the full stacks of every thread
+                held = [f"  HOLDING a write transaction {s} s, begun at: {w}" for s, w in open_transactions()] or \
+                    ["  no write transaction is open in this process — the holder is probably ANOTHER process (dashboard, a tool, ppe-tracker)"]
+                full = []
+                for ident, frame in sys._current_frames().items():
+                    full.append(f"  [{names.get(ident, ident)}] " + " > ".join(
+                        f"{os.path.basename(f.filename)}:{f.lineno} {f.name}" for f in traceback.extract_stack(frame)[-12:]))
+                log(f"db lock: agent.db locked for writing {int(time.time() - since)} s — who holds it:\n" + "\n".join(held) +
+                    "\nthe agent's threads now:\n" + "\n".join(stacks) + "\nall threads (full):\n" + "\n".join(full))
         except Exception as e:
             log("db lock watch failed", e)
 
@@ -321,9 +340,50 @@ _schema_lock = threading.Lock()
 _schema_done = set()  # databases whose schema was created in this process (adb() is called very often, from several threads)
 
 
+import weakref  # noqa: E402
+
+_open_conns = weakref.WeakSet()  # owner 30.11: agent.db connections, so db_lock_watch can name the one holding a write transaction
+
+
+class _TrackedConn(sqlite3.Connection):
+    """A connection that remembers when and from where its current write transaction began (the 28.11 06:28 lock of 95 s was held by
+    nobody the thread dump could show). Costs one short stack capture per transaction, not per statement."""
+    _tx_since = None
+    _tx_where = ""
+
+    def execute(self, sql, *args):
+        was_in_tx = self.in_transaction
+        try:
+            return super().execute(sql, *args)
+        finally:
+            try:
+                if self.in_transaction and not was_in_tx:
+                    self._tx_since = time.time()
+                    self._tx_where = f"[{threading.current_thread().name}] " + " > ".join(
+                        f"{os.path.basename(f.filename)}:{f.lineno} {f.name}" for f in traceback.extract_stack(limit=9)[:-1]
+                        if "importlib" not in f.filename)
+                elif not self.in_transaction:
+                    self._tx_since = None
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def open_transactions():
+    """Write transactions of this process that are open right now: [(seconds open, where it began)]."""
+    out = []
+    for c in list(_open_conns):
+        try:
+            if c.in_transaction and c._tx_since:
+                out.append((int(time.time() - c._tx_since), c._tx_where))
+        except Exception:  # noqa: BLE001  (closed connection)
+            pass
+    return sorted(out, reverse=True)
+
+
 def adb():
     path = AGENT_DB  # read once: tests reload this module mid-call, and a 2nd read could mark a new, empty db as done
-    db = sqlite3.connect(path, timeout=30)
+    db = sqlite3.connect(path, timeout=30, factory=_TrackedConn)
+    _open_conns.add(db)
     with _schema_lock:
         if path not in _schema_done:
             _create_schema(db)
@@ -15655,6 +15715,8 @@ def quoted_context(chat, mid, limit=600):
         return ""
     try:
         with mdb() as db:
+            if "quoted_id" not in [c[1] for c in db.execute("PRAGMA table_info(messages)")]:  # fault #97: an older messages.db has no such column
+                return ""
             r = db.execute("SELECT quoted_id FROM messages WHERE id = ? AND chat_jid = ?", (mid, chat)).fetchone()
             q = db.execute("SELECT sender, content, timestamp, is_from_me, media_type FROM messages WHERE id = ? AND chat_jid = ?",
                            (r[0], chat)).fetchone() if r and r[0] else None
