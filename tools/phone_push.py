@@ -128,14 +128,14 @@ def new_notifications(dry=False):
         return None
     out = []
     seen = set(st.get("seen", []))
-    mail_slot = True  # מייל אחד לכל היותר בהרצה (ובסך הכל פעם ב-12 שעות)
+    mail_slot = True  # מייל אחד לכל היותר בהרצה (ובסך הכל פעם ב-5 שעות)
     for n in r["notifications"]:
         h = hashlib.sha1(f"{n.get('pkg')}|{n.get('title')}|{n.get('text')}".encode("utf-8")).hexdigest()[:16]
         if h in seen:
             continue
         seen.add(h)
         lab = _label(n)
-        if lab and n.get("pkg") in MAIL_PKG:  # יקיר 29.11: מייל בקול לכל היותר פעם ב-12 שעות (משותף למריע); ההתראה הרגילה של הטלפון ממשיכה
+        if lab and n.get("pkg") in MAIL_PKG:  # יקיר 29.11: מייל בקול לכל היותר פעם ב-5 שעות (משותף למריע); ההתראה הרגילה של הטלפון ממשיכה
             import narration as nr
             if mail_slot and nr.mail_voice_allowed():
                 mail_slot = False

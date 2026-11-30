@@ -147,29 +147,18 @@ def play(text, volume=None, engine=None, voice=None, nid="free"):
     import tempfile
     out = os.path.join(tempfile.gettempdir(), f"bridge-announce-{os.getpid()}-{int(time.time() * 1000)}.ogg")  # קובץ משלו לכל הקראה: בתור לא דורסים זה את זה
     eng = nr.synth(text, engine, voice, out)
-    iid, where = None, "phone"
-    try:  # הווקמן (tools/walkman.py): כל הקראה נכנסת לתור, גם כשההשמעה ב-ADB (היסטוריה); במצב "player" הנגן בטלפון משמיע ואין ADB
+    iid, where = None, "wa"
+    try:  # הווקמן (tools/walkman.py): כל הקראה נכנסת לתור (היסטוריה). יקיר 30.11: המסירה רק דרך ווצאפ ו-ntfy, בלי ADB ובלי חזרה אליו
         import walkman
         iid = walkman.enqueue(out, nid, text)
-        if walkman.mode() in ("player", "wa"):
-            where = walkman.mode()
     except Exception as e:  # noqa: BLE001
         print("walkman enqueue failed:", str(e)[:120], flush=True)
-    if where == "wa":  # יקיר 30.11: ווצאפ כערוץ מסירה; אם הטלפון לא אישר, חוזרים להשמעה ב-ADB כדי לא לאבד הקראה
-        import wa_transport
-        ok, why = wa_transport.deliver(out, iid)
-        if not ok:
-            print("wa transport failed:", why, flush=True)
-            where = "phone"
-            ok = nr.play_on_phone(out, volume, text)
-        if ok and iid:
-            walkman.set_status(iid, "played")
-    elif where == "player":
-        ok = True
-    else:
-        ok = nr.play_on_phone(out, volume, text)
-        if ok and iid:
-            walkman.set_status(iid, "played")
+    import wa_transport
+    ok, why = wa_transport.deliver(out, iid or f"x{int(time.time())}")
+    if not ok:
+        print("wa transport failed:", why, flush=True)
+    elif iid:
+        walkman.set_status(iid, "played")
     nr.log_use(nid, text, eng, voice or "", where, ok)
     try:
         os.remove(out)
@@ -230,7 +219,7 @@ def announce(force=False):
     if g["mail_personal"] or g["mail_work"]:
         if force or nr.mail_voice_allowed(now):
             mail_said = True
-        else:  # יקיר 29.11: מייל בקול פעם ב-12 שעות; בשאר הזמן לא נספר (ההתראה הרגילה של הטלפון מספיקה)
+        else:  # יקיר 29.11: מייל בקול פעם ב-5 שעות; בשאר הזמן לא נספר (ההתראה הרגילה של הטלפון מספיקה)
             g["mail_personal"] = g["mail_work"] = 0
     text = compose(g, c)
     if not text:

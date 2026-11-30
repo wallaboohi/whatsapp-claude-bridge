@@ -3,6 +3,7 @@ import datetime as dt
 import os
 import sys
 import unittest
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import narration as nr  # noqa: E402
@@ -87,12 +88,10 @@ class OrderTests(unittest.TestCase):
             nr.patch({"order": saved})
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class MailAndFixedTests(unittest.TestCase):
-    def test_mail_voice_once_per_12_hours(self):
+    def test_mail_voice_once_per_5_hours(self):
         import json
         import tempfile
         old = nr.MAIL_STATE
@@ -101,8 +100,8 @@ class MailAndFixedTests(unittest.TestCase):
             now = dt.datetime(2026, 11, 29, 12, 0)
             self.assertTrue(nr.mail_voice_allowed(now))
             nr.mail_voice_mark(now)
-            self.assertFalse(nr.mail_voice_allowed(now + dt.timedelta(hours=11, minutes=59)))
-            self.assertTrue(nr.mail_voice_allowed(now + dt.timedelta(hours=12, minutes=1)))
+            self.assertFalse(nr.mail_voice_allowed(now + dt.timedelta(hours=4, minutes=59)))
+            self.assertTrue(nr.mail_voice_allowed(now + dt.timedelta(hours=5, minutes=1)))
         finally:
             nr.MAIL_STATE = old
 
@@ -129,3 +128,24 @@ class WalkmanTests(unittest.TestCase):
         import walkman
         self.assertEqual(walkman.title_for("push", "שאלה: מה השעה. תשובה: עשר."), "מה השעה")
         self.assertEqual(walkman.title_for("hourly-time", "השעה 09:00."), "השעה")
+
+    def test_delivery_is_always_whatsapp(self):
+        import walkman
+        self.assertEqual(walkman.mode(), "wa")
+
+
+class SpeedTests(unittest.TestCase):
+    def test_stretch_shortens_by_speed(self):
+        import tempfile
+        import wa_transport as wt
+        import walkman
+        src = os.path.join(ROOT, "agent", "walkman", "audio", "20261129215733725.ogg")
+        if not os.path.exists(src):
+            self.skipTest("אין קובץ דוגמה")
+        with tempfile.TemporaryDirectory() as d:
+            dst = wt.stretch(src, os.path.join(d, "x.ogg"), 1.5)
+            self.assertAlmostEqual(walkman.duration_of(dst), walkman.duration_of(src) / 1.5, delta=0.4)
+
+
+if __name__ == "__main__":
+    unittest.main()

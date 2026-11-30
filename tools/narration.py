@@ -141,9 +141,9 @@ def render(template, v=None):
     return out
 
 
-# ---------- הכרזת מייל: לכל היותר פעם ב-12 שעות (יקיר 29.11) ----------
+# ---------- הכרזת מייל: לכל היותר פעם ב-5 שעות (יקיר 30.11) ----------
 MAIL_STATE = ROOT + "/agent/mail_voice_state.json"
-MAIL_EVERY_H = 12
+MAIL_EVERY_H = 5
 
 
 def mail_voice_allowed(now=None):
