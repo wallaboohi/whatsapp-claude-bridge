@@ -289,26 +289,27 @@ def ready():
 
 
 def termux_up():
-    """sshd and the ntfy listener live inside Termux. When they are down the phone's Termux was killed (a reboot, the battery manager): open Termux on the
-    unlocked screen and type the two start commands, then check that port 8022 answers. Returns what is up after."""
-    if in_call():  # owner 1.12: opening Termux and typing over a call screen is exactly what must not happen
+    """sshd and the ntfy listener live inside Termux. When they are down the phone's Termux was killed (a reboot, the battery manager).
+    Owner 01.12: NO screen, NO unlock, NO typed keys - the start script is already on the phone, so the Booh Bot app (it holds Termux's RUN_COMMAND
+    permission) is asked over adb to run ~/bin/start-listener.sh right away; then we wait for ssh. Returns what is up after."""
+    if in_call():
         _log("termux_up SKIPPED: call active")
-        return {"ok": False, "step": "call active: not touching the screen", "in_call": True}
-    s = unlock()
-    if not s.get("ok"):
-        return {"ok": False, "step": "phone locked", **s}
-    _log("termux_up")
-    adb("shell", "am start -n com.termux/.app.TermuxActivity")
-    time.sleep(3)
-    for cmd in ("sshd", "nohup sh ~/bin/bridge-phone.sh > /dev/null 2>&1 &"):
-        adb("shell", "input text '" + cmd.replace(" ", "%s") + "'")
-        adb("shell", "input keyevent 66")
-        time.sleep(1.5)
-    adb("shell", "input keyevent 3")  # back to the home screen
-    time.sleep(2)
-    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", "echo ok"], capture_output=True, timeout=30, creationflags=NO_WINDOW)
+        return {"ok": False, "step": "call active", "in_call": True}
+    _log("termux_up via the app (no keys)")
+    rc, o = adb("shell", "am broadcast -n il.booh.bot/.HealReceiver")
+    sent = rc == 0 and "completed" in (o or "")
+    ok = False
+    for _ in range(10):
+        time.sleep(3)
+        try:
+            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=6", "phone", "echo ok"], capture_output=True, timeout=20, creationflags=NO_WINDOW)
+            ok = b"ok" in (r.stdout or b"")
+        except (OSError, subprocess.TimeoutExpired):
+            ok = False
+        if ok:
+            break
     n = _helper("phone_net.py", "status", timeout=60)
-    return {"ok": b"ok" in (r.stdout or b""), "ssh": b"ok" in (r.stdout or b""), "ntfy_listener": bool(n.get("listener"))}
+    return {"ok": ok, "ssh": ok, "app_heal_sent": sent, "ntfy_listener": bool(n.get("listener"))}
 
 
 def nav(what, arg=""):
