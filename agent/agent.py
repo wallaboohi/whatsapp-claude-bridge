@@ -973,6 +973,19 @@ KEY_RX = re.compile(r"AIza[0-9A-Za-z_\-]{30,}|gsk_[0-9A-Za-z]{30,}|nvapi-[0-9A-Z
                     r"|(?:api_?key|token|secret|password)\s*[=:]\s*[\"'][0-9A-Za-z_\-\.]{24,}[\"']", re.I)
 
 
+def personal_guard_verdict(path, known_top):
+    """Owner 1.12: '' = the new file may be saved with the code; else why it is held (personal data by type / folder, a new
+    top-level folder, or a data file that is not code). One definition for the daily sync, the pre-commit hook and the release."""
+    try:
+        if os.path.join(ROOT, "tools") not in sys.path:
+            sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import personal_data_guard as pdg
+        return pdg.new_file_verdict(path, known_top)
+    except Exception as e:  # noqa: BLE001  the guard itself failing must hold the file, never save it
+        log("personal data guard failed, file held:", path, e)
+        return "בדיקת נתונים אישיים נכשלה"
+
+
 def holds_key(path):
     """Owner 21.11: a new file whose text holds an API key / token or personal data is never committed by the daily sync (a name
     check missed whatsapp-mcp-server/providers/*.toml on 20.11, and GitHub's secret scanning refused the 1.2.2 release)."""
@@ -1250,6 +1263,8 @@ def day_sync():
     # New files are saved too (owner 18.11: nothing is left out "for review"). Runtime/personal files belong in .gitignore;
     # anything that looks like a secret, a database or a large file is held back and named, so a key never reaches hub/GitHub.
     _, untracked = _git("ls-files", "--others", "--exclude-standard", "-z")
+    _, tracked_all = _git("ls-files")
+    known_top = {x.split("/")[0] for x in tracked_all.splitlines() if "/" in x}  # folders that already hold tracked code
     new_ok, held = [], []
     for f in [x for x in untracked.split("\0") if x]:
         full, low = os.path.join(ROOT, f), f.lower()
@@ -1259,7 +1274,10 @@ def day_sync():
         secretish = secretish or os.path.basename(f).startswith(("'", '"')) or (os.path.isfile(full) and os.path.getsize(full) == 0)
         secretish = secretish or holds_key(full)  # owner 21.11: cloudflare2.toml / groq.toml went in by their names; GitHub refused
         big = os.path.isfile(full) and os.path.getsize(full) > 5 * 1024 * 1024
-        (held if secretish or big or low.endswith((".db", ".db-wal", ".db-shm")) else new_ok).append(f)
+        # owner 1.12: personal data never goes in with the code. A new file is saved only when it is code, in a known code folder
+        # (tools/personal_data_guard.py, the same rule as the pre-commit hook and the release); the rest is held and named.
+        not_code = personal_guard_verdict(f, known_top)
+        (held if secretish or big or not_code or low.endswith((".db", ".db-wal", ".db-shm")) else new_ok).append(f)
     if new_ok:
         fail = _day_sync_tests(False, day_sync_plan(new_ok)[1])
         if fail:
@@ -1270,7 +1288,7 @@ def day_sync():
                            f"Daily sync {host} {dt.date.today().isoformat()}: {len(new_ok)} new files")
             notes.append(f"💾 נשמרו {len(new_ok)} קבצים חדשים." if rc == 0 else f"⚠️ שמירת הקבצים החדשים נכשלה: {out[-200:]}")
     if held:
-        notes.append("🔐 לא נשמרו כי נראים כסוד, מסד או קובץ גדול: " + ", ".join(held[:8]))
+        notes.append("🔐 לא נשמרו (סוד, מסד, קובץ גדול, נתון אישי או קובץ שאינו קוד; להחלטתך): " + ", ".join(held[:8]))
     ok, note = _hub_sync()
     if note:
         notes.append(note)
