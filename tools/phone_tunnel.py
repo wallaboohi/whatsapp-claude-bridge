@@ -14,7 +14,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\",
 LOG = ROOT + "/agent/phone_tunnel.log"
 LOCK_PORT = 18806  # נעילת מופע יחיד: פורט מקומי שרק מופע אחד יכול לתפוס
 CMD = ["ssh", "-N", "-o", "ConnectTimeout=25", "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=15",
-       "-o", "ServerAliveCountMax=3", "-o", "BatchMode=yes", "-R", "8806:127.0.0.1:8806", "-R", "8807:127.0.0.1:8807", "phone-pw"]
+       "-o", "ServerAliveCountMax=3", "-o", "BatchMode=yes", "-R", "8806:127.0.0.1:8806", "-R", "8807:127.0.0.1:8807"]
+HOSTS = [["phone-pw"], ["-l", "yb-wh", "phone-ts"]]  # Portwarp (חינמי, נופל הרבה) ואז Tailscale כגיבוי; מחליפים יעד בכל כשל
 
 
 def log(msg):
@@ -29,11 +30,16 @@ def main():
     except OSError:
         return  # מופע אחר כבר רץ
     log("start")
+    i = 0
     while True:
+        h = HOSTS[i % len(HOSTS)]
         t0 = time.time()
-        r = subprocess.run(CMD, capture_output=True, text=True, creationflags=0x08000000)
-        log(f"ssh יצא אחרי {int(time.time() - t0)} שניות, קוד {r.returncode}: {(r.stderr or '').strip()[-120:]}")
-        time.sleep(10)
+        r = subprocess.run(CMD + h, capture_output=True, text=True, creationflags=0x08000000)
+        up = int(time.time() - t0)
+        log(f"[{h[-1]}] ssh יצא אחרי {up} שניות, קוד {r.returncode}: {(r.stderr or '').strip()[-120:]}")
+        if up < 60:
+            i += 1  # נכשל מהר: מנסים את היעד השני; מחזיק שעה-דקה = נשארים באותו יעד
+        time.sleep(5)
 
 
 if __name__ == "__main__":
