@@ -209,6 +209,13 @@ def _fault_digest_store():
         return tr.strip().replace("\n", " ") if tr else s
     upto = fault_store.now()  # the report covers (since, upto]; the next one starts exactly at upto
     text = fault_store.format_digest(fault_store.digest_data(since, upto), he)
+    try:  # owner 01.12: what the runbooks saw (observe mode) rides along in the same report
+        import runbooks
+        _rb = runbooks.digest_section(since, upto)
+        if _rb:
+            text = (text + "\n\n" + _rb) if text else _rb
+    except Exception as e:  # noqa: BLE001
+        log(f"runbooks digest section skipped: {e}")
     fault_store.meta_set("last_digest", upto)
     if text:
         try:
@@ -260,6 +267,22 @@ def next_digest_time(now, times=("08:00", "20:00")):
         out.append(c if c > now else c + dt.timedelta(days=1))
     return min(out)
 
+
+def remediation_loop(every=600):
+    """Owner 01.12: runbooks in OBSERVE mode - every 10 minutes look at the open faults, record what the bridge WOULD do and whether
+    the cause is still there. Writes only `attempts` rows in faults.db; changes no fault, no file, no process. Kill switch: config remediation.enabled."""
+    time.sleep(120)
+    while True:
+        try:
+            if CFG.get("fault_store", True) and (CFG.get("remediation") or {}).get("enabled", True):
+                sys.path.insert(0, os.path.join(ROOT, "tools"))
+                import runbooks
+                r = runbooks.observe_pass()
+                if r.get("checked") or r.get("unknown"):
+                    log(f"remediation (observe): {r}")
+        except Exception as e:  # noqa: BLE001
+            log(f"remediation observe pass skipped: {e}")
+        time.sleep(every)
 
 def fault_digest_loop():
     while True:
@@ -17960,6 +17983,7 @@ if __name__ == "__main__":
     threading.Thread(target=report_auto_update, daemon=True).start()
     threading.Thread(target=lambda: (wait_bridge(300), report_watchdog_notice()), daemon=True).start()  # owner 18.11 23:58
     threading.Thread(target=fault_digest_loop, daemon=True, name="fault-digest").start()  # owner 22.11: faults to the log group hourly
+    threading.Thread(target=remediation_loop, daemon=True, name="remediation").start()  # owner 01.12: runbooks, observe mode
     threading.Thread(target=docs_check_loop, daemon=True, name="docs-check").start()  # owner 24.11: docs vs code after each restart
     threading.Thread(target=shmulik_loop, daemon=True, name="shmulik").start()  # owner 26.11: steward of the legend and tables of contents
     threading.Thread(target=sync_job_loop, daemon=True, name="sync-job").start()  # owner 24.11 12:36: mirror sync after restart + hourly
