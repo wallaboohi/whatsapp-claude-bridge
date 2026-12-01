@@ -114,6 +114,20 @@ def send_voice(path):
     return bool(r.get("success", True)), r
 
 
+def _play_direct(pn, size, iid, sp):
+    """Start play-wa.sh on the phone over ssh and read the result from the phone's own log. None = ssh unavailable (use ntfy)."""
+    rc, _ = pn.ssh_run(f"nohup sh ~/bin/play-wa.sh {int(size)} {iid} {sp} > /dev/null 2>&1 &", 25)
+    if rc != 0:
+        return None
+    end = time.time() + ACK_WAIT_S + size / 5000.0  # download wait + playing time (opus ~8 KB/s)
+    while time.time() < end:
+        time.sleep(3)
+        rc, out = pn.ssh_run(f"grep -E 'playwa (played|nofile) {iid}' ~/bridge-phone.log | tail -n 1", 15)
+        if rc == 0 and out.strip():
+            return "played" in out, out.strip()[-80:]
+    return False, "no answer from the phone (ssh)"
+
+
 def deliver(path, iid):
     """שולח לקבוצה, מעיר את הטלפון וממתין לאישור השמעה. מחזיר (הצלחה, סיבה)."""
     import phone_net as pn
@@ -143,6 +157,9 @@ def deliver(path, iid):
                 os.remove(tmp)
             except OSError:
                 pass
+    direct = _play_direct(pn, size, iid, sp)  # owner 01.12: the file is already on the phone - start it over ssh at once, ntfy only as a fallback
+    if direct is not None:
+        return direct
     at = pn._post(f"playwa {size} {iid} {sp}")
     end = time.time() + ACK_WAIT_S
     while time.time() < end:
@@ -158,7 +175,9 @@ def deliver(path, iid):
 def stop():
     """עוצר את כל ההקראות בטלפון (השמעה ותור)."""
     import phone_net as pn
-    pn._post("stopwa")
+    rc, _ = pn.ssh_run("sh ~/bin/stopwa.sh", 20)  # direct first (owner 01.12)
+    if rc != 0:
+        pn._post("stopwa")
 
 
 if __name__ == "__main__":

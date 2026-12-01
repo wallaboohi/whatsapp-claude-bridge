@@ -32,10 +32,40 @@ def topic():
         return ""
 
 
+BUDGET_FILE = os.path.join(ROOT, "agent", "ntfy_budget.json")
+DAILY_BUDGET = 180  # ntfy.sh free plan: ~250 messages a day per sender; on 01.12 the quota ran out at ~08:36 and every ntfy command (narration, Tailscale on) died with HTTP 429
+
+
+def _budget(kind="post", every_s=0):
+    """Counts the messages sent today (one file); True = allowed. kind != 'post' with every_s: that kind at most once per every_s seconds."""
+    day = time.strftime("%Y-%m-%d")
+    try:
+        st = json.load(open(BUDGET_FILE, encoding="utf-8"))
+    except (OSError, ValueError):
+        st = {}
+    if st.get("day") != day:
+        st = {"day": day, "n": 0, "last": st.get("last", {})}
+    last = st.setdefault("last", {})
+    if every_s and time.time() - last.get(kind, 0) < every_s:
+        return False
+    if st["n"] >= DAILY_BUDGET:
+        return False
+    st["n"] += 1
+    if every_s:
+        last[kind] = time.time()
+    try:
+        json.dump(st, open(BUDGET_FILE, "w", encoding="utf-8"))
+    except OSError:
+        pass
+    return True
+
+
 def _post(msg, suffix=""):
     t = topic()
     if not t:
         raise RuntimeError("no topic: secrets/phone_ntfy.topic is missing")
+    if not _budget():
+        raise RuntimeError("ntfy daily budget used up (%d messages); direct ssh paths keep working" % DAILY_BUDGET)
     req = urllib.request.Request(f"{SERVER}/{t}{suffix}", data=msg.encode(), method="POST")
     with urllib.request.urlopen(req, timeout=15) as r:
         return json.loads(r.read().decode() or "{}").get("time") or int(time.time())
@@ -57,6 +87,37 @@ def _acks(since):
             return out
     except OSError:
         return []
+
+
+def _budget_renew():
+    """True once per 30 minutes (and counts it as a message only when it is let through)."""
+    try:
+        st = json.load(open(BUDGET_FILE, encoding="utf-8"))
+    except (OSError, ValueError):
+        st = {}
+    return time.time() - (st.get("last") or {}).get("renew", 0) >= 1800 and _mark_renew()
+
+
+def _mark_renew():
+    try:
+        st = json.load(open(BUDGET_FILE, encoding="utf-8"))
+    except (OSError, ValueError):
+        st = {}
+    st.setdefault("last", {})["renew"] = time.time()
+    try:
+        json.dump(st, open(BUDGET_FILE, "w", encoding="utf-8"))
+    except OSError:
+        pass
+    return True
+
+
+def ssh_run(cmd, timeout=20):
+    """A command in Termux on the phone over ssh (Tailscale or LAN) - no ntfy, no quota. (rc, stdout); rc -1 = ssh did not work."""
+    try:
+        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, timeout=timeout, creationflags=NO_WINDOW)
+        return r.returncode, (r.stdout or b"").decode("utf-8", "replace")
+    except (OSError, subprocess.TimeoutExpired):
+        return -1, ""
 
 
 def ts_reachable(timeout_s=5):
@@ -85,7 +146,8 @@ def up(wait=60):
     """Tailscale on (unless it already answers), then wait until the phone answers on Tailscale."""
     if ts_reachable(3):
         try:
-            _post("up")  # renew the idle timer on the phone; no wait
+            if _budget_renew():
+                _post("up")  # renew the idle timer on the phone; no wait (owner 01.12: at most every 30 min - it was burning the daily quota)
         except Exception:
             pass
         return {"state": "ok", "action": "already_up"}
