@@ -3716,6 +3716,9 @@ def ai_down_text(name, why, raw="", reason=""):
     reason = reason or (classify_down(raw or "") or ("", 0))[0]
     code = error_code(raw)
     why_he = REASON_SHORT_HE.get(reason) or why
+    if "קבוצה פרטית: רק ספקים ישירים" in (raw or ""):  # owner 01.12: a policy refusal, not a broken connection
+        return (f"🔒 *הקבוצה סומנה פרטית, לכן {prov_short(name)} חסום בה:* בקבוצה פרטית רק ספקים ישירים (בלי כלי שרואה את המחשב). "
+                "זו הגבלה מהגדרה ולא תקלה בחיבור. להרצה של הספק הזה בקבוצה צריך להוריד ממנה את הסימון \"פרטית\" (החלטה שלך).")
     if reason == "bridge":  # owner 19.11 21:14: the bridge's own plumbing, told as such — never "no quota" / "not available"
         detail = next((l.strip() for l in reversed((raw or "").splitlines()) if l.strip()), "")[:160]
         return (f"🔧 *תקלה בצד הגשר, לא ב-{prov_short(name)}:* החיבור הפנימי של הגשר לבינה נקטע. ניסיתי שוב {BRIDGE_RETRIES} פעמים "
