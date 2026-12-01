@@ -1114,6 +1114,23 @@ def _rebuild_bridge():
     return ""
 
 
+def _git_add_paths(paths, budget=20000):
+    """`git add -- <paths>` in chunks: the Windows command line is limited to ~32k characters (a night with thousands of new
+    files failed with WinError 206 before anything was committed or pushed). Returns (rc, output) of the first failing chunk."""
+    chunk, size, last = [], 0, (0, "")
+    for p in list(paths) + [None]:
+        if p is not None and (not chunk or size + len(p) + 3 <= budget):
+            chunk.append(p)
+            size += len(p) + 3
+            continue
+        if chunk:
+            last = _git("add", "--", *chunk, timeout=300)
+            if last[0] != 0:
+                return last
+        chunk, size = ([p], len(p) + 3) if p is not None else ([], 0)
+    return last
+
+
 def _git_author():
     a = CFG.get("git_author") or {}
     return ["-c", f"user.name={a.get('name') or 'whatsapp-agent'}", "-c", f"user.email={a.get('email') or 'agent@localhost'}"]
@@ -1300,7 +1317,7 @@ def day_sync():
         if fail:
             notes.append(f"⚠️ {len(new_ok)} קבצים חדשים *לא נשמרו*: הבדיקות נכשלו ({fail}).")
         else:
-            _git("add", "--", *new_ok)
+            _git_add_paths(new_ok)  # owner 1.12: one `git add` with thousands of paths hit WinError 206 (29.11 02:55) and the whole day_sync died
             rc, out = _git(*_git_author(), "commit", "-q", "-m",
                            f"Daily sync {host} {dt.date.today().isoformat()}: {len(new_ok)} new files")
             notes.append(f"💾 נשמרו {len(new_ok)} קבצים חדשים." if rc == 0 else f"⚠️ שמירת הקבצים החדשים נכשלה: {out[-200:]}")

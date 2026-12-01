@@ -3885,3 +3885,16 @@ def test_morning_brief_meeting_reminder_and_monthly_expenses(agent, monkeypatch)
     mod.monthly_expenses(first + 3600)
     exp = [x for x in sent if "הוצאות" in x]
     assert len(exp) == 1 and "₪177" in exp[0] and "Anthropic" in exp[0] and "▲" in exp[0]
+
+
+def test_git_add_paths_splits_a_huge_list_under_the_windows_command_line_limit(agent, monkeypatch):
+    """29.11 02:55: day_sync died with WinError 206 on `git add` of thousands of new files."""
+    mod, _ = agent
+    calls = []
+    monkeypatch.setattr(mod, "_git", lambda *a, timeout=120: (calls.append(a), (0, ""))[1])
+    paths = [f"tools/some/long/folder/name/file_{i:05d}.py" for i in range(5000)]
+    assert mod._git_add_paths(paths)[0] == 0
+    assert len(calls) > 1 and all(sum(len(x) + 1 for x in c) < 30000 for c in calls)
+    assert [x for c in calls for x in c[2:]] == paths, "every path is added once, in order"
+    calls.clear()
+    assert mod._git_add_paths([])[0] == 0 and calls == []
