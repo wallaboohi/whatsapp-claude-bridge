@@ -6,8 +6,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "tools"))
 import personal_filter as f  # noqa: E402
 
 BS = chr(92)
-HOME = "<<YB_HOME_FWD>>"
-PHONE = "<<YB_OWNER_PHONE>>"
+# 2.12: made-up values on purpose. With the real ones, git's own clean filter rewrote this file to tokens on commit, GitHub got
+# HOME == "<<YB_HOME_FWD>>" and the test failed there (no smudge on its checkout) while passing on the owner's PC.
+HOME = "C:/Users/testuser"
+PHONE = "972500000123"
 V = [("<<YB_HOME_BS2>>", HOME.replace("/", BS * 2)), ("<<YB_HOME_BS1>>", HOME.replace("/", BS)), ("<<YB_HOME_FWD>>", HOME),
      ("<<YB_OWNER_PHONE>>", PHONE)]
 
@@ -16,7 +18,7 @@ def test_clean_replaces_every_form_and_smudge_restores_it_exactly():
     src = "\n".join([f'p1 = "{HOME}/tools/x.py"', f'p2 = "{HOME.replace("/", BS * 2)}{BS * 2}a"', f'p3 = r"{HOME.replace("/", BS)}{BS}b"',
                      f'phone = "{PHONE}"']).encode()
     clean = f.convert(src, "clean", V)
-    assert b"walla" not in clean and PHONE.encode() not in clean
+    assert b"testuser" not in clean and PHONE.encode() not in clean
     for tok in (b"<<YB_HOME_FWD>>", b"<<YB_HOME_BS2>>", b"<<YB_HOME_BS1>>", b"<<YB_OWNER_PHONE>>"):
         assert tok in clean
     assert f.convert(clean, "smudge", V) == src, "the working copy is restored byte for byte"

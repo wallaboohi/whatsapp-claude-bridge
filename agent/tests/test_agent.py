@@ -20,7 +20,10 @@ def agent(tmp_path, monkeypatch):
                "media_type TEXT, filename TEXT, PRIMARY KEY (id, chat_jid))")
     db.commit()
     cfg = json.load(open(os.path.join(HERE, "config.example.json"), encoding="utf-8"))
-    cfg.update({"store_dir": str(store), "claude_group": "1203630000@g.us", "transcribe": False, "plugins": []})
+    # 2.12: the bridge address is a dead local port, like on GitHub's build server (no bridge there). On a PC where the real bridge listens, a test
+    # used to reach it (answering 401) and finished fast; on GitHub every send found "connection refused", waited 180-300 s for the bridge to
+    # come up (wait_bridge) and nine tests took 38 minutes. Now the two machines behave the same, and a test never touches a live bridge.
+    cfg.update({"store_dir": str(store), "claude_group": "1203630000@g.us", "transcribe": False, "plugins": [], "bridge_url": "http://127.0.0.1:9/api"})
     (tmp_path / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
     monkeypatch.setenv("WA_AGENT_CONFIG", str(tmp_path / "config.json"))
     monkeypatch.setenv("WA_AGENT_DB", str(tmp_path / "agent.db"))
@@ -34,6 +37,7 @@ def agent(tmp_path, monkeypatch):
                         ("MODELS_LIVE_FILE", "models_live.json"), ("CATALOG_FILE", "model_catalog.json")):
         monkeypatch.setattr(mod, name, str(tmp_path / fname))
     mod.adb().close()
+    monkeypatch.setattr(mod, "wait_bridge", lambda *a, **k: False)  # a bridge that is down stays down: no waiting for it in a test (tests that need it up set it themselves)
     monkeypatch.setattr(mod, "opencode_bin", lambda: None)  # tests never depend on whether OpenCode is installed on this PC
     monkeypatch.setattr(mod, "cli_ready", lambda p: False)  # nor on the agent CLIs (Gemini CLI, Copilot, Codex)
     # nor on the AI desktop apps of the owner's computers (no ssh, nothing typed on a screen)
