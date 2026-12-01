@@ -349,7 +349,7 @@ def nav(what, arg=""):
 
 def notifications(limit=30):
     """The phone's current notifications (package, title, text) from `dumpsys notification --noredact` — read-only."""
-    ready()
+    # owner 01.12: NO ready()/unlock here - dumpsys is a read and phone_push runs this every 2 minutes; unlocking opened the phone and typed the code in a loop
     rc, o = adb("shell", "dumpsys notification --noredact", timeout=60)
     out, cur = [], {}
     for line in (o or "").splitlines():
