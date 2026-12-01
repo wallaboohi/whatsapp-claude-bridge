@@ -11,6 +11,7 @@ agent/agent.log*
 agent/agent.out*
 agent/selftest.json
 TODO.md
+TODO-ARCHIVE.md
 
 # ---- build output (published as GitHub Releases, not in the repo) ----
 *.exe

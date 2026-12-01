@@ -16,6 +16,7 @@ import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.path.join(ROOT, "agent", "agent.db")
+MSG_DB = os.path.join(ROOT, "whatsapp-bridge", "store", "messages.db")
 REPOS = (ROOT, os.path.join(os.path.dirname(ROOT), "ppe-tracker"))
 STATUS_HE = {"open": "פתוח", "coded": "בקוד", "done": "בוצע", "not": "לא יבוצע", "dup": "כפול"}
 
@@ -72,16 +73,95 @@ def is_request(text):
     return len(t) >= 12
 
 
+_QUESTION = re.compile(r"^\s*(?:[0-9]+[.)]\s*)?(?:מה|למה|איך|איפה|מי|מתי|כמה|האם|אפשר|יש לך|תוכל|תוכלי|יכול|יכולה)\b", re.I)
+_REQUEST = re.compile(r"(?:^|\s)(?:אני רוצה|תעשה|תכין|תבדוק|תוסיף|תתקן|צור|בנה|שלח|תשלח|תעדכן|תפעיל|תסגור|תמזג|תריץ|תתקין|תחבר|תסיר|תעביר|תפתח|תכתוב|תמצא|תחזיר|תענה)(?:\s|$)")
+
+
+def is_question(text):
+    """שאלה של יקיר (סימן שאלה בסוף, או מילת שאלה בפתיחה) — להבדיל מבקשה לעבודה. גם שאלה שמכילה בקשה לציווי
+    ("תבדוק אם...?") נשארת פתוחה: היא עבודה, לא רק שאלה."""
+    t = (text or "").strip()
+    if not t or _REQUEST.search(t):
+        return False
+    return t.endswith(("?", "？")) or bool(_QUESTION.match(t))
+
+
+def answered_in_chat(chat, at, minutes=60, path=None):
+    """האם הגשר ענה להודעה הזו באותה שיחה? השליחות נרשמות בטבלת sent; הודעת מצב (⏳/🕐) אינה תשובה."""
+    try:
+        end = (dt.datetime.fromisoformat(at) + dt.timedelta(minutes=minutes)).isoformat(sep="T", timespec="seconds")
+    except ValueError:
+        return False
+    with _db(path) as db:
+        try:
+            rows = db.execute("SELECT text FROM sent WHERE recipient = ? AND at > ? AND at <= ?",
+                              (chat, at.replace(" ", "T"), end)).fetchall()
+        except sqlite3.Error:  # a fresh/temporary database has no sent table yet: nothing was answered
+            return False
+    for (txt,) in rows:
+        t = (txt or "").strip()
+        if t.startswith("🤖") and "⏳" not in t[:30] and "🕐" not in t[:30] and len(t) > 25:
+            return True
+    return False
+
+
+def close_answered(dry=False, path=None):
+    """יקיר 01.12.2026 ("הרשימה לא אמינה"): שאלה שקיבלה תשובה אינה נושא פתוח. סוגר שאלות שנענו, עם ציון שהסגירה אוטומטית.
+    בקשה לעבודה (ציווי) נשארת פתוחה עד שהבינה סוגרת אותה עם מה שנעשה."""
+    closed = []
+    with _db(path) as db:
+        rows = db.execute("SELECT id, at, chat, text FROM owner_asks WHERE status = 'open' ORDER BY at").fetchall()
+    for i, at, chat, text in rows:
+        if is_question(text) and answered_in_chat(chat, at, path=path):
+            closed.append((i, text))
+            if not dry:
+                close(i, "done", note="נענתה בתשובה באותה שיחה (סגירה אוטומטית)", path=path)
+    return closed
+
+
+def sent_by_bridge(mid):
+    """יקיר 01.12.2026: הודעה שהגשר עצמו שלח (סדר יומי במייל, בוקר טוב, מראה, הודעה מוחרגת) אינה בקשה של יקיר, גם כשהיא
+    חוזרת מחשבון הווצאפ שלו. הגשר רושם כל שליחה עם מזהה ההודעה האמיתי בטבלת send_log שבמסד ההודעות; הודעה שיקיר כתב בעצמו
+    אינה מופיעה שם."""
+    if not mid:
+        return False
+    try:
+        db = sqlite3.connect("file:" + MSG_DB.replace("\\", "/") + "?mode=ro", uri=True, timeout=10)
+    except sqlite3.Error:
+        return False
+    try:
+        return bool(db.execute("SELECT 1 FROM send_log WHERE message_id = ? LIMIT 1", (str(mid),)).fetchone())
+    except sqlite3.Error:
+        return False
+    finally:
+        db.close()
+
+
+def _norm(text):
+    return re.sub(r"[\s*_~`]+", " ", text or "").strip().lower()
+
+
+def _recent_duplicate(db, text, at, minutes=10):
+    """אותה הודעה שנשלחה שוב לאותה שיחה או לקבוצה אחרת בתוך דקות (למשל הודעה של יקיר שנשלחה לשתי קבוצות) = נושא אחד."""
+    cut = (dt.datetime.fromisoformat(at) - dt.timedelta(minutes=minutes)).isoformat(sep=" ", timespec="seconds")
+    want = _norm(text)
+    for i, t in db.execute("SELECT id, text FROM owner_asks WHERE at >= ?", (cut,)):
+        if _norm(t) == want:
+            return i
+    return None
+
+
 def record(chat, mid, when, text, path=None):
     """Keep one owner message as an ask (idempotent per message id). Returns its id or None."""
-    if not is_request(text):
+    if not is_request(text) or sent_by_bridge(mid):
         return None
     at = str(when or dt.datetime.now().isoformat(timespec="seconds"))[:19].replace("T", " ")
     with _db(path) as db:
         if not db.execute("SELECT 1 FROM owner_asks WHERE chat = ? AND mid = ?", (chat or "", str(mid or at))).fetchone():
-            _archive_closed(db)
-            db.execute("INSERT INTO owner_asks (id, at, chat, mid, text) VALUES (?, ?, ?, ?, ?)",
-                       (_smallest_free(db), at, chat or "", str(mid or at), text.strip()))
+            if _recent_duplicate(db, text, at) is None:
+                _archive_closed(db)
+                db.execute("INSERT INTO owner_asks (id, at, chat, mid, text) VALUES (?, ?, ?, ?, ?)",
+                           (_smallest_free(db), at, chat or "", str(mid or at), text.strip()))
         row = db.execute("SELECT id FROM owner_asks WHERE chat = ? AND mid = ?", (chat or "", str(mid or at))).fetchone()
     return row[0] if row else None
 
@@ -176,6 +256,8 @@ def report(chat=None, path=None):
         q = "SELECT id, at, text, status, ref, note FROM owner_asks WHERE status != 'open' AND closed_at >= ?" + (" AND chat = ?" if chat else "")
         closed = db.execute(q + " ORDER BY closed_at", [cut] + ([chat] if chat else [])).fetchall()
         closed += db.execute(q.replace("owner_asks", "owner_asks_archive") + " ORDER BY closed_at", [cut] + ([chat] if chat else [])).fetchall()
+        coded = db.execute("SELECT COUNT(*) FROM owner_asks WHERE status = 'coded'" + (" AND chat = ?" if chat else ""),
+                           ([chat] if chat else [])).fetchone()[0]
     out = [f"📌 *נושאים שהעלית ועדיין לא מומשו:* {len(rows)}"]
     now = dt.datetime.now()
     for i, at, _c, t, *_ in rows:
@@ -189,5 +271,7 @@ def report(chat=None, path=None):
         out += ["", "✅ *נסגרו ב-24 השעות האחרונות:*"]
         out += [f"• #{i} {STATUS_HE.get(st, st)}{(' · ' + ref) if ref else ''}{(' · ' + _short(note, 80)) if note else ''}: _\"{_short(t, 80)}\"_"
                 for i, at, t, st, ref, note in closed]
+    if coded:
+        out.append(f"\n🔧 בקוד וממתין לסגירה (לא נספר כפתוח): {coded} · סגירה: done <מספר> \"מה נעשה + קומיט\"")
     out.append("\nסגירה ידנית: /פתוחים סגור <מספר> · ביטול: /פתוחים בטל <מספר>")
     return "\n".join(out)

@@ -46,6 +46,12 @@ def main(argv):
     if argv[0] == "sync":
         print(f"closed by commits: {asks.sync_commits()}")
         return 0
+    if argv[0] == "answered":  # owner 01.12.2026: a question that was answered is not an open topic
+        rows = asks.close_answered(dry="--dry" in argv)
+        print(("would close" if "--dry" in argv else "closed") + f" {len(rows)}")
+        for i, t in rows:
+            print(f"  #{i} {t[:80]}")
+        return 0
     if argv[0] in ("done", "not", "open", "coded", "dup") and len(argv) >= 2:
         ok = asks.close(int(argv[1].lstrip("#")), argv[0], note=" ".join(argv[2:]))
         print(("ok: #" + argv[1] + " -> " + asks.STATUS_HE[argv[0]]) if ok else "not found: #" + argv[1])

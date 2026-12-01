@@ -42,7 +42,10 @@ def corpus():
 def tool_files():
     out = []
     for n in sorted(os.listdir(os.path.join(ROOT, "tools"))):
-        if n in SKIP_TOOLS or n.startswith(("_", "test_")) or n.endswith((".json", ".pyc", ".md")) or ".local-" in n:
+        if n in SKIP_TOOLS or n.startswith(("_", ".", "test_")) or n.endswith((".json", ".pyc", ".md")) or ".local-" in n:
+            continue
+        # תיקייה היא לא כלי, ועותק גיבוי/סיופאי של קובץ אינו כלי נוסף (01.12.2026)
+        if not os.path.isfile(os.path.join(ROOT, "tools", n)) or re.search(r"\.(bak|orig|old|supply)([.-]|$)|~$", n):
             continue
         out.append("tools/" + n)
     st = os.path.join(ROOT, "tools", "box", "shared")

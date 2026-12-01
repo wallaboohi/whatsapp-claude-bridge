@@ -1,6 +1,6 @@
 """ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
 הרצה: python -X utf8 tools/toolbox.py <פקודה>
-  list [--status installed|proposed]   : כל הכלים (עברית + מה הם נותנים)
+  list [--status installed|proposed] [--all]  : הכלים הידניים (עברית + מה הם נותנים); --all מוסיף את כל מה שנסרק מהקוד
   search <מילים>                       : חיפוש בעברית או באנגלית (שם, תיאור, תועלת, מילות מפתח)
   check                                : בודק בפועל במחשב הזה מה מותקן (לא מסתמך על הרשום)
   add <id> <he> <why> [--kind py|exe|data] [--probe <module|exe>] [--install <cmd>] [--kw <words>]
@@ -79,7 +79,9 @@ def status_he(t):
 def line(t):
     st = status_he(t)
     icon = "✅" if t["status"] == "installed" else "💡"
-    s = f"{icon} [{st}] {t['id']} — {t['he']} · {t['why']}"
+    s = f"{icon} [{st}] {t['id']} — {t['he']}"
+    if t.get("why") and t["why"] != t["he"]:
+        s += f" · {t['why']}"
     if t.get("use"):
         s += f" · הפעלה: {t['use']}"
     if t["status"] != "installed":
@@ -99,19 +101,24 @@ def main():
     ap.add_argument("--probe")
     ap.add_argument("--install")
     ap.add_argument("--kw", default="")
+    ap.add_argument("--all", action="store_true", help="list: גם הרשומות שנסרקו אוטומטית מהקוד")
     a = ap.parse_args()
     d = load()
     T = d["tools"]
     if a.cmd == "list":
-        shown = [t for t in T if not a.status or t["status"] == a.status]
+        # יקיר 01.12.2026: 129 רשומות שנסרקו מהקוד לא מוצפות כברירת מחדל; הן נשארות ניתנות לחיפוש ולהצגה (--all).
+        scanned = [t for t in T if t.get("auto")]
+        base = [t for t in T if not t.get("auto")] + (scanned if (a.all or a.status) else [])
+        shown = [t for t in base if not a.status or t["status"] == a.status]
         for t in shown:
             print(line(t))
         if not shown:
             print("לא נמצאו כלים.")
-        else:
-            inst = sum(1 for t in shown if t["status"] == "installed")
-            prop = len(shown) - inst
-            print(f"--- סה\"כ: {len(shown)} (מותקנים: {inst}, מוצעים/לא מותקנים: {prop})")
+        inst = sum(1 for t in shown if t["status"] == "installed")
+        prop = len(shown) - inst
+        print(f"--- סה\"כ: {len(shown)} (מותקנים: {inst}, מוצעים/לא מותקנים: {prop})")
+        if scanned and not a.all and not a.status:
+            print(f"--- נסרקו אוטומטית מהקוד: {len(scanned)} כלים (לפירוט: list --all; לחיפוש: search <מילים>)")
     elif a.cmd == "search":
         qs = [w.lower() for w in a.args]
         hits = []

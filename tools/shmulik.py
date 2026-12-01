@@ -39,26 +39,39 @@ def describe(rel):
     for ln in lines:
         t = ln.strip().lstrip("#").strip().strip('"\'').strip()
         t = re.sub(r"^(rem|REM|::)\s+", "", t)
+        t = re.sub(r"^(/\*+|\*+|//+)\s*", "", t).strip().rstrip("*/").strip()
         if len(t) > 6 and not t.startswith(("!", "-*-", "@echo", "$")):
             return t[:160]
     return os.path.basename(rel)
 
 
 def register_missing(missing):
+    """רשומה אחת לכל קובץ (יקיר 01.12.2026): קובץ שכבר רשום במקרא — ידנית, בסריקה או כאן — לא נרשם שוב,
+    והתיאור בעברית מגיע מ-HE של תוכן העניינים ולא נכתב באנגלית."""
+    import toolbox_sync
     d = json.load(open(REG, encoding="utf-8"))
     ids = {t["id"] for t in d["tools"]}
+    files = toolbox_sync.registered_files(d["tools"])
     added = []
     for rel in missing:
+        if rel in files or any(x in toolbox_sync.SKIP_DIRS for x in rel.split("/")) or os.path.basename(rel).startswith("."):
+            continue
+        # תיקייה היא לא כלי, ועותק גיבוי/סיופאי של קובץ אינו כלי נוסף (01.12.2026)
+        if not os.path.isfile(os.path.join(ROOT, rel)) or re.search(r"\.(bak|orig|old|supply)([.-]|$)|~$", rel):
+            continue
         stem = os.path.splitext(os.path.basename(rel))[0]
         if stem in ids:
             stem = stem + "_" + os.path.splitext(rel)[1].lstrip(".")
         if stem in ids:
             continue
-        he = describe(rel)
+        he, why = toolbox_sync.hebrew_label(rel, describe(rel))
+        if not he:  # אין תרגום ב-HE: לא כותבים אנגלית ליקיר, רושמים את שם הקובץ ומודיעים בסוף
+            he, why = stem, ""
         d["tools"].append({"id": stem, "he": he, "kind": "script", "probe": stem, "paths": [ROOT + "/" + rel], "status": "installed",
-                           "install": "", "why": he, "kw": stem.replace("_", " ") + " " + rel, "use": rel,
+                           "install": "", "why": why or he, "kw": stem.replace("_", " ") + " " + rel, "use": rel,
                            "auto": "shmulik"})
         ids.add(stem)
+        files.add(rel)
         added.append(rel)
     if added:
         with open(REG, "w", encoding="utf-8", newline="\n") as f:

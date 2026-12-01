@@ -10765,6 +10765,7 @@ def run_command(row):
         if hints:
             prompt += "\n\n" + hints
         ctx_blocks = {} if guest or not head else {"reply": reply_rules}  # owner 20.11 10:55 + 11:30: standing context, once per AI session
+        ask_id = None
         if not guest and not g.get("private") and not getattr(_ctx, "automation_cmd", False):  # owner 19.11 21:14: every request is kept until it is done; owner 29.11: not in a private group (Rif's messages were recorded as the owner's asks and the owner's open asks leaked into her prompt)
             try:
                 ask_id = asks.record(chat, mid, when, raw_text(body), path=AGENT_DB)
@@ -10886,6 +10887,13 @@ def run_command(row):
         if not merged:
             reply(shown, quoted=mid if (CFG.get("quote_replies", True) and src == "wa") else None)
         send_outbox(started)
+        if ask_id and answer and not stopped and asks.is_question(text):
+            # יקיר 01.12.2026 (הרשימה הייתה לא אמינה): שאלה שקיבלה תשובה אינה נושא פתוח. בקשה לעבודה נשארת פתוחה
+            # עד שהבינה סוגרת אותה עם מה שנעשה (done), ולכן כאן נסגרת רק שאלה.
+            try:
+                asks.close(ask_id, "done", note="נענתה בתשובה באותה שיחה (אוטומטי)", path=AGENT_DB)
+            except Exception as e:
+                log("closing an answered ask failed", e)
         if answer and not stopped:
             try:
                 import context_index as _ci

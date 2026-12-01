@@ -1,9 +1,11 @@
 """Owner 25.11: promises with nothing done, the same answer five times, a made-up session summary, 13 tools no AI ever had, cancelled
-rules that came back — each with a check of its own."""
+rules that came back - each with a check of its own."""
 import importlib.util
 import os
 import re
+import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # agent/ — same as the other tests (kept working under -I)
 import answer_guard as ag
 import bridge_direct as bd
 
