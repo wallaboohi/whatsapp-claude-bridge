@@ -13,7 +13,12 @@ if (-not $t -or $u -notlike 'http*') { throw 'חסר נושא ntfy או כתוב
 $u = $u -replace 'http://[^:/]+:8806', 'http://localhost:8806'
 $at = (Get-Content (Join-Path $root 'secrets/app_server.token') -Raw).Trim()
 if (-not $at) { throw 'חסר טוקן שרת האפליקציה' }
-$c = "package il.booh.bot;`n/** נוצר מקבצי הסוד המקומיים; לא לשתף. */`nfinal class Config { static final String TOPIC = `"$t`"; static final String PLAYER = `"$u`"; static final String APP_URL = `"http://localhost:8807`"; static final String APP_TOKEN = `"$at`"; }`n"
+# 1.12: כתובות השרת לפי סדר עדיפות (שתי מנהרות Portwarp מגבות ואז המנהרה ההפוכה המקומית), מ-secrets/app_urls.txt (שורה לכתובת)
+$urlsFile = Join-Path $root 'secrets/app_urls.txt'
+$urls = @(); if (Test-Path $urlsFile) { $urls = @(Get-Content $urlsFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -like 'http*' }) }
+if (-not $urls) { $urls = @('http://localhost:8807') }
+$urlsJava = ($urls | ForEach-Object { '"' + $_ + '"' }) -join ', '
+$c = "package il.booh.bot;`n/** נוצר מקבצי הסוד המקומיים; לא לשתף. */`nfinal class Config { static final String TOPIC = `"$t`"; static final String PLAYER = `"$u`"; static final String[] APP_URLS = {$urlsJava}; static final String APP_URL = `"http://localhost:8807`"; static final String APP_TOKEN = `"$at`"; }`n"
 [IO.File]::WriteAllText("$p\app\src\main\java\il\booh\bot\Config.java", $c, (New-Object Text.UTF8Encoding($false)))
 $env:JAVA_HOME = (Get-ChildItem "$d\jdk" -Directory)[0].FullName; $env:ANDROID_HOME = "$d\sdk"; $env:GRADLE_USER_HOME = "$d\gradle-home"
 Push-Location $p; & "$d\gradle-8.7\bin\gradle.bat" assembleDebug --no-daemon -q; Pop-Location

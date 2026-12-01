@@ -33,6 +33,8 @@ import time
 import urllib.parse
 import urllib.request
 
+import phone_station as ps
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 PORT = int(os.environ.get("APP_SERVER_PORT", "8807"))
 CHAT = "local"  # שיחת "local" של הסוכן: תשובות נשארות במחשב ולא יוצאות לווצאפ (agent.py: pc_only)
@@ -288,6 +290,10 @@ class H(http.server.BaseHTTPRequestHandler):
                 if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
                     return self._json({"error": "bad day"}, 400)
                 return self._json({"day": day, "items": timeline(day)})
+            if u.path == "/api/phone/poll":
+                return self._json({"cmds": ps.poll(int(q.get("wait", ["25"])[0] or 25))})
+            if u.path == "/api/phone/station":
+                return self._json(ps.station())
             if u.path == "/api/events":
                 return self._events(q.get("after", ["0"])[0])
             m = re.fullmatch(r"/api/tts/(\d+)\.ogg", u.path)
@@ -335,6 +341,14 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._json({"error": "too many requests"}, 429)
         u = urllib.parse.urlparse(self.path)
         try:
+            if u.path in ("/api/phone/enqueue", "/api/phone/result", "/api/bridge"):
+                raw = self._body(8 * 1024)
+                body = json.loads((raw or b"{}").decode("utf-8") or "{}")
+                if u.path == "/api/phone/enqueue":
+                    return self._json({"ok": True, "id": ps.enqueue(str(body.get("action") or ""))})
+                if u.path == "/api/phone/result":
+                    return self._json({"ok": ps.result(int(body.get("id") or 0), body.get("ok"), body.get("detail") or "")})
+                return self._json(ps.run_bridge(str(body.get("action") or "")))
             if u.path == "/api/msg":
                 raw = self._body(64 * 1024)
                 if raw is None:

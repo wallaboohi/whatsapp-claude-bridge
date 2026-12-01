@@ -5,7 +5,9 @@ The tunnel's local ports (set in the Portwarp client, cannot be edited without d
 app server (127.0.0.1:8807), so the phone's app can reach the bridge from anywhere through the public address without Termux, ssh or Tailscale.
 The app server itself still requires its Bearer token. Task: "YB app tunnel forward" (at logon).
 
-    python tools/port_forward.py [listen_port:target_port ...]      default: 14789:8807 2007:8807
+    python tools/port_forward.py [spec ...]      default: 14789:8807 2007:8807
+    spec = listen:target | bind:listen:target | bind:listen:target_host:target     (bind/target_host default to 127.0.0.1)
+The laptop's backup tunnel uses the 4-part form: the laptop listens on its tunnel port and passes to the desktop's tailnet-only forwarder.
 """
 import asyncio
 import sys
@@ -30,10 +32,10 @@ async def pipe(r, w):
             pass
 
 
-def handler(target):
+def handler(thost, target):
     async def h(cr, cw):
         try:
-            tr, tw = await asyncio.wait_for(asyncio.open_connection("127.0.0.1", target), 5)
+            tr, tw = await asyncio.wait_for(asyncio.open_connection(thost, target), 5)
         except (OSError, asyncio.TimeoutError):
             cw.close()
             return
@@ -44,8 +46,14 @@ def handler(target):
 async def main(pairs):
     servers = []
     for p in pairs:
-        lp, tp = (int(x) for x in p.split(":"))
-        servers.append(await asyncio.start_server(handler(tp), "127.0.0.1", lp))
+        parts = p.split(":")
+        bind, thost = "127.0.0.1", "127.0.0.1"
+        if len(parts) == 3:
+            bind = parts[0]
+        elif len(parts) == 4:
+            bind, thost = parts[0], parts[2]
+        lp, tp = int(parts[0] if len(parts) == 2 else parts[1]), int(parts[-1])
+        servers.append(await asyncio.start_server(handler(thost, tp), bind, lp))
     await asyncio.gather(*(s.serve_forever() for s in servers))
 
 
