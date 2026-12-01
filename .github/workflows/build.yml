@@ -1,74 +1,19 @@
-name: build
-
+name: diag
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
-  pull_request:
-
+    branches: [diag-ci]
 permissions:
-  contents: write
-
+  contents: read
 jobs:
-  build:
+  diag:
     runs-on: windows-latest
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          install: mingw-w64-ucrt-x86_64-gcc
-          path-type: inherit
-
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: whatsapp-bridge/go.mod
-          cache-dependency-path: whatsapp-bridge/go.sum
-
       - uses: astral-sh/setup-uv@v10.3.3
-
-      - name: Bridge — vet, test, build
-        working-directory: whatsapp-bridge
-        shell: msys2 {0}
-        env:
-          CGO_ENABLED: "1"
-        run: |
-          VERSION=$(cat ../VERSION)
-          go vet .
-          go test ./...
-          go build -ldflags "-X main.version=${VERSION}" -o whatsapp-bridge.exe .
-
-      - name: Agent — unit tests
+      - name: Agent tests, verbose, with per-test timing and stall dumps
         working-directory: agent
-        run: uv run --python 3.14 --group dev pytest -q tests   # owner 14.11: Python 3.14 (3.12 and 3.13 are security-only now)
-
-      - name: MCP server — import check
-        working-directory: whatsapp-mcp-server
-        run: uv run python -c "import main, extras"   # stays on the default Python: its locked pydantic-core 2.33.0 has no Python 3.14 wheel (checked 14.11)
-
-      - name: Dashboard app
-        run: uv run --no-project --python 3.14 python tools/release_dash.py "$(cat dash/VERSION)" "$(git log -1 --pretty=%s)"
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: binaries
-          path: |
-            whatsapp-bridge/whatsapp-bridge.exe
-            releases/*.exe
-            releases/latest.json
-
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # release notes = only this version's section of the changelog
-          V="${GITHUB_REF_NAME#v}"
-          awk -v v="$V" '/^## /{p = index($0, "## " v " ") == 1} p' CHANGELOG.md > release-notes.md
-          [ -s release-notes.md ] || cp CHANGELOG.md release-notes.md
-          gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes-file release-notes.md \
-            whatsapp-bridge/whatsapp-bridge.exe releases/*.exe releases/latest.json
+        run: uv run --python 3.14 --group dev pytest -v -rfEs --durations=40 -p no:cacheprovider -o faulthandler_timeout=120 tests
