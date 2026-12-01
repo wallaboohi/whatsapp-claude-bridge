@@ -109,6 +109,7 @@
 - `<<YB_HOME_FWD>>/whatsapp-mcp/tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
 - `<<YB_HOME_FWD>>/whatsapp-mcp/tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
 - `<<YB_HOME_FWD>>/whatsapp-mcp/tools/personal_data_guard.py` · *(ללא תרגום עדיין)* — Code vs personal data: one guard for the whole bridge (owner 1.12.2026).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/personal_filter.py` · *(ללא תרגום עדיין)* — git clean/smudge filter: personal values live in the personal-data layer, never in the code (owner 1.12.2026).
 - `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_access.py` · *(ללא תרגום עדיין)* — The bridge's one door to the phone (owner 28.11): "הגישה של הגשר לפלאפון לא תהיה מוגבלת בכלל, תדע להרים את כל 
 - `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_adb_revive.py` · *(ללא תרגום עדיין)* — החייאת הטלפון דרך ADB ברשת המקומית (יקיר 30.11): כשה-ntfy וה-Tailscale לא עונים, פותחים את האפליקציות בעצמנו.
 - `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_announcer.py` · *(ללא תרגום עדיין)* — המריע הקולי של הגשר בטלפון (יקיר 28.11: "שהיא תהיה המריעה שלי בפלאפון: יקיר, יש לך X מיילים בג'ימייל הפרטי, X 
@@ -216,7 +217,7 @@
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/hebdate_cache.json` · *(ללא תרגום עדיין)* — {"2026-11-28": "י״ח בכסלו תשפ״ז", "2026-11-29": "י״ט בכסלו תשפ״ז", "2026-11-30": "כ׳ בכסלו תשפ״ז", "2026-11-24
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/history.py` · *זיכרון ארוך טווח בכונן Y* — הזיכרון ארוך הטווח של כל בינה בכונן Y (22.11, CONTINUITY-SPEC חלק ב')
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/identity_aliases.json` · *(ללא תרגום עדיין)* — {"built": "2026-12-01T22:15:43", "people": [{"name": "ליטל לוי", "aliases": ["ליטל לוי", "Lital Levy", "ליטל",
-- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/identity_learn_state.json` · *(ללא תרגום עדיין)* — {"msg": 44610, "ev": {"דודו|דודו חייק ארגמן": {"alias": "דודו", "person": "דודו חייק ארגמן", "phones": ["97252
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/identity_learn_state.json` · *(ללא תרגום עדיין)* — {"msg": 44631, "ev": {"דודו|דודו חייק ארגמן": {"alias": "דודו", "person": "דודו חייק ארגמן", "phones": ["97252
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/identity_learned.json` · *(ללא תרגום עדיין)* — [
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/lowvol_synced.json` · *(ללא תרגום עדיין)* — {"engine": "gemini"}
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/mail_voice_state.json` · *(ללא תרגום עדיין)* — {"last": "2026-12-01T05:00:28"}
@@ -228,7 +229,7 @@
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/narration.json` · *(ללא תרגום עדיין)* — {
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/narration_cancel.json` · *(ללא תרגום עדיין)* — {"ts": 1795980893.9851499}
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/nas_backup_status.json` · *מצב הגיבוי ל-NAS* — הגיבוי האחרון ל-NAS: מתי, לאן ומה עבר בכל שלב
-- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/ntfy_budget.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "n": 5, "last": {}}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/ntfy_budget.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "n": 6, "last": {}}
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/owner_texts.json` · *(ללא תרגום עדיין)* — {
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/owner_texts.py` · *(ללא תרגום עדיין)* — The owner's own wording for every text the bridge writes (owner 24.11: "open all the system messages, the prog
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/peers.json` · *המחשבים השכנים* — המחשבים שהגשר מתאם איתם (סודי: מכיל אסימון)
@@ -238,8 +239,9 @@
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/phone_grid.json` · *(ללא תרגום עדיין)* — {"bounds": [114, 1403, 1104, 2393], "at": "2026-12-01 14:36"}
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/phone_push_state.json` · *(ללא תרגום עדיין)* — {
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/phone_wake.json` · *(ללא תרגום עדיין)* — {}
-- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/playwa_script.json` · *(ללא תרגום עדיין)* — {"sha": "3171ca9553b2"}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/playwa_script.json` · *(ללא תרגום עדיין)* — {"sha": "eddde94bb4ca"}
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/portwarp_monitor_state.json` · *(ללא תרגום עדיין)* — {"seen": ["hJw42t8WBOYK", "xVc2FSLjI9a1", "s9tTBTWoVBU6", "r2taUqn4V37z", "7D05jZW8DgBi", "A2C82BmyoHsa", "XJk
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/portwarp_paths.json` · *(ללא תרגום עדיין)* — {"laptop": {"host": "d9012c1v.free.tryportwarp.cc", "port": 13780, "ssh": "lap-pw", "ts_ip": "100.121.35.22"}}
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/prefetch.py` · *(ללא תרגום עדיין)* — Tools run in code, before the model answers (owner 28.11: "אל תעביר ספק כדי להשתמש בכלי — הכל בקוד").
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/private_mcp.py` · *(ללא תרגום עדיין)* — The bridge's tools for Claude Code inside a PRIVATE group (Rita's, Rif's) — owner 28.11: "Claude is the defaul
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/progress_bars.json` · *קטלוג פסי התקדמות* — נתוני פסי ההתקדמות
@@ -255,7 +257,7 @@
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/telegram_offset.json` · *(ללא תרגום עדיין)* — {"offset": 777022542}
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/translate.py` · *כלי תרגום של הגשר* — תרגום אנגלית ← עברית ככלי של הגשר (22.11, ACTION-PLAN 2.3)
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/tts_gemini_block.json` · *(ללא תרגום עדיין)* — {"gemini-3.1-flash-tts-preview": {"until": 1796198398.5413504, "at": "01.12 11:17"}, "gemini-3.8-flash-tts": {
-- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/tts_usage.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "edge": 136, "gemini": 39, "piper": 7}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/tts_usage.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "edge": 140, "gemini": 39, "piper": 7}
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/update_check.json` · *בדיקת עדכון* — הגרסה הנוכחית והאחרונה שפורסמה, עם הערות הגרסה
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/wa_format.py` · *עיצוב טקסט בווצאפ* — עיצוב טקסט ווצאפ ככלים של הגשר (17.11)
 - `<<YB_HOME_FWD>>/whatsapp-mcp/agent/wa_speed_state.json` · *(ללא תרגום עדיין)* — {"since": 1796148463}
