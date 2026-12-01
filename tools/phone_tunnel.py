@@ -15,7 +15,8 @@ LOG = ROOT + "/agent/phone_tunnel.log"
 LOCK_PORT = 18806  # נעילת מופע יחיד: פורט מקומי שרק מופע אחד יכול לתפוס
 CMD = ["ssh", "-N", "-o", "ConnectTimeout=25", "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=15",
        "-o", "ServerAliveCountMax=3", "-o", "BatchMode=yes", "-R", "8806:127.0.0.1:8806", "-R", "8807:127.0.0.1:8807"]
-HOSTS = [["phone-pw"], ["-l", "yb-wh", "phone-ts"]]  # Portwarp (חינמי, נופל הרבה) ואז Tailscale כגיבוי; מחליפים יעד בכל כשל
+HOSTS = [["phone-pw"], ["adb"]]  # Portwarp (חינמי, נופל הרבה), ואז גיבוי: adb reverse דרך Tailscale (פורט sshd 8022 לא נגיש ב-Tailscale, ADB כן); מחליפים יעד בכל כשל
+ADB_DEV = "100.115.100.33:5555"
 
 
 def log(msg):
@@ -34,6 +35,13 @@ def main():
     while True:
         h = HOSTS[i % len(HOSTS)]
         t0 = time.time()
+        if h == ["adb"]:
+            r = subprocess.run(["adb", "-s", ADB_DEV, "reverse", "tcp:8806", "tcp:8806"], capture_output=True, text=True, creationflags=0x08000000)
+            r2 = subprocess.run(["adb", "-s", ADB_DEV, "reverse", "tcp:8807", "tcp:8807"], capture_output=True, text=True, creationflags=0x08000000)
+            log(f"[adb] reverse קוד {r.returncode}/{r2.returncode} {(r.stderr + r2.stderr).strip()[-80:]}")
+            time.sleep(60 if r.returncode == r2.returncode == 0 else 5)
+            i += 1  # אחרי דקה בודקים שוב אם Portwarp חזר
+            continue
         r = subprocess.run(CMD + h, capture_output=True, text=True, creationflags=0x08000000)
         up = int(time.time() - t0)
         log(f"[{h[-1]}] ssh יצא אחרי {up} שניות, קוד {r.returncode}: {(r.stderr or '').strip()[-120:]}")
