@@ -73,12 +73,16 @@ KEY_RX = re.compile(r"AIza[0-9A-Za-z_\-]{30,}|gsk_[0-9A-Za-z]{30,}|nvapi-[0-9A-Z
 def key_scan():
     """The lines added by the commits that GitHub has not seen yet, checked for keys. [(commit, file)]"""
     subprocess.run(["git", "fetch", "-q", "origin"], cwd=ROOT, capture_output=True)
-    out = subprocess.run(["git", "log", "-p", "--no-color", "--format=@@commit %h", "origin/main..HEAD"], cwd=ROOT, capture_output=True,
-                         text=True, encoding="utf-8", errors="replace").stdout
+    # owner 1.12: `git log -p origin/main..HEAD` hung for hours on this repo (one commit made it never finish; the same commit's diff takes 0.5 s with
+    # diff-tree), which made every release and the automatic upload fail. rev-list | diff-tree --stdin gives the same added lines in seconds
+    # (a merge commit prints no diff of its own: its lines come from the commits on both sides, which are scanned one by one).
+    revs = subprocess.run(["git", "rev-list", "origin/main..HEAD"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+    out = subprocess.run(["git", "diff-tree", "--stdin", "-r", "-p", "-U0", "--no-renames", "--no-color"], cwd=ROOT, input=revs, capture_output=True,
+                         text=True, encoding="utf-8", errors="replace", timeout=900).stdout
     hits, commit, path = [], "", ""
     for line in out.splitlines():
-        if line.startswith("@@commit "):
-            commit = line.split()[1]
+        if re.fullmatch(r"[0-9a-f]{40}", line):
+            commit = line[:8]
         elif line.startswith("+++ "):
             path = line[6:] if line.startswith("+++ b/") else line[4:]
         elif line.startswith("+") and not line.startswith("+++") and KEY_RX.search(line) and (commit, path) not in hits:
