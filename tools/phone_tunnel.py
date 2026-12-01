@@ -15,8 +15,8 @@ LOG = ROOT + "/agent/phone_tunnel.log"
 LOCK_PORT = 18806  # נעילת מופע יחיד: פורט מקומי שרק מופע אחד יכול לתפוס
 CMD = ["ssh", "-N", "-o", "ConnectTimeout=25", "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=15",
        "-o", "ServerAliveCountMax=3", "-o", "BatchMode=yes", "-R", "8806:127.0.0.1:8806", "-R", "8807:127.0.0.1:8807"]
-HOSTS = [["phone-pw"], ["adb"]]  # Portwarp (חינמי, נופל הרבה), ואז גיבוי: adb reverse דרך Tailscale (פורט sshd 8022 לא נגיש ב-Tailscale, ADB כן); מחליפים יעד בכל כשל
-ADB_DEV = "100.115.100.33:5555"
+HOSTS = [["phone"], ["adb"]]  # 1.12 evening: the Portwarp tunnel to the phone was deleted; the desktop reaches the phone over the LAN (alias phone), then adb reverse  # Portwarp (חינמי, נופל הרבה), ואז גיבוי: adb reverse דרך Tailscale (פורט sshd 8022 לא נגיש ב-Tailscale, ADB כן); מחליפים יעד בכל כשל
+ADB_DEV = "192.168.0.176:5555"
 
 
 def log(msg):

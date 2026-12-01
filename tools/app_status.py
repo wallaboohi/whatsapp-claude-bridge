@@ -49,7 +49,7 @@ def checks():
     add("שרת הקול (8804)", http("http://127.0.0.1:8804/")[0] in (200, 404, 405), "", "tools/tts_server.py")
     # מנהרות
     rc, o = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "phone", "echo ok"], 40)
-    add("SSH לטלפון דרך Portwarp", rc == 0 and "ok" in o, o.strip()[-60:] if rc else "", "בטלפון: sh ~/bin/start-listener.sh (או לפתוח את אפליקציית בוח בוט)")
+    add("SSH לטלפון (Tailscale)", rc == 0 and "ok" in o, o.strip()[-60:] if rc else "", "python tools/phone_station.py enqueue heal (או לפתוח את אפליקציית בוח בוט)")
     rc, o = run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "phone",
                  "curl -s -o /dev/null -w '%{http_code}' -m 6 -H 'Authorization: Bearer " + tok("app_server.token") + "' http://localhost:8807/api/ping"], 40)
     add("מהטלפון אל שרת האפליקציה (מנהרת -R)", o.strip().endswith("200"), o.strip()[-40:], "Start-ScheduledTask 'YB phone tunnel'")
@@ -60,7 +60,14 @@ def checks():
                  "pgrep -f '[b]ridge-phone.sh' | wc -l; pgrep -x sshd | wc -l; pgrep -f '[p]wrp daemon' | wc -l"], 40)
     nums = [int(x) for x in o.split() if x.isdigit()]
     add("מאזין ntfy בטלפון", len(nums) == 3 and nums[0] > 0, "", "sh ~/bin/start-listener.sh")
-    add("sshd + דימון Portwarp בטלפון", len(nums) == 3 and nums[1] > 0 and nums[2] > 0, "", "sh ~/bin/start-listener.sh")
+    add("sshd בטלפון", len(nums) == 3 and nums[1] > 0, "", "python tools/phone_station.py enqueue heal")
+    # 1.12: האפליקציה כתחנת קבלה, ושתי המנהרות המגבות
+    try:
+        stn = json.loads(http("http://127.0.0.1:8807/api/phone/station", {"Authorization": "Bearer " + tok("app_server.token")})[1])
+    except Exception:  # noqa: BLE001
+        stn = {}
+    add("תחנת הקבלה (האפליקציה פונה לגשר)", bool(stn.get("alive")), f"נראתה לפני {stn.get('last_seen_s')} שניות", "לפתוח את אפליקציית בוח בוט / התקנה מחדש")
+    add("מנהרת האפליקציה בנייח (ציבורית)", http("http://jqkuzxrn.free.tryportwarp.cc:10017/api/ping")[0] in (200, 403), "", "Start-ScheduledTask 'YB app tunnel forward'")
     # ntfy וטלגרם
     t = tok("phone_ntfy.topic")
     code, _ = http(f"https://ntfy.sh/{t}/json?poll=1&since=1s") if t else (0, b"")
