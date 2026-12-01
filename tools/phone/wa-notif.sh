@@ -5,7 +5,7 @@ wa_notif() {
   SP=$(cat ~/.playwa_sp 2>/dev/null || echo 1.0)
   if [ "$1" = paused ]; then T="מושהה"; M="--media-play"; else T="מקריא"; M="--media-pause"; fi
   termux-notification --id playwa --type media --title "הגשר $T" --content "מהירות דיבור ${SP}x · הקשה על ההתראה עוצרת ופותחת את הנגן" --ongoing --priority high --alert-once \
-    --action "sh ~/bin/stopwa.sh; termux-open-url \"\$(cat ~/.walkman_url)\"" \
+    --action "sh ~/bin/stopwa.sh; am start -n il.booh.bot/.Main" \
     --media-previous "curl -s -m 15 -d 'speed down' https://ntfy.sh/$TOPIC-ack" \
     $M "sh ~/bin/pausewa.sh" \
     --media-next "curl -s -m 15 -d 'speed up' https://ntfy.sh/$TOPIC-ack" > /dev/null 2>&1
