@@ -111,10 +111,47 @@ def _mark_renew():
     return True
 
 
-def ssh_run(cmd, timeout=20):
-    """A command in Termux on the phone over ssh (Tailscale or LAN) - no ntfy, no quota. (rc, stdout); rc -1 = ssh did not work."""
+GIT_SSH = r"C:\Program Files\Git\usr\bin\ssh.exe"
+FWD_PORT = 18022
+PHONE_KEY = os.path.join(os.path.expanduser("~"), ".ssh", "boohdash_POCO-Yakir")
+_fwd = {"at": 0.0, "ok": False}
+
+
+def _adb_forward():
+    """adb forward tcp:18022 -> the phone's Termux sshd (8022), over the home Wi-Fi or Tailscale. Cached 60 s. Owner 01.12: Windows' ssh.exe started to
+    hang on this PC at ~17:30 (even `ssh -G`), and the relay (Portwarp) was dead - this path needs neither."""
+    if time.time() - _fwd["at"] < 60:
+        return _fwd["ok"]
+    _fwd["at"], _fwd["ok"] = time.time(), False
     try:
-        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, timeout=timeout, creationflags=NO_WINDOW)
+        import phone_sync
+        exe = phone_sync.adb_exe()
+        try:
+            lan = open(os.path.join(ROOT, "tools", "phone", "lan_serial.txt"), encoding="utf-8").read().strip()
+        except OSError:
+            lan = "192.168.0.176:5555"
+        for dev in (lan, "100.115.100.33:5555"):
+            r = subprocess.run([exe, "-s", dev, "forward", f"tcp:{FWD_PORT}", "tcp:8022"], capture_output=True, timeout=15, creationflags=NO_WINDOW)
+            if r.returncode == 0:
+                _fwd["ok"] = True
+                break
+    except Exception:  # noqa: BLE001
+        pass
+    return _fwd["ok"]
+
+
+def ssh_argv(connect_timeout, *rest, stdin=False):
+    """The command line that runs `rest` in Termux on the phone: Git's ssh through the adb forward when it works, else the old `ssh phone` (relay)."""
+    if os.name == "nt" and os.path.exists(GIT_SSH) and _adb_forward():
+        return [GIT_SSH, *([] if stdin else ["-n"]), "-o", "BatchMode=yes", "-o", f"ConnectTimeout={int(connect_timeout)}", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+                "-o", "LogLevel=ERROR", "-i", PHONE_KEY.replace(os.sep, "/"), "-p", str(FWD_PORT), "u0_a198@127.0.0.1", *rest]
+    return ["ssh", "-o", "BatchMode=yes", "-o", f"ConnectTimeout={int(connect_timeout)}", "phone", *rest]
+
+
+def ssh_run(cmd, timeout=20):
+    """A command in Termux on the phone over ssh - no ntfy, no quota. (rc, stdout); rc -1 = ssh did not work."""
+    try:
+        r = subprocess.run(ssh_argv(8, cmd), capture_output=True, timeout=timeout, creationflags=NO_WINDOW)
         return r.returncode, (r.stdout or b"").decode("utf-8", "replace")
     except (OSError, subprocess.TimeoutExpired):
         return -1, ""

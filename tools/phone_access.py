@@ -34,6 +34,12 @@ SPEC = os.path.join(ROOT, "tools", "phone", "access.json")
 LAN_FILE = os.path.join(ROOT, "tools", "phone", "lan_serial.txt")  # the phone's last known home-network address (written when it answers)
 
 
+def _ssh_phone(n, *rest):
+    """Owner 01.12: ssh to the phone through phone_net (adb forward + Git ssh; Windows ssh.exe hangs on this PC)."""
+    import phone_net
+    return phone_net.ssh_argv(n, *rest)
+
+
 def _run(cmd, timeout):
     try:
         r = subprocess.run(cmd, capture_output=True, timeout=timeout, creationflags=NO_WINDOW)
@@ -302,7 +308,7 @@ def termux_up():
     for _ in range(10):
         time.sleep(3)
         try:
-            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=6", "phone", "echo ok"], capture_output=True, timeout=20, creationflags=NO_WINDOW)
+            r = subprocess.run(_ssh_phone(6, "echo ok"), capture_output=True, timeout=20, creationflags=NO_WINDOW)
             ok = b"ok" in (r.stdout or b"")
         except (OSError, subprocess.TimeoutExpired):
             ok = False
@@ -373,14 +379,14 @@ def notifications(limit=30):
 def termux(cmd, timeout=60):
     """A command in Termux over ssh (Termux:API commands live there). Raises the phone's Termux up first when ssh is down."""
     try:
-        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace",
+        r = subprocess.run(_ssh_phone(8, cmd), capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=timeout, creationflags=NO_WINDOW)
     except subprocess.TimeoutExpired:
         if cmd.startswith("termux-") and not cmd.startswith("termux-api-start"):
             # the Termux:API service sleeps after an app update or a long idle: wake it (KeepAliveService) and try once more
             try:
-                subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", "termux-api-start"], capture_output=True, timeout=30, creationflags=NO_WINDOW)
-                r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                subprocess.run(_ssh_phone(8, "termux-api-start"), capture_output=True, timeout=30, creationflags=NO_WINDOW)
+                r = subprocess.run(_ssh_phone(8, cmd), capture_output=True, text=True, encoding="utf-8", errors="replace",
                                    timeout=timeout, creationflags=NO_WINDOW)
                 return r.returncode, (r.stdout or "") + (r.stderr or "")
             except subprocess.TimeoutExpired:
@@ -388,7 +394,7 @@ def termux(cmd, timeout=60):
         return 124, "timeout: the command on the phone did not answer"
     if r.returncode == 255:
         termux_up()
-        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", cmd], capture_output=True, text=True, encoding="utf-8", errors="replace",
+        r = subprocess.run(_ssh_phone(8, cmd), capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=timeout, creationflags=NO_WINDOW)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
@@ -457,7 +463,7 @@ def channels():
     out["adb_usb"] = {"serials": usb, "up": bool(usb)}
     k = _helper("adb_keeper.py", "status", timeout=90)
     out["adb_wireless_debugging"] = {"state": k.get("state") or k.get("raw", "")[:60], "port": k.get("port")}
-    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", "echo ok"], capture_output=True, timeout=30, creationflags=NO_WINDOW)
+    r = subprocess.run(_ssh_phone(8, "echo ok"), capture_output=True, timeout=30, creationflags=NO_WINDOW)
     out["termux_ssh"] = {"host": "phone (100.115.100.33:8022)", "up": b"ok" in (r.stdout or b"")}
     n = _helper("phone_net.py", "status", timeout=60)
     out["ntfy_listener"] = {"detail": n}
@@ -485,7 +491,7 @@ def ensure():
         return {"ok": False, "done": done, "problem": "adb does not answer after heal and Tailscale-up: phone off, or adb authorisation lost", "adb": o[:100]}
     u = unlock()
     if u.get("ok"):
-        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "phone", "echo ok"], capture_output=True, timeout=30, creationflags=NO_WINDOW)
+        r = subprocess.run(_ssh_phone(8, "echo ok"), capture_output=True, timeout=30, creationflags=NO_WINDOW)
         if b"ok" not in (r.stdout or b""):
             done.append({"termux_up": termux_up()})  # sshd + ntfy listener were down: start them in Termux
     return {"ok": bool(u.get("ok")), "done": done, "screen": {k: u.get(k) for k in ("awake", "locked", "focus")}, "step": u.get("step", "")}

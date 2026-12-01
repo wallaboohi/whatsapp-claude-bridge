@@ -23,6 +23,12 @@ RESERVE = 15
 SYSTEM_IDS = ("wake-ack", "announcer", "hourly-time", "date-time")
 
 
+def _ssh_phone(n, *rest):
+    """Owner 01.12: ssh to the phone through phone_net (adb forward + Git ssh; Windows ssh.exe hangs on this PC)."""
+    import phone_net
+    return phone_net.ssh_argv(n, *rest, stdin=True)  # both callers feed the file through stdin
+
+
 def phrases():
     """רשימת הטקסטים הקבועים, בלי כפילויות, לפי סדר חשיבות."""
     c = nr.load()
@@ -107,7 +113,7 @@ def sync_script():
         pass
     try:
         for f in files:
-            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "phone", f"cat > ~/bin/{f}.new && sh -n ~/bin/{f}.new && chmod +x ~/bin/{f}.new && mv ~/bin/{f}.new ~/bin/{f}"],
+            r = subprocess.run(_ssh_phone(15, f"cat > ~/bin/{f}.new && sh -n ~/bin/{f}.new && chmod +x ~/bin/{f}.new && mv ~/bin/{f}.new ~/bin/{f}"),
                                input=datas[f], capture_output=True, timeout=60, creationflags=0x08000000)
             if r.returncode != 0:
                 break
@@ -143,7 +149,7 @@ def sync_lowvol():
         eng = "temp"
     try:
         with open(src, "rb") as f:
-            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "phone", "cat > ~/lowvol.ogg"], stdin=f, capture_output=True, timeout=60,
+            r = subprocess.run(_ssh_phone(15, "cat > ~/lowvol.ogg"), stdin=f, capture_output=True, timeout=60,
                                creationflags=0x08000000)
     except (OSError, subprocess.TimeoutExpired) as e:
         return {"lowvol": "לא הועתק: " + str(e)[:80]}
