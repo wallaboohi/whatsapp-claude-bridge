@@ -234,7 +234,8 @@ def test_status_block_matches_owner_format(agent):
         assert row.startswith("_") and row.endswith("_") and f" {label}: " in row
     assert rows[0].startswith("_🖥️ נתיב: *") and "← *" in rows[5]
     assert any(r.startswith("🔎 פרט: _agent.py_") for r in rows)
-    assert rows[-1].startswith("_⏱️ *") and "📊 *" in rows[-1] and rows[-1].endswith("$*_")
+    # owner 29.11: the elapsed time moved into the first row; the metrics line (📊 tokens, 💰 cost) was dropped; the quota row closes the block
+    assert "⏱️ *" in rows[0] and rows[-1].startswith("_🪫 מכסה: *") and rows[-1].endswith("*_")
     full = st._full("תשובה קצרה")
     assert full.count(S.DIVIDER) == 2 and "```" not in full
     assert full.index("_📝 *תשובה:*_") > full.rindex(S.DIVIDER) and "תשובה קצרה" in full

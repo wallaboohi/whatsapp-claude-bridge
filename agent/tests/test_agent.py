@@ -996,14 +996,14 @@ def test_status_layout_keeps_fixed_rows_and_moving_progress_icon(agent):
     b = st._text()
     st.finish()
     assert "⏳" in a and "⌛" in b, "the progress icon alternates on every edit"
-    assert all(label in a for label in ("נתיב", "ספק", "מודל", "דרך", "שיחה", "שלב", "⏱️", "📊", "💰"))
+    assert all(label in a for label in ("נתיב", "ספק", "מודל", "דרך", "שיחה", "שלב", "⏱️", "🪜", "🪫"))  # owner 29.11: steps and quota rows replaced the metrics line
     host = mod.pc_he(mod.CFG.get("host_label") or mod.socket.gethostname())  # owner 18.11: Hebrew PC names
     assert mod.pc_he("YB-PC-HW") == "מחשב יקיר נייח" and mod.pc_he("PERROOM") == "מחשב חדר נייח"
     assert mod.pc_he("salon-pc") == "מחשב סלון נייח" and mod.pc_he("lap-yakir") == "מחשב עבודה נייד"
     # owner 15.11/17.11: header line, then the computer is the first detail line
     short = host[len("מחשב "):] if host.startswith("מחשב ") else host
     assert short in [l for l in a.split(chr(10)) if "נתיב" in l][0]
-    assert a.index("נתיב") < a.index("ספק") < a.index("מודל") < a.index("דרך") < a.index("שיחה") < a.index("שלב:") < a.index("⏱️") < a.index("📊") < a.index("💰")
+    assert a.index("נתיב") < a.index("ספק") < a.index("מודל") < a.index("דרך") < a.index("שיחה") < a.index("שלב:") < a.index("🪜") < a.index("🪫")
     assert "מגבלת" not in st._final(), "no usage-limit line in the regular chat (owner 09.11 07:14); the cost is part of the 21.11 17:11 metrics line"
     mod._account_cache.update(at=mod.time.time() + 3600, v="me@example.com (Pro)")
     rep = mod.owner_command("/תקרה")
@@ -2942,7 +2942,7 @@ def test_answer_journal_ranks_stable_fast_ai_and_switch_sees_real_failures(agent
     rep = mod.journal_report()
     assert rep.index("Groq") < rep.index("NVIDIA") and "📒" in rep
     toc = mod.owner_command("/תוכן")
-    assert "/1" in toc and mod.REMOTE_HEAD in toc and "/יומן" in toc and mod.owner_command("/פקודות") == toc
+    assert "/N" in toc and "/יומן" in toc and "/תוכן" in toc and toc == mod.commands_index()  # owner 29.11 (#67): the legend was rewritten (one line per command, /N instead of /1)
     assert mod.owner_command("/יומן").startswith("📒")
     # a probe that passes does not hide two real failures in a row
     monkeypatch.setattr(mod, "providers", lambda: {"nvidia": {"label": "NVIDIA", "short": "NVIDIA", "model": "a"}})

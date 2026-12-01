@@ -713,7 +713,7 @@ def test_context_for_the_hosted_ai_has_no_bridge_notices_or_commands(agent):
     """Owner 21.11: the bridge's own messages (reply mark: working, back up, provider list, quota notices) and the owner's slash commands are
     not conversation and are not sent to a paid or rate-limited AI; the owner's words and the AI's answers are."""
     agent = agent[0]
-    ai = "*שאלה?* *━━━━━━━ ✦ ━━━━━━━* _ספק_ גמיני תשובה"
+    ai = "*שאלה?* *━━━━━━━━ ✦✦ ━━━━━━━━* _ספק_ גמיני תשובה"
     assert agent.pack_speaker("🤖 _⏳ מבצע את הפקודה /ספק…_", 1) == ""
     assert agent.pack_speaker("🤖 ✅ *עליתי מחדש* שעה 11:26", 1) == ""
     assert agent.pack_speaker("/ספק 3", 1) == "" and agent.pack_speaker("/בדוק מענה", 1) == ""
@@ -902,8 +902,8 @@ def test_an_edited_exchange_reaches_the_provider_as_question_and_answer(agent):
     """Owner 21.11 19:05: the owner's message edited into question + status rows + answer was cut to 300 characters: the provider got
     the question and the status rows, never the answer."""
     agent = agent[0]
-    msg = ("*לאיזה פרמטר היתה מוסיף בר התקדמות*\n_*━━━━━━━ ✦ ━━━━━━━*_\n‏_🖥️ נתיב: *יקיר נייח*_\n‏_🧠 ספק: *גמיני*_\n"
-           "‏_*━━━━━━━ ✦ ━━━━━━━*_\n‏_📝 *תשובה:*_\n‏_🤖 בר התקדמות מתאים לפרמטר *המכסה*. 🤖_")
+    msg = ("*לאיזה פרמטר היתה מוסיף בר התקדמות*\n_*━━━━━━━━ ✦✦ ━━━━━━━━*_\n‏_🖥️ נתיב: *יקיר נייח*_\n‏_🧠 ספק: *גמיני*_\n"
+           "‏_*━━━━━━━━ ✦✦ ━━━━━━━━*_\n‏_📝 *תשובה:*_\n‏_🤖 בר התקדמות מתאים לפרמטר *המכסה*. 🤖_")
     q, a = agent.split_exchange(msg)
     assert q == "לאיזה פרמטר היתה מוסיף בר התקדמות" and a.startswith("בר התקדמות מתאים לפרמטר המכסה") and "נתיב" not in a
     assert agent.split_exchange("שאלה רגילה") is None
