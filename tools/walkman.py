@@ -131,11 +131,8 @@ def reset_queue():
 
 
 def mode():
-    try:
-        with open(ROOT + "/agent/narration.json", encoding="utf-8") as f:
-            return (json.load(f).get("player") or {}).get("mode", "adb")
-    except (OSError, ValueError):
-        return "adb"
+    """מסירה: תמיד "wa" (ווצאפ + ntfy, tools/wa_transport.py). יקיר 30.11: ADB לא שולח הקראות יותר ואינו גיבוי לשיטה החדשה."""
+    return "wa"
 
 
 def prune(items):

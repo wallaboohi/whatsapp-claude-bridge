@@ -91,6 +91,22 @@ def wake():
     return screen()
 
 
+def _log(event):
+    """Owner 1.12: every open/close of the phone's screen is logged with who asked (before: no trace, so a lock or a hang-up could not be tied to anyone)."""
+    try:
+        with open(os.path.join(ROOT, "agent", "phone_access.log"), "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%F %T')} pid={os.getpid()} {event} | {' '.join(sys.argv)[:120]}\n")
+    except OSError:
+        pass
+
+
+def in_call():
+    """True while the phone is in a call (ringing or active, any SIM or VoWiFi). Owner 1.12: the bridge must never swipe, draw or type on the phone
+    then: the unlock sequence would land on the call screen (the risk the owner reported: calls cut off since the bridge can open the phone)."""
+    rc, out = adb("shell", "dumpsys telephony.registry | grep -E 'mCallState'", timeout=20)
+    return rc == 0 and bool(re.search(r"mCallState=[12]", out))
+
+
 def pattern_from_file():
     try:
         t = open(UNLOCK_FILE, encoding="utf-8").read()
@@ -133,8 +149,7 @@ def _draw_cmds(pts):
 
 
 RELOCK_IDLE = 75  # seconds without a screen action before the phone is put back to sleep (owner 29.11: it stayed open forever)
-_RELOCK_SH = ("echo $$ > /data/local/tmp/_relock.pid; while :; do sleep 15; l=$(cat /data/local/tmp/_lastuse 2>/dev/null || echo 0); n=$(date +%s); "
-              "if [ $((n-l)) -ge " + str(RELOCK_IDLE) + " ]; then input keyevent 223; rm -f /data/local/tmp/_relock.pid; exit; fi; done")
+RELOCK_LOCAL = os.path.join(ROOT, "tools", "phone", "relock.sh")  # the watcher that runs on the phone (owner 1.12: skips calls and the owner's own use)
 
 
 def touch_use():
@@ -145,8 +160,10 @@ def touch_use():
 def arm_relock():
     """Owner 29.11: open the phone only while work needs it, then leave it locked and wait. Runs ON the phone (survives this process); one watcher at a time."""
     touch_use()
+    adb("push", RELOCK_LOCAL, "/data/local/tmp/relock.sh", timeout=30)
     adb("shell", "[ -f /data/local/tmp/_relock.pid ] && kill -0 $(cat /data/local/tmp/_relock.pid) 2>/dev/null || "
-                 "(nohup sh -c '" + _RELOCK_SH + "' >/dev/null 2>&1 &)", timeout=20)
+                 f"(nohup sh /data/local/tmp/relock.sh {RELOCK_IDLE} >/dev/null 2>&1 &)", timeout=20)
+    _log("relock armed")
 
 
 def unlock():
@@ -157,6 +174,10 @@ def unlock():
         return {"ok": False, "step": "phone does not answer", **s}
     if not s.get("locked"):
         return {"ok": True, "note": "already unlocked", **s}
+    if in_call():  # owner 1.12: no swipes or pattern drawing while a call is on (they could land on the call screen and hang it up)
+        _log("unlock SKIPPED: call active")
+        return {"ok": False, "step": "call active: not touching the screen", "in_call": True, **s}
+    _log("unlock")
     pat = pattern_from_file()
     if not pat:
         return {"ok": False, "step": "no PATTERN line in secrets/phone_unlock.md"}
@@ -270,9 +291,13 @@ def ready():
 def termux_up():
     """sshd and the ntfy listener live inside Termux. When they are down the phone's Termux was killed (a reboot, the battery manager): open Termux on the
     unlocked screen and type the two start commands, then check that port 8022 answers. Returns what is up after."""
+    if in_call():  # owner 1.12: opening Termux and typing over a call screen is exactly what must not happen
+        _log("termux_up SKIPPED: call active")
+        return {"ok": False, "step": "call active: not touching the screen", "in_call": True}
     s = unlock()
     if not s.get("ok"):
         return {"ok": False, "step": "phone locked", **s}
+    _log("termux_up")
     adb("shell", "am start -n com.termux/.app.TermuxActivity")
     time.sleep(3)
     for cmd in ("sshd", "nohup sh ~/bin/bridge-phone.sh > /dev/null 2>&1 &"):

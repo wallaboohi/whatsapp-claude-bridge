@@ -14,6 +14,98 @@ GROUP = "120363412177199876@g.us"  # גשר ויוי
 ACK_WAIT_S = 75
 
 
+NARR = ROOT + "/agent/narration.json"
+SPEED_STATE = ROOT + "/agent/wa_speed_state.json"
+SPEED_MIN, SPEED_MAX, SPEED_STEP = 0.8, 1.8, 0.15
+
+
+def speed():
+    try:
+        return float(json.load(open(NARR, encoding="utf-8")).get("speech_speed", 1.0))
+    except (OSError, ValueError):
+        return 1.0
+
+
+def apply_speed_requests():
+    """כפתורי ההתראה בטלפון (מהר/לאט) מפרסמים "speed up|down" בערוץ האישורים; כאן הם נספרים פעם אחת ומעדכנים את מהירות הדיבור להקראות הבאות."""
+    import phone_net as pn
+    try:
+        st = json.load(open(SPEED_STATE, encoding="utf-8"))
+    except (OSError, ValueError):
+        st = {}
+    since = st.get("since") or int(time.time()) - 600
+    now = int(time.time())
+    delta, reset = 0, False
+    for a in pn._acks(since):
+        if a == "speed up":
+            delta += 1
+        elif a == "speed down":
+            delta -= 1
+        elif a == "speed reset":  # כפתור "מהירות רגילה": מבטל את מה שלפניו ומחזיר ל-1.0
+            delta, reset = 0, True
+    sp = speed()
+    if delta or reset:
+        sp = 1.0 if reset and not delta else round(min(SPEED_MAX, max(SPEED_MIN, (1.0 if reset else sp) + delta * SPEED_STEP)), 2)
+        try:
+            cfg = json.load(open(NARR, encoding="utf-8"))
+        except (OSError, ValueError):
+            cfg = {}
+        cfg["speech_speed"] = sp
+        json.dump(cfg, open(NARR, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    st["since"] = now + 1
+    json.dump(st, open(SPEED_STATE, "w", encoding="utf-8"))
+    return sp
+
+
+def stretch(src, dst, sp):
+    """מאיץ/מאט את הדיבור בלי לשנות גובה צליל (atempo), ogg/opus. מחזיר dst."""
+    import av
+    import numpy as np
+    import tts_server as ts
+    a = ts._pcm(src)
+    g = av.filter.Graph()
+    buf = g.add_abuffer(format="s16", sample_rate=48000, layout="mono", time_base="1/48000")
+    at = g.add("atempo", str(sp))
+    sink = g.add("abuffersink")
+    buf.link_to(at)
+    at.link_to(sink)
+    g.configure()
+    out = av.open(dst, "w", format="ogg")
+    st = out.add_stream("libopus", rate=48000)
+    st.layout = "mono"
+    rs = av.AudioResampler(format="s16", layout="mono", rate=48000)
+    pts = [0]
+
+    def drain():
+        while True:
+            try:
+                fr = sink.pull()
+            except (av.error.BlockingIOError, av.error.EOFError):
+                return
+            for r in rs.resample(fr):
+                r.pts = pts[0]
+                pts[0] += r.samples
+                for pkt in st.encode(r):
+                    out.mux(pkt)
+
+    n = 0
+    for k in range(0, len(a), 4800):
+        blk = a[k:k + 4800]
+        fr = av.AudioFrame.from_ndarray(blk.reshape(1, -1), format="s16", layout="mono")
+        fr.sample_rate = 48000
+        fr.pts = n
+        fr.time_base = __import__("fractions").Fraction(1, 48000)
+        n += len(blk)
+        buf.push(fr)
+        drain()
+    buf.push(None)
+    drain()
+    for pkt in st.encode(None):
+        out.mux(pkt)
+    out.close()
+    return dst
+
+
 def send_voice(path):
     tok = open(ROOT + "/whatsapp-bridge/store/api_token", encoding="utf-8").read().strip()
     body = json.dumps({"recipient": GROUP, "media_path": os.path.abspath(path)}).encode()
@@ -25,10 +117,33 @@ def send_voice(path):
 def deliver(path, iid):
     """שולח לקבוצה, מעיר את הטלפון וממתין לאישור השמעה. מחזיר (הצלחה, סיבה)."""
     import phone_net as pn
-    ok, r = send_voice(path)
-    if not ok:
-        return False, "שליחה לקבוצה נכשלה: " + str(r)[:120]
-    at = pn._post(f"playwa {os.path.getsize(path)} {iid}")
+    try:  # יקיר 1.12: לא מקריאים באמצע שיחה (בדיקה ב-ADB; אם הטלפון לא נגיש ב-ADB ממשיכים כרגיל)
+        import phone_access
+        if phone_access.in_call():
+            return False, "הטלפון בשיחה: ההקראה נדחתה"
+    except Exception:  # noqa: BLE001
+        pass
+    sp = apply_speed_requests()
+    tmp = None
+    if abs(sp - 1.0) > 0.01:
+        try:
+            tmp = stretch(path, path + f".x{int(sp * 100)}.ogg", sp)
+            path = tmp
+        except Exception as e:  # noqa: BLE001
+            print("speed stretch failed:", str(e)[:100], flush=True)
+            sp = 1.0
+    try:
+        ok, r = send_voice(path)
+        if not ok:
+            return False, "שליחה לקבוצה נכשלה: " + str(r)[:120]
+        size = os.path.getsize(path)
+    finally:
+        if tmp:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+    at = pn._post(f"playwa {size} {iid} {sp}")
     end = time.time() + ACK_WAIT_S
     while time.time() < end:
         time.sleep(2)

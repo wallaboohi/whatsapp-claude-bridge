@@ -147,5 +147,53 @@ class SpeedTests(unittest.TestCase):
             self.assertAlmostEqual(walkman.duration_of(dst), walkman.duration_of(src) / 1.5, delta=0.4)
 
 
+class CallSafetyTests(unittest.TestCase):
+    """יקיר 1.12: הגשר לא נוגע במסך ולא מקריא בזמן שיחה."""
+
+    def test_unlock_does_not_touch_screen_during_call(self):
+        import phone_access as pa
+        calls = []
+        orig = (pa.adb, pa.wake, pa.in_call, pa.screen)
+        try:
+            pa.adb = lambda *a, **k: (calls.append(a), (0, ""))[1]
+            pa.wake = lambda: {"answers": True, "awake": True, "locked": True, "focus": "x"}
+            pa.in_call = lambda: True
+            r = pa.unlock()
+        finally:
+            pa.adb, pa.wake, pa.in_call, pa.screen = orig
+        self.assertFalse(r["ok"])
+        self.assertTrue(r.get("in_call"))
+        self.assertFalse([c for c in calls if "swipe" in " ".join(map(str, c)) or "motionevent" in " ".join(map(str, c))])
+
+    def test_termux_up_skips_during_call(self):
+        import phone_access as pa
+        orig = pa.in_call
+        try:
+            pa.in_call = lambda: True
+            r = pa.termux_up()
+        finally:
+            pa.in_call = orig
+        self.assertFalse(r["ok"])
+        self.assertTrue(r.get("in_call"))
+
+    def test_narration_delivery_postponed_during_call(self):
+        import phone_access as pa
+        import wa_transport as wt
+        orig = pa.in_call
+        try:
+            pa.in_call = lambda: True
+            ok, why = wt.deliver("לא-קיים.ogg", "t-call")
+        finally:
+            pa.in_call = orig
+        self.assertFalse(ok)
+        self.assertIn("שיחה", why)
+
+    def test_relock_script_guards_present(self):
+        src = open(os.path.join(ROOT, "tools", "phone", "relock.sh"), encoding="utf-8").read()
+        self.assertIn("mCallState=[12]", src)
+        self.assertIn("lastUserActivityTime=", src)
+        self.assertIn("input keyevent 223", src)
+
+
 if __name__ == "__main__":
     unittest.main()

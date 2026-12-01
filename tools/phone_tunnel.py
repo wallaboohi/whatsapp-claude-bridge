@@ -1,0 +1,40 @@
+"""מנהרת SSH קבועה מהנייח לטלפון (יקיר 30.11): מעבירה את שרת הנגן (8806) ואת שרת האפליקציה (8807) לטלפון כ-localhost, בלי תלות ב-Tailscale.
+הנייח פותח את החיבור לטלפון דרך Portwarp (phone-pw ב-~/.ssh/config) ושומר אותו חי; כשהוא נופל, מתחבר מחדש כל 10 שניות.
+רץ כמשימה מתוזמנת ("YB phone tunnel") בכניסה, בלי חלון. מופע אחד: אם כבר רץ, יוצא בשקט.
+    pythonw tools/phone_tunnel.py        מריץ בלולאה
+יומן: agent/phone_tunnel.log"""
+import datetime as dt
+import os
+import socket
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
+LOG = ROOT + "/agent/phone_tunnel.log"
+LOCK_PORT = 18806  # נעילת מופע יחיד: פורט מקומי שרק מופע אחד יכול לתפוס
+CMD = ["ssh", "-N", "-o", "ConnectTimeout=25", "-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=15",
+       "-o", "ServerAliveCountMax=3", "-o", "BatchMode=yes", "-R", "8806:127.0.0.1:8806", "-R", "8807:127.0.0.1:8807", "phone-pw"]
+
+
+def log(msg):
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(f"{dt.datetime.now():%F %T} {msg}\n")
+
+
+def main():
+    lock = socket.socket()
+    try:
+        lock.bind(("127.0.0.1", LOCK_PORT))
+    except OSError:
+        return  # מופע אחר כבר רץ
+    log("start")
+    while True:
+        t0 = time.time()
+        r = subprocess.run(CMD, capture_output=True, text=True, creationflags=0x08000000)
+        log(f"ssh יצא אחרי {int(time.time() - t0)} שניות, קוד {r.returncode}: {(r.stderr or '').strip()[-120:]}")
+        time.sleep(10)
+
+
+if __name__ == "__main__":
+    main()

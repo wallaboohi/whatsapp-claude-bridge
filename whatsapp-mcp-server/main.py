@@ -546,6 +546,24 @@ def phone_apps() -> List[str]:
     return [l[8:] for l in _adb("shell", "pm list packages -3").splitlines() if l.startswith("package:")]
 
 
+PHONE_MEMORY_DIR = _os.environ.get("WA_PHONE_MEMORY") or "Y:/YB-bridge-memory/phone-memory"
+
+
+@mcp.tool()
+def phone_memory(topic: str = "") -> Dict[str, Any]:
+    """Notes learned from using the phone (delivery, connectivity, notifications, volume, privacy). No topic: the index and file names; with a name (for example "connectivity"): that note."""
+    d = PHONE_MEMORY_DIR
+    if not _os.path.isdir(d):
+        return {"error": "folder not found", "path": d}
+    if not topic:
+        return {"files": sorted(f for f in _os.listdir(d) if f.endswith(".md")), "index": open(_os.path.join(d, "INDEX.md"), encoding="utf-8").read()}
+    name = _os.path.basename(topic).removesuffix(".md") + ".md"
+    path = _os.path.join(d, name)
+    if not _os.path.isfile(path):
+        return {"error": "no such note", "files": sorted(f for f in _os.listdir(d) if f.endswith(".md"))}
+    return {"note": name, "text": open(path, encoding="utf-8").read()}
+
+
 @mcp.tool()
 def phone_tools_index() -> Dict[str, List[str]]:
     """Table of contents of all bridge tools by area (WhatsApp, SMS, phone, data)."""
@@ -554,7 +572,7 @@ def phone_tools_index() -> Dict[str, List[str]]:
         "sms": ["sms_index", "sms_search", "sms_show", "sms_send.py (draft+approval)"],
         "phone": ["phone_status", "phone_screenshot", "phone_notifications", "phone_call_log", "phone_apps", "tools/phone_sync.py (files)",
                   "phone_who", "phone_calls (names)", "phone_events", "phone_search", "phone_index", "tools/phone_db.py (catalog)",
-                  "phone_tap", "phone_swipe", "phone_key", "phone_type", "phone_click_text", "phone_open_app", "phone_kill_app", "phone_call", "phone_end_call", "phone_set_torch"],
+                  "phone_memory (notes learned from using the phone)", "phone_tap", "phone_swipe", "phone_key", "phone_type", "phone_click_text", "phone_open_app", "phone_kill_app", "phone_call", "phone_end_call", "phone_set_torch"],
         "data": ["list_transcripts", "list_polls", "list_drafts"],
         "gov_israel": ["gov_vehicle", "gov_company", "gov_disabled_badge", "gov_shabbat"],
         "legal": ["legal_cases", "legal_court_mail", "legal_prefile_check", "legal_search"],

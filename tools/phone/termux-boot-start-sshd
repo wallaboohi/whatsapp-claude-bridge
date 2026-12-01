@@ -4,3 +4,5 @@ sshd
 nohup sh ~/bin/bridge-phone.sh > /dev/null 2>&1 &
 # owner 22.11: the phone helper (phone-ack) starts only once it is switched on (~/phone-ack/.enabled); run.sh checks it too
 [ -f ~/phone-ack/.enabled ] && nohup sh ~/phone-ack/run.sh > /dev/null 2>&1 &
+# 1.12: after a power cut / reboot also bring up the Portwarp tunnel (start-listener.sh checks sshd, the ntfy listener and pwrp-run.sh); delay = network comes up first
+(sleep 25; sh ~/bin/start-listener.sh) > /dev/null 2>&1 &

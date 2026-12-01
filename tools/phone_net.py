@@ -91,9 +91,14 @@ def up(wait=60):
         return {"state": "ok", "action": "already_up"}
     ack = send("up", 20)
     end = time.time() + wait
+    reup_at = time.time() + 20
+    reupped = False
     while time.time() < end:
         if ts_reachable(4):
-            return {"state": "ok", "action": "turned_on", "ack": ack}
+            return {"state": "ok", "action": "reconnected" if reupped else "turned_on", "ack": ack}
+        if not reupped and time.time() > reup_at:  # owner 30.11: red triangle in Tailscale clears only after off and on, so do exactly that
+            reupped = True
+            ack = send("reup", 20) or ack
         time.sleep(3)
     return {"state": "no_answer", "ack": ack or "", "hint": "listener answered but Tailscale did not come up" if ack
             else "the phone's listener did not answer (phone off / no internet / Termux killed)"}

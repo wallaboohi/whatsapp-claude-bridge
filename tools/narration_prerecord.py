@@ -95,7 +95,7 @@ def sync_script():
     """מעתיק לטלפון את play-wa.sh כשהשתנה (טביעת אצבע ב-agent/lowvol_synced.json); אין חיבור: ינסה שוב בריצה הבאה."""
     import hashlib
     import subprocess
-    files = ("play-wa.sh", "stopwa.sh")
+    files = ("play-wa.sh", "stopwa.sh", "pausewa.sh", "wa-notif.sh", "start-listener.sh", "pwrp-run.sh")  # 1.12: גם סקריפטי ההרמה
     datas = {f: open(ROOT + "/tools/phone/" + f, "rb").read() for f in files}
     data = b"".join(datas.values())
     h = hashlib.sha1(data).hexdigest()[:12]
@@ -107,7 +107,7 @@ def sync_script():
         pass
     try:
         for f in files:
-            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "phone", f"cat > ~/bin/{f}.new && sh -n ~/bin/{f}.new && mv ~/bin/{f}.new ~/bin/{f}"],
+            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "phone", f"cat > ~/bin/{f}.new && sh -n ~/bin/{f}.new && chmod +x ~/bin/{f}.new && mv ~/bin/{f}.new ~/bin/{f}"],
                                input=datas[f], capture_output=True, timeout=60, creationflags=0x08000000)
             if r.returncode != 0:
                 break
