@@ -128,3 +128,19 @@ agent/identity_aliases.json
 agent/identity_learned.json
 agent/identity_learn_state.json
 secrets/gmail-client-personal.json
+
+# ---- personal data is never part of the code (owner 1.12): photos, PDFs, spreadsheets, audio/video, databases and archives ----
+# (the release tool refuses to publish them; the files stay on disk and in the NAS / Y: backups)
+*.pdf
+*.jpg
+*.jpeg
+*.heic
+*.mp4
+*.xlsx
+*.xls
+*.docx
+*.doc
+*.zip
+*.sqlite
+*.json.bak
+research/
