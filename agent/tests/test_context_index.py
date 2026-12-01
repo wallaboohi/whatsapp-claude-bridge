@@ -191,6 +191,6 @@ def test_absolutize_makes_every_relative_path_full():
     """Owner 25.11.2026: no relative paths in any index or map."""
     import context_index as ci
     root = ci._fwd(ci.ROOT)
-    out = ci.absolutize("ראה agent/home/FILES-INDEX.md, ב-tools/people.py וגם TODO.md; C:/x/tools/a.py נשאר")
-    assert f"{root}/agent/home/FILES-INDEX.md" in out and f"{root}/tools/people.py" in out and f"{root}/TODO.md" in out
+    out = ci.absolutize("ראה agent/home/FILES-INDEX.md, ב-tools/people.py וגם CHANGELOG.md; C:/x/tools/a.py נשאר")
+    assert f"{root}/agent/home/FILES-INDEX.md" in out and f"{root}/tools/people.py" in out and f"{root}/CHANGELOG.md" in out
     assert "C:/x/tools/a.py" in out and f"{root}/tools/a.py" not in out
