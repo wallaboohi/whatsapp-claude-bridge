@@ -36,22 +36,57 @@ def _state():
         return {}
 
 
+PATHS_FILE = ROOT + "/agent/portwarp_paths.json"
+# Each Portwarp path: the public host:port of the tunnel, and the ssh alias that goes through it. The laptop's (work account) tunnel is added
+# when it exists: write {"laptop": {"host": "...", "port": N, "ssh": "lap-pw", "ts_ip": "100.121.35.22"}} in agent/portwarp_paths.json.
+DEFAULT_PATHS = {"phone": {"host": "fkqeimpu.free.tryportwarp.cc", "port": 19704, "ssh": "phone", "ts_ip": TS_IP}}
+
+
+def paths():
+    p = dict(DEFAULT_PATHS)
+    try:
+        for k, v in json.load(open(PATHS_FILE, encoding="utf-8")).items():
+            if v.get("host") and v.get("port"):
+                p[k] = v
+    except (OSError, ValueError):
+        pass
+    return p
+
+
+def tcp_ok(host, port, timeout=4):
+    import socket
+    try:
+        with socket.create_connection((host, int(port)), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def probe(name, cfg):
+    """Three layers for one path. cause: '' (works) | 'edge' (Portwarp's address does not answer: the PC's internet or Portwarp) |
+    'endpoint' (the edge answers but ssh does not: the device behind the tunnel, i.e. its daemon / Termux / sshd) ."""
+    r = {"edge": tcp_ok(cfg["host"], cfg["port"])}
+    rc, out, dt = _run(["ssh", "-o", "ConnectTimeout=15", "-o", "BatchMode=yes", cfg["ssh"], "echo ok"], 30)
+    r["ssh"] = rc == 0 and "ok" in out
+    r["ssh_s"] = dt
+    if cfg.get("ts_ip"):
+        rc, out, _ = _run(["tailscale", "ping", "-c", "1", "--timeout", "4s", cfg["ts_ip"]], 15)
+        r["ts"] = "pong" in out
+    r["cause"] = "" if r["ssh"] else ("edge" if not r["edge"] else "endpoint")
+    return r
+
+
 def check():
     st = _state()
     rec = {"t": time.strftime("%F %T")}
-    rc, out, dt = _run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "phone-pw", "echo ok"], 40)
-    rec["pw_ok"] = rc == 0 and "ok" in out
-    rec["pw_s"] = dt
-    rc, out, dt = _run(["tailscale", "ping", "-c", "1", "--timeout", "5s", TS_IP], 20)
-    rec["ts_ok"] = "pong" in out
-    rec["ts_s"] = dt
-    # אירועי webhook חדשים מאז הבדיקה הקודמת
+    rec["paths"] = {n: probe(n, c) for n, c in paths().items()}
+    ph = rec["paths"]["phone"]
+    rec["pw_ok"], rec["pw_s"], rec["ts_ok"] = ph["ssh"], ph["ssh_s"], bool(ph.get("ts"))  # the old keys stay for the summary and history
+    # webhook events (the phone's pwrp reports reconnects) since the previous check
     try:
         topic = open(TOPIC_FILE, encoding="utf-8").read().strip()
-        since = st.get("since", "10m")
-        raw = urllib.request.urlopen(f"https://ntfy.sh/{topic}-pw/json?poll=1&since={since}", timeout=15).read().decode().splitlines()
-        evs, last = [], st.get("last_id")
-        seen = st.get("seen", [])
+        raw = urllib.request.urlopen(f"https://ntfy.sh/{topic}-pw/json?poll=1&since=10m", timeout=15).read().decode().splitlines()
+        evs, seen = [], st.get("seen", [])
         for ln in raw:
             j = json.loads(ln)
             if j.get("event") == "message" and j.get("id") not in seen:
@@ -64,18 +99,30 @@ def check():
                 seen.append(j.get("id"))
         rec["pw_events"] = evs
         st["seen"] = seen[-200:]
-        st["since"] = "10m"
     except Exception as e:  # noqa: BLE001
         rec["pw_events_err"] = str(e)[:60]
-    # רצף כשלונות
     st["fails"] = 0 if rec["pw_ok"] else st.get("fails", 0) + 1
     if st["fails"] >= 3 and time.time() - st.get("alert_t", 0) > 3600:
-        rec["alert"] = "Portwarp לא עונה 3 בדיקות ברצף"
+        rec["alert"] = "Portwarp לא עונה 3 בדיקות ברצף: " + ph["cause"]
         st["alert_t"] = time.time()
     json.dump(st, open(STATE, "w", encoding="utf-8"))
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     return rec
+
+
+def attribution(hours=24):
+    """Who is at fault, per path: ok / edge failures / endpoint failures, and whether both Portwarp paths fell together (= the PC's internet)."""
+    cut = time.time() - hours * 3600
+    rows = [json.loads(x) for x in open(LOG, encoding="utf-8")]
+    rows = [r for r in rows if time.mktime(time.strptime(r["t"], "%Y-%m-%d %H:%M:%S")) >= cut and r.get("paths")]
+    out = {}
+    for n in {k for r in rows for k in r["paths"]}:
+        pr = [r["paths"][n] for r in rows if n in r["paths"]]
+        out[n] = {"checks": len(pr), "ok": sum(1 for x in pr if x["ssh"]), "edge_fail": sum(1 for x in pr if x["cause"] == "edge"),
+                  "endpoint_fail": sum(1 for x in pr if x["cause"] == "endpoint"), "tailscale_ok": sum(1 for x in pr if x.get("ts"))}
+    both = sum(1 for r in rows if len(r["paths"]) > 1 and all(p["cause"] == "edge" for p in r["paths"].values()))
+    return {"paths": out, "both_edge_down_together": both, "rows": len(rows)}
 
 
 def summary(hours=24):
@@ -93,6 +140,12 @@ def summary(hours=24):
     ev = [e for r in rows for e in r.get("pw_events", [])]
     lat = sorted(r["pw_s"] for r in rows if r.get("pw_ok"))
     p50 = lat[len(lat) // 2] if lat else None
+    try:
+        a = attribution(hours)
+        extra = " | ייחוס: " + "; ".join(f"{k}: תקין {v['ok']}/{v['checks']}, כשל כניסה {v['edge_fail']}, כשל במכשיר {v['endpoint_fail']}" for k, v in a["paths"].items())
+        extra += f" | שתי המנהרות נפלו יחד (אינטרנט הנייח): {a['both_edge_down_together']}"
+    except Exception:  # noqa: BLE001
+        extra = ""
     return (f"{n} בדיקות ב-{hours} שעות | Portwarp עובד {pw}/{n} ({100 * pw // n}%), חציון שניות: {p50} | "
             f"Tailscale עובד {ts}/{n} ({100 * ts // n}%) | אירועי מנהרה: {len(ev)} {sorted(set(ev))}")
 
