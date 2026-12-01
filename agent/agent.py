@@ -38,7 +38,13 @@ import traceback
 import urllib.error
 import urllib.request
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))
+# owner 01.12: the Windows ssh.exe (9.5) hangs whenever its stdout is a pipe or a file, so every ssh this agent (or a child) starts by name
+# resolves first to a copy of Git's ssh (~/gitssh = msys root with usr/bin + etc, built by tools/setup_gitssh.py).
+_GITSSH = os.path.join(os.path.expanduser("~"), "gitssh", "usr", "bin")
+if os.path.isfile(os.path.join(_GITSSH, "ssh.exe")) and _GITSSH.lower() not in os.environ.get("PATH", "").lower():
+    os.environ["PATH"] = _GITSSH + os.pathsep + os.environ.get("PATH", "")
+
 ROOT = os.path.dirname(HERE)
 CFG = json.load(open(os.environ.get("WA_AGENT_CONFIG") or os.path.join(HERE, "config.json"), encoding="utf-8"))
 def _path(v):
