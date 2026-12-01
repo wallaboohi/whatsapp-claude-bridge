@@ -38,6 +38,9 @@ def agent(tmp_path, monkeypatch):
         monkeypatch.setattr(mod, name, str(tmp_path / fname))
     mod.adb().close()
     monkeypatch.setattr(mod, "wait_bridge", lambda *a, **k: False)  # a bridge that is down stays down: no waiting for it in a test (tests that need it up set it themselves)
+    # 2.12: niqqud comes from a local daemon (tools/nikud_client.py). Absent on GitHub, the client waited up to 20 s to start one for every
+    # Hebrew send (five tests stayed ~2 minutes in it) and its subprocess call overwrote what a test had captured. A test sends text as it is.
+    monkeypatch.setattr(mod, "_nikud_out", lambda recipient, text: text)
     monkeypatch.setattr(mod, "opencode_bin", lambda: None)  # tests never depend on whether OpenCode is installed on this PC
     monkeypatch.setattr(mod, "cli_ready", lambda p: False)  # nor on the agent CLIs (Gemini CLI, Copilot, Codex)
     # nor on the AI desktop apps of the owner's computers (no ssh, nothing typed on a screen)
