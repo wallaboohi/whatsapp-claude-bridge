@@ -42,6 +42,7 @@ def test_a_held_personal_file_is_catalogued_not_deleted(tmp_path, monkeypatch):
     """Owner 1.12: a rejected personal file is recorded as personal data and stays exactly where it is."""
     cat = tmp_path / "CATALOG.jsonl"
     monkeypatch.setattr(g, "CATALOG", str(cat))
+    monkeypatch.setattr(g, "HOME", str(tmp_path / "home"))
     f = tmp_path / "research" / "sent" / "doc.pdf"
     f.parent.mkdir(parents=True)
     f.write_bytes(b"%PDF personal")
@@ -56,6 +57,7 @@ def test_a_held_personal_file_is_catalogued_not_deleted(tmp_path, monkeypatch):
 
 def test_verify_alarms_when_a_catalogued_file_disappears(tmp_path, monkeypatch):
     monkeypatch.setattr(g, "CATALOG", str(tmp_path / "CATALOG.jsonl"))
+    monkeypatch.setattr(g, "HOME", str(tmp_path / "home"))
     monkeypatch.setattr(g, "ROOT", str(tmp_path))
     f = tmp_path / "research" / "a.jpg"
     f.parent.mkdir(parents=True)
@@ -70,3 +72,42 @@ def test_the_guard_never_deletes_or_moves_files():
     src = open(os.path.join(os.path.dirname(__file__), "..", "..", "tools", "personal_data_guard.py"), encoding="utf-8").read()
     for bad in ("os.remove", "os.unlink", "shutil.rmtree", "shutil.move", "os.rename", "send2trash", "git rm", "Remove-Item"):
         assert bad not in src, bad
+
+
+def test_a_personal_file_gets_a_verified_copy_in_its_home_and_the_original_stays(tmp_path, monkeypatch):
+    """Owner 1.12: personal data is placed where it belongs (outside the code), verified by hash, the original untouched."""
+    monkeypatch.setattr(g, "CATALOG", str(tmp_path / "CATALOG.jsonl"))
+    monkeypatch.setattr(g, "HOME", str(tmp_path / "home"))
+    f = tmp_path / "research" / "sent" / "doc.pdf"
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"%PDF original")
+    g.catalog("research/sent/doc.pdf", "personal", "held", root=str(tmp_path))
+    e = g.catalog_entries()[0]
+    assert e["home_ok"] and e["home"].endswith("home/research/sent/doc.pdf") and open(e["home"], "rb").read() == b"%PDF original"
+    assert f.read_bytes() == b"%PDF original", "the original is untouched"
+    # the same path with different content never overwrites the earlier copy
+    f.write_bytes(b"%PDF changed")
+    g.catalog("research/sent/doc.pdf", "personal", "held again", root=str(tmp_path))
+    homes = [x["home"] for x in g.catalog_entries()]
+    assert len(set(homes)) == 2 and open(homes[0], "rb").read() == b"%PDF original"
+
+
+def test_noise_is_not_personal_data():
+    for f in (".pytest_tmp/release-1/x.pdf", "agent/run_tmp/a.jpg", "tools/__pycache__/x.pdf", ".aider.tags.cache.v4"):
+        assert g.personal_reason(f) == "", f
+
+
+def test_verify_home_flags_a_missing_or_changed_copy(tmp_path, monkeypatch):
+    monkeypatch.setattr(g, "CATALOG", str(tmp_path / "CATALOG.jsonl"))
+    monkeypatch.setattr(g, "HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(g, "ROOT", str(tmp_path))
+    f = tmp_path / "research" / "a.jpg"
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"x" * 10)
+    g.catalog("research/a.jpg", "personal", "scan", root=str(tmp_path))
+    assert g.verify_home() == []
+    home = g.catalog_entries()[0]["home"]
+    open(home, "wb").write(b"tampered")
+    assert [p for p, _ in g.verify_home()] == ["research/a.jpg"]
+    os.remove(home)  # test cleanup of the copy only
+    assert g.home_sync() == (1, 0, 0) and g.verify_home() == [], "home-sync restores a missing copy from the original"

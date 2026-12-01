@@ -1298,6 +1298,15 @@ def day_sync():
             rc, out = _git(*_git_author(), "commit", "-q", "-m",
                            f"Daily sync {host} {dt.date.today().isoformat()}: {len(new_ok)} new files")
             notes.append(f"💾 נשמרו {len(new_ok)} קבצים חדשים." if rc == 0 else f"⚠️ שמירת הקבצים החדשים נכשלה: {out[-200:]}")
+    try:  # owner 1.12: personal data lives outside the code: catalogued, a verified copy in its home, and an alarm if one vanishes
+        import personal_data_guard as pdg
+        pdg.scan_and_catalog()
+        pdg.home_sync()
+        gone = pdg.verify_catalog()
+        if gone:
+            notes.append(f"🚨 {len(gone)} קבצים אישיים רשומים בקטלוג נעלמו מהדיסק: " + ", ".join(p for p, _ in gone[:5]) + " (העותק בבית הנתונים נשמר)")
+    except Exception as e:  # noqa: BLE001
+        log("personal data catalog sync failed:", e)
     if held:
         notes.append("🔐 לא נשמרו (סוד, מסד, קובץ גדול, נתון אישי או קובץ שאינו קוד; להחלטתך): " + ", ".join(held[:8]))
     ok, note = _hub_sync()

@@ -33,6 +33,14 @@ PERSONAL_DIRS = {"research", "scratch", "groups_work", "walkman", "recordings", 
 # new files saved automatically must be one of these (code and its docs); json / txt / toml data files are held for the owner
 CODE_EXT = {".py", ".go", ".md", ".sh", ".ps1", ".cmd", ".bat", ".js", ".css", ".html", ".yml", ".yaml", ".java", ".gradle", ".mod", ".sum"}
 
+# temp / cache output is neither code nor personal data: not catalogued, not copied
+NOISE_PARTS = {".pytest_tmp", "__pycache__", "run_tmp", ".cache", "node_modules", ".venv", ".venv.old-3.11", "tmp"}
+
+# The personal-data HOME (owner 1.12): where personal data belongs from the start, outside the code. Same folder structure as in the repo,
+# so a file is found by its old path. A copy is verified by hash and the original is never touched.
+HOME = os.environ.get("PERSONAL_HOME") or ("Y:/YB-bridge-memory/personal-data/home" if os.path.isdir("Y:/YB-bridge-memory")
+                                           else ROOT + "/agent/home/personal-data-home")
+
 KEY_RX = re.compile(r"AIza[0-9A-Za-z_\-]{30,}|gsk_[0-9A-Za-z]{30,}|nvapi-[0-9A-Za-z_\-]{30,}|(?<![A-Za-z])sk-[0-9A-Za-z_\-]{30,}|ghp_[0-9A-Za-z]{30,}"
                     r"|\b\d{9,10}:AA[0-9A-Za-z_\-]{30,}|(?:api_?key|token|secret|password)\s*[=:]\s*[\"'][0-9A-Za-z_\-\.]{24,}[\"']", re.I)
 
@@ -40,6 +48,8 @@ KEY_RX = re.compile(r"AIza[0-9A-Za-z_\-]{30,}|gsk_[0-9A-Za-z]{30,}|nvapi-[0-9A-Z
 def personal_reason(path):
     """'' when the path is not personal data; otherwise why (by type or by folder)."""
     p = path.replace("\\", "/").lower()
+    if set(p.split("/")) & NOISE_PARTS or os.path.basename(p).startswith(".aider"):
+        return ""
     if p.endswith(".json.bak") or os.path.splitext(p)[1] in PERSONAL_EXT:
         return "נתון אישי לפי סוג קובץ"
     if set(p.split("/")[:-1]) & PERSONAL_DIRS:
@@ -94,8 +104,33 @@ def catalog_entries():
         return []
 
 
-def catalog(path, reason, action, root=None):
-    """Records a personal file the guard held or blocked. Never touches the file (no move, no delete); one record per path+content."""
+def place(path, root=None):
+    """Puts a verified copy of a personal file in its proper home (HOME/<same relative path>). The original is never touched. A different
+    file at the same home path is not overwritten: the new one gets a hash suffix. Returns (home path, verified) or ("", False)."""
+    full = os.path.join(root or ROOT, path)
+    sha = _sha(full)
+    if not sha:
+        return "", False
+    dest = os.path.join(HOME, path.replace("\\", "/"))
+    if os.path.isfile(dest) and _sha(dest) != sha:
+        base, ext = os.path.splitext(dest)
+        dest = f"{base}.{sha[:8]}{ext}"
+    if not os.path.isfile(dest):
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        tmp = dest + ".part"
+        with open(full, "rb") as src, open(tmp, "wb") as dst:
+            while True:
+                chunk = src.read(1 << 20)
+                if not chunk:
+                    break
+                dst.write(chunk)
+        os.replace(tmp, dest)
+    return dest.replace("\\", "/"), _sha(dest) == sha
+
+
+def catalog(path, reason, action, root=None, copy=True):
+    """Records a personal file the guard held or blocked and (copy=True) places a verified copy in the personal-data HOME.
+    Never moves or deletes the original; one record per path+content."""
     full = os.path.join(root or ROOT, path)
     rec = {"at": dt.datetime.now().isoformat(timespec="seconds"), "path": path.replace("\\", "/"), "reason": reason, "action": action,
            "exists": os.path.isfile(full), "size": os.path.getsize(full) if os.path.isfile(full) else 0, "sha": _sha(full),
@@ -103,6 +138,12 @@ def catalog(path, reason, action, root=None):
     seen = {(e.get("path"), e.get("sha")) for e in catalog_entries()}
     if (rec["path"], rec["sha"]) in seen:
         return False
+    if copy and rec["exists"]:
+        try:
+            rec["home"], rec["home_ok"] = place(path, root)
+        except OSError as e:  # the home is unreachable: the record still stands, the copy is retried by home-sync
+            rec["home"], rec["home_ok"] = "", False
+            rec["home_error"] = str(e)[:80]
     os.makedirs(os.path.dirname(CATALOG), exist_ok=True)
     with open(CATALOG, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -115,6 +156,75 @@ def verify_catalog():
     for e in catalog_entries():
         last[e["path"]] = e
     return [(p, e) for p, e in last.items() if e.get("exists") and not os.path.isfile(os.path.join(ROOT, p))]
+
+
+def home_sync():
+    """Places a verified copy of every cataloged file that has none yet (idempotent). Returns (copied, already_ok, failed)."""
+    last = {}
+    for e in catalog_entries():
+        last[e["path"]] = e
+    ok = done = bad = 0
+    for p, e in sorted(last.items()):
+        if not e.get("exists") or not os.path.isfile(os.path.join(ROOT, p)):
+            continue
+        if e.get("home_ok") and os.path.isfile(e.get("home", "")) and _sha(e["home"]) == e.get("sha"):
+            ok += 1
+            continue
+        try:
+            dest, good = place(p)
+        except OSError:
+            bad += 1
+            continue
+        if good:
+            # a live file may have changed since it was cataloged: the record now describes the version that was copied
+            e.update(home=dest, home_ok=True, sha=_sha(dest), size=os.path.getsize(dest), at=dt.datetime.now().isoformat(timespec="seconds"),
+                     action="home-sync: verified copy placed")
+            with open(CATALOG, "a", encoding="utf-8") as f:
+                f.write(json.dumps(e, ensure_ascii=False) + "\n")
+            done += 1
+        else:
+            bad += 1
+    return done, ok, bad
+
+
+def verify_home():
+    """Cataloged files whose home copy is missing or differs: [(path, why)]. (An empty list = every personal file has a verified copy.)"""
+    last = {}
+    for e in catalog_entries():
+        last[e["path"]] = e
+    out = []
+    for p, e in last.items():
+        if not e.get("exists"):
+            continue
+        h = e.get("home", "")
+        if not h or not os.path.isfile(h):
+            out.append((p, "אין עותק בבית הנתונים"))
+        elif _sha(h) != e.get("sha"):
+            out.append((p, "העותק שונה מהמקור"))
+    return out
+
+
+def write_index():
+    """HOME/INDEX.md: a readable index of the personal data by folder (path, size, where the verified copy is). Returns the file path."""
+    last = {}
+    for e in catalog_entries():
+        last[e["path"]] = e
+    by = {}
+    for p, e in sorted(last.items()):
+        by.setdefault("/".join(p.split("/")[:2]) if p.count("/") > 1 else p.split("/")[0], []).append(e)
+    lines = ["# אינדקס הנתונים האישיים של הגשר", "",
+             f"נוצר {dt.datetime.now():%Y-%m-%d %H:%M} · {len(last)} קבצים · בית הנתונים: `{HOME}` · קטלוג: `{CATALOG}`", "",
+             "נתונים אישיים לא נכנסים לקוד (git). כאן הם מאוחסנים ומאונדקסים; המקור נשאר במקומו ולעולם לא נמחק.", ""]
+    for k, es in by.items():
+        lines.append(f"## {k} ({len(es)} קבצים, {sum(x.get('size', 0) for x in es) / 1e6:.1f} MB)")
+        for x in es[:200]:
+            lines.append(f"- `{x['path']}` · {x.get('size', 0) // 1024} KB · {x.get('reason', '')} · עותק: {'✅' if x.get('home_ok') else '❌'}")
+        lines.append("")
+    path = os.path.join(HOME, "INDEX.md")
+    os.makedirs(HOME, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    return path
 
 
 def scan_and_catalog():
@@ -174,10 +284,21 @@ def main(argv):
         return 0
     if cmd == "verify":
         missing = verify_catalog()
-        print("קבצים רשומים שנעלמו מהדיסק:", len(missing))
+        nohome = verify_home()
+        print("קבצים רשומים שנעלמו מהדיסק:", len(missing), "| בלי עותק מאומת בבית הנתונים:", len(nohome))
         for p, e in missing[:20]:
-            print("  ", p, "←", e.get("reason"))
-        return 1 if missing else 0
+            print("  נעלם:", p, "←", e.get("reason"))
+        for p, why in nohome[:20]:
+            print("  ", p, "←", why)
+        return 1 if (missing or nohome) else 0
+    if cmd == "home-sync":
+        done, ok, bad = home_sync()
+        print(f"הועתקו: {done} | כבר תקינים: {ok} | נכשלו: {bad} | בית: {HOME}")
+        print("אינדקס:", write_index())
+        return 1 if bad else 0
+    if cmd == "index":
+        print(write_index())
+        return 0
     print(__doc__)
     return 0
 
