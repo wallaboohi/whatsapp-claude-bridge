@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
@@ -39,7 +40,9 @@ def _state():
 PATHS_FILE = ROOT + "/agent/portwarp_paths.json"
 # Each Portwarp path: the public host:port of the tunnel, and the ssh alias that goes through it. The laptop's (work account) tunnel is added
 # when it exists: write {"laptop": {"host": "...", "port": N, "ssh": "lap-pw", "ts_ip": "100.121.35.22"}} in agent/portwarp_paths.json.
-DEFAULT_PATHS = {"phone": {"host": "fkqeimpu.free.tryportwarp.cc", "port": 19704, "ssh": "phone", "ts_ip": TS_IP}}
+# 1.12 evening: the old phone tunnel (fkqeimpu) was deleted; the app now reaches the bridge through the desktop's tunnel (kind "http": any HTTP answer, even
+# 403, means the whole chain internet -> Portwarp -> desktop forwarder -> app server is alive). ts_ip = the phone's tailnet address (is the phone itself up).
+DEFAULT_PATHS = {"app_desktop": {"host": "jqkuzxrn.free.tryportwarp.cc", "port": 10017, "kind": "http", "ts_ip": TS_IP}}
 
 
 def paths():
@@ -66,9 +69,20 @@ def probe(name, cfg):
     """Three layers for one path. cause: '' (works) | 'edge' (Portwarp's address does not answer: the PC's internet or Portwarp) |
     'endpoint' (the edge answers but ssh does not: the device behind the tunnel, i.e. its daemon / Termux / sshd) ."""
     r = {"edge": tcp_ok(cfg["host"], cfg["port"])}
-    rc, out, dt = _run(["ssh", "-o", "ConnectTimeout=15", "-o", "BatchMode=yes", cfg["ssh"], "echo ok"], 30)
-    r["ssh"] = rc == 0 and "ok" in out
-    r["ssh_s"] = dt
+    if cfg.get("kind") == "http":
+        t0 = time.time()
+        try:
+            urllib.request.urlopen(f"http://{cfg['host']}:{cfg['port']}/api/ping", timeout=12)
+            ok = True
+        except urllib.error.HTTPError:
+            ok = True  # the app server answered (403 without the token)
+        except Exception:  # noqa: BLE001
+            ok = False
+        r["ssh"], r["ssh_s"] = ok, round(time.time() - t0, 2)
+    else:
+        rc, out, dt = _run(["ssh", "-o", "ConnectTimeout=15", "-o", "BatchMode=yes", cfg["ssh"], "echo ok"], 30)
+        r["ssh"] = rc == 0 and "ok" in out
+        r["ssh_s"] = dt
     if cfg.get("ts_ip"):
         rc, out, _ = _run(["tailscale", "ping", "-c", "1", "--timeout", "4s", cfg["ts_ip"]], 15)
         r["ts"] = "pong" in out
@@ -80,7 +94,7 @@ def check():
     st = _state()
     rec = {"t": time.strftime("%F %T")}
     rec["paths"] = {n: probe(n, c) for n, c in paths().items()}
-    ph = rec["paths"]["phone"]
+    ph = rec["paths"].get("app_desktop") or next(iter(rec["paths"].values()))
     rec["pw_ok"], rec["pw_s"], rec["ts_ok"] = ph["ssh"], ph["ssh_s"], bool(ph.get("ts"))  # the old keys stay for the summary and history
     # webhook events (the phone's pwrp reports reconnects) since the previous check
     try:
