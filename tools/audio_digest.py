@@ -13,7 +13,7 @@ import sys
 import tempfile
 from typing import Any, Dict, Optional
 
-FFMPEG = r"C:\Users\walla\tools\bin\ffmpeg.exe"
+FFMPEG = r"<<YB_HOME_BS1>>\tools\bin\ffmpeg.exe"
 if not os.path.exists(FFMPEG):
     FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 

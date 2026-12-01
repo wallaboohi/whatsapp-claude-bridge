@@ -1,6 +1,6 @@
 # מחקר קורס EOD רמות 1-2-3 (IMAS/רלפ"ם) - יומן מחקר
 עודכן: 2026-11-25
-תיקייה: C:\Users\walla\whatsapp-mcp\research\eod-course
+תיקייה: <<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course
 
 ## מטרה (בקשת יקיר)
 - למצוא מקורות נוספים מעבר למה שנמצא.

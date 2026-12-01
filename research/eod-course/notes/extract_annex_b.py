@@ -2,11 +2,11 @@ import csv, json, re
 from pathlib import Path
 import pymupdf
 
-pdf_path = Path(r"C:\Users\walla\whatsapp-mcp\research\eod-course\downloads\TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf")
-out_csv = Path(r"C:\Users\walla\whatsapp-mcp\research\eod-course\notes\annex-b-matrix.csv")
-out_md = Path(r"C:\Users\walla\whatsapp-mcp\research\eod-course\notes\annex-b-matrix.md")
-out_json = Path(r"C:\Users\walla\whatsapp-mcp\research\eod-course\notes\annex-b-matrix.json")
-out_raw = Path(r"C:\Users\walla\whatsapp-mcp\research\eod-course\notes\annex-b-raw.txt")
+pdf_path = Path(r"<<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course\downloads\TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf")
+out_csv = Path(r"<<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course\notes\annex-b-matrix.csv")
+out_md = Path(r"<<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course\notes\annex-b-matrix.md")
+out_json = Path(r"<<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course\notes\annex-b-matrix.json")
+out_raw = Path(r"<<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course\notes\annex-b-raw.txt")
 
 COLUMNS = ["competence_number","competency_category","competency_cluster","competency_root","competency_title","competency_description","level","training_hours","test_type","source_page"]
 

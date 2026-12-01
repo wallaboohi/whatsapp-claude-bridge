@@ -8,7 +8,7 @@ hosted AI." Started with Groq only (a 'lean' provider, or providers.json "contex
 Files: agent/home/index/{tools,code,groups,personal}.md (rebuilt when older than an hour or when a source changed).
 Search: the bridge tool index_search (bridge_direct) — a kind and words, the matching lines with their section; no words = the
 section headings. Every path outside the bridge folder is written in full (Gemini 23.11 14:09 ran `dir ppe-tracker/` from the
-bridge folder: the map said `ppe-tracker\\...` and the folder is C:/Users/walla/ppe-tracker)."""
+bridge folder: the map said `ppe-tracker\\...` and the folder is <<YB_HOME_FWD>>/ppe-tracker)."""
 import json
 import math
 import os
@@ -164,7 +164,7 @@ CAPS = [
     ("טלפון של יקיר: מצב, צילום מסך, התראות, אפליקציות", "phone_status · phone_screenshot · phone_notifications · phone_apps (דרך ADB; לא מחובר — הכלי אומר). תקלת חיבור מדווחת רק לקבוצת לוג הגשר, לא בפתיחת תשובה"),
     ("בקשות פתוחות / מה לא טופל / מה חסר", "tools/asks.py list|done|not · bridge_call index_search {\"kind\": \"now\"}"),
     ("חישוב / מתמטיקה / אי ודאות / כיול / סטטיסטיקה", "run_command עם python (numpy, pandas מותקנים — tools/toolbox.py search) — מחשבים בקוד ומציגים את החישוב, לא מהראש"),
-    ("קורס EOD / מבחן / למידה", "C:/Users/walla/whatsapp-mcp/research (קורס EOD: מקורות, בנייה, QA) · המשך עבודה: HANDOFF בתיקיית הקורס"),
+    ("קורס EOD / מבחן / למידה", "<<YB_HOME_FWD>>/whatsapp-mcp/research (קורס EOD: מקורות, בנייה, QA) · המשך עבודה: HANDOFF בתיקיית הקורס"),
     ("מי זה / טלפון / איש קשר / כינוי", "חובה לפני זיהוי אדם, פנייה אליו או טיוטה בשמו: בדיקה במאגר הזהויות — מסד התרגום והכינויים של כל אדם (טבלת people ב-agent.db: איש קשר, שם בווצאפ, כינוי, תפקיד, שם בקובץ החברה ועמודת extra להוספות). כלים: bridge_call phone_who · tools/people.py who <שם|טלפון|LID> · people.py report (שמות שלא זוהו, אנשים בלי תפקיד, סתירות). לא ברור — שואלים את יקיר, לא מנחשים."),
     ("יומן / פגישות / אירועים", "bridge_call phone_events · phone_search"),
     ("שיחות טלפון", "bridge_call phone_calls"),
@@ -187,12 +187,12 @@ CAPS = [
     ("ספק בינה חדש", "/הוספת ספק חדש — אשף בשלבים בכל קבוצה, בלי בינה: שם, כתובת, מפתח (נשמר רק ב-secrets), בדיקת מודלים ותשובה אמיתית, ואז /N"),
     ("כלי שאין בגשר", "בנה אותו לתוך הגשר: save_tool (ארגז הכלים שלך; shared=true לכולם), כדי שיעבוד גם בלי בינה"),
     ("שליטה מלאה בטלפון הנייד: לחיצה, הקלדה, גלילה, חיוג, פנס, פתיחת אפליקציות", "phone_tap, phone_swipe, phone_key, phone_type, phone_click_text, phone_open_app, phone_kill_app, phone_call, phone_end_call, phone_set_torch · tools/phone_control.py (שליטה מלאה באנדרואיד דרך ADB ללא מגבלות)"),
-    ("נט המשפט / התיק המשפטי של יקיר / דואר בית משפט / בדיקת הגשות", "legal_cases, legal_court_mail, legal_prefile_check, legal_search · tools/legal_net_mishpat.py (מחובר ל-C:/Users/walla/Desktop/התיק המשפטי - הכל במקום אחד; תיקים פעילים: 69904-08-26 ו-23735-10-26; מונע הגשה לתיקים סגורים)"),
+    ("נט המשפט / התיק המשפטי של יקיר / דואר בית משפט / בדיקת הגשות", "legal_cases, legal_court_mail, legal_prefile_check, legal_search · tools/legal_net_mishpat.py (מחובר ל-<<YB_HOME_FWD>>/Desktop/התיק המשפטי - הכל במקום אחד; תיקים פעילים: 69904-08-26 ו-23735-10-26; מונע הגשה לתיקים סגורים)"),
     ("מאגרי מידע ממשלתיים: רכבים, רשם החברות, תווי נכה, זמני כניסת שבת", "gov_vehicle, gov_company, gov_disabled_badge, gov_shabbat · tools/gov_israel.py (שאילתות חיות ל-Data.gov.il ו-Hebcal ללא מפתח)"),
     ("מייל / ג'ימייל / אימייל / יומן גוגל / פגישה / אירוע ביומן", "gmail_search, gmail_read, gmail_attachments, gmail_draft (טיוטה בלבד — יקיר שולח), gmail_trash (הצעה + כרטיס; נמחק לפח רק על מחק), gmail_archive, calendar_events, calendar_add · tools/gmail.py — כל התיבות שמחוברות לגשר (work = yakirb@4-mine.com, personal = wallaboohi@gmail.com, ועוד שיתווספו); gmail_search ו-gmail_archive עוברים על כולן ומסמנים account; read/trash מוצאים לבד את התיבה; בתשובה תמיד לציין מאיזו תיבה · חשבוניות: תווית 'חשבוניות' בכל תיבה + קבצים ב-Documents\\חשבוניות + invoice_search/summary/show · מקרא זהויות חי: agent/home/IDENTITIES.md + identity_who / identity_alias_add (כל כינוי חדש שיקיר אומר על אדם -> identity_alias_add) · אנשים חשובים: רשימה אחת (identity.py important: important_people.json + config + push_important, מיילים מאנשי הקשר בגוגל ובטלפון) לשיחה שלא נענתה, הודעת ווצאפ, SMS ומייל · בסוכן: mail_watch = התראה על מייל חשוב, ארכוב יומי של פרסומות, התראה כשתיבה מתנתקת; יומי: חשבוניות (תווית + קבצים ל-Documents\חשבוניות), תוויות מ-mail_labels, שולחים מושתקים; שבועי (ראשון 08:00): כרטיס ביטול מינויים + הצעת מחיקה לקבצים גדולים וישנים"),
     ("מה ווצאפ מאפשר / יכולות ומגבלות ווצאפ / סקר, אירוע, מיקום, ערוץ, קהילה, הודעות נעלמות, עריכה, מחיקה", "תוכן העניינים של ווצאפ: agent/home/whatsapp-capabilities.md — לכל יכולת: מצב בגשר, הכלי או נקודת הקצה, והמגבלה (28.11)"),
     ("מדבקות לווצאפ / חיתוך וידאו / כתוביות בעברית לסרטון / חילוץ שמע", "media_sticker, media_cut_video, media_extract_audio, media_auto_subtitle · tools/media_editor.py (מבוסס ffmpeg, pillow, rembg ו-ivrit-whisper)"),
-    ("הפקת מסמכי PDF רשמיים / חוזים / כרטיסי אינפוגרפיקה ודוחות", "doc_render_typst, doc_render_card · tools/doc_twins.py (מנוע Typst ב-C:/Users/walla/tools/bin/typst.exe וכרטיסי Playwright לתמונות PNG בווצאפ)"),
+    ("הפקת מסמכי PDF רשמיים / חוזים / כרטיסי אינפוגרפיקה ודוחות", "doc_render_typst, doc_render_card · tools/doc_twins.py (מנוע Typst ב-<<YB_HOME_FWD>>/tools/bin/typst.exe וכרטיסי Playwright לתמונות PNG בווצאפ)"),
     ("הקראה חיה של טקסט / הודעה קולית בווצאפ / מהדורת שמע יומית", "audio_speak, audio_briefing · tools/audio_digest.py (מבוסס edge-tts בעברית טבעית ו-phonikud-onnx להודעות .ogg לווצאפ; מנועי הקראה לגלגל ב-tools/tts_engines.py: Gemini ← ElevenLabs ← מקומי ← edge, בחירה ידנית ב-config tts_engine)"),
     ("זימון פגישה ליומן / קובץ ICS / תזכורות מתוזמנות בווצאפ", "calendar_create_ics, calendar_add_reminder, calendar_list_reminders · tools/calendar_reminders.py (קובץ .ics שנפתח בלחיצה ביומן, ומנוע SQLite agent/reminders.db)"),
     ("חיפוש קבצים מהיר בכל המחשב (בכל הכוננים)", "desktop_search_files · tools/desktop_search.py (מבוסס Everything CLI es.exe וחיפוש מקומי מהיר)"),
@@ -278,7 +278,7 @@ def caps_map_line():
 # last 7 days (git) — so a new stage of development shows up without anyone editing the legend.
 MECHANISMS = [
     ("טיוטה לאישור", "כל הודעה לאדם אחר או לקבוצה אחרת יוצאת כטיוטה לאישור יקיר (send_policy); אוטומציה מוחרגת יוצאת לבד", "whatsapp-bridge/store/send_policy.json · bridge_call draft_message"),
-    ("מראה בקבוצת הלוג", "כל הודעה מוחרגת וכל טיוטה מאושרת שיצאה — הודעה נלווית בקבוצת לוג הגשר (כלל ברזל)", "agent/agent.py draft_mirror_watch · C:/Users/walla/ppe-tracker/segment_d_auto.py mirror_note"),
+    ("מראה בקבוצת הלוג", "כל הודעה מוחרגת וכל טיוטה מאושרת שיצאה — הודעה נלווית בקבוצת לוג הגשר (כלל ברזל)", "agent/agent.py draft_mirror_watch · <<YB_HOME_FWD>>/ppe-tracker/segment_d_auto.py mirror_note"),
     ("נושאים פתוחים", "כל בקשה של יקיר נשמרת עד שיש לה מענה; קומיט רק נרשם עליה", "agent/asks.py · /פתוחים · tools/asks.py done|not"),
     ("זיכרון ארוך", "כל הודעה וכל תשובה נשמרות בכונן Y, חיפוש לפי מילים, נושא ותאריכים", "bridge_call history_search · Y:/YB-bridge-memory"),
     ("תקציר סשן", "הגשר מתקצר את השיחה לזיכרון לפני איפוס הסשן אצל הספק", "agent/home/handoff_*.md (handoff_path)"),
@@ -292,7 +292,7 @@ MECHANISMS = [
     ("פרומט קבוע של יקיר", "מי הוא ומה הוא מצפה — לכל בינה", "/פרומט · agent/home/OWNER-PROMPT.md"),
     ("מאגר זהויות", "מסד התרגום והכינויים של כל אדם: איש קשר בטלפון, שם בווצאפ, שם עסק וכינוי של יקיר — בלי מיזוג ובלי דריסה. חובה לבדוק לפני פנייה/טיוטה לאדם", "tools/people.py who|nick|role|extra|sync-segment|report · phone_who · agent.db people"),
     ("תמלול והקראה", "הודעה קולית מתומללת לבד; 🛞 מקריא; 🔥 להבה — תוכנה, בלי בינה", "list_transcripts · /🛞"),
-    ("עורך האוטומציות", "כל נוסח, שעה ופרט של אוטומציה — עריכה בתצוגת ווצאפ, בלי בינה", "C:/Users/walla/ppe-tracker/automation_editor.py (http://127.0.0.1:8796)"),
+    ("עורך האוטומציות", "כל נוסח, שעה ופרט של אוטומציה — עריכה בתצוגת ווצאפ, בלי בינה", "<<YB_HOME_FWD>>/ppe-tracker/automation_editor.py (http://127.0.0.1:8796)"),
 ]
 
 

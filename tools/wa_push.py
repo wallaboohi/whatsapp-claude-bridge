@@ -18,7 +18,7 @@ if not text or "???" in text:
 # agent.db copy. On the laptop the text is forwarded to the desktop (ssh ybhw, UTF-8 on stdin).
 if socket.gethostname().lower() in ("lap-yakir", "4-mine") and not os.environ.get("WA_PUSH_LOCAL"):
     r = subprocess.run(["ssh", "-o", "ConnectTimeout=15", "ybhw",
-                        '"C:/Users/walla/AppData/Local/Python/bin/python.exe" -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/wa_push.py --stdin'],
+                        '"<<YB_HOME_FWD>>/AppData/Local/Python/bin/python.exe" -I -X utf8 <<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_push.py --stdin'],
                        input=text.encode("utf-8"), capture_output=True, timeout=120)
     sys.stdout.buffer.write(r.stdout)
     if r.returncode:

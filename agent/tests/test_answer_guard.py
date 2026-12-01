@@ -100,8 +100,8 @@ def test_a_private_group_has_every_tool_but_the_owners_messages_contacts_phone_a
     monkeypatch.setitem(bd.CTX, "private", True)
     monkeypatch.setitem(bd.CTX, "chat", "120363412798748056@g.us")
     no = [("history_search", {}), ("phone_call_log", {}), ("search_contacts", {}), ("legal_search", {}), ("gmail_search", {}), ("calendar_events", {}), ("sms_search", {}), ("call_transcript", {}), ("topic_branch", {}), ("list_drafts", {}), ("desktop_search_files", {}), ("run_command", {"command": "dir"}),
-          ("tools/people.py who", {}), ("gmail", {}), ("read_file", {"path": "C:/Users/walla/whatsapp-mcp/agent/agent.db"}),
-          ("read_file", {"path": "agent/home/handoff.md"}), ("read_file", {"path": r"C:\Users\walla\whatsapp-mcp\secrets\gemini.key"}),
+          ("tools/people.py who", {}), ("gmail", {}), ("read_file", {"path": "<<YB_HOME_FWD>>/whatsapp-mcp/agent/agent.db"}),
+          ("read_file", {"path": "agent/home/handoff.md"}), ("read_file", {"path": r"<<YB_HOME_BS1>>\whatsapp-mcp\secrets\gemini.key"}),
           ("draft_message", {"to": "972500000000", "text": "x"})]
     for name, a in no:
         assert bd.private_refusal(name, a), name

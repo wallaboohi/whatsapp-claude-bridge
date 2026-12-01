@@ -50,16 +50,18 @@ RISKY_OK = ()
 
 
 def personal_data_scan(patterns):
-    files = run(["git", "ls-files"]).split()
+    # 1.12: checks what is COMMITTED (the index), not the disk copy: tools/personal_filter.py swaps personal values for tokens on commit and
+    # back on checkout, so the working copy legitimately holds them while what reaches GitHub does not
     hits = []
-    for f in files:
-        if f.endswith((".woff2", ".ico", ".png", ".exe", ".sum", ".lock")) or "chart.umd" in f:
+    for p in patterns:
+        if not p:
             continue
-        try:
-            text = open(os.path.join(ROOT, f), encoding="utf-8", errors="ignore").read()
-        except OSError:
-            continue
-        hits += [f"{f}: {p}" for p in patterns if p and p in text]
+        r = subprocess.run(["git", "grep", "--cached", "-I", "-l", "-F", "-e", p], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                           errors="ignore")
+        for f in r.stdout.split("\n"):
+            f = f.strip()
+            if f and not (f.endswith((".woff2", ".ico", ".png", ".exe", ".sum", ".lock")) or "chart.umd" in f):
+                hits.append(f"{f}: {p}")
     return hits
 
 

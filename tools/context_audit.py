@@ -18,7 +18,7 @@ NL = chr(10)
 
 def _setting(*path):
     try:
-        d = json.load(open("C:/Users/walla/ppe-tracker/segment_d.json", encoding="utf-8"))
+        d = json.load(open("<<YB_HOME_FWD>>/ppe-tracker/segment_d.json", encoding="utf-8"))
         for p in path:
             d = d[p]
         return d

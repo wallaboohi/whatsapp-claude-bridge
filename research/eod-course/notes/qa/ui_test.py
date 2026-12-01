@@ -1,10 +1,10 @@
 """Real-Chromium UI test of course/index.html: overflow at 4 window sizes, full exam flow, encrypted result decrypted with the system key."""
 import json, pathlib, sys
-sys.path.insert(0, "C:/Users/walla/ppe-tracker")
+sys.path.insert(0, "<<YB_HOME_FWD>>/ppe-tracker")
 import eod_intake
 from playwright.sync_api import sync_playwright
-URL = pathlib.Path("C:/Users/walla/whatsapp-mcp/research/eod-course/course/index.html").as_uri() + "?test=1"
-OUT = pathlib.Path("C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots"); OUT.mkdir(exist_ok=True)
+URL = pathlib.Path("<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/index.html").as_uri() + "?test=1"
+OUT = pathlib.Path("<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots"); OUT.mkdir(exist_ok=True)
 OVER = """() => { const vw=document.documentElement.clientWidth, bad=[];
   document.querySelectorAll('body *').forEach(e=>{ if(!e.offsetParent && getComputedStyle(e).position!=='fixed') return; const r=e.getBoundingClientRect();
    if(r.width>0 && (r.right>vw+1 || r.left<-1) && !e.closest('.sky,.bg,canvas,.cloud,.bird,.sun')) bad.push(e.tagName+'.'+e.className+' '+Math.round(r.left)+'..'+Math.round(r.right)); });

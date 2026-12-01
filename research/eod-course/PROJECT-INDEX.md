@@ -32,7 +32,7 @@
 - פרסום/איסוף: `publish/publish_exam.py`, `publish/collect_exam.py`.
 - מקורות: `downloads/IMAS_09.30_Ed2_Am6_EOD.pdf`, `downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf`.
 - חילוץ מקומי לעבודה: `notes/imas-09-30-full.txt`, `notes/tep-eod2-eod3-extract.txt`, `notes/annex-b-matrix-clean.*`.
-- נתיב נוכחות חברה (נסרק): `tools/gsheet.py` (read-only SA), `tools/gsheet_write.py` (write only --approved), `secrets/google-sa.json`, `agent/config.json` gsheet_id, `C:/Users/walla/ppe-tracker/segment_d.json`.
+- נתיב נוכחות חברה (נסרק): `tools/gsheet.py` (read-only SA), `tools/gsheet_write.py` (write only --approved), `secrets/google-sa.json`, `agent/config.json` gsheet_id, `<<YB_HOME_FWD>>/ppe-tracker/segment_d.json`.
 
 ## פערים ידועים
 - **QA ידני מלא מול PDF המקורות:** IMAS 09.30 חולץ טקסט מלא מקומית (`notes/imas-09-30-full.txt`) ושימש לעיגון התוכן; T&EP 09.30/01 חולץ חלקית (`notes/tep-eod2-eod3-extract.txt`). עדיין נדרש QA ידני שורה-שורה מול שני ה-PDF המלאים, ובעיקר Annex B של T&EP, לפני שימוש כמבחן מחייב.

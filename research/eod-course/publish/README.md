@@ -11,7 +11,7 @@
 - `collect_exam.py` — שומר תוצאות JSON ל-`research/eod-course/results/YYYY-MM-DD/`, מעדכן `course/data/toc-results.json`, ועם `--close` מסיר את הקובץ המפורסם ועושה commit+push (סגירת קישור).
 
 ## דרישות
-- Git מוגדר על repo היעד (למשל `C:/Users/walla/ppe-tracker/site` שמפורסם ל-GitHub Pages).
+- Git מוגדר על repo היעד (למשל `<<YB_HOME_FWD>>/ppe-tracker/site` שמפורסם ל-GitHub Pages).
 - לסגירת קישור יש הרשאות push ל-repo.
 - ל-endpoint אוטומטי: נדרש endpoint שמקבל POST JSON (למשל ntfy/private endpoint). **סודות לא נשמרים בגיט** — מעבירים ב-env/ארגומנט.
 
@@ -19,7 +19,7 @@
 ```powershell
 # פרסום
 uv run -q --no-project python -I -X utf8 research/eod-course/publish/publish_exam.py `
-  --site-repo C:/Users/walla/ppe-tracker/site `
+  --site-repo <<YB_HOME_FWD>>/ppe-tracker/site `
   --site-url https://wallaboohi.github.io/ppe-form `
   --exam-id eod-20261125-u123 `
   --uid U123 --name "שם נבחן" `
@@ -29,8 +29,8 @@ uv run -q --no-project python -I -X utf8 research/eod-course/publish/publish_exa
 set EOD_NTFY_TOPIC=<secret-topic>
 uv run -q --no-project python -I -X utf8 research/eod-course/publish/collect_exam.py `
   --poll-ntfy --exam-id U123 --since 1d `
-  --close --site-repo C:/Users/walla/ppe-tracker/site `
-  --published C:/Users/walla/ppe-tracker/site/eod/eod-20261125-u123.html
+  --close --site-repo <<YB_HOME_FWD>>/ppe-tracker/site `
+  --published <<YB_HOME_FWD>>/ppe-tracker/site/eod/eod-20261125-u123.html
 ```
 
 ## הערות אבטחה/הרשאות

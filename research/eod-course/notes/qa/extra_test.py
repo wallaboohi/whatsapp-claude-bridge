@@ -1,7 +1,7 @@
 """Extra QA: question-bank integrity, answer-position/length bias, accessibility, external requests, perfect/zero score flows."""
 import json, pathlib, re, collections, itertools
 from playwright.sync_api import sync_playwright
-ROOT = pathlib.Path("C:/Users/walla/whatsapp-mcp/research/eod-course/course")
+ROOT = pathlib.Path("<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course")
 URL = (ROOT / "index.html").as_uri() + "?test=1"
 with sync_playwright() as _p:
     _b = _p.chromium.launch(); _g = _b.new_page(); _g.goto(URL)

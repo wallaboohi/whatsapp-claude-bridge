@@ -4,6 +4,7 @@ The hook first runs tools/personal_data_guard.py staged (BLOCKS a commit that ad
 (which only reports). Hooks are local to each clone, so every computer that commits (the desktop; the laptop is a mirror) runs this once."""
 import os
 import stat
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +17,16 @@ PY="agent/.venv/Scripts/python.exe"
 """
 
 
+def install_filter():
+    """1.12: the personal-values filter (tools/personal_filter.py): clean on commit, smudge on checkout. .gitattributes names it; the commands are local."""
+    cmd = 'python -I -X utf8 tools/personal_filter.py'
+    for k, v in (("filter.yb-personal.clean", cmd + " clean"), ("filter.yb-personal.smudge", cmd + " smudge"), ("filter.yb-personal.required", "false")):
+        subprocess.run(["git", "config", k, v], cwd=ROOT, check=True)
+    print("מסנן הערכים האישיים הותקן")
+
+
 def main():
+    install_filter()
     old = open(HOOK, encoding="utf-8").read() if os.path.exists(HOOK) else "#!/bin/sh\n"
     if MARK in old:
         print("כבר מותקן")

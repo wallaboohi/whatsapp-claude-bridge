@@ -12,7 +12,7 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 VERSION = "1.7-beta"
-sys.path.insert(0, "C:/Users/walla/ppe-tracker")
+sys.path.insert(0, "<<YB_HOME_FWD>>/ppe-tracker")
 
 stages = json.load(open(os.path.join(HERE, "stages.json"), encoding="utf-8"))
 

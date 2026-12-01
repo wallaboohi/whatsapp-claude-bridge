@@ -1,7 +1,7 @@
 """Owner 23.11.2026 12:25: Hebrew context for ALL remaining icons (skin tones, flags, ZWJ sequences, the rest),
 same state as the 243 done before. Adds only; never replaces an existing entry's words.
 Derived: skin tone = base icon's context + tone words; flag = country name + flag words; ZWJ = components' context + role words.
-The 'rest' (1094 base icons) come from hand-written files C:/Users/walla/emoji_ctx_out_N.json (N=0..2) when present.
+The 'rest' (1094 base icons) come from hand-written files <<YB_HOME_FWD>>/emoji_ctx_out_N.json (N=0..2) when present.
     uv run --no-project python -X utf8 tools/add_emoji_contexts_rest.py [dir_with_ctx_out_files]"""
 import json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "agent"))
@@ -9,7 +9,7 @@ import emoji_icons as ei  # he_only: Hebrew only (owner 23.11 13:07)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROOT, "agent", "emoji_contexts_extra.json")
 LEG = os.path.join(ROOT, "agent", "emoji_legend.json")
-SRC = sys.argv[1] if len(sys.argv) > 1 else "C:/Users/walla"
+SRC = sys.argv[1] if len(sys.argv) > 1 else "<<YB_HOME_FWD>>"
 n = lambda s: s.replace("\ufe0f", "")
 TONES = {"\U0001F3FB": "גוון עור בהיר", "\U0001F3FC": "גוון עור בינוני-בהיר", "\U0001F3FD": "גוון עור בינוני",
          "\U0001F3FE": "גוון עור בינוני-כהה", "\U0001F3FF": "גוון עור כהה"}

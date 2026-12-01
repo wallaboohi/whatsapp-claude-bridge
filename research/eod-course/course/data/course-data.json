@@ -77,7 +77,7 @@
   "delivery": {
     "format": "HTML סטטי מותאם לנייד, RTL, קובץ יחיד להפצה",
     "publish_model": "ענן זמני כמו טופס חתימת חליפות במקטע D: הקובץ עולה לרשת וממתין לנבחן; בסיום מועתק למאגר מקומי והקישור נסגר",
-    "local_repo": "C:/Users/walla/whatsapp-mcp/research/eod-course/results/",
+    "local_repo": "<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/results/",
     "publish_script": "research/eod-course/publish/publish_exam.py",
     "collect_script": "research/eod-course/publish/collect_exam.py",
     "identification": "uid בקישור או הזנה ידנית; מיפוי uid לאדם מנוהל מקומית מחוץ לקורס. אין שליפת נתונים אוטומטית ממאגר העובדים בקורס."
@@ -88,7 +88,7 @@
     "config_override": "agent/config.json -> gsheet_id",
     "read_tool": "tools/gsheet.py (scopes: spreadsheets.readonly, drive.readonly, drive.activity.readonly; key: secrets/google-sa.json)",
     "write_tool": "tools/gsheet_write.py (scope: spreadsheets; כתיבה רק עם --approved; גיבוי: ~/WhatsApp-Backup/google-sheet-writes/; לוג: agent/actions.log)",
-    "segment_d_refs": "C:/Users/walla/ppe-tracker/segment_d.json (sheet_watch, attendance, vehicles.file_id)",
+    "segment_d_refs": "<<YB_HOME_FWD>>/ppe-tracker/segment_d.json (sheet_watch, attendance, vehicles.file_id)",
     "permissions_note": "קריאה והצגה מופרדות מכתיבה. כתיבה דורשת אישור מפורש וגיבוי קודם. אין לשלב שליפת נתונים אישיים אוטומטית בקורס."
   },
   "stages": [

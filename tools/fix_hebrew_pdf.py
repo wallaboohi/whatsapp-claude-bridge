@@ -13,8 +13,8 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-SRC = r"C:/Users/walla/whatsapp-mcp/reports/מסמך מסקנות מחקר - פס פרוק מכני לפגזי טנק.md"
-OUT = r"C:/Users/walla/whatsapp-mcp/outbox/מחקר עבור פיני.pdf"
+SRC = r"<<YB_HOME_FWD>>/whatsapp-mcp/reports/מסמך מסקנות מחקר - פס פרוק מכני לפגזי טנק.md"
+OUT = r"<<YB_HOME_FWD>>/whatsapp-mcp/outbox/מחקר עבור פיני.pdf"
 
 pdfmetrics.registerFont(TTFont("Arial", r"C:\Windows\Fonts\arial.ttf"))
 pdfmetrics.registerFont(TTFont("Arial-Bold", r"C:\Windows\Fonts\arialbd.ttf"))

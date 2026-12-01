@@ -11,7 +11,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
-EDITOR_DIR = "C:/Users/walla/ppe-tracker"
+EDITOR_DIR = "<<YB_HOME_FWD>>/ppe-tracker"
 LOG = ROOT + "/agent/after_restart_once.log"
 DONE = ROOT + "/agent/after_restart_once.done"
 SETTLE = 120

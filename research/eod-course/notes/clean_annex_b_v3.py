@@ -4,10 +4,10 @@ import csv, json, re
 from pathlib import Path
 from collections import Counter
 
-raw_path = Path(r"C:\Users\walla\whatsapp-mcp\research\eod-course\notes\annex-b-raw.txt")
-out_csv = Path(r"C:\Users\walla\whatsapp-mcp\research\eod-course\notes\annex-b-matrix-clean.csv")
-out_json = Path(r"C:\Users\walla\whatsapp-mcp\research\eod-course\notes\annex-b-matrix-clean.json")
-out_md = Path(r"C:\Users\walla\whatsapp-mcp\research\eod-course\notes\annex-b-matrix-clean.md")
+raw_path = Path(r"<<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course\notes\annex-b-raw.txt")
+out_csv = Path(r"<<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course\notes\annex-b-matrix-clean.csv")
+out_json = Path(r"<<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course\notes\annex-b-matrix-clean.json")
+out_md = Path(r"<<YB_HOME_BS1>>\whatsapp-mcp\research\eod-course\notes\annex-b-matrix-clean.md")
 
 text = raw_path.read_text(encoding="utf-8")
 lines_all = []

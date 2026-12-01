@@ -9,7 +9,7 @@ import subprocess
 import sys
 from typing import Any, Dict, List
 
-ES_EXE = r"C:\Users\walla\tools\bin\es.exe"
+ES_EXE = r"<<YB_HOME_BS1>>\tools\bin\es.exe"
 
 def search_files(query: str, limit: int = 15) -> Dict[str, Any]:
     """חיפוש קבצים במחשב לפי שם או סיומת."""
@@ -40,7 +40,7 @@ def search_files(query: str, limit: int = 15) -> Dict[str, Any]:
         os.path.expanduser("~/Desktop"),
         os.path.expanduser("~/Documents"),
         os.path.expanduser("~/Downloads"),
-        r"C:\Users\walla\whatsapp-mcp"
+        r"<<YB_HOME_BS1>>\whatsapp-mcp"
     ]
     words = clean_query.lower().split()
     matched = []

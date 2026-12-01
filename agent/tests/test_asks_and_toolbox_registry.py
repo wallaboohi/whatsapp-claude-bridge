@@ -86,7 +86,7 @@ def test_one_record_per_tool_file():
     tools = [
         {"id": "audio_digest", "use": "tools/audio_digest.py speak|briefing"},
         {"id": "pymupdf", "kind": "py", "probe": "pymupdf"},
-        {"id": "gsheet_write.py", "kind": "script", "probe": "gsheet_write", "paths": ["C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py"]},
+        {"id": "gsheet_write.py", "kind": "script", "probe": "gsheet_write", "paths": ["<<YB_HOME_FWD>>/whatsapp-mcp/tools/gsheet_write.py"]},
     ]
     assert toolbox_sync.registered_files(tools) == {"tools/audio_digest.py", "tools/gsheet_write.py"}
     scanned, _ = toolbox_sync.scan(tools)

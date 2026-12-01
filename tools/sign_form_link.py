@@ -1,7 +1,7 @@
 """קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).
 
 שימוש (מהנייח בלבד; שינוי באתר הוא קומיט ודחיפה ל-GitHub Pages):
-  uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/sign_form_link.py \
+  uv run -q --no-project python -I -X utf8 <<YB_HOME_FWD>>/whatsapp-mcp/tools/sign_form_link.py \
       --phone 0584444452 --name "יהונתן אביטבול" --role "מפנה" [--team ..] [--tz ..] [--suit ..] [--publish]
 
 - כותב/ממזג את `ppe-tracker/site/p/ph_<טלפון בינלאומי>.json` (n, r, team, phone, tz, suit). הטופס טוען אותו לפי `#to=<טלפון>`.
@@ -18,7 +18,7 @@ import sys
 import urllib.parse
 from pathlib import Path
 
-SITE = Path("C:/Users/walla/ppe-tracker/site")
+SITE = Path("<<YB_HOME_FWD>>/ppe-tracker/site")
 BASE = "https://wallaboohi.github.io/ppe-form/"
 
 

@@ -5,505 +5,505 @@
 
 ## שורש הפרויקט (מסמכים)
 
-- `C:/Users/walla/whatsapp-mcp/.aider.chat.history.md` · *יומן שיחות Aider* — היסטוריית השיחות של כלי הקוד Aider בתיקיית הגשר
-- `C:/Users/walla/whatsapp-mcp/4M-MAP.md` · *מפת 4M / מקטע D* — מפת עבודה לבינות לאוטומציית 4M / מקטע D
-- `C:/Users/walla/whatsapp-mcp/ACTION-PLAN.md` · *תוכנית פעולה* — תוכנית הפעולה של הגשר (נפתחה 22.11)
-- `C:/Users/walla/whatsapp-mcp/AGENTS.md` · *כניסה לבינה* — נקודת כניסה לכל בינה שמארחת בגשר
-- `C:/Users/walla/whatsapp-mcp/AI_HOSTING.md` · *אירוח בינות* — אירוח בינה נוספת בגשר
-- `C:/Users/walla/whatsapp-mcp/ARCHITECTURE.md` · *ארכיטקטורה* — ארכיטקטורת הגשר ותפקידי המחשבים
-- `C:/Users/walla/whatsapp-mcp/CHANGELOG.md` · *יומן שינויים* — יומן גרסאות
-- `C:/Users/walla/whatsapp-mcp/CONTINUITY-SPEC.md` · *אפיון ההקשר המתמשך* — אפיון מנגנון ההקשר המתמשך וההיסטוריה בכונן Y
-- `C:/Users/walla/whatsapp-mcp/COST-CHANGES.md` · *שינויי עלות* — יומן שינויי תצורה ועלות וכיצד מחזירים
-- `C:/Users/walla/whatsapp-mcp/DEEP_CHANGES.md` · *הוראות לשינויי עומק* — הוראות לבינה שמבצעת שינויי עומק בגשר (14.11)
-- `C:/Users/walla/whatsapp-mcp/HANDOFF-24-11.md` · *(ללא תרגום עדיין)* — המשך עבודה — הסשן הארוך 23–24.11.2026 (בינות קוד חינמיות, מפתחות, שרת הסלון, עריכת הודעות הגשר)
-- `C:/Users/walla/whatsapp-mcp/HANDOFF-29-11.md` · *(ללא תרגום עדיין)* — דיווח בוקר 29.11.2026 (מה נעשה בלילה, מה אומת, מה מחכה להחלטה)
-- `C:/Users/walla/whatsapp-mcp/MAINTAINING.md` · *תחזוקה* — תחזוקת הכלי למתחזק
-- `C:/Users/walla/whatsapp-mcp/MORNING-TEST.md` · *ניסוי כלים בוקר 23.11* — ניסוי כלים של בוקר 23.11.2026
-- `C:/Users/walla/whatsapp-mcp/OWNER-SPEC.md` · *אפיון ודרישות יקיר* — אפיון ודרישות של יקיר לגשר מסשן 20–21.11
-- `C:/Users/walla/whatsapp-mcp/PHONE-HELPER-PLAN.md` · *תוכנית גשר עזר בטלפון* — אפיון ותוכנית לגשר עזר בטלפון (22.11, לאישור)
-- `C:/Users/walla/whatsapp-mcp/README.he.md` · *קרא-אותי בעברית* — תיאור הגשר בעברית
-- `C:/Users/walla/whatsapp-mcp/README.md` · *קרא-אותי באנגלית* — תיאור הגשר באנגלית
-- `C:/Users/walla/whatsapp-mcp/RECORDINGS.md` · *(ללא תרגום עדיין)* — שירות ההקלטות וענפי העניינים (יקיר 24.11.2026)
-- `C:/Users/walla/whatsapp-mcp/RULES-TO-CODE.md` · *סקר כללים ← קוד* — כללי הגשר שקיימים רק כמלל וצריכים להפוך לקוד (ACTION-PLAN 7.3)
-- `C:/Users/walla/whatsapp-mcp/SECURITY.md` · *אבטחה* — הערות אבטחה
-- `C:/Users/walla/whatsapp-mcp/TODO-ARCHIVE.md` · *ארכיון יומן המשימות* — כל סעיפי היומן לפי תאריך, עד 01.12.2026 — מה בוקש, מה בוצע, בדיקות וקומיטים
-- `C:/Users/walla/whatsapp-mcp/TODO.md` · *לוח משימות* — רשימת המשימות הפתוחות עם סטטוסים (לא יומן); הכרונולוגיה ב-TODO-ARCHIVE.md
+- `<<YB_HOME_FWD>>/whatsapp-mcp/.aider.chat.history.md` · *יומן שיחות Aider* — היסטוריית השיחות של כלי הקוד Aider בתיקיית הגשר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/4M-MAP.md` · *מפת 4M / מקטע D* — מפת עבודה לבינות לאוטומציית 4M / מקטע D
+- `<<YB_HOME_FWD>>/whatsapp-mcp/ACTION-PLAN.md` · *תוכנית פעולה* — תוכנית הפעולה של הגשר (נפתחה 22.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/AGENTS.md` · *כניסה לבינה* — נקודת כניסה לכל בינה שמארחת בגשר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/AI_HOSTING.md` · *אירוח בינות* — אירוח בינה נוספת בגשר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/ARCHITECTURE.md` · *ארכיטקטורה* — ארכיטקטורת הגשר ותפקידי המחשבים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/CHANGELOG.md` · *יומן שינויים* — יומן גרסאות
+- `<<YB_HOME_FWD>>/whatsapp-mcp/CONTINUITY-SPEC.md` · *אפיון ההקשר המתמשך* — אפיון מנגנון ההקשר המתמשך וההיסטוריה בכונן Y
+- `<<YB_HOME_FWD>>/whatsapp-mcp/COST-CHANGES.md` · *שינויי עלות* — יומן שינויי תצורה ועלות וכיצד מחזירים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/DEEP_CHANGES.md` · *הוראות לשינויי עומק* — הוראות לבינה שמבצעת שינויי עומק בגשר (14.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/HANDOFF-24-11.md` · *(ללא תרגום עדיין)* — המשך עבודה — הסשן הארוך 23–24.11.2026 (בינות קוד חינמיות, מפתחות, שרת הסלון, עריכת הודעות הגשר)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/HANDOFF-29-11.md` · *(ללא תרגום עדיין)* — דיווח בוקר 29.11.2026 (מה נעשה בלילה, מה אומת, מה מחכה להחלטה)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/MAINTAINING.md` · *תחזוקה* — תחזוקת הכלי למתחזק
+- `<<YB_HOME_FWD>>/whatsapp-mcp/MORNING-TEST.md` · *ניסוי כלים בוקר 23.11* — ניסוי כלים של בוקר 23.11.2026
+- `<<YB_HOME_FWD>>/whatsapp-mcp/OWNER-SPEC.md` · *אפיון ודרישות יקיר* — אפיון ודרישות של יקיר לגשר מסשן 20–21.11
+- `<<YB_HOME_FWD>>/whatsapp-mcp/PHONE-HELPER-PLAN.md` · *תוכנית גשר עזר בטלפון* — אפיון ותוכנית לגשר עזר בטלפון (22.11, לאישור)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/README.he.md` · *קרא-אותי בעברית* — תיאור הגשר בעברית
+- `<<YB_HOME_FWD>>/whatsapp-mcp/README.md` · *קרא-אותי באנגלית* — תיאור הגשר באנגלית
+- `<<YB_HOME_FWD>>/whatsapp-mcp/RECORDINGS.md` · *(ללא תרגום עדיין)* — שירות ההקלטות וענפי העניינים (יקיר 24.11.2026)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/RULES-TO-CODE.md` · *סקר כללים ← קוד* — כללי הגשר שקיימים רק כמלל וצריכים להפוך לקוד (ACTION-PLAN 7.3)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/SECURITY.md` · *אבטחה* — הערות אבטחה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/TODO-ARCHIVE.md` · *ארכיון יומן המשימות* — כל סעיפי היומן לפי תאריך, עד 01.12.2026 — מה בוקש, מה בוצע, בדיקות וקומיטים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/TODO.md` · *לוח משימות* — רשימת המשימות הפתוחות עם סטטוסים (לא יומן); הכרונולוגיה ב-TODO-ARCHIVE.md
 
 ## כלים — tools/
 
-- `C:/Users/walla/whatsapp-mcp/tools/adb_keeper.py` · *שומר ADB* — שומר שקישור adb לטלפון יישאר למעלה (יקיר 11.11)
-- `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_243.py` · *הקשרים ל-243 אייקונים* — הקשרים בעברית ל-243 האייקונים הבסיסיים האחרונים שהיו בלי הקשר ידני (23.11)
-- `C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_rest.py` · *הקשרים לשאר האייקונים* — הקשר בעברית לכל שאר האייקונים (גווני עור, דגלים, רצפי ZWJ) (23.11)
-- `C:/Users/walla/whatsapp-mcp/tools/after_restart_once.py` · *פעולה חד-פעמית אחרי הפעלה מחדש* — פותח ליקיר פעם אחת את עורך האוטומציה על הודעת התחזית, אחרי הפעלה מחדש של הסוכן
-- `C:/Users/walla/whatsapp-mcp/tools/app_server.py` · *(ללא תרגום עדיין)* — שרת האפליקציה "בוח בוט" (יקיר 1.12.2026): ממשק שיחה בין האפליקציה בטלפון לגשר, בלי ווצאפ.
-- `C:/Users/walla/whatsapp-mcp/tools/app_status.py` · *(ללא תרגום עדיין)* — בדיקת מצב אחת לכל רכיבי הגשר-אפליקציה-טלפון (יקיר 1.12.2026): מדפיס ✅/❌ לכל רכיב, בעברית, ומה לעשות כשנכשל.
-- `C:/Users/walla/whatsapp-mcp/tools/asks.py` · *נושאים פתוחים (שורת פקודה)* — מנגנון הנושאים הפתוחים של יקיר משורת הפקודה, לכל בינה שעובדת בגשר
-- `C:/Users/walla/whatsapp-mcp/tools/audio_digest.py` · *הקראה חיה ומהדורת שמע* — קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן וסיכומים כהודעה קולית לווצאפ (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/automation_run.py` · *(ללא תרגום עדיין)* — כפתור הפעלה לאוטומציה, בלי בינה ובלי טעינת כלי (יקיר 28.11: "אוטומציה היא כלי; אחרי פעולה אחת נוצר סקריפט שיעת
-- `C:/Users/walla/whatsapp-mcp/tools/automations_spec.py` · *(ללא תרגום עדיין)* — One architectural source for every automation of the bridge (owner 28.11: "מפרטי אוטומציות חשוב מאוד לאחד, סדק
-- `C:/Users/walla/whatsapp-mcp/tools/bridge_call.py` · *(ללא תרגום עדיין)* — Call any tool of the bridge's MCP tool server straight from the shell (owner 28.11: "תשיג MCP לשירות הווצאפ בע
-- `C:/Users/walla/whatsapp-mcp/tools/bridge_read.py` · *קריאת הגשר מהמחשב* — קורא בקשת JSON ומפעיל את ה-API המקומי של הגשר; התשובה חוזרת כ-JSON
-- `C:/Users/walla/whatsapp-mcp/tools/bridge_recording.py` · *הקלטת הגשר* — 24 שעות של התנהגות הגשר: תקלות ופעולות (23.11)
-- `C:/Users/walla/whatsapp-mcp/tools/build_emoji_he.py` · *בניית שמות עבריים לאייקונים* — טבלת הקשרים אפשריים לכל האייקונים, גם שעוד לא בשימוש (19.11)
-- `C:/Users/walla/whatsapp-mcp/tools/build_emoji_legend.py` · *בניית מקרא האייקונים* — בונה את emoji_legend.json ו-emoji_legend.md (19.11)
-- `C:/Users/walla/whatsapp-mcp/tools/build_file_index.py` · *בניית תוכן העניינים של הקבצים* — בונה את FILES-INDEX.md: כל קובץ בגשר עם שם ותיאור בעברית
-- `C:/Users/walla/whatsapp-mcp/tools/build_pini_research.py` · *(ללא תרגום עדיין)* — בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).
-- `C:/Users/walla/whatsapp-mcp/tools/build_progress_bars.py` · *בניית קטלוג פסי התקדמות* — שכבת קטלוג של פסי התקדמות/טעינה לצד מקרא האייקונים (22.11)
-- `C:/Users/walla/whatsapp-mcp/tools/build_unicode_layer.py` · *שכבת יוניקוד רשמית* — השכבה הרשמית של יוניקוד למקרא האייקונים (22.11)
-- `C:/Users/walla/whatsapp-mcp/tools/calendar_reminders.py` · *זימוני פגישות ותזכורות חי* — יצירת קבצי זימון פגישה iCalendar (.ics) שנפתחים בלחיצה ביומן, ומנוע תזכורות חי ב-SQLite (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/call_recorder.py` · *(ללא תרגום עדיין)* — סוכן הקלטות שיחה מהנייד ותמלול משפטי (Call Recorder & Legal Audio Transcriber)
-- `C:/Users/walla/whatsapp-mcp/tools/chain_config.py` · *הגדרות שרשרת המחשבים* — שרשרת הגיבוי של 4 המחשבים במקום אחד (18.11; הסוויצ'ר כבוי מ-21.11)
-- `C:/Users/walla/whatsapp-mcp/tools/chain_relay.py` · *העברת הפעלה לאורך השרשרת* — העברת הפעלה מחדש לאורך שרשרת 4 המחשבים, כל מחשב שיכול להחזיק את הגשר (20.11)
-- `C:/Users/walla/whatsapp-mcp/tools/chain_update.py` · *עדכון מתגלגל בשרשרת* — הפעלה מחדש לפי סדר השרשרת, מחשב אחרי מחשב (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/compress_server.py` · *שרת הכיווץ* — LLMLingua-2 בכונן Y: מכווץ תשובות קודמות של הבינה בהקשר (ניסוי, Groq), נתיבים ותאריכים לא מתכווצים; פורט 8797
-- `C:/Users/walla/whatsapp-mcp/tools/context_audit.py` · *(ללא תרגום עדיין)* — פיקוח על שמוליק ועל מערכת ההקשרים (יקיר 28.11: "מנגנון פיקוח על שמוליק שיוודא דיוק ואיבוד הקשרים ויציע פתרונות
-- `C:/Users/walla/whatsapp-mcp/tools/context_log.py` · *(ללא תרגום עדיין)* — יומני עבודה וחדר הסשנים של עץ ההקשרים (יקיר 28.11).
-- `C:/Users/walla/whatsapp-mcp/tools/context_nodes.py` · *(ללא תרגום עדיין)* — עץ ההקשרים של הגשר: חדר קבלה ← מסדרוני אב ← מסדרון ← 4 חלקים (יקיר 28.11). כל בינה נכנסת בחדר הקבלה, מקבלת את 
-- `C:/Users/walla/whatsapp-mcp/tools/context_optimizer.py` · *סוכן מיטוב הקשר והמלצת כלים* — מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק בריאות הקשר ומדווח על כלים לא מנוצלים (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/daily_ledger.py` · *(ללא תרגום עדיין)* — The bridge's daily ledger (owner 28.11): "בנה מנגנון בגשר שידע לשמור בכל יום את העניינים שבעבודה, את העניינים 
-- `C:/Users/walla/whatsapp-mcp/tools/desktop_ai.py` · *בינות בשולחן העבודה* — שיחה עם אפליקציות הבינה בשולחן העבודה (Claude, ChatGPT, Copilot, Grok ועוד)
-- `C:/Users/walla/whatsapp-mcp/tools/desktop_search.py` · *חיפוש קבצים במחשב* — איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/doc_twins.py` · *מחולל מסמכים כפול* — Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/docs_check.py` · *בדיקת תוכן עניינים ומקרא* — בודק שהתוכן והמקרא תואמים את הקוד: כלים, נקודות קצה ונתיבים (24.11)
-- `C:/Users/walla/whatsapp-mcp/tools/emoji_audit.py` · *ביקורת מנוע האייקונים* — על הודעות אמיתיות: כל בחירת אייקון לפי מילה, והשכבה שממנה באה (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/emoji_contexts.py` · *הקשרי אייקונים* — כלי: איזה אייקון מתאים להקשר, הקשרים של אייקון, הוספת הקשר
-- `C:/Users/walla/whatsapp-mcp/tools/emoji_legend_xlsx.py` · *מקרא אייקונים באקסל* — המקרא לאקסל עם עמודה ריקה להקשרים נוספים של יקיר (20.11)
-- `C:/Users/walla/whatsapp-mcp/tools/fault_log.py` · *לוג תקלות מרכזי* — יומן תקלות שהגשר כותב בעצמו; בינה קוראת (list) ולא כותבת (23.11, 27.11)
-- `C:/Users/walla/whatsapp-mcp/tools/fault_store.py` · *(ללא תרגום עדיין)* — מאגר תקלות מרכזי v2 של הגשר (יקיר 01.12.2026).
-- `C:/Users/walla/whatsapp-mcp/tools/fix_hebrew_pdf.py` · *(ללא תרגום עדיין)* — המרת markdown של המחקר ל-PDF בעברית קריאה.
-- `C:/Users/walla/whatsapp-mcp/tools/forms_bundle.py` · *(ללא תרגום עדיין)* — חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).
-- `C:/Users/walla/whatsapp-mcp/tools/gemini_summarize.py` · *סיכום טקסט בג'מיני* — כלי עזר: סיכום טקסט נתון דרך Gemini Interactions API
-- `C:/Users/walla/whatsapp-mcp/tools/gmail.py` · *ג'ימייל* — קריאה, חיפוש וטיוטות בתיבות של יקיר (10.11)
-- `C:/Users/walla/whatsapp-mcp/tools/google_api.py` · *(ללא תרגום עדיין)* — Full Google control for the bridge (owner 28.11: "הפעל בחשבון המייל שלי את כלל השליטה על הכל בגוגל"): Drive, D
-- `C:/Users/walla/whatsapp-mcp/tools/gov_israel.py` · *מאגרי מידע ישראליים* — שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/govmap_realestate.py` · *(ללא תרגום עדיין)* — איתור כתובות, נדל"ן ופנקסי מקרקעין בישראל (Real Estate, Cadastre & Address Geocoder)
-- `C:/Users/walla/whatsapp-mcp/tools/gsheet.py` · *גיליון מקטע D (קריאה)* — קריאה בלבד מהגיליון של מקטע D
-- `C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py` · *גיליון מקטע D (כתיבה)* — כתיבה לתאים רק אחרי אישור יקיר על הנוסח הממוספר המדויק
-- `C:/Users/walla/whatsapp-mcp/tools/gworkspace.py` · *(ללא תרגום עדיין)* — Tasks, calendar, Drive and monthly expenses across every connected Google account (owner 28.11: "החל וחבר משימ
-- `C:/Users/walla/whatsapp-mcp/tools/identity.py` · *נתיב זהויות אחד* — שם מוצג לכל אדם בגשר: שם בקובץ החברה, אחרת איש קשר בטלפון, אחרת שם בווצאפ; אף פעם לא מספר
-- `C:/Users/walla/whatsapp-mcp/tools/identity_learn.py` · *(ללא תרגום עדיין)* — Real-time learning of names and nicknames (owner 28.11: "חשוב מאד שמערכת הזהויות תתעדכן בזמן אמת מהודעות מאנשי
-- `C:/Users/walla/whatsapp-mcp/tools/identity_try.py` · *ניסוי נתיב הזהויות* — כלי בדיקה לנתיב הזהויות האחד (identity.py) לפני חיבור מלא (27.11)
-- `C:/Users/walla/whatsapp-mcp/tools/inbox_log.py` · *(ללא תרגום עדיין)* — One journal of everything that reaches the owner (owner 28.11: "הודעה נכנסה — מאיפה — מתי — מה המסר; יומן סיכו
-- `C:/Users/walla/whatsapp-mcp/tools/insolvency_check.py` · *(ללא תרגום עדיין)* — מאגר חדלות פירעון, פירוק חברות ופשיטות רגל (Official Receiver & Insolvency Checker)
-- `C:/Users/walla/whatsapp-mcp/tools/install_git_hooks.py` · *(ללא תרגום עדיין)* — Installs the personal-data guard into .git/hooks/pre-commit (owner 1.12.2026). Idempotent: run again after a f
-- `C:/Users/walla/whatsapp-mcp/tools/invoice_index.py` · *(ללא תרגום עדיין)* — Invoice index (owner 28.11: "וודא שיש גישה הקשרית לחשבוניות ויש לך OCR ברמה מספיק גבוהה ... שהגשר ידע לגשת לפי
-- `C:/Users/walla/whatsapp-mcp/tools/israel_post.py` · *(ללא תרגום עדיין)* — מעקב דואר רשום וחבילות דואר ישראל (Israel Post & Registered Mail Tracker)
-- `C:/Users/walla/whatsapp-mcp/tools/kiosk_ledger.py` · *(ללא תרגום עדיין)* — Kiosk ledger ("סינוס שומר הקופה"): a small prepaid-account calculator, all in code (owner 28.11).
-- `C:/Users/walla/whatsapp-mcp/tools/legal_net_mishpat.py` · *נט המשפט והתיק המשפטי* — מעקב תיקים פעילים (69904-08-26, 23735-10-26), דואר בית משפט, ובדיקות פקיד הגשות (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/local_llm.py` · *(ללא תרגום עדיין)* — מארח המודלים המקומיים של סוכן הגשר, עם מעבר אוטומטי (יקיר 28.11: "הלפטופ כמעט נייח; אם כרטיס המסך נותן יתרון נ
-- `C:/Users/walla/whatsapp-mcp/tools/location_vcard.py` · *(ללא תרגום עדיין)* — מחולל כרטיסי ביקור (vCard .vcf) וכרטיסי מיקום לוויז וגוגל מפות עבור הגשר
-- `C:/Users/walla/whatsapp-mcp/tools/media_editor.py` · *עריכת מדיה ווידאו* — מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון
-- `C:/Users/walla/whatsapp-mcp/tools/narration.py` · *(ללא תרגום עדיין)* — ליבת הקריינות של הגשר (יקיר 28.11): הגדרות אחת (agent/narration.json), סדר עדיפויות של מנועי הקראה, קריינויות 
-- `C:/Users/walla/whatsapp-mcp/tools/narration_prerecord.py` · *(ללא תרגום עדיין)* — הקלטה מראש בגמיני של ההקראות הקבועות (יקיר 29.11: "כשגמיני חוזר תקליט ותשמור הקראת שעות של כל שעות היום, והודע
-- `C:/Users/walla/whatsapp-mcp/tools/nas_backup.py` · *גיבוי ל-NAS* — הגיבוי היומי המלא של הגשר ל-TrueNAS (21.11)
-- `C:/Users/walla/whatsapp-mcp/tools/nas_index.py` · *(ללא תרגום עדיין)* — Index and search of the TrueNAS share (owner 28.11: "אנדקס את תוכן הנס" and "בדוק חיפוש לנס").
-- `C:/Users/walla/whatsapp-mcp/tools/nextcloud_mirror.py` · *(ללא תרגום עדיין)* — Backup of the owner's Nextcloud (owner 28.11: "תסתכל בנקסטקלאוד מה גיביתי ותגבה אותו הדבר"): everything on the
-- `C:/Users/walla/whatsapp-mcp/tools/nextcloud_photos_up.py` · *(ללא תרגום עדיין)* — Nextcloud backs up the camera photos that were moved from the phone to Y: (owner 01.12: "תעשה גיבוי אוטומטי בנ
-- `C:/Users/walla/whatsapp-mcp/tools/nikud.py` · *(ללא תרגום עדיין)* — Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 ("ניקוד מלא בווצאפ כחלק ממנגנון ה🛞").
-- `C:/Users/walla/whatsapp-mcp/tools/nikud_client.py` · *(ללא תרגום עדיין)* — לקוח הניקוד האוטומטי להודעות יוצאות (גשר, בינה, טיוטות). עובד בכל גרסת Python: מדבר עם tools/nikud_daemon.py, 
-- `C:/Users/walla/whatsapp-mcp/tools/nikud_daemon.py` · *(ללא תרגום עדיין)* — שרת ניקוד קבוע (יקיר 28.11: "כל הודעה שנכתבת על ידי הגשר או בינה החוצה לאדם אחר תנוקד באופן אוטומטי"). מחזיק א
-- `C:/Users/walla/whatsapp-mcp/tools/oai_proxy.py` · *מתרגם Anthropic ל-OpenAI* — ממיר בקשות Anthropic Messages לפורמט OpenAI Chat Completions (13.11)
-- `C:/Users/walla/whatsapp-mcp/tools/pdf_read.py` · *(ללא תרגום עדיין)* — כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.
-- `C:/Users/walla/whatsapp-mcp/tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
-- `C:/Users/walla/whatsapp-mcp/tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
-- `C:/Users/walla/whatsapp-mcp/tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
-- `C:/Users/walla/whatsapp-mcp/tools/personal_data_guard.py` · *(ללא תרגום עדיין)* — Code vs personal data: one guard for the whole bridge (owner 1.12.2026).
-- `C:/Users/walla/whatsapp-mcp/tools/phone_access.py` · *(ללא תרגום עדיין)* — The bridge's one door to the phone (owner 28.11): "הגישה של הגשר לפלאפון לא תהיה מוגבלת בכלל, תדע להרים את כל 
-- `C:/Users/walla/whatsapp-mcp/tools/phone_adb_revive.py` · *(ללא תרגום עדיין)* — החייאת הטלפון דרך ADB ברשת המקומית (יקיר 30.11): כשה-ntfy וה-Tailscale לא עונים, פותחים את האפליקציות בעצמנו.
-- `C:/Users/walla/whatsapp-mcp/tools/phone_announcer.py` · *(ללא תרגום עדיין)* — המריע הקולי של הגשר בטלפון (יקיר 28.11: "שהיא תהיה המריעה שלי בפלאפון: יקיר, יש לך X מיילים בג'ימייל הפרטי, X 
-- `C:/Users/walla/whatsapp-mcp/tools/phone_audio.py` · *(ללא תרגום עדיין)* — The phone as the bridge's ears (owner 28.11: "SCRCPY יכול לשמש גם מקליט שיחות וגם רשמקול עם תמלול וחיבור הקשר 
-- `C:/Users/walla/whatsapp-mcp/tools/phone_contacts.py` · *(ללא תרגום עדיין)* — חיפוש ואיתור אנשי קשר מהנייד (Android Contacts Reverse Lookup via ADB)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_control.py` · *שליטה מלאה בטלפון* — שליטה בלתי מוגבלת באנדרואיד: לחיצה, הקלדה בעברית, חיוג, ניתוק, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט (25.11)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_db.py` · *קטלוג נתוני הטלפון* — מקום אחד שבו כל בינה מוצאת אנשי קשר ונתוני טלפון (19.11)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_evening.py` · *(ללא תרגום עדיין)* — The evening report of the phone (owner 28.11: "תן לי דוח בערב מהתוצאות של המאזין ותמלולים שתפס"). Code only; t
-- `C:/Users/walla/whatsapp-mcp/tools/phone_live.py` · *(ללא תרגום עדיין)* — הקלטת רקע רציפה מהטלפון (יקיר 29.11: "הקלטת רקע פשוט צריכה להניח לרמקול להמשיך לעבוד ולהקליט בו זמנית").
-- `C:/Users/walla/whatsapp-mcp/tools/phone_map.py` · *(ללא תרגום עדיין)* — The phone's map and its monitoring (owner 28.11: "מפה את ההגדרות, הורד את מפרט מערכת ההפעלה כדי שתדע יותר ממני
-- `C:/Users/walla/whatsapp-mcp/tools/phone_net.py` · *רשת הטלפון לפי דרישה* — הגשר מדליק את Tailscale בטלפון לפי צורך (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_packs.py` · *(ללא תרגום עדיין)* — אריזות הקשר מהקלטות הטלפון (יקיר 28.11: "תבנה את אריזות ההקשר, שורה תחתונה והתראות; אין טעם להקליט אם זה לא עו
-- `C:/Users/walla/whatsapp-mcp/tools/phone_photos.py` · *(ללא תרגום עדיין)* — The camera roll of the phone lives on Y: (owner 28.11: "סנכרון תמידי של כל גלריית המצלמה לתיקייה בY, ושכל תמונ
-- `C:/Users/walla/whatsapp-mcp/tools/phone_push.py` · *(ללא תרגום עדיין)* — מנגנון דחיפת תשובות לטלפון (יקיר 29.11.2026): תשובה של הבינה אליו, וגם תקציר של ההתראות שקופצות בטלפון, מושמעו
-- `C:/Users/walla/whatsapp-mcp/tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
-- `C:/Users/walla/whatsapp-mcp/tools/phone_tunnel.py` · *(ללא תרגום עדיין)* — מנהרת SSH קבועה מהנייח לטלפון (יקיר 30.11): מעבירה את שרת הנגן (8806) ואת שרת האפליקציה (8807) לטלפון כ-localh
-- `C:/Users/walla/whatsapp-mcp/tools/phone_wake.py` · *(ללא תרגום עדיין)* — מילת הפעלה בהקלטת הרקע (יקיר 29.11: "אני אומר ויויאן ואנחנו מתחילים שיחה, בלי לגעת בטלפון").
-- `C:/Users/walla/whatsapp-mcp/tools/plate_lookup.py` · *(ללא תרגום עדיין)* — פרטי רכב לפי לוחית רישוי מהמאגר הציבורי של משרד התחבורה (data.gov.il).
-- `C:/Users/walla/whatsapp-mcp/tools/portwarp_monitor.py` · *(ללא תרגום עדיין)* — מעקב יציבות ערוצי הטלפון (יקיר 1.12.2026): כל 5 דקות בודק ומתעד בקובץ אחד:
-- `C:/Users/walla/whatsapp-mcp/tools/preview.py` · *(ללא תרגום עדיין)* — תצוגה מקדימה ובדיקת נגישות לקבצים שהגשר יוצר (יקיר 01.12.2026) — לכל בינה.
-- `C:/Users/walla/whatsapp-mcp/tools/provider_check_all.py` · *בדיקת ספקים בכל המחשבים* — צ'ק-ליסט חי של ספקי הבינה בכל מחשב (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/provider_inventory.py` · *מצאי ספקים וחשבונות* — רישום אחד של הספקים והחשבונות בכל מחשב (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/publish_pini.py` · *(ללא תרגום עדיין)* — מפרסם את 'מחקר עבור פיני דגן' כצפייה בלבד ב-GitHub Pages (שקפים כתמונות, בלי קישור להורדה).
-- `C:/Users/walla/whatsapp-mcp/tools/pyenv.py` · *(ללא תרגום עדיין)* — One Python for every tool of the bridge (owner 28.11: "תטפל בהפרשי סביבת פייטון בכל הצדדים הקשורים לגשר, שלא נ
-- `C:/Users/walla/whatsapp-mcp/tools/recycle_guard.py` · *שומר סל מיחזור* — check/purge --reason: בודק שלא אבד דבר לפני מחיקה סופית (26.11)
-- `C:/Users/walla/whatsapp-mcp/tools/release.py` · *שחרור גרסה* — בונה ומפרסם גרסה חדשה של הגשר (למתחזק)
-- `C:/Users/walla/whatsapp-mcp/tools/release_dash.py` · *שחרור לוח הבקרה* — בונה ומפרסם גרסה חדשה של WhatsAppDash.exe
-- `C:/Users/walla/whatsapp-mcp/tools/restore_emoji_translations.py` · *שחזור תרגומי אייקונים* — מילים אנגליות בהקשרי אייקונים הוחזרו ותורגמו לעברית (23.11 13:55)
-- `C:/Users/walla/whatsapp-mcp/tools/routing_test.py` · *בדיקת ניתוב ספקים* — שאלות אמיתיות לספקים בלי זיכרון סשן (22.11–23.11)
-- `C:/Users/walla/whatsapp-mcp/tools/rules_keeper.py` · *(ללא תרגום עדיין)* — The keeper of ONE file: agent/home/bridge_rules.md (owner 28.11: "הסוכן ידאג שקובץ חוקי הגשר מסודר, בהיר וברור
-- `C:/Users/walla/whatsapp-mcp/tools/rules_tidy.py` · *(ללא תרגום עדיין)* — Puts the bridge's rule file in order WITHOUT changing a word of any rule (owner 28.11: "יש בלאגן ותוהו ובוהו; 
-- `C:/Users/walla/whatsapp-mcp/tools/runbook.py` · *(ללא תרגום עדיין)* — ארגז הסקריפטים של הגשר: פעולות קבועות שרצות בקוד, בלי בינה (יקיר 28.11: "במקום שאסביר חמש פעמים ביום ואתן הרשא
-- `C:/Users/walla/whatsapp-mcp/tools/runbooks.py` · *(ללא תרגום עדיין)* — Remediation runbooks for the fault store - OBSERVE MODE ONLY (owner 01.12.2026).
-- `C:/Users/walla/whatsapp-mcp/tools/sched_exempt_send.py` · *שליחה מוחרגת מתוזמנת* — שליחה חד-פעמית במועד שנקבע בהחרגה של יקיר, עם מראה בלוג וביטול תזכורת
-- `C:/Users/walla/whatsapp-mcp/tools/selftest.py` · *בדיקה עצמית מלאה* — דוח בעברית (✔/✖) לכל שלב בגשר
-- `C:/Users/walla/whatsapp-mcp/tools/setup.py` · *אשף התקנה* — אשף ההתקנה של הגשר ב-Windows (setup.cmd)
-- `C:/Users/walla/whatsapp-mcp/tools/shmulik.py` · *(ללא תרגום עדיין)* — שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).
-- `C:/Users/walla/whatsapp-mcp/tools/shmulik_specs.py` · *(ללא תרגום עדיין)* — Shmulik's checks of the owner's SPEC FILES (owner 28.11: "שמוליק צריך לדעת או לפחות להתריע מה לא מסונכרן עם הק
-- `C:/Users/walla/whatsapp-mcp/tools/sign_form_link.py` · *(ללא תרגום עדיין)* — קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).
-- `C:/Users/walla/whatsapp-mcp/tools/sms_send.py` · *שליחת SMS* — שליחת SMS מהטלפון רק דרך טיוטה ואישור יקיר (17.11)
-- `C:/Users/walla/whatsapp-mcp/tools/sms_sync.py` · *גשר SMS* — קורא את תיבת ה-SMS בטלפון דרך adb (קריאה בלבד) ושומר מטא-דאטה (17.11)
-- `C:/Users/walla/whatsapp-mcp/tools/suit_form.py` · *(ללא תרגום עדיין)* — טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.
-- `C:/Users/walla/whatsapp-mcp/tools/sync_job.py` · *משימת סנכרון שעתית* — סנכרון דו-כיווני בין שני המחשבים בכל שעה עגולה (23.11 13:55)
-- `C:/Users/walla/whatsapp-mcp/tools/tailscale_watch.py` · *(ללא תרגום עדיין)* — שומר החיבור לטלפון (יקיר 30.11): כש-Tailscale בטלפון כבוי או במצב "משולש אדום", Termux (דרך ntfy, מהאינטרנט הר
-- `C:/Users/walla/whatsapp-mcp/tools/telegram_channel.py` · *(ללא תרגום עדיין)* — ערוץ טלגרם לגשר (יקיר 30.11): בוט @boohbootbot כערוץ שליטה שני לצד ntfy, מהנייח לטלפון ולהפך.
-- `C:/Users/walla/whatsapp-mcp/tools/test_app_server.py` · *(ללא תרגום עדיין)* — בדיקות לשרת האפליקציה (tools/app_server.py) על מסדי נתונים זמניים. לא נוגע בסוכן, בווצאפ או בטלפון.
-- `C:/Users/walla/whatsapp-mcp/tools/test_narration.py` · *(ללא תרגום עדיין)* — בדיקות לקריינות והמריע (יקיר 28.11: "לוודא שלא יהיו טעויות בלחיצות הסקריפטים, תאריכים ודברים שכן משתנים שיבנו 
-- `C:/Users/walla/whatsapp-mcp/tools/test_nikud_bold.py` · *(ללא תרגום עדיין)* — בדיקות לבולד על מילים חשובות (כללים בקוד: מועד, סכום, שעה). בלי מודל ובלי רשת.
-- `C:/Users/walla/whatsapp-mcp/tools/toolbox.py` · *(ללא תרגום עדיין)* — ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
-- `C:/Users/walla/whatsapp-mcp/tools/toolbox_office.py` · *(ללא תרגום עדיין)* — עורף הכלים של הגשר (יקיר 28.11: "מנגנון עורף הכלים של הגשר, דומה לעורך האוטומציות, עם פונקציות משלו"). עמוד ני
-- `C:/Users/walla/whatsapp-mcp/tools/toolbox_sync.py` · *(ללא תרגום עדיין)* — איחוד ארגז הכלים (יקיר 27.11.2026): סורק את כל מקומות הכלים של הגשר ורושם אותם ב-tools/toolbox.json (רישום אחד
-- `C:/Users/walla/whatsapp-mcp/tools/tools_catalog.py` · *(ללא תרגום עדיין)* — קטלוג הכלים של הגשר: חדר הכלים שליד חדר הקבלה (יקיר 28.11: "כל ספק צריך לקבל מקרא הסבר על כל הכלים של הגשר, שת
-- `C:/Users/walla/whatsapp-mcp/tools/tts_engines.py` · *מנועי הקראה* — מנועי ההקראה להודעות הקוליות: Gemini (ברירת מחדל), ElevenLabs, מקומי, עם נפילה בין מנועים (28.11)
-- `C:/Users/walla/whatsapp-mcp/tools/tts_server.py` · *(ללא תרגום עדיין)* — שרת הקראה עם שרשרת מנועים, בלי תלות במכסה של ספק אחד (יקיר 28.11: "תקים שרת להחלפת ספקים; הגשר שלי לא יהיה תלו
-- `C:/Users/walla/whatsapp-mcp/tools/uniform_bulk_draft.py` · *(ללא תרגום עדיין)* — טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 
-- `C:/Users/walla/whatsapp-mcp/tools/update.py` · *עדכון גרסה* — מעדכן גשר מותקן לגרסה האחרונה עם חזרה אוטומטית אחורה
-- `C:/Users/walla/whatsapp-mcp/tools/versioning.py` · *חוק מספור הגרסאות* — חוק מספור הגרסאות של הגשר במקום אחד (14.11)
-- `C:/Users/walla/whatsapp-mcp/tools/video_frames.py` · *(ללא תרגום עדיין)* — פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.
-- `C:/Users/walla/whatsapp-mcp/tools/wa_admin.py` · *קריאה לנקודת ניהול בגשר* — קריאה בטוחה ל-endpoint ניהולי; JSON ב-UTF-8 מקובץ
-- `C:/Users/walla/whatsapp-mcp/tools/wa_design.py` · *(ללא תרגום עדיין)* — סקיל העיצוב של הגשר לווצאפ (יקיר 28.11: "סקיל העיצוב צריך להיבנות בקפידה, להשתפר מלמידת שינויי העיצוב שלי בעור
-- `C:/Users/walla/whatsapp-mcp/tools/wa_draft_cancel.py` · *ביטול טיוטות* — ביטול טיוטות ממתינות בהוראת יקיר, למשל 24 25 30-42
-- `C:/Users/walla/whatsapp-mcp/tools/wa_draft_card.py` · *פרסום מחדש של כרטיס טיוטה* — מפרסם שוב את כרטיס האישור של טיוטה ממתינה (נוסח מלא וקובץ)
-- `C:/Users/walla/whatsapp-mcp/tools/wa_history.py` · *טעינת היסטוריה מהטלפון* — טוען היסטוריה ישנה של שיחה מהטלפון עמוד אחרי עמוד עד שהיא שלמה
-- `C:/Users/walla/whatsapp-mcp/tools/wa_learn.py` · *העדפות נלמדות* — העדפות של יקיר שנלמדו מתיקוני התנהגות בטקסט חופשי (17.11)
-- `C:/Users/walla/whatsapp-mcp/tools/wa_push.py` · *התראת פוש לטלפון* — מכניס לתור התראה לטלפון של יקיר
-- `C:/Users/walla/whatsapp-mcp/tools/wa_remind.py` · *תזכורות* — תזכורת ליקיר: add / list / done / cancel / snooze
-- `C:/Users/walla/whatsapp-mcp/tools/wa_rich.py` · *הודעות עשירות* — אירוע, אזכור ומיקום (event / mention / location)
-- `C:/Users/walla/whatsapp-mcp/tools/wa_send.py` · *שליחה לאחרים* — שליחה לאדם אחר; במצב טיוטה נוצר כרטיס אישור
-- `C:/Users/walla/whatsapp-mcp/tools/wa_transport.py` · *(ללא תרגום עדיין)* — הקראה דרך ווצאפ (יקיר 30.11): ההקראה נשלחת כהודעה קולית לקבוצת "גשר ויוי", ו-ntfy מעיר את הטלפון בפקודה "playw
-- `C:/Users/walla/whatsapp-mcp/tools/walkman.py` · *(ללא תרגום עדיין)* — ה"ווקמן" של הגשר (יקיר 29.11: "נגן קטנטן לפלאפון: תור הודעות, שם שלהן ומאיזו שעה, סטופ/פליי, מרובע לאיפוס תור,
-- `C:/Users/walla/whatsapp-mcp/tools/walkman_server.py` · *(ללא תרגום עדיין)* — שרת הווקמן: מגיש לטלפון את תור ההקראות כנגן קטן בדפדפן (יקיר 29.11). בלי ADB ובלי Termux: הטלפון מושך את הקבצי
-- `C:/Users/walla/whatsapp-mcp/tools/watchdog.py` · *כלב שמירה עם חזרה אחורה* — אם הגשר לא עולה אחרי שינוי, חוזר לגרסה הקודמת (18.11)
-- `C:/Users/walla/whatsapp-mcp/tools/weather_forecast.py` · *תחזית יומית* — תחזית לארגמן (בקעת הירדן), 3 ימים (22.11)
-- `C:/Users/walla/whatsapp-mcp/tools/web_view.py` · *(ללא תרגום עדיין)* — צפייה באתר דרך Chrome של המחשב (headless): צילום מסך מלא + טקסט + כותרות.
-- `C:/Users/walla/whatsapp-mcp/tools/y_remote.py` · *כונן Y מהלפטופ* — גישה לקריאה בלבד לכונן Y של הנייח מהלפטופ דרך ssh ybhw: רשימה, קריאה, הורדה
-- `C:/Users/walla/whatsapp-mcp/tools/yt_summarizer.py` · *(ללא תרגום עדיין)* — סוכן הורדה, תמלול ותמצות סרטוני יוטיוב ומדיה (YouTube & Media Audio Summarizer)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/adb_keeper.py` · *שומר ADB* — שומר שקישור adb לטלפון יישאר למעלה (יקיר 11.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/add_emoji_contexts_243.py` · *הקשרים ל-243 אייקונים* — הקשרים בעברית ל-243 האייקונים הבסיסיים האחרונים שהיו בלי הקשר ידני (23.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/add_emoji_contexts_rest.py` · *הקשרים לשאר האייקונים* — הקשר בעברית לכל שאר האייקונים (גווני עור, דגלים, רצפי ZWJ) (23.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/after_restart_once.py` · *פעולה חד-פעמית אחרי הפעלה מחדש* — פותח ליקיר פעם אחת את עורך האוטומציה על הודעת התחזית, אחרי הפעלה מחדש של הסוכן
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/app_server.py` · *(ללא תרגום עדיין)* — שרת האפליקציה "בוח בוט" (יקיר 1.12.2026): ממשק שיחה בין האפליקציה בטלפון לגשר, בלי ווצאפ.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/app_status.py` · *(ללא תרגום עדיין)* — בדיקת מצב אחת לכל רכיבי הגשר-אפליקציה-טלפון (יקיר 1.12.2026): מדפיס ✅/❌ לכל רכיב, בעברית, ומה לעשות כשנכשל.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/asks.py` · *נושאים פתוחים (שורת פקודה)* — מנגנון הנושאים הפתוחים של יקיר משורת הפקודה, לכל בינה שעובדת בגשר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/audio_digest.py` · *הקראה חיה ומהדורת שמע* — קריינות עברית טבעית (edge-tts + phonikud) להקראת הודעות, יומן וסיכומים כהודעה קולית לווצאפ (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/automation_run.py` · *(ללא תרגום עדיין)* — כפתור הפעלה לאוטומציה, בלי בינה ובלי טעינת כלי (יקיר 28.11: "אוטומציה היא כלי; אחרי פעולה אחת נוצר סקריפט שיעת
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/automations_spec.py` · *(ללא תרגום עדיין)* — One architectural source for every automation of the bridge (owner 28.11: "מפרטי אוטומציות חשוב מאוד לאחד, סדק
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/bridge_call.py` · *(ללא תרגום עדיין)* — Call any tool of the bridge's MCP tool server straight from the shell (owner 28.11: "תשיג MCP לשירות הווצאפ בע
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/bridge_read.py` · *קריאת הגשר מהמחשב* — קורא בקשת JSON ומפעיל את ה-API המקומי של הגשר; התשובה חוזרת כ-JSON
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/bridge_recording.py` · *הקלטת הגשר* — 24 שעות של התנהגות הגשר: תקלות ופעולות (23.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_emoji_he.py` · *בניית שמות עבריים לאייקונים* — טבלת הקשרים אפשריים לכל האייקונים, גם שעוד לא בשימוש (19.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_emoji_legend.py` · *בניית מקרא האייקונים* — בונה את emoji_legend.json ו-emoji_legend.md (19.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_file_index.py` · *בניית תוכן העניינים של הקבצים* — בונה את FILES-INDEX.md: כל קובץ בגשר עם שם ותיאור בעברית
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_pini_research.py` · *(ללא תרגום עדיין)* — בונה את 'מחקר עבור פיני דגן' כמצגת PDF (HTML -> Chrome headless; עברית RTL תקינה).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_progress_bars.py` · *בניית קטלוג פסי התקדמות* — שכבת קטלוג של פסי התקדמות/טעינה לצד מקרא האייקונים (22.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_unicode_layer.py` · *שכבת יוניקוד רשמית* — השכבה הרשמית של יוניקוד למקרא האייקונים (22.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/calendar_reminders.py` · *זימוני פגישות ותזכורות חי* — יצירת קבצי זימון פגישה iCalendar (.ics) שנפתחים בלחיצה ביומן, ומנוע תזכורות חי ב-SQLite (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/call_recorder.py` · *(ללא תרגום עדיין)* — סוכן הקלטות שיחה מהנייד ותמלול משפטי (Call Recorder & Legal Audio Transcriber)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/chain_config.py` · *הגדרות שרשרת המחשבים* — שרשרת הגיבוי של 4 המחשבים במקום אחד (18.11; הסוויצ'ר כבוי מ-21.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/chain_relay.py` · *העברת הפעלה לאורך השרשרת* — העברת הפעלה מחדש לאורך שרשרת 4 המחשבים, כל מחשב שיכול להחזיק את הגשר (20.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/chain_update.py` · *עדכון מתגלגל בשרשרת* — הפעלה מחדש לפי סדר השרשרת, מחשב אחרי מחשב (18.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/compress_server.py` · *שרת הכיווץ* — LLMLingua-2 בכונן Y: מכווץ תשובות קודמות של הבינה בהקשר (ניסוי, Groq), נתיבים ותאריכים לא מתכווצים; פורט 8797
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/context_audit.py` · *(ללא תרגום עדיין)* — פיקוח על שמוליק ועל מערכת ההקשרים (יקיר 28.11: "מנגנון פיקוח על שמוליק שיוודא דיוק ואיבוד הקשרים ויציע פתרונות
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/context_log.py` · *(ללא תרגום עדיין)* — יומני עבודה וחדר הסשנים של עץ ההקשרים (יקיר 28.11).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/context_nodes.py` · *(ללא תרגום עדיין)* — עץ ההקשרים של הגשר: חדר קבלה ← מסדרוני אב ← מסדרון ← 4 חלקים (יקיר 28.11). כל בינה נכנסת בחדר הקבלה, מקבלת את 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/context_optimizer.py` · *סוכן מיטוב הקשר והמלצת כלים* — מציע פרואקטיבית כלים מתאימים מהארגז למשימה נוכחית, בודק בריאות הקשר ומדווח על כלים לא מנוצלים (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/daily_ledger.py` · *(ללא תרגום עדיין)* — The bridge's daily ledger (owner 28.11): "בנה מנגנון בגשר שידע לשמור בכל יום את העניינים שבעבודה, את העניינים 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/desktop_ai.py` · *בינות בשולחן העבודה* — שיחה עם אפליקציות הבינה בשולחן העבודה (Claude, ChatGPT, Copilot, Grok ועוד)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/desktop_search.py` · *חיפוש קבצים במחשב* — איתור כל קובץ במחשב בשבריר שנייה דרך Everything CLI או חיפוש מקומי מהיר (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/doc_twins.py` · *מחולל מסמכים כפול* — Typst למסמכי PDF רשמיים, ו-Playwright לכרטיסי אינפוגרפיקה מודרניים כתמונת PNG לווצאפ (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/docs_check.py` · *בדיקת תוכן עניינים ומקרא* — בודק שהתוכן והמקרא תואמים את הקוד: כלים, נקודות קצה ונתיבים (24.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/emoji_audit.py` · *ביקורת מנוע האייקונים* — על הודעות אמיתיות: כל בחירת אייקון לפי מילה, והשכבה שממנה באה (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/emoji_contexts.py` · *הקשרי אייקונים* — כלי: איזה אייקון מתאים להקשר, הקשרים של אייקון, הוספת הקשר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/emoji_legend_xlsx.py` · *מקרא אייקונים באקסל* — המקרא לאקסל עם עמודה ריקה להקשרים נוספים של יקיר (20.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/fault_log.py` · *לוג תקלות מרכזי* — יומן תקלות שהגשר כותב בעצמו; בינה קוראת (list) ולא כותבת (23.11, 27.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/fault_store.py` · *(ללא תרגום עדיין)* — מאגר תקלות מרכזי v2 של הגשר (יקיר 01.12.2026).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/fix_hebrew_pdf.py` · *(ללא תרגום עדיין)* — המרת markdown של המחקר ל-PDF בעברית קריאה.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/forms_bundle.py` · *(ללא תרגום עדיין)* — חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/gemini_summarize.py` · *סיכום טקסט בג'מיני* — כלי עזר: סיכום טקסט נתון דרך Gemini Interactions API
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/gmail.py` · *ג'ימייל* — קריאה, חיפוש וטיוטות בתיבות של יקיר (10.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/google_api.py` · *(ללא תרגום עדיין)* — Full Google control for the bridge (owner 28.11: "הפעל בחשבון המייל שלי את כלל השליטה על הכל בגוגל"): Drive, D
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/gov_israel.py` · *מאגרי מידע ישראליים* — שאילתות חיות ללא מפתח: כלי רכב ברישוי, רשם החברות, תווי נכה, זמני כניסת שבת ופרשת שבוע (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/govmap_realestate.py` · *(ללא תרגום עדיין)* — איתור כתובות, נדל"ן ופנקסי מקרקעין בישראל (Real Estate, Cadastre & Address Geocoder)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/gsheet.py` · *גיליון מקטע D (קריאה)* — קריאה בלבד מהגיליון של מקטע D
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/gsheet_write.py` · *גיליון מקטע D (כתיבה)* — כתיבה לתאים רק אחרי אישור יקיר על הנוסח הממוספר המדויק
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/gworkspace.py` · *(ללא תרגום עדיין)* — Tasks, calendar, Drive and monthly expenses across every connected Google account (owner 28.11: "החל וחבר משימ
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/identity.py` · *נתיב זהויות אחד* — שם מוצג לכל אדם בגשר: שם בקובץ החברה, אחרת איש קשר בטלפון, אחרת שם בווצאפ; אף פעם לא מספר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/identity_learn.py` · *(ללא תרגום עדיין)* — Real-time learning of names and nicknames (owner 28.11: "חשוב מאד שמערכת הזהויות תתעדכן בזמן אמת מהודעות מאנשי
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/identity_try.py` · *ניסוי נתיב הזהויות* — כלי בדיקה לנתיב הזהויות האחד (identity.py) לפני חיבור מלא (27.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/inbox_log.py` · *(ללא תרגום עדיין)* — One journal of everything that reaches the owner (owner 28.11: "הודעה נכנסה — מאיפה — מתי — מה המסר; יומן סיכו
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/insolvency_check.py` · *(ללא תרגום עדיין)* — מאגר חדלות פירעון, פירוק חברות ופשיטות רגל (Official Receiver & Insolvency Checker)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/install_git_hooks.py` · *(ללא תרגום עדיין)* — Installs the personal-data guard into .git/hooks/pre-commit (owner 1.12.2026). Idempotent: run again after a f
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/invoice_index.py` · *(ללא תרגום עדיין)* — Invoice index (owner 28.11: "וודא שיש גישה הקשרית לחשבוניות ויש לך OCR ברמה מספיק גבוהה ... שהגשר ידע לגשת לפי
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/israel_post.py` · *(ללא תרגום עדיין)* — מעקב דואר רשום וחבילות דואר ישראל (Israel Post & Registered Mail Tracker)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/kiosk_ledger.py` · *(ללא תרגום עדיין)* — Kiosk ledger ("סינוס שומר הקופה"): a small prepaid-account calculator, all in code (owner 28.11).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/legal_net_mishpat.py` · *נט המשפט והתיק המשפטי* — מעקב תיקים פעילים (69904-08-26, 23735-10-26), דואר בית משפט, ובדיקות פקיד הגשות (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/local_llm.py` · *(ללא תרגום עדיין)* — מארח המודלים המקומיים של סוכן הגשר, עם מעבר אוטומטי (יקיר 28.11: "הלפטופ כמעט נייח; אם כרטיס המסך נותן יתרון נ
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/location_vcard.py` · *(ללא תרגום עדיין)* — מחולל כרטיסי ביקור (vCard .vcf) וכרטיסי מיקום לוויז וגוגל מפות עבור הגשר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/media_editor.py` · *עריכת מדיה ווידאו* — מדבקות לווצאפ (WebP 512x512 עם הסרת רקע), חיתוך וידאו, חילוץ שמע, והטבעת כתוביות בעברית (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/migrate_lid.py` · *איחוד שיחות LID* — העברה חד-פעמית: מיזוג שיחות פרטיות שנשמרו תחת LID לשיחה לפי מספר טלפון
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/narration.py` · *(ללא תרגום עדיין)* — ליבת הקריינות של הגשר (יקיר 28.11): הגדרות אחת (agent/narration.json), סדר עדיפויות של מנועי הקראה, קריינויות 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/narration_prerecord.py` · *(ללא תרגום עדיין)* — הקלטה מראש בגמיני של ההקראות הקבועות (יקיר 29.11: "כשגמיני חוזר תקליט ותשמור הקראת שעות של כל שעות היום, והודע
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/nas_backup.py` · *גיבוי ל-NAS* — הגיבוי היומי המלא של הגשר ל-TrueNAS (21.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/nas_index.py` · *(ללא תרגום עדיין)* — Index and search of the TrueNAS share (owner 28.11: "אנדקס את תוכן הנס" and "בדוק חיפוש לנס").
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/nextcloud_mirror.py` · *(ללא תרגום עדיין)* — Backup of the owner's Nextcloud (owner 28.11: "תסתכל בנקסטקלאוד מה גיביתי ותגבה אותו הדבר"): everything on the
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/nextcloud_photos_up.py` · *(ללא תרגום עדיין)* — Nextcloud backs up the camera photos that were moved from the phone to Y: (owner 01.12: "תעשה גיבוי אוטומטי בנ
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/nikud.py` · *(ללא תרגום עדיין)* — Hebrew niqqud (full vowel marks) for any text — owner 26.11.2026 ("ניקוד מלא בווצאפ כחלק ממנגנון ה🛞").
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/nikud_client.py` · *(ללא תרגום עדיין)* — לקוח הניקוד האוטומטי להודעות יוצאות (גשר, בינה, טיוטות). עובד בכל גרסת Python: מדבר עם tools/nikud_daemon.py, 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/nikud_daemon.py` · *(ללא תרגום עדיין)* — שרת ניקוד קבוע (יקיר 28.11: "כל הודעה שנכתבת על ידי הגשר או בינה החוצה לאדם אחר תנוקד באופן אוטומטי"). מחזיק א
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/oai_proxy.py` · *מתרגם Anthropic ל-OpenAI* — ממיר בקשות Anthropic Messages לפורמט OpenAI Chat Completions (13.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/pdf_read.py` · *(ללא תרגום עדיין)* — כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/peer_sync.py` · *סנכרון בין שני המחשבים* — שומר את שני המחשבים מיושרים: ממזג קבצים בלי לדרוס
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/pending.py` · *שינויים שממתינים להפעלה* — רשימה אחת של התיקונים שבצנרת לפני הפעלה מחדש (20.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/people.py` · *מסד שמות אנשים* — מי עומד מאחורי טלפון / LID (טבלת people ב-agent.db)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/personal_data_guard.py` · *(ללא תרגום עדיין)* — Code vs personal data: one guard for the whole bridge (owner 1.12.2026).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_access.py` · *(ללא תרגום עדיין)* — The bridge's one door to the phone (owner 28.11): "הגישה של הגשר לפלאפון לא תהיה מוגבלת בכלל, תדע להרים את כל 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_adb_revive.py` · *(ללא תרגום עדיין)* — החייאת הטלפון דרך ADB ברשת המקומית (יקיר 30.11): כשה-ntfy וה-Tailscale לא עונים, פותחים את האפליקציות בעצמנו.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_announcer.py` · *(ללא תרגום עדיין)* — המריע הקולי של הגשר בטלפון (יקיר 28.11: "שהיא תהיה המריעה שלי בפלאפון: יקיר, יש לך X מיילים בג'ימייל הפרטי, X 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_audio.py` · *(ללא תרגום עדיין)* — The phone as the bridge's ears (owner 28.11: "SCRCPY יכול לשמש גם מקליט שיחות וגם רשמקול עם תמלול וחיבור הקשר 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_contacts.py` · *(ללא תרגום עדיין)* — חיפוש ואיתור אנשי קשר מהנייד (Android Contacts Reverse Lookup via ADB)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_control.py` · *שליטה מלאה בטלפון* — שליטה בלתי מוגבלת באנדרואיד: לחיצה, הקלדה בעברית, חיוג, ניתוק, פנס, ושאיבת אלמנטים ולחיצה לפי טקסט (25.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_db.py` · *קטלוג נתוני הטלפון* — מקום אחד שבו כל בינה מוצאת אנשי קשר ונתוני טלפון (19.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_evening.py` · *(ללא תרגום עדיין)* — The evening report of the phone (owner 28.11: "תן לי דוח בערב מהתוצאות של המאזין ותמלולים שתפס"). Code only; t
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_live.py` · *(ללא תרגום עדיין)* — הקלטת רקע רציפה מהטלפון (יקיר 29.11: "הקלטת רקע פשוט צריכה להניח לרמקול להמשיך לעבוד ולהקליט בו זמנית").
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_map.py` · *(ללא תרגום עדיין)* — The phone's map and its monitoring (owner 28.11: "מפה את ההגדרות, הורד את מפרט מערכת ההפעלה כדי שתדע יותר ממני
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_net.py` · *רשת הטלפון לפי דרישה* — הגשר מדליק את Tailscale בטלפון לפי צורך (18.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_packs.py` · *(ללא תרגום עדיין)* — אריזות הקשר מהקלטות הטלפון (יקיר 28.11: "תבנה את אריזות ההקשר, שורה תחתונה והתראות; אין טעם להקליט אם זה לא עו
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_photos.py` · *(ללא תרגום עדיין)* — The camera roll of the phone lives on Y: (owner 28.11: "סנכרון תמידי של כל גלריית המצלמה לתיקייה בY, ושכל תמונ
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_push.py` · *(ללא תרגום עדיין)* — מנגנון דחיפת תשובות לטלפון (יקיר 29.11.2026): תשובה של הבינה אליו, וגם תקציר של ההתראות שקופצות בטלפון, מושמעו
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_sync.py` · *תיקיית נתוני הטלפון* — עותק מקומי של מדיה ומסמכי ווצאפ מהטלפון (11.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_tunnel.py` · *(ללא תרגום עדיין)* — מנהרת SSH קבועה מהנייח לטלפון (יקיר 30.11): מעבירה את שרת הנגן (8806) ואת שרת האפליקציה (8807) לטלפון כ-localh
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_wake.py` · *(ללא תרגום עדיין)* — מילת הפעלה בהקלטת הרקע (יקיר 29.11: "אני אומר ויויאן ואנחנו מתחילים שיחה, בלי לגעת בטלפון").
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/plate_lookup.py` · *(ללא תרגום עדיין)* — פרטי רכב לפי לוחית רישוי מהמאגר הציבורי של משרד התחבורה (data.gov.il).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/portwarp_monitor.py` · *(ללא תרגום עדיין)* — מעקב יציבות ערוצי הטלפון (יקיר 1.12.2026): כל 5 דקות בודק ומתעד בקובץ אחד:
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/preview.py` · *(ללא תרגום עדיין)* — תצוגה מקדימה ובדיקת נגישות לקבצים שהגשר יוצר (יקיר 01.12.2026) — לכל בינה.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/provider_check_all.py` · *בדיקת ספקים בכל המחשבים* — צ'ק-ליסט חי של ספקי הבינה בכל מחשב (18.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/provider_inventory.py` · *מצאי ספקים וחשבונות* — רישום אחד של הספקים והחשבונות בכל מחשב (18.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/publish_pini.py` · *(ללא תרגום עדיין)* — מפרסם את 'מחקר עבור פיני דגן' כצפייה בלבד ב-GitHub Pages (שקפים כתמונות, בלי קישור להורדה).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/pyenv.py` · *(ללא תרגום עדיין)* — One Python for every tool of the bridge (owner 28.11: "תטפל בהפרשי סביבת פייטון בכל הצדדים הקשורים לגשר, שלא נ
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/recycle_guard.py` · *שומר סל מיחזור* — check/purge --reason: בודק שלא אבד דבר לפני מחיקה סופית (26.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/release.py` · *שחרור גרסה* — בונה ומפרסם גרסה חדשה של הגשר (למתחזק)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/release_dash.py` · *שחרור לוח הבקרה* — בונה ומפרסם גרסה חדשה של WhatsAppDash.exe
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/restore_emoji_translations.py` · *שחזור תרגומי אייקונים* — מילים אנגליות בהקשרי אייקונים הוחזרו ותורגמו לעברית (23.11 13:55)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/routing_test.py` · *בדיקת ניתוב ספקים* — שאלות אמיתיות לספקים בלי זיכרון סשן (22.11–23.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/rules_keeper.py` · *(ללא תרגום עדיין)* — The keeper of ONE file: agent/home/bridge_rules.md (owner 28.11: "הסוכן ידאג שקובץ חוקי הגשר מסודר, בהיר וברור
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/rules_tidy.py` · *(ללא תרגום עדיין)* — Puts the bridge's rule file in order WITHOUT changing a word of any rule (owner 28.11: "יש בלאגן ותוהו ובוהו; 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/runbook.py` · *(ללא תרגום עדיין)* — ארגז הסקריפטים של הגשר: פעולות קבועות שרצות בקוד, בלי בינה (יקיר 28.11: "במקום שאסביר חמש פעמים ביום ואתן הרשא
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/runbooks.py` · *(ללא תרגום עדיין)* — Remediation runbooks for the fault store - OBSERVE MODE ONLY (owner 01.12.2026).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/sched_exempt_send.py` · *שליחה מוחרגת מתוזמנת* — שליחה חד-פעמית במועד שנקבע בהחרגה של יקיר, עם מראה בלוג וביטול תזכורת
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/selftest.py` · *בדיקה עצמית מלאה* — דוח בעברית (✔/✖) לכל שלב בגשר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/setup.py` · *אשף התקנה* — אשף ההתקנה של הגשר ב-Windows (setup.cmd)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/shmulik.py` · *(ללא תרגום עדיין)* — שמוליק — האחראי על המקרא ועל תוכני העניינים (יקיר 26.11.2026).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/shmulik_specs.py` · *(ללא תרגום עדיין)* — Shmulik's checks of the owner's SPEC FILES (owner 28.11: "שמוליק צריך לדעת או לפחות להתריע מה לא מסונכרן עם הק
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/sign_form_link.py` · *(ללא תרגום עדיין)* — קישור לטופס החתמת ציוד עם כל פרטי העובד שידועים לנו (יקיר 24.11.2026, לכל טופס שיוצא מהגשר).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/sms_send.py` · *שליחת SMS* — שליחת SMS מהטלפון רק דרך טיוטה ואישור יקיר (17.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/sms_sync.py` · *גשר SMS* — קורא את תיבת ה-SMS בטלפון דרך adb (קריאה בלבד) ושומר מטא-דאטה (17.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/suit_form.py` · *(ללא תרגום עדיין)* — טופס מסירת חליפת מגן (PPE): PDF חד-עמודי לחתימה, ממולא מפרטי העובד בגיליון הנוכחות של החברה.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/sync_job.py` · *משימת סנכרון שעתית* — סנכרון דו-כיווני בין שני המחשבים בכל שעה עגולה (23.11 13:55)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/tailscale_watch.py` · *(ללא תרגום עדיין)* — שומר החיבור לטלפון (יקיר 30.11): כש-Tailscale בטלפון כבוי או במצב "משולש אדום", Termux (דרך ntfy, מהאינטרנט הר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/telegram_channel.py` · *(ללא תרגום עדיין)* — ערוץ טלגרם לגשר (יקיר 30.11): בוט @boohbootbot כערוץ שליטה שני לצד ntfy, מהנייח לטלפון ולהפך.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/test_app_server.py` · *(ללא תרגום עדיין)* — בדיקות לשרת האפליקציה (tools/app_server.py) על מסדי נתונים זמניים. לא נוגע בסוכן, בווצאפ או בטלפון.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/test_narration.py` · *(ללא תרגום עדיין)* — בדיקות לקריינות והמריע (יקיר 28.11: "לוודא שלא יהיו טעויות בלחיצות הסקריפטים, תאריכים ודברים שכן משתנים שיבנו 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/test_nikud_bold.py` · *(ללא תרגום עדיין)* — בדיקות לבולד על מילים חשובות (כללים בקוד: מועד, סכום, שעה). בלי מודל ובלי רשת.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/toolbox.py` · *(ללא תרגום עדיין)* — ארגז הכלים של הגשר (יקיר 24.11.2026) — רישום, חיפוש ובדיקה של כלים חיצוניים (ספריות ותוכנות).
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/toolbox_office.py` · *(ללא תרגום עדיין)* — עורף הכלים של הגשר (יקיר 28.11: "מנגנון עורף הכלים של הגשר, דומה לעורך האוטומציות, עם פונקציות משלו"). עמוד ני
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/toolbox_sync.py` · *(ללא תרגום עדיין)* — איחוד ארגז הכלים (יקיר 27.11.2026): סורק את כל מקומות הכלים של הגשר ורושם אותם ב-tools/toolbox.json (רישום אחד
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/tools_catalog.py` · *(ללא תרגום עדיין)* — קטלוג הכלים של הגשר: חדר הכלים שליד חדר הקבלה (יקיר 28.11: "כל ספק צריך לקבל מקרא הסבר על כל הכלים של הגשר, שת
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/tts_engines.py` · *מנועי הקראה* — מנועי ההקראה להודעות הקוליות: Gemini (ברירת מחדל), ElevenLabs, מקומי, עם נפילה בין מנועים (28.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/tts_server.py` · *(ללא תרגום עדיין)* — שרת הקראה עם שרשרת מנועים, בלי תלות במכסה של ספק אחד (יקיר 28.11: "תקים שרת להחלפת ספקים; הגשר שלי לא יהיה תלו
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/uniform_bulk_draft.py` · *(ללא תרגום עדיין)* — טיוטת קבלת סט מדים חדש לכל מי ששלח מידה: כרטיס אחד, ✅ אחד, כל עובד מקבל הודעה אישית עם הקישור האישי שלו (יקיר 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/update.py` · *עדכון גרסה* — מעדכן גשר מותקן לגרסה האחרונה עם חזרה אוטומטית אחורה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/versioning.py` · *חוק מספור הגרסאות* — חוק מספור הגרסאות של הגשר במקום אחד (14.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/video_frames.py` · *(ללא תרגום עדיין)* — פריימים מקובץ וידאו מקומי (mp4/H.264) דרך Chrome, בלי ffmpeg.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_admin.py` · *קריאה לנקודת ניהול בגשר* — קריאה בטוחה ל-endpoint ניהולי; JSON ב-UTF-8 מקובץ
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_design.py` · *(ללא תרגום עדיין)* — סקיל העיצוב של הגשר לווצאפ (יקיר 28.11: "סקיל העיצוב צריך להיבנות בקפידה, להשתפר מלמידת שינויי העיצוב שלי בעור
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_draft_cancel.py` · *ביטול טיוטות* — ביטול טיוטות ממתינות בהוראת יקיר, למשל 24 25 30-42
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_draft_card.py` · *פרסום מחדש של כרטיס טיוטה* — מפרסם שוב את כרטיס האישור של טיוטה ממתינה (נוסח מלא וקובץ)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_history.py` · *טעינת היסטוריה מהטלפון* — טוען היסטוריה ישנה של שיחה מהטלפון עמוד אחרי עמוד עד שהיא שלמה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_learn.py` · *העדפות נלמדות* — העדפות של יקיר שנלמדו מתיקוני התנהגות בטקסט חופשי (17.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_push.py` · *התראת פוש לטלפון* — מכניס לתור התראה לטלפון של יקיר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_remind.py` · *תזכורות* — תזכורת ליקיר: add / list / done / cancel / snooze
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_rich.py` · *הודעות עשירות* — אירוע, אזכור ומיקום (event / mention / location)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_send.py` · *שליחה לאחרים* — שליחה לאדם אחר; במצב טיוטה נוצר כרטיס אישור
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_transport.py` · *(ללא תרגום עדיין)* — הקראה דרך ווצאפ (יקיר 30.11): ההקראה נשלחת כהודעה קולית לקבוצת "גשר ויוי", ו-ntfy מעיר את הטלפון בפקודה "playw
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/walkman.py` · *(ללא תרגום עדיין)* — ה"ווקמן" של הגשר (יקיר 29.11: "נגן קטנטן לפלאפון: תור הודעות, שם שלהן ומאיזו שעה, סטופ/פליי, מרובע לאיפוס תור,
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/walkman_server.py` · *(ללא תרגום עדיין)* — שרת הווקמן: מגיש לטלפון את תור ההקראות כנגן קטן בדפדפן (יקיר 29.11). בלי ADB ובלי Termux: הטלפון מושך את הקבצי
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/watchdog.py` · *כלב שמירה עם חזרה אחורה* — אם הגשר לא עולה אחרי שינוי, חוזר לגרסה הקודמת (18.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/weather_forecast.py` · *תחזית יומית* — תחזית לארגמן (בקעת הירדן), 3 ימים (22.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/web_view.py` · *(ללא תרגום עדיין)* — צפייה באתר דרך Chrome של המחשב (headless): צילום מסך מלא + טקסט + כותרות.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/y_remote.py` · *כונן Y מהלפטופ* — גישה לקריאה בלבד לכונן Y של הנייח מהלפטופ דרך ssh ybhw: רשימה, קריאה, הורדה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/tools/yt_summarizer.py` · *(ללא תרגום עדיין)* — סוכן הורדה, תמלול ותמצות סרטוני יוטיוב ומדיה (YouTube & Media Audio Summarizer)
 
 ## הסוכן — agent/
 
-- `C:/Users/walla/whatsapp-mcp/agent/COST-CHANGES.md` · *יומן שינויי עלות ותצוגה* — שינויים שהשפיעו על עלות הריצות ועל הודעת המצב, לפי תאריך
-- `C:/Users/walla/whatsapp-mcp/agent/adb_keeper.json` · *(ללא תרגום עדיין)* — {"port": 36419, "at": "2026-11-28 00:14"}
-- `C:/Users/walla/whatsapp-mcp/agent/agent.py` · *הסוכן הראשי* — הסוכן שרץ תמיד לצד גשר הווצאפ: מקבל הודעות, מפעיל בינות ומשיב
-- `C:/Users/walla/whatsapp-mcp/agent/answer_guard.py` · *(ללא תרגום עדיין)* — The bridge's guard over a provider's answer (owner 25.11, the day's report). Pure software, no AI, imports not
-- `C:/Users/walla/whatsapp-mcp/agent/asks.py` · *נושאים פתוחים* — מנגנון לנושאים שיקיר מעלה ולא מתממשים בקוד מכל סיבה (19.11)
-- `C:/Users/walla/whatsapp-mcp/agent/attach.py` · *קבצים מצורפים* — קובץ מצורף להודעה או לטיוטה (16.11, בקוד מ-23.11)
-- `C:/Users/walla/whatsapp-mcp/agent/branches.py` · *(ללא תרגום עדיין)* — Topic branches (ענפי עניינים) — owner 24.11.
-- `C:/Users/walla/whatsapp-mcp/agent/bridge_direct.py` · *הגשר מדבר ישירות עם ספק* — הגשר מדבר בעצמו עם ספק בינה (21.11, OWNER-SPEC 1-5, 14)
-- `C:/Users/walla/whatsapp-mcp/agent/config.example.json` · *דוגמת הגדרות* — תבנית config.json להתקנה חדשה, בלי סודות
-- `C:/Users/walla/whatsapp-mcp/agent/config.json` · *הגדרות הסוכן* — הגדרות הסוכן (שינוי נכנס לתוקף אחרי הפעלה מחדש)
-- `C:/Users/walla/whatsapp-mcp/agent/contacts_cache.json` · *(ללא תרגום עדיין)* — [
-- `C:/Users/walla/whatsapp-mcp/agent/context_index.py` · *מנגנון ניסוח ההקשר* — תוכני העניינים לפי סוג (כלים, קוד, קבוצות, מידע אישי, מקרא יכולות, מה רץ עכשיו) והחיפוש בהם
-- `C:/Users/walla/whatsapp-mcp/agent/dictlearn.py` · *למידת מילון הקלדה* — למידה מתיקוני יקיר בהקלדה/הכתבה (10.11, 14.11)
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_contexts_extra.json` · *הקשרים לאייקונים* — הקשר עברי לכל 4,255 האייקונים
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_groups.json` · *קבוצות הקשר לאייקונים* — לכל אחד מ-4,255 האייקונים חמש קבוצות הקשר בעברית: מילולי, פעולה, רגש, מצב, ביטוי (23.11 16:47)
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_he.json` · *שמות עבריים לאייקונים* — שם עברי לכל אייקון
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_icons.py` · *אייקונים בהודעות (🔥)* — 🔥 על הודעה של יקיר מוסיף אייקונים מתאימים אחרי המילים שלהם; שכבות: טבלה ידנית, CLDR, הקשרים וקבוצות הקשר
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_legend.json` · *מקרא האייקונים* — אייקון ← מילים עבריות שמתארות אותו
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_legend.md` · *מקרא האייקונים לקריאה* — המקרא בעברית לקריאה
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_translate_en.json` · *תרגומי מילים אנגליות* — 5,084 תרגומים של מילים אנגליות בהקשרי האייקונים
-- `C:/Users/walla/whatsapp-mcp/agent/emoji_unicode.json` · *שכבת יוניקוד* — הנתונים הרשמיים של יוניקוד לאייקונים
-- `C:/Users/walla/whatsapp-mcp/agent/engine.json` · *המנוע שנבחר* — מנוע הבינה שנבחר במחשב הזה, עם שעה
-- `C:/Users/walla/whatsapp-mcp/agent/google_contacts.json` · *(ללא תרגום עדיין)* — [{"account": "personal", "source": "otherContacts", "name": "", "aliases": [], "emails": ["razserv2010@gmail.c
-- `C:/Users/walla/whatsapp-mcp/agent/group_context.py` · *(ללא תרגום עדיין)* — A private group's OWN context (owner 28.11: "Rif gets a mechanism that builds her own context, Rita too; each 
-- `C:/Users/walla/whatsapp-mcp/agent/groups.json` · *קבוצות שהסוכן מאזין להן* — לכל קבוצה סשן, הוראות, מודל ותקרה משלה
-- `C:/Users/walla/whatsapp-mcp/agent/hebdate_cache.json` · *(ללא תרגום עדיין)* — {"2026-11-28": "י״ח בכסלו תשפ״ז", "2026-11-29": "י״ט בכסלו תשפ״ז", "2026-11-30": "כ׳ בכסלו תשפ״ז", "2026-11-24
-- `C:/Users/walla/whatsapp-mcp/agent/history.py` · *זיכרון ארוך טווח בכונן Y* — הזיכרון ארוך הטווח של כל בינה בכונן Y (22.11, CONTINUITY-SPEC חלק ב')
-- `C:/Users/walla/whatsapp-mcp/agent/identity_aliases.json` · *(ללא תרגום עדיין)* — {"built": "2026-12-01T21:43:54", "people": [{"name": "ליטל לוי", "aliases": ["ליטל לוי", "Lital Levy", "ליטל",
-- `C:/Users/walla/whatsapp-mcp/agent/identity_learn_state.json` · *(ללא תרגום עדיין)* — {"msg": 44607, "ev": {"דודו|דודו חייק ארגמן": {"alias": "דודו", "person": "דודו חייק ארגמן", "phones": ["97252
-- `C:/Users/walla/whatsapp-mcp/agent/identity_learned.json` · *(ללא תרגום עדיין)* — [
-- `C:/Users/walla/whatsapp-mcp/agent/lowvol_synced.json` · *(ללא תרגום עדיין)* — {"engine": "gemini"}
-- `C:/Users/walla/whatsapp-mcp/agent/mail_voice_state.json` · *(ללא תרגום עדיין)* — {"last": "2026-12-01T05:00:28"}
-- `C:/Users/walla/whatsapp-mcp/agent/model_catalog.json` · *קטלוג המודלים החי* — רשימת המודלים שכל ספק החזיר בבדיקה האחרונה, עם שעה
-- `C:/Users/walla/whatsapp-mcp/agent/model_limits.json` · *גודל הקשר ותשובה לכל מודל* — כמה טוקנים כל מודל מקבל ומחזיר, כפי שהספק פרסם
-- `C:/Users/walla/whatsapp-mcp/agent/model_override.json` · *המודל שנקבע* — המודל שנבחר בפקודה (/מודל) — כללי ולכל קבוצה, עם תוקף
-- `C:/Users/walla/whatsapp-mcp/agent/models.json` · *מדריך מודלים* — מדריך בחירת מודל
-- `C:/Users/walla/whatsapp-mcp/agent/models_live.json` · *רשימות מודלים במחשב הזה* — רשימות מודלים חיות לכל ספק במחשב הזה (לא בגיט); גוברות על providers.json
-- `C:/Users/walla/whatsapp-mcp/agent/narration.json` · *(ללא תרגום עדיין)* — {
-- `C:/Users/walla/whatsapp-mcp/agent/narration_cancel.json` · *(ללא תרגום עדיין)* — {"ts": 1795980893.9851499}
-- `C:/Users/walla/whatsapp-mcp/agent/nas_backup_status.json` · *מצב הגיבוי ל-NAS* — הגיבוי האחרון ל-NAS: מתי, לאן ומה עבר בכל שלב
-- `C:/Users/walla/whatsapp-mcp/agent/ntfy_budget.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "n": 5, "last": {}}
-- `C:/Users/walla/whatsapp-mcp/agent/owner_texts.json` · *(ללא תרגום עדיין)* — {
-- `C:/Users/walla/whatsapp-mcp/agent/owner_texts.py` · *(ללא תרגום עדיין)* — The owner's own wording for every text the bridge writes (owner 24.11: "open all the system messages, the prog
-- `C:/Users/walla/whatsapp-mcp/agent/peers.json` · *המחשבים השכנים* — המחשבים שהגשר מתאם איתם (סודי: מכיל אסימון)
-- `C:/Users/walla/whatsapp-mcp/agent/pending.json` · *שינויים שממתינים להפעלה* — שינויי קוד שנכנסים לתוקף רק בהפעלה מחדש של הסוכן (tools/pending.py)
-- `C:/Users/walla/whatsapp-mcp/agent/phone_adb_revive.json` · *(ללא תרגום עדיין)* — {"t": 1796104075.4256506}
-- `C:/Users/walla/whatsapp-mcp/agent/phone_echo.json` · *(ללא תרגום עדיין)* — [{"text": "קיבלת: הודעה בווצאפ מnull.", "start": 1795947740.3880298, "end": null}, {"text": "שאלה: שלח לי טיוט
-- `C:/Users/walla/whatsapp-mcp/agent/phone_grid.json` · *(ללא תרגום עדיין)* — {"bounds": [114, 1403, 1104, 2393], "at": "2026-12-01 14:36"}
-- `C:/Users/walla/whatsapp-mcp/agent/phone_push_state.json` · *(ללא תרגום עדיין)* — {
-- `C:/Users/walla/whatsapp-mcp/agent/phone_wake.json` · *(ללא תרגום עדיין)* — {}
-- `C:/Users/walla/whatsapp-mcp/agent/playwa_script.json` · *(ללא תרגום עדיין)* — {"sha": "3171ca9553b2"}
-- `C:/Users/walla/whatsapp-mcp/agent/portwarp_monitor_state.json` · *(ללא תרגום עדיין)* — {"seen": ["hJw42t8WBOYK", "xVc2FSLjI9a1", "s9tTBTWoVBU6", "r2taUqn4V37z", "7D05jZW8DgBi", "A2C82BmyoHsa", "XJk
-- `C:/Users/walla/whatsapp-mcp/agent/prefetch.py` · *(ללא תרגום עדיין)* — Tools run in code, before the model answers (owner 28.11: "אל תעביר ספק כדי להשתמש בכלי — הכל בקוד").
-- `C:/Users/walla/whatsapp-mcp/agent/private_mcp.py` · *(ללא תרגום עדיין)* — The bridge's tools for Claude Code inside a PRIVATE group (Rita's, Rif's) — owner 28.11: "Claude is the defaul
-- `C:/Users/walla/whatsapp-mcp/agent/progress_bars.json` · *קטלוג פסי התקדמות* — נתוני פסי ההתקדמות
-- `C:/Users/walla/whatsapp-mcp/agent/progress_bars.md` · *קטלוג פסי ההתקדמות (קריא)* — כל פסי ההתקדמות עם הסבר, הקשרים ודוגמאות; נבנה ב-tools/build_progress_bars.py
-- `C:/Users/walla/whatsapp-mcp/agent/progress_bars.py` · *פסי התקדמות* — קטלוג פסי התקדמות/טעינה (22.11)
-- `C:/Users/walla/whatsapp-mcp/agent/provider.json` · *הספק שנבחר* — הספק שנבחר בפקודה (/ספק) — כללי ולכל קבוצה
-- `C:/Users/walla/whatsapp-mcp/agent/provider_names.json` · *שמות וסדר הספקים* — הטבלה של יקיר: מילים לכל ספק ומספרי הפקודות (/1, /2 ...)
-- `C:/Users/walla/whatsapp-mcp/agent/provider_wizard.py` · *אשף הוספת ספק* — /הוספת ספק חדש — שם, כתובת, מפתח, בדיקת מודלים ותשובה, ושמירה; תוכנה בלי בינה
-- `C:/Users/walla/whatsapp-mcp/agent/providers.json` · *ספקי בינה* — הגדרות ספקי הבינה
-- `C:/Users/walla/whatsapp-mcp/agent/providers_removed.json` · *ספקים שהוסרו* — רשומות ספקים שהוצאו מ-providers.json, שמורות להחזרה
-- `C:/Users/walla/whatsapp-mcp/agent/selftest.json` · *תוצאות הבדיקה העצמית* — התוצאה האחרונה של tools/selftest.py, בדיקה בדיקה
-- `C:/Users/walla/whatsapp-mcp/agent/state_he.py` · *תרגום מצבים לעברית* — טבלה אחת שמתרגמת כל מצב (סיבות ספק, סוגי ספק) לעברית (19.11)
-- `C:/Users/walla/whatsapp-mcp/agent/telegram_offset.json` · *(ללא תרגום עדיין)* — {"offset": 777022542}
-- `C:/Users/walla/whatsapp-mcp/agent/translate.py` · *כלי תרגום של הגשר* — תרגום אנגלית ← עברית ככלי של הגשר (22.11, ACTION-PLAN 2.3)
-- `C:/Users/walla/whatsapp-mcp/agent/tts_gemini_block.json` · *(ללא תרגום עדיין)* — {"gemini-3.1-flash-tts-preview": {"until": 1796198398.5413504, "at": "01.12 11:17"}, "gemini-3.8-flash-tts": {
-- `C:/Users/walla/whatsapp-mcp/agent/tts_usage.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "edge": 136, "gemini": 39, "piper": 7}
-- `C:/Users/walla/whatsapp-mcp/agent/update_check.json` · *בדיקת עדכון* — הגרסה הנוכחית והאחרונה שפורסמה, עם הערות הגרסה
-- `C:/Users/walla/whatsapp-mcp/agent/wa_format.py` · *עיצוב טקסט בווצאפ* — עיצוב טקסט ווצאפ ככלים של הגשר (17.11)
-- `C:/Users/walla/whatsapp-mcp/agent/wa_speed_state.json` · *(ללא תרגום עדיין)* — {"since": 1796148463}
-- `C:/Users/walla/whatsapp-mcp/agent/watchdog.json` · *מצב כלב השמירה* — הקומיט התקין האחרון שאליו חוזרים אם הסוכן נופל אחרי עדכון
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/COST-CHANGES.md` · *יומן שינויי עלות ותצוגה* — שינויים שהשפיעו על עלות הריצות ועל הודעת המצב, לפי תאריך
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/adb_keeper.json` · *(ללא תרגום עדיין)* — {"port": 36419, "at": "2026-11-28 00:14"}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/agent.py` · *הסוכן הראשי* — הסוכן שרץ תמיד לצד גשר הווצאפ: מקבל הודעות, מפעיל בינות ומשיב
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/answer_guard.py` · *(ללא תרגום עדיין)* — The bridge's guard over a provider's answer (owner 25.11, the day's report). Pure software, no AI, imports not
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/asks.py` · *נושאים פתוחים* — מנגנון לנושאים שיקיר מעלה ולא מתממשים בקוד מכל סיבה (19.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/attach.py` · *קבצים מצורפים* — קובץ מצורף להודעה או לטיוטה (16.11, בקוד מ-23.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/branches.py` · *(ללא תרגום עדיין)* — Topic branches (ענפי עניינים) — owner 24.11.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/bridge_direct.py` · *הגשר מדבר ישירות עם ספק* — הגשר מדבר בעצמו עם ספק בינה (21.11, OWNER-SPEC 1-5, 14)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/config.example.json` · *דוגמת הגדרות* — תבנית config.json להתקנה חדשה, בלי סודות
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/config.json` · *הגדרות הסוכן* — הגדרות הסוכן (שינוי נכנס לתוקף אחרי הפעלה מחדש)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/contacts_cache.json` · *(ללא תרגום עדיין)* — [
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/context_index.py` · *מנגנון ניסוח ההקשר* — תוכני העניינים לפי סוג (כלים, קוד, קבוצות, מידע אישי, מקרא יכולות, מה רץ עכשיו) והחיפוש בהם
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/dictlearn.py` · *למידת מילון הקלדה* — למידה מתיקוני יקיר בהקלדה/הכתבה (10.11, 14.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/emoji_contexts_extra.json` · *הקשרים לאייקונים* — הקשר עברי לכל 4,255 האייקונים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/emoji_groups.json` · *קבוצות הקשר לאייקונים* — לכל אחד מ-4,255 האייקונים חמש קבוצות הקשר בעברית: מילולי, פעולה, רגש, מצב, ביטוי (23.11 16:47)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/emoji_he.json` · *שמות עבריים לאייקונים* — שם עברי לכל אייקון
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/emoji_icons.py` · *אייקונים בהודעות (🔥)* — 🔥 על הודעה של יקיר מוסיף אייקונים מתאימים אחרי המילים שלהם; שכבות: טבלה ידנית, CLDR, הקשרים וקבוצות הקשר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/emoji_legend.json` · *מקרא האייקונים* — אייקון ← מילים עבריות שמתארות אותו
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/emoji_legend.md` · *מקרא האייקונים לקריאה* — המקרא בעברית לקריאה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/emoji_translate_en.json` · *תרגומי מילים אנגליות* — 5,084 תרגומים של מילים אנגליות בהקשרי האייקונים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/emoji_unicode.json` · *שכבת יוניקוד* — הנתונים הרשמיים של יוניקוד לאייקונים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/engine.json` · *המנוע שנבחר* — מנוע הבינה שנבחר במחשב הזה, עם שעה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/google_contacts.json` · *(ללא תרגום עדיין)* — [{"account": "personal", "source": "otherContacts", "name": "", "aliases": [], "emails": ["razserv2010@gmail.c
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/group_context.py` · *(ללא תרגום עדיין)* — A private group's OWN context (owner 28.11: "Rif gets a mechanism that builds her own context, Rita too; each 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/groups.json` · *קבוצות שהסוכן מאזין להן* — לכל קבוצה סשן, הוראות, מודל ותקרה משלה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/hebdate_cache.json` · *(ללא תרגום עדיין)* — {"2026-11-28": "י״ח בכסלו תשפ״ז", "2026-11-29": "י״ט בכסלו תשפ״ז", "2026-11-30": "כ׳ בכסלו תשפ״ז", "2026-11-24
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/history.py` · *זיכרון ארוך טווח בכונן Y* — הזיכרון ארוך הטווח של כל בינה בכונן Y (22.11, CONTINUITY-SPEC חלק ב')
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/identity_aliases.json` · *(ללא תרגום עדיין)* — {"built": "2026-12-01T22:15:43", "people": [{"name": "ליטל לוי", "aliases": ["ליטל לוי", "Lital Levy", "ליטל",
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/identity_learn_state.json` · *(ללא תרגום עדיין)* — {"msg": 44610, "ev": {"דודו|דודו חייק ארגמן": {"alias": "דודו", "person": "דודו חייק ארגמן", "phones": ["97252
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/identity_learned.json` · *(ללא תרגום עדיין)* — [
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/lowvol_synced.json` · *(ללא תרגום עדיין)* — {"engine": "gemini"}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/mail_voice_state.json` · *(ללא תרגום עדיין)* — {"last": "2026-12-01T05:00:28"}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/model_catalog.json` · *קטלוג המודלים החי* — רשימת המודלים שכל ספק החזיר בבדיקה האחרונה, עם שעה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/model_limits.json` · *גודל הקשר ותשובה לכל מודל* — כמה טוקנים כל מודל מקבל ומחזיר, כפי שהספק פרסם
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/model_override.json` · *המודל שנקבע* — המודל שנבחר בפקודה (/מודל) — כללי ולכל קבוצה, עם תוקף
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/models.json` · *מדריך מודלים* — מדריך בחירת מודל
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/models_live.json` · *רשימות מודלים במחשב הזה* — רשימות מודלים חיות לכל ספק במחשב הזה (לא בגיט); גוברות על providers.json
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/narration.json` · *(ללא תרגום עדיין)* — {
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/narration_cancel.json` · *(ללא תרגום עדיין)* — {"ts": 1795980893.9851499}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/nas_backup_status.json` · *מצב הגיבוי ל-NAS* — הגיבוי האחרון ל-NAS: מתי, לאן ומה עבר בכל שלב
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/ntfy_budget.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "n": 5, "last": {}}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/owner_texts.json` · *(ללא תרגום עדיין)* — {
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/owner_texts.py` · *(ללא תרגום עדיין)* — The owner's own wording for every text the bridge writes (owner 24.11: "open all the system messages, the prog
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/peers.json` · *המחשבים השכנים* — המחשבים שהגשר מתאם איתם (סודי: מכיל אסימון)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/pending.json` · *שינויים שממתינים להפעלה* — שינויי קוד שנכנסים לתוקף רק בהפעלה מחדש של הסוכן (tools/pending.py)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/phone_adb_revive.json` · *(ללא תרגום עדיין)* — {"t": 1796104075.4256506}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/phone_echo.json` · *(ללא תרגום עדיין)* — [{"text": "קיבלת: הודעה בווצאפ מnull.", "start": 1795947740.3880298, "end": null}, {"text": "שאלה: שלח לי טיוט
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/phone_grid.json` · *(ללא תרגום עדיין)* — {"bounds": [114, 1403, 1104, 2393], "at": "2026-12-01 14:36"}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/phone_push_state.json` · *(ללא תרגום עדיין)* — {
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/phone_wake.json` · *(ללא תרגום עדיין)* — {}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/playwa_script.json` · *(ללא תרגום עדיין)* — {"sha": "3171ca9553b2"}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/portwarp_monitor_state.json` · *(ללא תרגום עדיין)* — {"seen": ["hJw42t8WBOYK", "xVc2FSLjI9a1", "s9tTBTWoVBU6", "r2taUqn4V37z", "7D05jZW8DgBi", "A2C82BmyoHsa", "XJk
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/prefetch.py` · *(ללא תרגום עדיין)* — Tools run in code, before the model answers (owner 28.11: "אל תעביר ספק כדי להשתמש בכלי — הכל בקוד").
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/private_mcp.py` · *(ללא תרגום עדיין)* — The bridge's tools for Claude Code inside a PRIVATE group (Rita's, Rif's) — owner 28.11: "Claude is the defaul
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/progress_bars.json` · *קטלוג פסי התקדמות* — נתוני פסי ההתקדמות
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/progress_bars.md` · *קטלוג פסי ההתקדמות (קריא)* — כל פסי ההתקדמות עם הסבר, הקשרים ודוגמאות; נבנה ב-tools/build_progress_bars.py
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/progress_bars.py` · *פסי התקדמות* — קטלוג פסי התקדמות/טעינה (22.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/provider.json` · *הספק שנבחר* — הספק שנבחר בפקודה (/ספק) — כללי ולכל קבוצה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/provider_names.json` · *שמות וסדר הספקים* — הטבלה של יקיר: מילים לכל ספק ומספרי הפקודות (/1, /2 ...)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/provider_wizard.py` · *אשף הוספת ספק* — /הוספת ספק חדש — שם, כתובת, מפתח, בדיקת מודלים ותשובה, ושמירה; תוכנה בלי בינה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/providers.json` · *ספקי בינה* — הגדרות ספקי הבינה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/providers_removed.json` · *ספקים שהוסרו* — רשומות ספקים שהוצאו מ-providers.json, שמורות להחזרה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/selftest.json` · *תוצאות הבדיקה העצמית* — התוצאה האחרונה של tools/selftest.py, בדיקה בדיקה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/state_he.py` · *תרגום מצבים לעברית* — טבלה אחת שמתרגמת כל מצב (סיבות ספק, סוגי ספק) לעברית (19.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/telegram_offset.json` · *(ללא תרגום עדיין)* — {"offset": 777022542}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/translate.py` · *כלי תרגום של הגשר* — תרגום אנגלית ← עברית ככלי של הגשר (22.11, ACTION-PLAN 2.3)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/tts_gemini_block.json` · *(ללא תרגום עדיין)* — {"gemini-3.1-flash-tts-preview": {"until": 1796198398.5413504, "at": "01.12 11:17"}, "gemini-3.8-flash-tts": {
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/tts_usage.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "edge": 136, "gemini": 39, "piper": 7}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/update_check.json` · *בדיקת עדכון* — הגרסה הנוכחית והאחרונה שפורסמה, עם הערות הגרסה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/wa_format.py` · *עיצוב טקסט בווצאפ* — עיצוב טקסט ווצאפ ככלים של הגשר (17.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/wa_speed_state.json` · *(ללא תרגום עדיין)* — {"since": 1796148463}
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/watchdog.json` · *מצב כלב השמירה* — הקומיט התקין האחרון שאליו חוזרים אם הסוכן נופל אחרי עדכון
 
 ## בית הבינה — agent/home/
 
-- `C:/Users/walla/whatsapp-mcp/agent/home/AI-KNOWLEDGE.md` · *ידע משותף לכל בינה* — ידע שעד 15.11 ידע רק Claude: טיוטות, טפסים, כללי פיתוח, שני המחשבים
-- `C:/Users/walla/whatsapp-mcp/agent/home/AUTOMATIONS.md` · *(ללא תרגום עדיין)* — כל האוטומציות של הגשר (נוצר אוטומטית ע"י שמוליק מ-`tools/automations.json`; לא לערוך ידנית)
-- `C:/Users/walla/whatsapp-mcp/agent/home/CLAUDE.md` · *הוראות Claude* — הוראות העוזר שרץ ברקע (עותק מקומי, לא בגיט)
-- `C:/Users/walla/whatsapp-mcp/agent/home/CONTEXT-ARCHITECTURE.md` · *(ללא תרגום עדיין)* — ארכיטקטורת ההקשרים של הגשר: חדרים, מסדרונות ודלתות
-- `C:/Users/walla/whatsapp-mcp/agent/home/DEAD-FEATURES.md` · *פיצ'רים שהושבתו* — פיצ'רים שהושבתו או בוטלו ולמה (תיעוד בלבד, לא להחיות)
-- `C:/Users/walla/whatsapp-mcp/agent/home/DOCS-GAPS.md` · *(ללא תרגום עדיין)* — פערים בין תוכן העניינים והמקרא לבין הקוד
-- `C:/Users/walla/whatsapp-mcp/agent/home/FILES-INDEX.md` · *תוכן עניינים של הקבצים* — הקובץ הזה; נבנה ב-tools/build_file_index.py
-- `C:/Users/walla/whatsapp-mcp/agent/home/IDENTITIES.md` · *(ללא תרגום עדיין)* — מקרא זהויות (נבנה אוטומטית — tools/identity.py rebuild; לא לערוך ביד, להוסיף כינוי: identity.py alias-add)
-- `C:/Users/walla/whatsapp-mcp/agent/home/INBOX.md` · *(ללא תרגום עדיין)* — יומן אירועים נכנסים (אינדקס; נוצר אוטומטית ע"י `tools/inbox_log.py`)
-- `C:/Users/walla/whatsapp-mcp/agent/home/LEDGER.md` · *(ללא תרגום עדיין)* — פנקס העניינים של הגשר (אינדקס; נוצר אוטומטית ע"י `tools/daily_ledger.py`)
-- `C:/Users/walla/whatsapp-mcp/agent/home/LUNCH-RULES.md` · *כללי הזמנת האוכל* — הכללים של יקיר לבדיקת הזמנת ארוחת הצהריים של מקטע D
-- `C:/Users/walla/whatsapp-mcp/agent/home/MACHINES.md` · *מחשבי הגשר* — טבלת מכונות וסנכרון (17.11)
-- `C:/Users/walla/whatsapp-mcp/agent/home/OWNER-PROMPT.md` · *הפרומט הקבוע של יקיר* — מי הוא, מה הוא בונה ומה הוא מצפה — לכל בינה (/פרומט)
-- `C:/Users/walla/whatsapp-mcp/agent/home/PHONE-ACCESS.md` · *(ללא תרגום עדיין)* — הגישה של הגשר לטלפון (נוצר אוטומטית ע"י שמוליק מ-`tools/phone/access.json`; לא לערוך ידנית — לערוך את המפרט)
-- `C:/Users/walla/whatsapp-mcp/agent/home/PHONE-MAP.md` · *(ללא תרגום עדיין)* — מפת הטלפון (נוצר אוטומטית ע"י `tools/phone_map.py map`; הנתונים הגולמיים ב-`agent/home/phone-map/`)
-- `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-CHECK-20261120.md` · *צ'ק-ליסט ספקים 20.11* — בדיקת ספקי הבינה במחשבים ב-20.11
-- `C:/Users/walla/whatsapp-mcp/agent/home/PROVIDERS-STATUS.md` · *מצב ספקים* — צ'ק-ליסט ספקי בינה בכל המחשבים
-- `C:/Users/walla/whatsapp-mcp/agent/home/PYTHON-ENV.md` · *(ללא תרגום עדיין)* — סביבת Python של הגשר (נוצר אוטומטית ע"י `tools/pyenv.py`)
-- `C:/Users/walla/whatsapp-mcp/agent/home/REPORT-28-11-evening.md` · *(ללא תרגום עדיין)* — דוח פירוט — 28.11 אחה"צ (הסיכום הקצר נמסר בצ'אט)
-- `C:/Users/walla/whatsapp-mcp/agent/home/RULES-PROPOSAL-28-11.md` · *(ללא תרגום עדיין)* — הצעה: מסמך חוקים מסודר לגשר (28.11.2026) — לאישור, לא מיושם
-- `C:/Users/walla/whatsapp-mcp/agent/home/SESSION-TASKS.md` · *משימות הסשן* — זיכרון ארוך טווח של משימות לפי נושא (נוצר 23.11)
-- `C:/Users/walla/whatsapp-mcp/agent/home/SHEET-KNOWLEDGE.md` · *(ללא תרגום עדיין)* — ידע על קובץ החברה (גיליון מקטע D) — כך שלא בודקים אותו מחדש
-- `C:/Users/walla/whatsapp-mcp/agent/home/SHMULIK-CONTEXT.md` · *(ללא תרגום עדיין)* — שמוליק והקשרים: מדריך תחזוקה
-- `C:/Users/walla/whatsapp-mcp/agent/home/SHMULIK.md` · *(ללא תרגום עדיין)* — שמוליק — מצב המקרא ותוכני העניינים
-- `C:/Users/walla/whatsapp-mcp/agent/home/SYNC-LOG.md` · *יומן סנכרון* — כל סנכרון וכל שינוי קוד, עם הצלחה/כשלון וסיבה
-- `C:/Users/walla/whatsapp-mcp/agent/home/SYSTEM-MAP.md` · *מפת המערכת* — מזהים, נתיבים ותצורה אישית של יקיר; סעיף "מפת נתונים וקבצי עזר"
-- `C:/Users/walla/whatsapp-mcp/agent/home/audit_2026-11-09.md` · *בדיקת דרישות 09.11* — בדיקת דרישות יקיר מ-09.11
-- `C:/Users/walla/whatsapp-mcp/agent/home/bridge_rules.md` · *כללי הגשר* — כללי הבסיס של כל הגשר (לא בגיט)
-- `C:/Users/walla/whatsapp-mcp/agent/home/change_provider_help.md` · *(ללא תרגום עדיין)* — שינוי ספק בווצאפ — מדריך קצר
-- `C:/Users/walla/whatsapp-mcp/agent/home/day_tasks_2026-11-11.md` · *משימות יום 11.11* — רשימת משימות מ-11.11 (ארכיון)
-- `C:/Users/walla/whatsapp-mcp/agent/home/dictionary.md` · *מילון תמלול* — טעויות מוכרות בהקלדה הקולית של יקיר: טעות ← נכון
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-120363431750.md` · *תקציר סשן קבוצה* — סיכום משיחה קודמת של קבוצה אחת
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-dev.md` · *תקציר סשן פיתוח* — סיכום משיחת הפיתוח הקודמת
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-log.md` · *יומן התקצירים* — התקצירים הקודמים של הסשן, לפי תאריך וספק
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-rif.md` · *(ללא תרגום עדיין)* — סיכום מהשיחה הקודמת (01.12.2026 19:29)
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff-tasks.md` · *(ללא תרגום עדיין)* — תקציר משימות פתוחות דחופות (מעודכן ל-25.11.2026)
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff.md` · *תקציר סשן* — סיכום מהשיחה הקודמת
-- `C:/Users/walla/whatsapp-mcp/agent/home/handoff_from_laptop_4MD.md` · *העברה מהלפטופ 4M-D* — העברה מהלפטופ מקבוצת אוטומציה 4M-D (10.11)
-- `C:/Users/walla/whatsapp-mcp/agent/home/learned.md` · *מה נלמד* — העדפות והבהרות שנלמדו
-- `C:/Users/walla/whatsapp-mcp/agent/home/night_plans_2026-11-11.md` · *תוכניות לילה 11.11* — תוכניות עבודת לילה מ-11.11 (ארכיון)
-- `C:/Users/walla/whatsapp-mcp/agent/home/night_tasks_2026-11-11.md` · *משימות לילה 11.11* — משימות לילה מ-11.11 (ארכיון)
-- `C:/Users/walla/whatsapp-mcp/agent/home/recycle_log.md` · *(ללא תרגום עדיין)* — יומן מחיקות סופיות (tools/recycle_guard.py purge)
-- `C:/Users/walla/whatsapp-mcp/agent/home/rules_retired.md` · *(ללא תרגום עדיין)* — כללים שיקיר ביטל — לא חוזרים במיזוג בין המחשבים (peer_sync)
-- `C:/Users/walla/whatsapp-mcp/agent/home/shared-sync.md` · *קובץ סנכרון משותף* — קובץ סנכרון משותף לשני סשנים של Claude
-- `C:/Users/walla/whatsapp-mcp/agent/home/tzipora_billing.md` · *חשבון חודשי לציפורה* — חשבון חודשי לציפורה (10.11)
-- `C:/Users/walla/whatsapp-mcp/agent/home/whatsapp-capabilities.md` · *תוכן עניינים: ווצאפ בגשר* — כל יכולת של ווצאפ: מצב בגשר, הכלי או נקודת הקצה, המגבלה (שליחה, הודעות, קריאה, קבוצות, סטטוס, שיחות, בטיחות; 28.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/AI-KNOWLEDGE.md` · *ידע משותף לכל בינה* — ידע שעד 15.11 ידע רק Claude: טיוטות, טפסים, כללי פיתוח, שני המחשבים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/AUTOMATIONS.md` · *(ללא תרגום עדיין)* — כל האוטומציות של הגשר (נוצר אוטומטית ע"י שמוליק מ-`tools/automations.json`; לא לערוך ידנית)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/CLAUDE.md` · *הוראות Claude* — הוראות העוזר שרץ ברקע (עותק מקומי, לא בגיט)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/CONTEXT-ARCHITECTURE.md` · *(ללא תרגום עדיין)* — ארכיטקטורת ההקשרים של הגשר: חדרים, מסדרונות ודלתות
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/DEAD-FEATURES.md` · *פיצ'רים שהושבתו* — פיצ'רים שהושבתו או בוטלו ולמה (תיעוד בלבד, לא להחיות)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/DOCS-GAPS.md` · *(ללא תרגום עדיין)* — פערים בין תוכן העניינים והמקרא לבין הקוד
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/FILES-INDEX.md` · *תוכן עניינים של הקבצים* — הקובץ הזה; נבנה ב-tools/build_file_index.py
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/IDENTITIES.md` · *(ללא תרגום עדיין)* — מקרא זהויות (נבנה אוטומטית — tools/identity.py rebuild; לא לערוך ביד, להוסיף כינוי: identity.py alias-add)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/INBOX.md` · *(ללא תרגום עדיין)* — יומן אירועים נכנסים (אינדקס; נוצר אוטומטית ע"י `tools/inbox_log.py`)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/LEDGER.md` · *(ללא תרגום עדיין)* — פנקס העניינים של הגשר (אינדקס; נוצר אוטומטית ע"י `tools/daily_ledger.py`)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/LUNCH-RULES.md` · *כללי הזמנת האוכל* — הכללים של יקיר לבדיקת הזמנת ארוחת הצהריים של מקטע D
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/MACHINES.md` · *מחשבי הגשר* — טבלת מכונות וסנכרון (17.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/OWNER-PROMPT.md` · *הפרומט הקבוע של יקיר* — מי הוא, מה הוא בונה ומה הוא מצפה — לכל בינה (/פרומט)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/PHONE-ACCESS.md` · *(ללא תרגום עדיין)* — הגישה של הגשר לטלפון (נוצר אוטומטית ע"י שמוליק מ-`tools/phone/access.json`; לא לערוך ידנית — לערוך את המפרט)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/PHONE-MAP.md` · *(ללא תרגום עדיין)* — מפת הטלפון (נוצר אוטומטית ע"י `tools/phone_map.py map`; הנתונים הגולמיים ב-`agent/home/phone-map/`)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/PROVIDERS-CHECK-20261120.md` · *צ'ק-ליסט ספקים 20.11* — בדיקת ספקי הבינה במחשבים ב-20.11
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/PROVIDERS-STATUS.md` · *מצב ספקים* — צ'ק-ליסט ספקי בינה בכל המחשבים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/PYTHON-ENV.md` · *(ללא תרגום עדיין)* — סביבת Python של הגשר (נוצר אוטומטית ע"י `tools/pyenv.py`)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/REPORT-28-11-evening.md` · *(ללא תרגום עדיין)* — דוח פירוט — 28.11 אחה"צ (הסיכום הקצר נמסר בצ'אט)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/RULES-PROPOSAL-28-11.md` · *(ללא תרגום עדיין)* — הצעה: מסמך חוקים מסודר לגשר (28.11.2026) — לאישור, לא מיושם
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/SESSION-TASKS.md` · *משימות הסשן* — זיכרון ארוך טווח של משימות לפי נושא (נוצר 23.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/SHEET-KNOWLEDGE.md` · *(ללא תרגום עדיין)* — ידע על קובץ החברה (גיליון מקטע D) — כך שלא בודקים אותו מחדש
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/SHMULIK-CONTEXT.md` · *(ללא תרגום עדיין)* — שמוליק והקשרים: מדריך תחזוקה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/SHMULIK.md` · *(ללא תרגום עדיין)* — שמוליק — מצב המקרא ותוכני העניינים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/SYNC-LOG.md` · *יומן סנכרון* — כל סנכרון וכל שינוי קוד, עם הצלחה/כשלון וסיבה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/SYSTEM-MAP.md` · *מפת המערכת* — מזהים, נתיבים ותצורה אישית של יקיר; סעיף "מפת נתונים וקבצי עזר"
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/audit_2026-11-09.md` · *בדיקת דרישות 09.11* — בדיקת דרישות יקיר מ-09.11
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/bridge_rules.md` · *כללי הגשר* — כללי הבסיס של כל הגשר (לא בגיט)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/change_provider_help.md` · *(ללא תרגום עדיין)* — שינוי ספק בווצאפ — מדריך קצר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/day_tasks_2026-11-11.md` · *משימות יום 11.11* — רשימת משימות מ-11.11 (ארכיון)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/dictionary.md` · *מילון תמלול* — טעויות מוכרות בהקלדה הקולית של יקיר: טעות ← נכון
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/handoff-120363431750.md` · *תקציר סשן קבוצה* — סיכום משיחה קודמת של קבוצה אחת
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/handoff-dev.md` · *תקציר סשן פיתוח* — סיכום משיחת הפיתוח הקודמת
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/handoff-log.md` · *יומן התקצירים* — התקצירים הקודמים של הסשן, לפי תאריך וספק
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/handoff-rif.md` · *(ללא תרגום עדיין)* — סיכום מהשיחה הקודמת (01.12.2026 19:29)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/handoff-tasks.md` · *(ללא תרגום עדיין)* — תקציר משימות פתוחות דחופות (מעודכן ל-25.11.2026)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/handoff.md` · *תקציר סשן* — סיכום מהשיחה הקודמת
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/handoff_from_laptop_4MD.md` · *העברה מהלפטופ 4M-D* — העברה מהלפטופ מקבוצת אוטומציה 4M-D (10.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/learned.md` · *מה נלמד* — העדפות והבהרות שנלמדו
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/night_plans_2026-11-11.md` · *תוכניות לילה 11.11* — תוכניות עבודת לילה מ-11.11 (ארכיון)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/night_tasks_2026-11-11.md` · *משימות לילה 11.11* — משימות לילה מ-11.11 (ארכיון)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/recycle_log.md` · *(ללא תרגום עדיין)* — יומן מחיקות סופיות (tools/recycle_guard.py purge)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/rules_retired.md` · *(ללא תרגום עדיין)* — כללים שיקיר ביטל — לא חוזרים במיזוג בין המחשבים (peer_sync)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/shared-sync.md` · *קובץ סנכרון משותף* — קובץ סנכרון משותף לשני סשנים של Claude
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/tzipora_billing.md` · *חשבון חודשי לציפורה* — חשבון חודשי לציפורה (10.11)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/agent/home/whatsapp-capabilities.md` · *תוכן עניינים: ווצאפ בגשר* — כל יכולת של ווצאפ: מצב בגשר, הכלי או נקודת הקצה, המגבלה (שליחה, הודעות, קריאה, קבוצות, סטטוס, שיחות, בטיחות; 28.11)
 
 ## מחקר ופרויקטים — research/
 
-- `C:/Users/walla/whatsapp-mcp/research/rita_msgs.txt` · 49KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/PROJECT-INDEX.md` · 4KB · נתיב ייעודי — קורס EOD 1+2+3 מקטע D
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/README.md` · 4KB · EOD 1+2+3 מקטע D — בטא 1.3 להפצה
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/TOC.md` · 1KB · תוכן עניינים — EOD 1+2+3 מקטע D (בטא 1.2)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/build_course.py` · 15KB · Builds course/index.html (single file) from stages.json + template.html, applying the QA corrections (25.11.20
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/index.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_eod1_rich.py` · 43KB · בונה פרק EOD 1 עשיר בקורס ומחליף את ה-STAGES/EOD1 ב-index.html.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_eod23_rich.py` · 63KB · בונה פרקי EOD 2 ו-EOD 3 עשירים בקורס ומחליף את הבלוקים ב-index.html.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_flow.py` · 5KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/patch_game.py` · 6KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/stages.json` · 113KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/template.html` · 31KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/update_toc.py` · 1KB · Merge exported EOD course result JSON files into data/toc-results.json.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/eod_suit_1.jpg` · 185KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/jordan_valley_bg.jpg` · 487KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/manifest.json` · 3KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_m15_diagram.jpg` · 181KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_pfm1.jpg` · 176KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_pmn2.jpg` · 150KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_tm62_1.jpg` · 163KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mine_vs50.jpg` · 279KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mortar_120mm.jpg` · 39KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mortar_60mm.jpg` · 44KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/assets/mortar_81mm_action.jpg` · 187KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/data/course-data.json` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/course/data/toc-results.json` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/GICHD_Training_Catalogue_2025_2026.pdf` · 6072KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_04.10_Ed2_Am13_Glossary.pdf` · 873KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_06.10_Ed2_Management_of_Training.pdf` · 362KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_09.30_Ed2_Am6_EOD.pdf` · 217KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_10.10_Ed2_OHS_General_Requirements.pdf` · 208KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/IMAS_10.50_Ed4_Storage_Transport_Handling_Explosives.pdf` · 458KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf` · 1574KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/README.md` · 0KB · פורמט ותבניות
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/course-schema-notes.md` · 1KB · הערות סכמת קורס (course-data.json)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/dev-notes-template.md` · 0KB · תבנית הערות למפתח — Beta
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/format/page-template.html` · 1KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/README.md` · 0KB · קורסים מלאים
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__course__v1.5-beta__2026-11-25.pdf` · 2100KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__course__v1.7-beta__2026-11-25.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.0-beta__2026-11-25.zip` · 7978KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.3-beta__2026-11-25.zip` · 43KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.4-beta__2026-11-25.zip` · 1453KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/FEEDBACK-1.7.md` · 0KB · הערות נבחנים על 1.7 (להתייחס לכולן לפני הגרסה הסופית)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/RESEARCH-1.8-similar-courses.md` · 6KB · מחקר ל-1.8: קורסים אונליין דומים (25.11.2026)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/_annex_stats.py` · 2KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix-clean.json` · 288KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix-clean.md` · 1KB · נספח B - מטריצה נקייה (מומלצת לעבודה) מתוך T&EP 09.30/01/2022 Ed.2
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix.json` · 353KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-matrix.md` · 1KB · נספח B - מטריצת כשירויות (חילוץ טקסטואלי מ-T&EP 09.30/01/2022 Ed.2)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/annex-b-raw.txt` · 188KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/clean_annex_b_v2.py` · 5KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/clean_annex_b_v3.py` · 5KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/extract_annex_b.py` · 7KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/imas-09-30-full.txt` · 31KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/research-log.md` · 9KB · מחקר קורס EOD רמות 1-2-3 (IMAS/רלפ"ם) - יומן מחקר
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/tep-eod2-eod3-extract.txt` · 196KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/bg/Hamra0365.jpg` · 726KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/bg/Hamra0372.jpg` · 487KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/bg/Hamra0377.jpg` · 1091KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/bg/Hamra0380.jpg` · 847KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/extra_test.py` · 5KB · Extra QA: question-bank integrity, answer-position/length bias, accessibility, external requests, perfect/zero
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/phone_test.py` · 2KB · Chromium mobile-device emulation (touch, DPR, mobile UA) of the course; screenshots + overflow/tap-target chec
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/questions_dump.txt` · 18KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/stages_dump.txt` · 93KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/study_dump.txt` · 65KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/qa/ui_test.py` · 3KB · Real-Chromium UI test of course/index.html: overflow at 4 window sizes, full exam flow, encrypted result decry
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/before_1280_full.png` · 110KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/before_1280_top.png` · 86KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/before_390_full.png` · 128KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/before_390_top.png` · 48KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/dl_1280.html` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/dl_1920.html` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/dl_390.html` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/dl_768.html` · 16KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_chapter.png` · 808KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_fb.png` · 1470KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_learn.png` · 974KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_q.png` · 1171KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_chapter.png` · 587KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_fb.png` · 571KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_learn.png` · 648KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_q.png` · 755KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_chapter.png` · 553KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_fb.png` · 564KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_learn.png` · 654KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_q.png` · 610KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_chapter.png` · 498KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_fb.png` · 487KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_learn.png` · 520KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_q.png` · 539KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_result.png` · 479KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_results.png` · 538KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_chapter.png` · 1167KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_fb.png` · 1172KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_learn.png` · 1122KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_q.png` · 1141KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_result.png` · 1100KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_results.png` · 1286KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_chapter.png` · 133KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_fb.png` · 119KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_learn.png` · 135KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_q.png` · 130KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_result.png` · 120KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_390_results.png` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_chapter.png` · 242KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_fb.png` · 197KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_learn.png` · 228KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_q.png` · 247KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_result.png` · 198KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v2_768_results.png` · 250KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v3_390_chapter_el.png` · 222KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/v3_390_tep.png` · 85KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/gichd-eore/shot.png` · 349KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/gichd-eore/text.txt` · 2KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/contact.jpg` · 339KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f00_001s.png` · 292KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f01_009s.png` · 624KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f02_017s.png` · 597KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f03_025s.png` · 659KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f04_033s.png` · 605KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f05_041s.png` · 101KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f06_049s.png` · 147KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f07_057s.png` · 236KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f08_065s.png` · 458KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f09_073s.png` · 201KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f10_081s.png` · 268KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f11_089s.png` · 255KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f12_097s.png` · 141KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f13_105s.png` · 370KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f14_113s.png` · 25KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/contact.jpg` · 294KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f00_001s.png` · 553KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f01_009s.png` · 266KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f02_017s.png` · 346KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f03_025s.png` · 163KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f04_033s.png` · 327KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f05_041s.png` · 437KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f06_049s.png` · 198KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f07_057s.png` · 98KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f08_065s.png` · 87KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f09_073s.png` · 472KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f10_081s.png` · 271KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f11_089s.png` · 864KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f12_097s.png` · 52KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f13_105s.png` · 6KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/contact.jpg` · 337KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f00_001s.png` · 543KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f01_009s.png` · 507KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f02_017s.png` · 334KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f03_025s.png` · 114KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f04_033s.png` · 402KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f05_041s.png` · 321KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f06_049s.png` · 190KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f07_057s.png` · 361KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f08_065s.png` · 138KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f09_073s.png` · 285KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f10_081s.png` · 1024KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f11_089s.png` · 98KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f12_097s.png` · 65KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f13_105s.png` · 89KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f14_113s.png` · 35KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/GICHD_Training_Catalogue_2025_2026.txt` · 100KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_04.10_Glossary.txt` · 152KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_06.10_Ed2_Management_of_Training.txt` · 63KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_09.30_Ed2_Am6_EOD.txt` · 39KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_10.10_Ed2_OHS_General_Requirements.txt` · 28KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/IMAS_10.50_Ed4_Storage_Transport_Handling_Explosives.txt` · 116KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/notes/src/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.txt` · 459KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/publish/README.md` · 2KB · פרסום ואיסוף — EOD 1+2+3 מקטע D (בטא 1.0)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/publish/collect_exam.py` · 5KB · Collect submitted EOD exam results into local repo and optionally close the cloud link.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/publish/publish_exam.py` · 4KB · Publish an EOD exam as a temporary cloud link and collect results locally.
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Dolev_Hajbi_beta.pdf` · 2333KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Noam_Cresanti_beta.pdf` · 2311KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Yakir_Haim_beta.pdf` · 2311KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Zion_Yimra_beta.pdf` · 2312KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/INDEX.md` · 0KB · מה יצא ב-25.11.2026 (EOD 1+2+3 מקטע D, בטא 1.7)
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-avichai-111bdd.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-dolev-4deab6.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-noam-81fcc2.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-yakir-4e2c49.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-zion-4f020e.html` · 143KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_avichai_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_dolev_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_msg.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_noam_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_yakir_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_zion_draft.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod_link_msg.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod_link_msg_1_7.txt` · 0KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/sources-index.md` · 6KB · מקורות - קורס EOD רמות 1-3
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/7Fx29_Agk64.info.json` · 47KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/95xThk9582A.info.json` · 48KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/sources/youtube/v-8Ytfm4qGo.info.json` · 503KB · 
-- `C:/Users/walla/whatsapp-mcp/research/eod-course/versions/CHANGELOG.md` · 6KB · יומן גרסאות — EOD 1+2+3 מקטע D
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/rita_msgs.txt` · 49KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/PROJECT-INDEX.md` · 4KB · נתיב ייעודי — קורס EOD 1+2+3 מקטע D
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/README.md` · 4KB · EOD 1+2+3 מקטע D — בטא 1.3 להפצה
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/TOC.md` · 1KB · תוכן עניינים — EOD 1+2+3 מקטע D (בטא 1.2)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/build_course.py` · 15KB · Builds course/index.html (single file) from stages.json + template.html, applying the QA corrections (25.11.20
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/index.html` · 143KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/patch_eod1_rich.py` · 43KB · בונה פרק EOD 1 עשיר בקורס ומחליף את ה-STAGES/EOD1 ב-index.html.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/patch_eod23_rich.py` · 63KB · בונה פרקי EOD 2 ו-EOD 3 עשירים בקורס ומחליף את הבלוקים ב-index.html.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/patch_flow.py` · 5KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/patch_game.py` · 6KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/stages.json` · 113KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/template.html` · 31KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/update_toc.py` · 1KB · Merge exported EOD course result JSON files into data/toc-results.json.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/eod_suit_1.jpg` · 185KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/jordan_valley_bg.jpg` · 487KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/manifest.json` · 3KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/mine_m15_diagram.jpg` · 181KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/mine_pfm1.jpg` · 176KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/mine_pmn2.jpg` · 150KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/mine_tm62_1.jpg` · 163KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/mine_vs50.jpg` · 279KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/mortar_120mm.jpg` · 39KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/mortar_60mm.jpg` · 44KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/assets/mortar_81mm_action.jpg` · 187KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/data/course-data.json` · 16KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/data/toc-results.json` · 0KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/downloads/GICHD_Training_Catalogue_2025_2026.pdf` · 6072KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/downloads/IMAS_04.10_Ed2_Am13_Glossary.pdf` · 873KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/downloads/IMAS_06.10_Ed2_Management_of_Training.pdf` · 362KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/downloads/IMAS_09.30_Ed2_Am6_EOD.pdf` · 217KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/downloads/IMAS_10.10_Ed2_OHS_General_Requirements.pdf` · 208KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/downloads/IMAS_10.50_Ed4_Storage_Transport_Handling_Explosives.pdf` · 458KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/downloads/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.pdf` · 1574KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/format/README.md` · 0KB · פורמט ותבניות
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/format/course-schema-notes.md` · 1KB · הערות סכמת קורס (course-data.json)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/format/dev-notes-template.md` · 0KB · תבנית הערות למפתח — Beta
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/format/page-template.html` · 1KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/full-courses/README.md` · 0KB · קורסים מלאים
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__course__v1.5-beta__2026-11-25.pdf` · 2100KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__course__v1.7-beta__2026-11-25.html` · 143KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.0-beta__2026-11-25.zip` · 7978KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.3-beta__2026-11-25.zip` · 43KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/full-courses/eod-1-2-3-segment-d__full-course__v1.4-beta__2026-11-25.zip` · 1453KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/FEEDBACK-1.7.md` · 0KB · הערות נבחנים על 1.7 (להתייחס לכולן לפני הגרסה הסופית)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/RESEARCH-1.8-similar-courses.md` · 6KB · מחקר ל-1.8: קורסים אונליין דומים (25.11.2026)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/_annex_stats.py` · 2KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/annex-b-matrix-clean.json` · 288KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/annex-b-matrix-clean.md` · 1KB · נספח B - מטריצה נקייה (מומלצת לעבודה) מתוך T&EP 09.30/01/2022 Ed.2
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/annex-b-matrix.json` · 353KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/annex-b-matrix.md` · 1KB · נספח B - מטריצת כשירויות (חילוץ טקסטואלי מ-T&EP 09.30/01/2022 Ed.2)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/annex-b-raw.txt` · 188KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/clean_annex_b_v2.py` · 5KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/clean_annex_b_v3.py` · 5KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/extract_annex_b.py` · 7KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/imas-09-30-full.txt` · 31KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/research-log.md` · 9KB · מחקר קורס EOD רמות 1-2-3 (IMAS/רלפ"ם) - יומן מחקר
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/tep-eod2-eod3-extract.txt` · 196KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/bg/Hamra0365.jpg` · 726KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/bg/Hamra0372.jpg` · 487KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/bg/Hamra0377.jpg` · 1091KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/bg/Hamra0380.jpg` · 847KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/qa/extra_test.py` · 5KB · Extra QA: question-bank integrity, answer-position/length bias, accessibility, external requests, perfect/zero
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/qa/phone_test.py` · 2KB · Chromium mobile-device emulation (touch, DPR, mobile UA) of the course; screenshots + overflow/tap-target chec
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/qa/questions_dump.txt` · 18KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/qa/stages_dump.txt` · 93KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/qa/study_dump.txt` · 65KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/qa/ui_test.py` · 3KB · Real-Chromium UI test of course/index.html: overflow at 4 window sizes, full exam flow, encrypted result decry
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/before_1280_full.png` · 110KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/before_1280_top.png` · 86KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/before_390_full.png` · 128KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/before_390_top.png` · 48KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/dl_1280.html` · 16KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/dl_1920.html` · 16KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/dl_390.html` · 16KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/dl_768.html` · 16KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_chapter.png` · 808KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_fb.png` · 1470KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_learn.png` · 974KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_GalaxyS9+_q.png` · 1171KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_chapter.png` · 587KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_fb.png` · 571KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_learn.png` · 648KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_Pixel7_q.png` · 755KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_chapter.png` · 553KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_fb.png` · 564KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_learn.png` · 654KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/ph_iPhone13_q.png` · 610KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_chapter.png` · 498KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_fb.png` · 487KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_learn.png` · 520KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_q.png` · 539KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_result.png` · 479KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1280_results.png` · 538KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_chapter.png` · 1167KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_fb.png` · 1172KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_learn.png` · 1122KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_q.png` · 1141KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_result.png` · 1100KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_1920_results.png` · 1286KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_390_chapter.png` · 133KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_390_fb.png` · 119KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_390_learn.png` · 135KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_390_q.png` · 130KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_390_result.png` · 120KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_390_results.png` · 143KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_768_chapter.png` · 242KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_768_fb.png` · 197KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_768_learn.png` · 228KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_768_q.png` · 247KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_768_result.png` · 198KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v2_768_results.png` · 250KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v3_390_chapter_el.png` · 222KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/v3_390_tep.png` · 85KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/gichd-eore/shot.png` · 349KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/gichd-eore/text.txt` · 2KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/contact.jpg` · 339KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f00_001s.png` · 292KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f01_009s.png` · 624KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f02_017s.png` · 597KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f03_025s.png` · 659KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f04_033s.png` · 605KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f05_041s.png` · 101KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f06_049s.png` · 147KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f07_057s.png` · 236KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f08_065s.png` · 458KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f09_073s.png` · 201KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f10_081s.png` · 268KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f11_089s.png` · 255KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f12_097s.png` · 141KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f13_105s.png` · 370KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-7Fx29_Agk64/f14_113s.png` · 25KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/contact.jpg` · 294KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f00_001s.png` · 553KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f01_009s.png` · 266KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f02_017s.png` · 346KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f03_025s.png` · 163KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f04_033s.png` · 327KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f05_041s.png` · 437KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f06_049s.png` · 198KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f07_057s.png` · 98KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f08_065s.png` · 87KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f09_073s.png` · 472KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f10_081s.png` · 271KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f11_089s.png` · 864KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f12_097s.png` · 52KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-95xThk9582A/f13_105s.png` · 6KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/contact.jpg` · 337KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f00_001s.png` · 543KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f01_009s.png` · 507KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f02_017s.png` · 334KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f03_025s.png` · 114KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f04_033s.png` · 402KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f05_041s.png` · 321KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f06_049s.png` · 190KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f07_057s.png` · 361KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f08_065s.png` · 138KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f09_073s.png` · 285KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f10_081s.png` · 1024KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f11_089s.png` · 98KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f12_097s.png` · 65KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f13_105s.png` · 89KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots/yt-v-8Ytfm4qGo/f14_113s.png` · 35KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/src/GICHD_Training_Catalogue_2025_2026.txt` · 100KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/src/IMAS_04.10_Glossary.txt` · 152KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/src/IMAS_06.10_Ed2_Management_of_Training.txt` · 63KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/src/IMAS_09.30_Ed2_Am6_EOD.txt` · 39KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/src/IMAS_10.10_Ed2_OHS_General_Requirements.txt` · 28KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/src/IMAS_10.50_Ed4_Storage_Transport_Handling_Explosives.txt` · 116KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/src/TEP_09.30.01_2022_Ed2_EOD_Competency_Standards.txt` · 459KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/publish/README.md` · 2KB · פרסום ואיסוף — EOD 1+2+3 מקטע D (בטא 1.0)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/publish/collect_exam.py` · 5KB · Collect submitted EOD exam results into local repo and optionally close the cloud link.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/publish/publish_exam.py` · 4KB · Publish an EOD exam as a temporary cloud link and collect results locally.
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Dolev_Hajbi_beta.pdf` · 2333KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Noam_Cresanti_beta.pdf` · 2311KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Yakir_Haim_beta.pdf` · 2311KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/EOD_1-2-3_MaktaD_Zion_Yimra_beta.pdf` · 2312KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/INDEX.md` · 0KB · מה יצא ב-25.11.2026 (EOD 1+2+3 מקטע D, בטא 1.7)
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-avichai-111bdd.html` · 143KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-dolev-4deab6.html` · 143KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-noam-81fcc2.html` · 143KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-yakir-4e2c49.html` · 143KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17-zion-4f020e.html` · 143KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_avichai_draft.txt` · 0KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_dolev_draft.txt` · 0KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_msg.txt` · 0KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_noam_draft.txt` · 0KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_yakir_draft.txt` · 0KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod17_zion_draft.txt` · 0KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod_link_msg.txt` · 0KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sent/2026-11-25/eod_link_msg_1_7.txt` · 0KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sources/sources-index.md` · 6KB · מקורות - קורס EOD רמות 1-3
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sources/youtube/7Fx29_Agk64.info.json` · 47KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sources/youtube/95xThk9582A.info.json` · 48KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/sources/youtube/v-8Ytfm4qGo.info.json` · 503KB · 
+- `<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/versions/CHANGELOG.md` · 6KB · יומן גרסאות — EOD 1+2+3 מקטע D

@@ -37,5 +37,5 @@
 
 ## איפה מה
 - ספקים: `agent/providers.json` · מפתחות: `secrets/` (לא בקוד) · שרת הסלון: `tools/salon_gateway/` + בסלון `C:\Users\yb-wh\litellm\`, משימה `YB-LiteLLM`
-- עורך: `C:\Users\walla\ppe-tracker\automation_editor.py` (8796) · הנוסח: `agent/owner_texts.json` · היסטוריית שמירות: `ppe-tracker/segment_d_state/editor_history/`
+- עורך: `<<YB_HOME_BS1>>\ppe-tracker\automation_editor.py` (8796) · הנוסח: `agent/owner_texts.json` · היסטוריית שמירות: `ppe-tracker/segment_d_state/editor_history/`
 - Aider: `~/.aider.conf.yml` (ASCII בלבד) · Crush: `%LOCALAPPDATA%\crush\crush.json` · Cline: `~/.cline` · Goose: `~/.local/bin/goose.exe`

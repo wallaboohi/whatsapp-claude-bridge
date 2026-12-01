@@ -8,7 +8,7 @@
 """
 import base64, json, os, re, subprocess, sys, urllib.request
 
-PPE = "C:/Users/walla/ppe-tracker"
+PPE = "<<YB_HOME_FWD>>/ppe-tracker"
 sys.path.insert(0, PPE)
 os.chdir(PPE)
 import make_uniform as mu  # noqa: E402
@@ -16,7 +16,7 @@ import make_uniform as mu  # noqa: E402
 # מי שלא מקבל: אין מידה (מנדי), לא מקבלים (מגי, מדלסי: לא במאגר המידות בכלל)
 EXCLUDE = {"מנחם (מנדי) זרביב"}
 # טלפונים שחסרים במסד העובדים (הלל: מהטיוטות הקודמות אליו; יקיר: הטלפון הראשי שלו)
-PHONE_FIX = {"הלל אריה רוטמן": "972534217611", "יקיר בוחבוט": "972587766553"}
+PHONE_FIX = {"הלל אריה רוטמן": "972534217611", "יקיר בוחבוט": "<<YB_OWNER_PHONE>>"}
 
 TEXT = """🤖 שלום *{first}*! 🫡
 
@@ -82,7 +82,7 @@ def main():
     subprocess.run(["git", "-C", f"{PPE}/site", "add", "p", "uniform.html"], check=True)
     subprocess.run(["git", "-C", f"{PPE}/site", "commit", "-m", "uniform: personal links 26.11"], check=False)
     subprocess.run(["git", "-C", f"{PPE}/site", "push", "origin", "HEAD:main"], check=True)
-    token = open("C:/Users/walla/whatsapp-mcp/whatsapp-bridge/store/api_token").read().strip()
+    token = open("<<YB_HOME_FWD>>/whatsapp-mcp/whatsapp-bridge/store/api_token").read().strip()
     body = json.dumps({"title": "מדים טקטיים חדשים", "card_chat": card,
                        "items": [{k: v for k, v in it.items() if k != "_sizes"} for it in items]}).encode("utf-8")
     req = urllib.request.Request("http://127.0.0.1:8765/api/bulk_draft", data=body,

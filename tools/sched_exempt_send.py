@@ -1,7 +1,7 @@
 """One-off exempt send at a set time (owner exemption), then mirror note + optional reminder cancel.
 Usage: sched_exempt_send.py <jid> <utf8 text file> "YYYY-MM-DD HH:MM" <why> [reminder_id_to_cancel]"""
 import datetime as dt, json, subprocess, sys, time, urllib.request, urllib.error
-ROOT = "C:/Users/walla/whatsapp-mcp"
+ROOT = "<<YB_HOME_FWD>>/whatsapp-mcp"
 CFG = json.load(open(ROOT + "/agent/config.json", encoding="utf-8"))
 TOK = open(ROOT + "/whatsapp-bridge/store/api_token").read().strip()
 

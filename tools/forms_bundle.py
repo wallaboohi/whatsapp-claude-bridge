@@ -1,6 +1,6 @@
 """חבילת טפסי החתמת הציוד החתומים כקובץ PDF אחד (יקיר 24.11.2026).
 
-הטפסים נשמרים כתמונות ממוספרות בתיקייה `C:/Users/walla/ppe-tracker/signed_forms_bundle/` (NN_<שם>.jpg|png-כ-jpg).
+הטפסים נשמרים כתמונות ממוספרות בתיקייה `<<YB_HOME_FWD>>/ppe-tracker/signed_forms_bundle/` (NN_<שם>.jpg|png-כ-jpg).
   --seed <pdf>            : פעם אחת — מחלץ את התמונות (JPEG) מ-PDF קודם לתיקייה, לפי סדר העמודים.
   --add <תמונה> --name X  : מוסיף טופס חתום חדש (או מחליף טופס קיים עם אותו --name) בסוף החבילה.
   --build <pdf>           : בונה את ה-PDF (עמוד לכל טופס, ללא שינוי באיכות). קובץ להצמדה בטיוטה: agent/home/draft_files/.
@@ -21,7 +21,7 @@ import struct
 import sys
 from pathlib import Path
 
-DIR = Path("C:/Users/walla/ppe-tracker/signed_forms_bundle")
+DIR = Path("<<YB_HOME_FWD>>/ppe-tracker/signed_forms_bundle")
 SCALE = 0.48
 
 
@@ -265,7 +265,7 @@ def build(out: Path) -> None:
 def sync_peer():
     """מראה את תיקיית החבילה ללפטופ (ssh 4-MINE), כדי שבשני המחשבים יהיה אותו מידע (יקיר 24.11.2026). נכשל = אזהרה, לא עוצר."""
     import subprocess
-    d = "C:/Users/walla/ppe-tracker/signed_forms_bundle"
+    d = "<<YB_HOME_FWD>>/ppe-tracker/signed_forms_bundle"
     try:
         subprocess.run(["ssh", "-o", "ConnectTimeout=10", "4-MINE", f'cmd /c if not exist "{d}" mkdir "{d}"'], capture_output=True, timeout=40)
         r = subprocess.run(["scp", "-q", "-r", str(DIR) + "/.", f"4-MINE:{d}/"], capture_output=True, text=True, timeout=300)

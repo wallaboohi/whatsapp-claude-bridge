@@ -9,7 +9,7 @@ Collection/closing is handled by collect_exam.py.
 
 Usage:
   uv run -q --no-project python -I -X utf8 research/eod-course/publish/publish_exam.py \
-    --site-repo C:/Users/walla/ppe-tracker/site \
+    --site-repo <<YB_HOME_FWD>>/ppe-tracker/site \
     --site-url https://wallaboohi.github.io/ppe-form \
     --exam-id eod1-2-3-20261125-001 \
     --uid U123 --name "שם נבחן" \

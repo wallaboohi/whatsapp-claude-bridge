@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import asks  # noqa: E402
 
 
-PEER_PY = "C:/Users/walla/AppData/Local/Python/bin/python.exe"  # not uv: uv fails over ssh (error 448)
-PEER_TOOL = "C:/Users/walla/whatsapp-mcp/tools/asks.py"
+PEER_PY = "<<YB_HOME_FWD>>/AppData/Local/Python/bin/python.exe"  # not uv: uv fails over ssh (error 448)
+PEER_TOOL = "<<YB_HOME_FWD>>/whatsapp-mcp/tools/asks.py"
 
 
 def _on_laptop():

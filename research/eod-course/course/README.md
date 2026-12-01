@@ -27,7 +27,7 @@
 ## נתיב קובץ נוכחות החברה (אוטומציית מקטע D) — נבדק בקוד
 - קריאה: `tools/gsheet.py` — ברירת מחדל `1OmyUU7W87L3vagVZHk-30_3h9NxjvUa4ZmwTJUWG2lU`, ניתן לעקוף ב-`agent/config.json` (`gsheet_id`). מפתח: `secrets/google-sa.json`. הרשאות קריאה בלבד: `spreadsheets.readonly`, `drive.readonly`, `drive.activity.readonly`.
 - כתיבה: `tools/gsheet_write.py` — scope `https://www.googleapis.com/auth/spreadsheets`, כתיבה רק עם `--approved`, גיבוי לפני כתיבה ב-`~/WhatsApp-Backup/google-sheet-writes/`, לוג ב-`agent/actions.log`.
-- הפניות מקטע D: `C:/Users/walla/ppe-tracker/segment_d.json` (`sheet_watch`, `attendance`, `vehicles.file_id` וכו'). 
+- הפניות מקטע D: `<<YB_HOME_FWD>>/ppe-tracker/segment_d.json` (`sheet_watch`, `attendance`, `vehicles.file_id` וכו'). 
 - מדיניות: אין שליפת נתונים אישיים אוטומטית לתוך הקורס; זיהוי נבחנים מנוהל מקומית.
 
 ## פערים ידועים / נדרש QA

@@ -30,7 +30,7 @@
 - **קורס:** שודרג ל-`1.0-beta` עם חומר לימוד לפני מבחן בכל שלב, בנק שאלות עם מקור/ודאות, ציון נפרד EOD1/2/3 + ממוצע, עובר 70.
 - **עמידה בתקן:** נוסף כרטיס "עמידה בתקן והצמדה לדרישות" עם מיפוי דרישה→מקור→בדיקה→סטטוס.
 - **פרסום בענן:** נוספו `publish/publish_exam.py` ו-`publish/collect_exam.py` לזרימת פרסום GitHub Pages, איסוף תוצאות למאגר מקומי, וסגירת קישור.
-- **נתיב נוכחות חברה (נסרק בקוד):** `tools/gsheet.py` (קריאה בלבד, SA, `secrets/google-sa.json`, default sheet `1OmyUU7W87L3vagVZHk-30_3h9NxjvUa4ZmwTJUWG2lU`, override `agent/config.json:gsheet_id`); `tools/gsheet_write.py` (כתיבה רק `--approved`, גיבוי ולוג); הפניות ב-`C:/Users/walla/ppe-tracker/segment_d.json`.
+- **נתיב נוכחות חברה (נסרק בקוד):** `tools/gsheet.py` (קריאה בלבד, SA, `secrets/google-sa.json`, default sheet `1OmyUU7W87L3vagVZHk-30_3h9NxjvUa4ZmwTJUWG2lU`, override `agent/config.json:gsheet_id`); `tools/gsheet_write.py` (כתיבה רק `--approved`, גיבוי ולוג); הפניות ב-`<<YB_HOME_FWD>>/ppe-tracker/segment_d.json`.
 - **Beta הערות:** אזורי הערות למפתח נשמרו בכל דף/שלב.
 - **פערים שנותרו:** QA ידני מלא מול IMAS 09.30/T&EP 09.30/01/Annex B; הרצת פרסום/איסוף בפועל בסביבת יעד; מיפוי uid↔עובד בקובץ מקומי מאושר.
 

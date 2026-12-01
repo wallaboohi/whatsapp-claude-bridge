@@ -14,7 +14,7 @@ Columns: contact_name (owner's phone contacts), push_name (what the person calls
 role = תפקיד, sheet_name = the name in the company sheet, extra = spare column for future data (owner 27.11).
 The agent rebuilds contact_name/push_name every 10 minutes; nickname, role, sheet_name and extra are only set here and never overwritten.
 
-sync-segment copies, per phone, from C:/Users/walla/ppe-tracker/segment_d_state/segment_d.db `people` (the segment's identity table that
+sync-segment copies, per phone, from <<YB_HOME_FWD>>/ppe-tracker/segment_d_state/segment_d.db `people` (the segment's identity table that
 automations work on): sheet_name when empty, role when empty (the segment role wins; the company sheet's "תפקיד" column
 (tab משכורות, copy in agent/home/sheet_roles.json, see agent/home/SHEET-KNOWLEDGE.md) is only a fallback, marked in `extra`).
 It never touches segment_d.db and never guesses.
@@ -31,7 +31,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = os.environ.get("WA_AGENT_DB") or os.path.join(ROOT, "agent", "agent.db")
-SEG_DB = os.environ.get("WA_SEGMENT_DB") or "C:/Users/walla/ppe-tracker/segment_d_state/segment_d.db"
+SEG_DB = os.environ.get("WA_SEGMENT_DB") or "<<YB_HOME_FWD>>/ppe-tracker/segment_d_state/segment_d.db"
 SALARY_ROLES = os.path.join(ROOT, "agent", "home", "sheet_roles.json")  # [[role, name, note], ...] company sheet, tab משכורות
 COLS = (("role", "TEXT"), ("sheet_name", "TEXT"), ("extra", "TEXT"), ("notes", "TEXT"))  # notes = הערות הקשר של יקיר (27.11)
 

@@ -52,4 +52,4 @@ def main(d):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "C:/Users/walla/tmpwork")
+    main(sys.argv[1] if len(sys.argv) > 1 else "<<YB_HOME_FWD>>/tmpwork")

@@ -3,7 +3,7 @@
 הרצה: python -X utf8 tools/build_pini_research.py   (פלט: outbox/מחקר עבור פיני דגן.pdf)"""
 import html, os, subprocess
 
-ROOT = "C:/Users/walla/whatsapp-mcp"
+ROOT = "<<YB_HOME_FWD>>/whatsapp-mcp"
 OUT_HTML = ROOT + "/research/pini/pini_research.html"
 OUT_PDF = ROOT + "/outbox/מחקר עבור פיני דגן.pdf"
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"

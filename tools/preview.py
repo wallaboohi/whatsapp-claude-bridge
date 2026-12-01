@@ -3,7 +3,7 @@
 # ///
 """תצוגה מקדימה ובדיקת נגישות לקבצים שהגשר יוצר (יקיר 01.12.2026) — לכל בינה.
 
-הרצה: PYTHONUTF8=1 uv run -q --script C:/Users/walla/whatsapp-mcp/tools/preview.py <פקודה> <קובץ> [--out <תיקייה>] [--zoom 1.5]
+הרצה: PYTHONUTF8=1 uv run -q --script <<YB_HOME_FWD>>/whatsapp-mcp/tools/preview.py <פקודה> <קובץ> [--out <תיקייה>] [--zoom 1.5]
   render <קובץ>  : xlsx/docx/pptx/html/pdf -> PNG לכל עמוד (דרך LibreOffice ל-PDF); מדפיס נתיבי תמונות לצפייה בעין
   check  <קובץ>  : בדיקת נגישות ופריסה: גופן קטן, ניגודיות, כותרת/שורה קפואה, RTL, עמודות צרות (xlsx/docx), עמודים כמעט ריקים/גלישה (PDF)
   all    <קובץ>  : שניהם
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pymupdf
 
-SOFFICE = "C:/Users/walla/tools/libreoffice/program/soffice.exe"
+SOFFICE = "<<YB_HOME_FWD>>/tools/libreoffice/program/soffice.exe"
 MIN_PT = 10
 
 

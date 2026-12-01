@@ -1,1 +1,16 @@
 tools/phone/* text eol=lf
+
+# personal values (home path, phone) are swapped for tokens on commit and restored on checkout: tools/personal_filter.py (owner 1.12)
+*.py filter=yb-personal
+*.md filter=yb-personal
+*.json filter=yb-personal
+*.sh filter=yb-personal
+*.ps1 filter=yb-personal
+*.cmd filter=yb-personal
+*.txt filter=yb-personal
+*.yml filter=yb-personal
+*.toml filter=yb-personal
+*.html filter=yb-personal
+*.js filter=yb-personal
+*.go filter=yb-personal
+*.java filter=yb-personal

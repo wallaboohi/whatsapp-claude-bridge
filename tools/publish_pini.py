@@ -5,8 +5,8 @@
 import glob, io, os, secrets, shutil, subprocess, sys
 import fitz
 
-ROOT = "C:/Users/walla/whatsapp-mcp"
-SITE = "C:/Users/walla/ppe-tracker/site"
+ROOT = "<<YB_HOME_FWD>>/whatsapp-mcp"
+SITE = "<<YB_HOME_FWD>>/ppe-tracker/site"
 TOKEN_FILE = ROOT + "/research/pini/_token.txt"
 BASE = "https://wallaboohi.github.io/ppe-form/pini/"
 

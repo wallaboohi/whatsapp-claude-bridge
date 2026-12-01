@@ -30,7 +30,7 @@
 ## נתיב נוכחות חברה (נסרק בקוד, 25.11.2026)
 - `tools/gsheet.py`: קריאה בלבד. ברירת מחדל `gsheet_id` = `1OmyUU7W87L3vagVZHk-30_3h9NxjvUa4ZmwTJUWG2lU`; עקיפה ב-`agent/config.json` (`gsheet_id`). מפתח שירות: `secrets/google-sa.json`. scopes: `spreadsheets.readonly`, `drive.readonly`, `drive.activity.readonly`.
 - `tools/gsheet_write.py`: כתיבה רק עם `--approved`. scope: `https://www.googleapis.com/auth/spreadsheets`. גיבוי לפני כתיבה: `~/WhatsApp-Backup/google-sheet-writes/`. לוג: `agent/actions.log`.
-- `C:/Users/walla/ppe-tracker/segment_d.json`: כולל `attendance`, `sheet_watch` (עורכים מורשים לוגית), `vehicles.file_id`, והגדרות אוטומציה. `segment_d_local.json` מחזיק השלמות מקומיות.
+- `<<YB_HOME_FWD>>/ppe-tracker/segment_d.json`: כולל `attendance`, `sheet_watch` (עורכים מורשים לוגית), `vehicles.file_id`, והגדרות אוטומציה. `segment_d_local.json` מחזיק השלמות מקומיות.
 - מדיניות: אין שליפת נתונים אישיים אוטומטית לקורס; זיהוי נבחן מנוהל בקובץ מקומי מאושר.
 
 ## פערים שדורשים אימות

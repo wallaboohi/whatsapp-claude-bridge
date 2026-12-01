@@ -3,7 +3,7 @@
 # ///
 """כלי הגשר לקריאת PDF (יקיר 24.11.2026) — לכל בינה, בלי תלות בבינה מסוימת.
 
-הרצה (נבדק בנייח): python -X utf8 C:/Users/walla/whatsapp-mcp/tools/pdf_read.py <פקודה> <pdf> [אפשרויות]   (נדרש: pip install --user pymupdf; בלי -I כי הספרייה במשתמש)
+הרצה (נבדק בנייח): python -X utf8 <<YB_HOME_FWD>>/whatsapp-mcp/tools/pdf_read.py <פקודה> <pdf> [אפשרויות]   (נדרש: pip install --user pymupdf; בלי -I כי הספרייה במשתמש)
   info  <pdf>                         : מספר עמודים, גודל, מטא-דאטה, כמה תמונות/טקסט בכל עמוד (עמוד בלי טקסט = סרוק)
   text  <pdf> [--pages 1-3]           : טקסט העמודים (PDF עם שכבת טקסט בלבד; סרוק -> render + ocr)
   render <pdf> --pages 2 --out <dir>  : שומר עמודים כ-PNG (--zoom 1.5) כדי לראות אותם בעין או ב-OCR

@@ -1,8 +1,8 @@
 """Chromium mobile-device emulation (touch, DPR, mobile UA) of the course; screenshots + overflow/tap-target checks."""
 import pathlib
 from playwright.sync_api import sync_playwright
-URL = pathlib.Path("C:/Users/walla/whatsapp-mcp/research/eod-course/course/index.html").as_uri() + "?test=1"
-OUT = pathlib.Path("C:/Users/walla/whatsapp-mcp/research/eod-course/notes/shots")
+URL = pathlib.Path("<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/course/index.html").as_uri() + "?test=1"
+OUT = pathlib.Path("<<YB_HOME_FWD>>/whatsapp-mcp/research/eod-course/notes/shots")
 JS = """() => { const vw=document.documentElement.clientWidth, bad=[], small=[];
  document.querySelectorAll('body *').forEach(e=>{ if(!e.offsetParent && getComputedStyle(e).position!=='fixed') return; const r=e.getBoundingClientRect();
   if(r.width>0 && (r.right>vw+1||r.left<-1) && !e.closest('.sky,.bg,canvas,.cloud,.bird,.sun')) bad.push(e.tagName+'.'+e.className+' '+Math.round(r.left)+'..'+Math.round(r.right));

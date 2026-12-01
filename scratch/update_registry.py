@@ -1,7 +1,7 @@
 import json
 import os
 
-TOOLBOX_PATH = r"C:\Users\walla\whatsapp-mcp\tools\toolbox.json"
+TOOLBOX_PATH = r"<<YB_HOME_BS1>>\whatsapp-mcp\tools\toolbox.json"
 
 with open(TOOLBOX_PATH, "r", encoding="utf-8") as f:
     d = json.load(f)

@@ -13,7 +13,7 @@ import sys
 import tempfile
 from typing import Any, Dict, Optional
 
-FFMPEG = r"C:\Users\walla\tools\bin\ffmpeg.exe"
+FFMPEG = r"<<YB_HOME_BS1>>\tools\bin\ffmpeg.exe"
 if not os.path.exists(FFMPEG):
     FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 
@@ -59,7 +59,7 @@ def make_whatsapp_sticker(image_path: str, remove_bg: bool = False, caption: str
         # הוספת כיתוב אם סופק
         if caption:
             draw = ImageDraw.Draw(sticker)
-            font_path = r"C:\Users\walla\tools\fonts\NotoSansHebrew.ttf"
+            font_path = r"<<YB_HOME_BS1>>\tools\fonts\NotoSansHebrew.ttf"
             font = None
             if os.path.exists(font_path):
                 try:

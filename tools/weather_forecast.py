@@ -1,7 +1,7 @@
 """Owner 22.11.2026 14:25: daily forecast for Argaman (Jordan Valley), 3 days (today + 2), 7-cell bars, Open-Meteo.
 Owner 24.11: "the weather automation is messy — an editor with WhatsApp's view is the solution": the whole message is a DESIGN (header,
 the day title, every section with its title, line, bar and on/off, the footer, days, width, place) — edited in the automation editor
-(C:/Users/walla/ppe-tracker/automation_editor.py, tab 🌤️) and kept in segment_d.json weather.design. DESIGN below is the default (the
+(<<YB_HOME_FWD>>/ppe-tracker/automation_editor.py, tab 🌤️) and kept in segment_d.json weather.design. DESIGN below is the default (the
 look of 22.11); a saved design is merged over it, so a missing key never breaks the message. Bars: the catalog agent/progress_bars.json.
     uv run --no-project python -X utf8 tools/weather_forecast.py   (prints the message with the saved design)"""
 import copy, json, os, sys, urllib.request

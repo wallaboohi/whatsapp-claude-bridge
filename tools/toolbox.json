@@ -60,7 +60,7 @@
     "C:/Program Files/Tesseract-OCR/tesseract.exe"
    ],
    "status": "installed",
-   "use": "tesseract <תמונה> out -l heb+eng; נתוני שפה גם ב-C:/Users/walla/tools/tessdata",
+   "use": "tesseract <תמונה> out -l heb+eng; נתוני שפה גם ב-<<YB_HOME_FWD>>/tools/tessdata",
    "why": "קריאת טקסט מתמונה. נתוני עברית ו-osd הועתקו לתוכנה בנייח ב-24.11",
    "kw": "ocr תמונה עברית טקסט"
   },
@@ -70,7 +70,7 @@
    "kind": "exe",
    "probe": "pdftotext",
    "paths": [
-    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-26.09.0/Library/bin/pdftotext.exe"
+    "<<YB_HOME_FWD>>/AppData/Local/Microsoft/WinGet/Packages/oschwartz10612.Poppler_Microsoft.Winget.Source_8wekyb3d8bbwe/poppler-26.09.0/Library/bin/pdftotext.exe"
    ],
    "status": "installed",
    "use": "pdftotext -layout in.pdf out.txt ; pdftoppm -r 150 -png in.pdf pre",
@@ -93,11 +93,11 @@
    "kind": "exe",
    "probe": "gswin64c",
    "status": "installed",
-   "install": "הותקן 25.11 בלי מתקין ובלי ממשק: פתיחת gs10080w64.exe עם 7z.exe המלא (C:/Program Files (x86)/EasyVMS/7z.exe x ... -oC:/Users/walla/tools/gs10080) והוספת ...\\gs10080\bin ל-PATH של המשתמש. ההרצה השקטה /S של המתקין נתקעת בלי חלון (NSIS) - לא להשתמש בה",
+   "install": "הותקן 25.11 בלי מתקין ובלי ממשק: פתיחת gs10080w64.exe עם 7z.exe המלא (C:/Program Files (x86)/EasyVMS/7z.exe x ... -o<<YB_HOME_FWD>>/tools/gs10080) והוספת ...\\gs10080\bin ל-PATH של המשתמש. ההרצה השקטה /S של המתקין נתקעת בלי חלון (NSIS) - לא להשתמש בה",
    "why": "להקטין PDF כבד לפני שליחה בווצאפ. ocrmypdf עובד גם בלעדיו",
    "kw": "pdf דחיסה גודל",
    "paths": [
-    "C:/Users/walla/tools/gs10080/bin/gswin64c.exe"
+    "<<YB_HOME_FWD>>/tools/gs10080/bin/gswin64c.exe"
    ],
    "use": "gswin64c -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -o out.pdf in.pdf"
   },
@@ -109,9 +109,9 @@
    "why": "ocrmypdf מזהיר שבלעדיו שכבת הטקסט העברית נסתרת (נשארת חיפושית)",
    "kw": "גופן עברית ocr",
    "paths": [
-    "C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
+    "<<YB_HOME_FWD>>/tools/fonts/NotoSansHebrew.ttf"
    ],
-   "use": "מותקן למשתמש (HKCU Fonts) מ-C:/Users/walla/tools/fonts/NotoSansHebrew.ttf"
+   "use": "מותקן למשתמש (HKCU Fonts) מ-<<YB_HOME_FWD>>/tools/fonts/NotoSansHebrew.ttf"
   },
   {
    "id": "tessdata-best-heb",
@@ -121,9 +121,9 @@
    "why": "האיכות הנוכחית על טפסי החתמה נמוכה; המודל הכבד קורא דפוס טוב יותר",
    "kw": "ocr עברית דיוק",
    "paths": [
-    "C:/Users/walla/tools/tessdata/heb.traineddata"
+    "<<YB_HOME_FWD>>/tools/tessdata/heb.traineddata"
    ],
-   "use": "הקובץ C:/Users/walla/tools/tessdata/heb.traineddata זהה בבייטים לגרסת tessdata_best (נבדק 25.11 מול GitHub); אין מודל כבד יותר לעברית"
+   "use": "הקובץ <<YB_HOME_FWD>>/tools/tessdata/heb.traineddata זהה בבייטים לגרסת tessdata_best (נבדק 25.11 מול GitHub); אין מודל כבד יותר לעברית"
   },
   {
    "id": "office-libs",
@@ -141,11 +141,11 @@
    "kind": "exe",
    "probe": "soffice",
    "status": "installed",
-   "use": "C:/Users/walla/tools/libreoffice/program/soffice.exe --headless --convert-to pdf --outdir <תיקייה> <קובץ> (גרסה 26.8.2, חולץ בלי הרשאת מנהל; נבדק 25.11 המרת HTML ל-PDF)",
+   "use": "<<YB_HOME_FWD>>/tools/libreoffice/program/soffice.exe --headless --convert-to pdf --outdir <תיקייה> <קובץ> (גרסה 26.8.2, חולץ בלי הרשאת מנהל; נבדק 25.11 המרת HTML ל-PDF)",
    "why": "כל מסמך משרדי הופך ל-PDF אחד לשליחה",
    "kw": "המרה pdf וורד אקסל",
    "paths": [
-    "C:/Users/walla/tools/libreoffice/program/soffice.exe"
+    "<<YB_HOME_FWD>>/tools/libreoffice/program/soffice.exe"
    ]
   },
   {
@@ -157,9 +157,9 @@
    "why": "Markdown / HTML / וורד",
    "kw": "המרה מסמך",
    "paths": [
-    "C:/Users/walla/tools/bin/pandoc.exe"
+    "<<YB_HOME_FWD>>/tools/bin/pandoc.exe"
    ],
-   "use": "C:/Users/walla/tools/bin/pandoc.exe in.md -o out.docx (גרסה 3.14)"
+   "use": "<<YB_HOME_FWD>>/tools/bin/pandoc.exe in.md -o out.docx (גרסה 3.14)"
   },
   {
    "id": "rapidfuzz",
@@ -200,9 +200,9 @@
    "why": "מתי ואיפה צולמה תמונה שנשלחה",
    "kw": "תמונה מיקום זמן",
    "paths": [
-    "C:/Users/walla/tools/bin/exiftool.exe"
+    "<<YB_HOME_FWD>>/tools/bin/exiftool.exe"
    ],
-   "use": "C:/Users/walla/tools/bin/exiftool.exe <תמונה> (גרסה 13.64; התיקייה exiftool_files חייבת להישאר לידו)"
+   "use": "<<YB_HOME_FWD>>/tools/bin/exiftool.exe <תמונה> (גרסה 13.64; התיקייה exiftool_files חייבת להישאר לידו)"
   },
   {
    "id": "7zip",
@@ -210,12 +210,12 @@
    "kind": "exe",
    "probe": "7za",
    "paths": [
-    "C:/Users/walla/tools/bin/7za.exe"
+    "<<YB_HOME_FWD>>/tools/bin/7za.exe"
    ],
    "status": "installed",
    "why": "פתיחת קבצים דחוסים שמגיעים בווצאפ",
    "kw": "zip rar ארכיון",
-   "use": "C:/Users/walla/tools/bin/7za.exe x <ארכיון> -o<תיקייה> (7-Zip 26.06; zip/7z/rar ועוד)"
+   "use": "<<YB_HOME_FWD>>/tools/bin/7za.exe x <ארכיון> -o<תיקייה> (7-Zip 26.06; zip/7z/rar ועוד)"
   },
   {
    "id": "ripgrep",
@@ -226,9 +226,9 @@
    "why": "חיפוש בקוד וביומנים גדולים (כלל קריאה חסכונית)",
    "kw": "חיפוש grep",
    "paths": [
-    "C:/Users/walla/tools/bin/rg.exe"
+    "<<YB_HOME_FWD>>/tools/bin/rg.exe"
    ],
-   "use": "C:/Users/walla/tools/bin/rg.exe -n \"<מילה>\" <תיקייה> (גרסה 16.0.0)"
+   "use": "<<YB_HOME_FWD>>/tools/bin/rg.exe -n \"<מילה>\" <תיקייה> (גרסה 16.0.0)"
   },
   {
    "id": "emoji_contexts",
@@ -249,9 +249,9 @@
    "why": "צילום מסך וטקסט של כל אתר דרך Chrome אמיתי (כולל אתרים שנטענים ב-JavaScript): כותב shot.png ו-text.txt. נבדק 25.11 על example.com",
    "kw": "chrome,אתר,צילום מסך,screenshot,עיצוב",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/web_view.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/web_view.py"
    ],
-   "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/web_view.py <url> <outdir> [--wait שניות] [--full]"
+   "use": "uv run -q --no-project python -I -X utf8 <<YB_HOME_FWD>>/whatsapp-mcp/tools/web_view.py <url> <outdir> [--wait שניות] [--full]"
   },
   {
    "id": "video_frames",
@@ -263,9 +263,9 @@
    "why": "פריימים מסרטון mp4 דרך Chrome בלי ffmpeg, כדי \"לראות\" סרטון. הורדת סרטון: yt-dlp -f 136 <url>",
    "kw": "וידאו,יוטיוב,youtube,פריימים,video",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/video_frames.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/video_frames.py"
    ],
-   "use": "uv run -q --no-project python -I -X utf8 C:/Users/walla/whatsapp-mcp/tools/video_frames.py <mp4> <outdir> [כל_כמה_שניות=6]"
+   "use": "uv run -q --no-project python -I -X utf8 <<YB_HOME_FWD>>/whatsapp-mcp/tools/video_frames.py <mp4> <outdir> [כל_כמה_שניות=6]"
   },
   {
    "id": "yt-dlp",
@@ -273,7 +273,7 @@
    "kind": "tool",
    "probe": "yt-dlp",
    "paths": [
-    "C:/Users/walla/.local/bin/yt-dlp.EXE"
+    "<<YB_HOME_FWD>>/.local/bin/yt-dlp.EXE"
    ],
    "status": "installed",
    "install": "",
@@ -287,11 +287,11 @@
    "kind": "tool",
    "probe": "ffmpeg",
    "paths": [
-    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe"
+    "<<YB_HOME_FWD>>/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe"
    ],
    "status": "installed",
    "install": "",
-   "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe -i in.mp4 -vn out.mp3",
+   "use": "<<YB_HOME_FWD>>/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin/ffmpeg.exe -i in.mp4 -vn out.mp3",
    "why": "חילוץ שמע, חיתוך והמרת סרטונים (winget Gyan.FFmpeg, נבדק 25.11)",
    "kw": "וידאו שמע המרה חיתוך mp4 mp3"
   },
@@ -445,11 +445,11 @@
    "probe": "betterleaks",
    "status": "installed",
    "install": "",
-   "use": "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe git .",
+   "use": "<<YB_HOME_FWD>>/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe git .",
    "why": "סריקת סודות לפני פרסום. Gitleaks הוקפא (security patches בלבד), Betterleaks הוא ממשיכו מאותו מחבר; גרסה 1.10.1 (winget). נבדק 25.11",
    "kw": "Betterleaks — סריקת סודות betterleaks",
    "paths": [
-    "C:/Users/walla/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
+    "<<YB_HOME_FWD>>/AppData/Local/Microsoft/WinGet/Packages/Betterleaks.Betterleaks_Microsoft.Winget.Source_8wekyb3d8bbwe/betterleaks.exe"
    ]
   },
   {
@@ -489,9 +489,9 @@
    "id": "h5p-server",
    "he": "קורס אינטראקטיבי H5P (שרת @lumieducation)",
    "kind": "node",
-   "probe": "C:/Users/walla/tools/h5p/node_modules/@lumieducation/h5p-server",
+   "probe": "<<YB_HOME_FWD>>/tools/h5p/node_modules/@lumieducation/h5p-server",
    "status": "installed",
-   "install": "cd C:/Users/walla/tools/h5p && npm i @lumieducation/h5p-server",
+   "install": "cd <<YB_HOME_FWD>>/tools/h5p && npm i @lumieducation/h5p-server",
    "use": "require('@lumieducation/h5p-server') — מנוע H5P (חידונים, גרירה, וידאו אינטראקטיבי)",
    "why": "נטען ונבדק 25.11 (v10.0.4). זו ספריית שרת בלבד; עורך Lumi הוא אפליקציית שולחן עבודה נפרדת שלא הותקנה",
    "kw": "h5p lumi קורס מבחן אינטראקטיבי כיפי"
@@ -502,10 +502,10 @@
    "kind": "exe",
    "probe": "typst",
    "paths": [
-    "C:/Users/walla/tools/bin/typst.exe"
+    "<<YB_HOME_FWD>>/tools/bin/typst.exe"
    ],
    "status": "installed",
-   "use": "C:/Users/walla/tools/bin/typst.exe compile doc.typ doc.pdf",
+   "use": "<<YB_HOME_FWD>>/tools/bin/typst.exe compile doc.typ doc.pdf",
    "why": "הפקת מסמכים, דוחות, חוזים ומכתבים רשמיים ב-PDF מעוצב ומהיר עם תמיכה מלאה בעברית",
    "kw": "מסמך דוח חוזה pdf typst טיפוגרפיה עימוד עברית"
   },
@@ -705,7 +705,7 @@
    "probe": "nakdimon",
    "status": "installed",
    "install": "py -3.12 -m pip install nakdimon  (חבילת nakdimon כוללת את המודל; nakdimon-onnx דורשת מודל נפרד ופייתון עד 3.12)",
-   "use": "py -3.12 -X utf8 C:/Users/walla/whatsapp-mcp/tools/nikud.py <קובץ UTF-8> — מדפיס את הטקסט מנוקד; בגלגל 🛞 על הקלטה התמלול נשלח מנוקד (agent.nikud_text, כיבוי: wheel_nikud=false ב-config.json)",
+   "use": "py -3.12 -X utf8 <<YB_HOME_FWD>>/whatsapp-mcp/tools/nikud.py <קובץ UTF-8> — מדפיס את הטקסט מנוקד; בגלגל 🛞 על הקלטה התמלול נשלח מנוקד (agent.nikud_text, כיבוי: wheel_nikud=false ב-config.json)",
    "why": "ניקוד עברי מלא; הותקן בפועל בנייח על פייתון 3.12 ונבדק (26.11); הרישום הקודם 'מותקן' היה שגוי. יש גם phonikud-onnx להקראה",
    "kw": "ניקוד עברית nakdimon"
   },
@@ -875,7 +875,7 @@
    "probe": "",
    "status": "installed",
    "install": "",
-   "why": "הופך xlsx/docx/pptx/PDF לתמונות עמודים לצפייה בעין ובודק RTL, גופן קטן, ניגודיות, כותרת קפואה וגלישה · הפעלה: PYTHONUTF8=1 uv run -q --script C:/Users/walla/whatsapp-mcp/tools/preview.py render|check|all|axe|html2pdf <קובץ> (axe=נגישות HTML, html2pdf=PDF מ-HTML דרך Chromium; תלויות: xlsxwriter matplotlib pillow jinja2 playwright axe נטענות לבד)",
+   "why": "הופך xlsx/docx/pptx/PDF לתמונות עמודים לצפייה בעין ובודק RTL, גופן קטן, ניגודיות, כותרת קפואה וגלישה · הפעלה: PYTHONUTF8=1 uv run -q --script <<YB_HOME_FWD>>/whatsapp-mcp/tools/preview.py render|check|all|axe|html2pdf <קובץ> (axe=נגישות HTML, html2pdf=PDF מ-HTML דרך Chromium; תלויות: xlsxwriter matplotlib pillow jinja2 playwright axe נטענות לבד)",
    "kw": "תצוגה,preview,נגישות,עיצוב,טבלה,אקסל,render"
   },
   {
@@ -904,7 +904,7 @@
    "kind": "script",
    "probe": "cleanup_c_28-11",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/cleanup_c_28-11.ps1"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/cleanup_c_28-11.ps1"
    ],
    "status": "installed",
    "install": "",
@@ -919,7 +919,7 @@
    "kind": "script",
    "probe": "install_dash",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/install_dash.ps1"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/install_dash.ps1"
    ],
    "status": "installed",
    "install": "",
@@ -934,7 +934,7 @@
    "kind": "script",
    "probe": "phone_mirror",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_mirror.ps1"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_mirror.ps1"
    ],
    "status": "installed",
    "install": "",
@@ -949,7 +949,7 @@
    "kind": "script",
    "probe": "requirements-bridge",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/requirements-bridge.txt"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/requirements-bridge.txt"
    ],
    "status": "installed",
    "install": "",
@@ -964,7 +964,7 @@
    "kind": "script",
    "probe": "uvr",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/uvr.cmd"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/uvr.cmd"
    ],
    "status": "installed",
    "install": "",
@@ -979,7 +979,7 @@
    "kind": "script",
    "probe": "walkman_page",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/walkman_page.html"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/walkman_page.html"
    ],
    "status": "installed",
    "install": "",
@@ -994,7 +994,7 @@
    "kind": "script",
    "probe": "toolbox_ctx",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/toolbox_ctx.js"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/toolbox_ctx.js"
    ],
    "status": "installed",
    "install": "",
@@ -1009,7 +1009,7 @@
    "kind": "bridge",
    "probe": "adb_keeper.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/adb_keeper.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/adb_keeper.py"
    ],
    "status": "installed",
    "use": "tools/adb_keeper.py",
@@ -1023,7 +1023,7 @@
    "kind": "bridge",
    "probe": "add_emoji_contexts_243.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_243.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/add_emoji_contexts_243.py"
    ],
    "status": "installed",
    "use": "tools/add_emoji_contexts_243.py",
@@ -1037,7 +1037,7 @@
    "kind": "bridge",
    "probe": "add_emoji_contexts_rest.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/add_emoji_contexts_rest.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/add_emoji_contexts_rest.py"
    ],
    "status": "installed",
    "use": "tools/add_emoji_contexts_rest.py",
@@ -1051,7 +1051,7 @@
    "kind": "bridge",
    "probe": "after_restart_once.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/after_restart_once.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/after_restart_once.py"
    ],
    "status": "installed",
    "use": "tools/after_restart_once.py",
@@ -1065,7 +1065,7 @@
    "kind": "bridge",
    "probe": "app_server.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/app_server.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/app_server.py"
    ],
    "status": "installed",
    "use": "tools/app_server.py",
@@ -1079,7 +1079,7 @@
    "kind": "bridge",
    "probe": "app_status.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/app_status.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/app_status.py"
    ],
    "status": "installed",
    "use": "tools/app_status.py",
@@ -1093,7 +1093,7 @@
    "kind": "bridge",
    "probe": "asks.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/asks.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/asks.py"
    ],
    "status": "installed",
    "use": "tools/asks.py",
@@ -1107,7 +1107,7 @@
    "kind": "bridge",
    "probe": "automation_run.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/automation_run.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/automation_run.py"
    ],
    "status": "installed",
    "use": "tools/automation_run.py",
@@ -1121,7 +1121,7 @@
    "kind": "bridge",
    "probe": "automations_spec.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/automations_spec.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/automations_spec.py"
    ],
    "status": "installed",
    "use": "tools/automations_spec.py",
@@ -1135,7 +1135,7 @@
    "kind": "bridge",
    "probe": "bridge_call.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/bridge_call.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/bridge_call.py"
    ],
    "status": "installed",
    "use": "tools/bridge_call.py",
@@ -1149,7 +1149,7 @@
    "kind": "bridge",
    "probe": "bridge_read.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/bridge_read.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/bridge_read.py"
    ],
    "status": "installed",
    "use": "tools/bridge_read.py",
@@ -1163,7 +1163,7 @@
    "kind": "bridge",
    "probe": "bridge_recording.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/bridge_recording.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/bridge_recording.py"
    ],
    "status": "installed",
    "use": "tools/bridge_recording.py",
@@ -1177,7 +1177,7 @@
    "kind": "bridge",
    "probe": "build_emoji_he.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/build_emoji_he.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_emoji_he.py"
    ],
    "status": "installed",
    "use": "tools/build_emoji_he.py",
@@ -1191,7 +1191,7 @@
    "kind": "bridge",
    "probe": "build_emoji_legend.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/build_emoji_legend.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_emoji_legend.py"
    ],
    "status": "installed",
    "use": "tools/build_emoji_legend.py",
@@ -1205,7 +1205,7 @@
    "kind": "bridge",
    "probe": "build_file_index.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/build_file_index.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_file_index.py"
    ],
    "status": "installed",
    "use": "tools/build_file_index.py",
@@ -1219,7 +1219,7 @@
    "kind": "bridge",
    "probe": "build_pini_research.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/build_pini_research.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_pini_research.py"
    ],
    "status": "installed",
    "use": "tools/build_pini_research.py",
@@ -1233,7 +1233,7 @@
    "kind": "bridge",
    "probe": "build_progress_bars.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/build_progress_bars.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_progress_bars.py"
    ],
    "status": "installed",
    "use": "tools/build_progress_bars.py",
@@ -1247,7 +1247,7 @@
    "kind": "bridge",
    "probe": "build_unicode_layer.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/build_unicode_layer.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/build_unicode_layer.py"
    ],
    "status": "installed",
    "use": "tools/build_unicode_layer.py",
@@ -1261,7 +1261,7 @@
    "kind": "bridge",
    "probe": "chain_config.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/chain_config.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/chain_config.py"
    ],
    "status": "installed",
    "use": "tools/chain_config.py",
@@ -1275,7 +1275,7 @@
    "kind": "bridge",
    "probe": "chain_relay.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/chain_relay.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/chain_relay.py"
    ],
    "status": "installed",
    "use": "tools/chain_relay.py",
@@ -1289,7 +1289,7 @@
    "kind": "bridge",
    "probe": "chain_update.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/chain_update.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/chain_update.py"
    ],
    "status": "installed",
    "use": "tools/chain_update.py",
@@ -1303,7 +1303,7 @@
    "kind": "bridge",
    "probe": "compress_server.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/compress_server.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/compress_server.py"
    ],
    "status": "installed",
    "use": "tools/compress_server.py",
@@ -1317,7 +1317,7 @@
    "kind": "bridge",
    "probe": "context_audit.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/context_audit.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/context_audit.py"
    ],
    "status": "installed",
    "use": "tools/context_audit.py",
@@ -1331,7 +1331,7 @@
    "kind": "bridge",
    "probe": "context_log.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/context_log.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/context_log.py"
    ],
    "status": "installed",
    "use": "tools/context_log.py",
@@ -1345,7 +1345,7 @@
    "kind": "bridge",
    "probe": "context_nodes.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/context_nodes.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/context_nodes.py"
    ],
    "status": "installed",
    "use": "tools/context_nodes.py",
@@ -1359,7 +1359,7 @@
    "kind": "bridge",
    "probe": "daily_ledger.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/daily_ledger.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/daily_ledger.py"
    ],
    "status": "installed",
    "use": "tools/daily_ledger.py",
@@ -1373,7 +1373,7 @@
    "kind": "bridge",
    "probe": "desktop_ai.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/desktop_ai.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/desktop_ai.py"
    ],
    "status": "installed",
    "use": "tools/desktop_ai.py",
@@ -1387,7 +1387,7 @@
    "kind": "bridge",
    "probe": "docs_check.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/docs_check.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/docs_check.py"
    ],
    "status": "installed",
    "use": "tools/docs_check.py",
@@ -1401,7 +1401,7 @@
    "kind": "bridge",
    "probe": "emoji_audit.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/emoji_audit.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/emoji_audit.py"
    ],
    "status": "installed",
    "use": "tools/emoji_audit.py",
@@ -1415,7 +1415,7 @@
    "kind": "bridge",
    "probe": "emoji_legend_xlsx.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/emoji_legend_xlsx.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/emoji_legend_xlsx.py"
    ],
    "status": "installed",
    "use": "tools/emoji_legend_xlsx.py",
@@ -1429,7 +1429,7 @@
    "kind": "bridge",
    "probe": "fault_log.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/fault_log.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/fault_log.py"
    ],
    "status": "installed",
    "use": "tools/fault_log.py",
@@ -1443,7 +1443,7 @@
    "kind": "bridge",
    "probe": "fault_store.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/fault_store.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/fault_store.py"
    ],
    "status": "installed",
    "use": "tools/fault_store.py",
@@ -1457,7 +1457,7 @@
    "kind": "bridge",
    "probe": "fix_hebrew_pdf.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/fix_hebrew_pdf.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/fix_hebrew_pdf.py"
    ],
    "status": "installed",
    "use": "tools/fix_hebrew_pdf.py",
@@ -1471,7 +1471,7 @@
    "kind": "bridge",
    "probe": "forms_bundle.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/forms_bundle.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/forms_bundle.py"
    ],
    "status": "installed",
    "use": "tools/forms_bundle.py",
@@ -1485,7 +1485,7 @@
    "kind": "bridge",
    "probe": "gemini_summarize.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/gemini_summarize.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/gemini_summarize.py"
    ],
    "status": "installed",
    "use": "tools/gemini_summarize.py",
@@ -1499,7 +1499,7 @@
    "kind": "bridge",
    "probe": "gmail.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/gmail.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/gmail.py"
    ],
    "status": "installed",
    "use": "tools/gmail.py",
@@ -1513,7 +1513,7 @@
    "kind": "bridge",
    "probe": "google_api.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/google_api.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/google_api.py"
    ],
    "status": "installed",
    "use": "tools/google_api.py",
@@ -1527,7 +1527,7 @@
    "kind": "bridge",
    "probe": "gsheet.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/gsheet.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/gsheet.py"
    ],
    "status": "installed",
    "use": "tools/gsheet.py",
@@ -1541,7 +1541,7 @@
    "kind": "bridge",
    "probe": "gsheet_write.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/gsheet_write.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/gsheet_write.py"
    ],
    "status": "installed",
    "use": "tools/gsheet_write.py",
@@ -1555,7 +1555,7 @@
    "kind": "bridge",
    "probe": "gworkspace.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/gworkspace.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/gworkspace.py"
    ],
    "status": "installed",
    "use": "tools/gworkspace.py",
@@ -1569,7 +1569,7 @@
    "kind": "bridge",
    "probe": "identity.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/identity.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/identity.py"
    ],
    "status": "installed",
    "use": "tools/identity.py",
@@ -1583,7 +1583,7 @@
    "kind": "bridge",
    "probe": "identity_learn.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/identity_learn.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/identity_learn.py"
    ],
    "status": "installed",
    "use": "tools/identity_learn.py",
@@ -1597,7 +1597,7 @@
    "kind": "bridge",
    "probe": "identity_try.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/identity_try.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/identity_try.py"
    ],
    "status": "installed",
    "use": "tools/identity_try.py",
@@ -1611,7 +1611,7 @@
    "kind": "bridge",
    "probe": "inbox_log.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/inbox_log.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/inbox_log.py"
    ],
    "status": "installed",
    "use": "tools/inbox_log.py",
@@ -1625,7 +1625,7 @@
    "kind": "bridge",
    "probe": "invoice_index.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/invoice_index.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/invoice_index.py"
    ],
    "status": "installed",
    "use": "tools/invoice_index.py",
@@ -1639,7 +1639,7 @@
    "kind": "bridge",
    "probe": "kiosk_ledger.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/kiosk_ledger.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/kiosk_ledger.py"
    ],
    "status": "installed",
    "use": "tools/kiosk_ledger.py",
@@ -1653,7 +1653,7 @@
    "kind": "bridge",
    "probe": "local_llm.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/local_llm.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/local_llm.py"
    ],
    "status": "installed",
    "use": "tools/local_llm.py",
@@ -1667,7 +1667,7 @@
    "kind": "bridge",
    "probe": "migrate_lid.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/migrate_lid.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/migrate_lid.py"
    ],
    "status": "installed",
    "use": "tools/migrate_lid.py",
@@ -1681,7 +1681,7 @@
    "kind": "bridge",
    "probe": "narration.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/narration.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/narration.py"
    ],
    "status": "installed",
    "use": "tools/narration.py",
@@ -1695,7 +1695,7 @@
    "kind": "bridge",
    "probe": "narration_prerecord.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/narration_prerecord.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/narration_prerecord.py"
    ],
    "status": "installed",
    "use": "tools/narration_prerecord.py",
@@ -1709,7 +1709,7 @@
    "kind": "bridge",
    "probe": "nas_backup.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/nas_backup.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/nas_backup.py"
    ],
    "status": "installed",
    "use": "tools/nas_backup.py",
@@ -1723,7 +1723,7 @@
    "kind": "bridge",
    "probe": "nas_index.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/nas_index.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/nas_index.py"
    ],
    "status": "installed",
    "use": "tools/nas_index.py",
@@ -1737,7 +1737,7 @@
    "kind": "bridge",
    "probe": "nextcloud_mirror.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/nextcloud_mirror.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/nextcloud_mirror.py"
    ],
    "status": "installed",
    "use": "tools/nextcloud_mirror.py",
@@ -1751,7 +1751,7 @@
    "kind": "bridge",
    "probe": "nextcloud_photos_up.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/nextcloud_photos_up.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/nextcloud_photos_up.py"
    ],
    "status": "installed",
    "use": "tools/nextcloud_photos_up.py",
@@ -1765,7 +1765,7 @@
    "kind": "bridge",
    "probe": "nikud_client.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/nikud_client.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/nikud_client.py"
    ],
    "status": "installed",
    "use": "tools/nikud_client.py",
@@ -1779,7 +1779,7 @@
    "kind": "bridge",
    "probe": "nikud_daemon.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/nikud_daemon.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/nikud_daemon.py"
    ],
    "status": "installed",
    "use": "tools/nikud_daemon.py",
@@ -1793,7 +1793,7 @@
    "kind": "bridge",
    "probe": "oai_proxy.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/oai_proxy.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/oai_proxy.py"
    ],
    "status": "installed",
    "use": "tools/oai_proxy.py",
@@ -1807,7 +1807,7 @@
    "kind": "bridge",
    "probe": "peer_sync.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/peer_sync.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/peer_sync.py"
    ],
    "status": "installed",
    "use": "tools/peer_sync.py",
@@ -1821,7 +1821,7 @@
    "kind": "bridge",
    "probe": "pending.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/pending.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/pending.py"
    ],
    "status": "installed",
    "use": "tools/pending.py",
@@ -1835,7 +1835,7 @@
    "kind": "bridge",
    "probe": "people.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/people.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/people.py"
    ],
    "status": "installed",
    "use": "tools/people.py",
@@ -1849,7 +1849,7 @@
    "kind": "bridge",
    "probe": "phone_access.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_access.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_access.py"
    ],
    "status": "installed",
    "use": "tools/phone_access.py",
@@ -1863,7 +1863,7 @@
    "kind": "bridge",
    "probe": "phone_adb_revive.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_adb_revive.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_adb_revive.py"
    ],
    "status": "installed",
    "use": "tools/phone_adb_revive.py",
@@ -1877,7 +1877,7 @@
    "kind": "bridge",
    "probe": "phone_announcer.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_announcer.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_announcer.py"
    ],
    "status": "installed",
    "use": "tools/phone_announcer.py",
@@ -1891,7 +1891,7 @@
    "kind": "bridge",
    "probe": "phone_audio.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_audio.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_audio.py"
    ],
    "status": "installed",
    "use": "tools/phone_audio.py",
@@ -1905,7 +1905,7 @@
    "kind": "bridge",
    "probe": "phone_db.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_db.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_db.py"
    ],
    "status": "installed",
    "use": "tools/phone_db.py",
@@ -1919,7 +1919,7 @@
    "kind": "bridge",
    "probe": "phone_evening.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_evening.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_evening.py"
    ],
    "status": "installed",
    "use": "tools/phone_evening.py",
@@ -1933,7 +1933,7 @@
    "kind": "bridge",
    "probe": "phone_live.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_live.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_live.py"
    ],
    "status": "installed",
    "use": "tools/phone_live.py",
@@ -1947,7 +1947,7 @@
    "kind": "bridge",
    "probe": "phone_map.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_map.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_map.py"
    ],
    "status": "installed",
    "use": "tools/phone_map.py",
@@ -1961,7 +1961,7 @@
    "kind": "bridge",
    "probe": "phone_net.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_net.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_net.py"
    ],
    "status": "installed",
    "use": "tools/phone_net.py",
@@ -1975,7 +1975,7 @@
    "kind": "bridge",
    "probe": "phone_packs.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_packs.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_packs.py"
    ],
    "status": "installed",
    "use": "tools/phone_packs.py",
@@ -1989,7 +1989,7 @@
    "kind": "bridge",
    "probe": "phone_photos.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_photos.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_photos.py"
    ],
    "status": "installed",
    "use": "tools/phone_photos.py",
@@ -2003,7 +2003,7 @@
    "kind": "bridge",
    "probe": "phone_push.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_push.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_push.py"
    ],
    "status": "installed",
    "use": "tools/phone_push.py",
@@ -2017,7 +2017,7 @@
    "kind": "bridge",
    "probe": "phone_sync.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_sync.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_sync.py"
    ],
    "status": "installed",
    "use": "tools/phone_sync.py",
@@ -2031,7 +2031,7 @@
    "kind": "bridge",
    "probe": "phone_tunnel.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_tunnel.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_tunnel.py"
    ],
    "status": "installed",
    "use": "tools/phone_tunnel.py",
@@ -2045,7 +2045,7 @@
    "kind": "bridge",
    "probe": "phone_wake.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_wake.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/phone_wake.py"
    ],
    "status": "installed",
    "use": "tools/phone_wake.py",
@@ -2059,7 +2059,7 @@
    "kind": "bridge",
    "probe": "portwarp_monitor.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/portwarp_monitor.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/portwarp_monitor.py"
    ],
    "status": "installed",
    "use": "tools/portwarp_monitor.py",
@@ -2073,7 +2073,7 @@
    "kind": "bridge",
    "probe": "preview.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/preview.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/preview.py"
    ],
    "status": "installed",
    "use": "tools/preview.py",
@@ -2087,7 +2087,7 @@
    "kind": "bridge",
    "probe": "provider_check_all.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/provider_check_all.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/provider_check_all.py"
    ],
    "status": "installed",
    "use": "tools/provider_check_all.py",
@@ -2101,7 +2101,7 @@
    "kind": "bridge",
    "probe": "provider_inventory.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/provider_inventory.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/provider_inventory.py"
    ],
    "status": "installed",
    "use": "tools/provider_inventory.py",
@@ -2115,7 +2115,7 @@
    "kind": "bridge",
    "probe": "publish_pini.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/publish_pini.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/publish_pini.py"
    ],
    "status": "installed",
    "use": "tools/publish_pini.py",
@@ -2129,7 +2129,7 @@
    "kind": "bridge",
    "probe": "pyenv.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/pyenv.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/pyenv.py"
    ],
    "status": "installed",
    "use": "tools/pyenv.py",
@@ -2143,7 +2143,7 @@
    "kind": "bridge",
    "probe": "release.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/release.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/release.py"
    ],
    "status": "installed",
    "use": "tools/release.py",
@@ -2157,7 +2157,7 @@
    "kind": "bridge",
    "probe": "release_dash.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/release_dash.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/release_dash.py"
    ],
    "status": "installed",
    "use": "tools/release_dash.py",
@@ -2171,7 +2171,7 @@
    "kind": "bridge",
    "probe": "restore_emoji_translations.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/restore_emoji_translations.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/restore_emoji_translations.py"
    ],
    "status": "installed",
    "use": "tools/restore_emoji_translations.py",
@@ -2185,7 +2185,7 @@
    "kind": "bridge",
    "probe": "routing_test.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/routing_test.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/routing_test.py"
    ],
    "status": "installed",
    "use": "tools/routing_test.py",
@@ -2199,7 +2199,7 @@
    "kind": "bridge",
    "probe": "rules_keeper.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/rules_keeper.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/rules_keeper.py"
    ],
    "status": "installed",
    "use": "tools/rules_keeper.py",
@@ -2213,7 +2213,7 @@
    "kind": "bridge",
    "probe": "rules_tidy.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/rules_tidy.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/rules_tidy.py"
    ],
    "status": "installed",
    "use": "tools/rules_tidy.py",
@@ -2227,7 +2227,7 @@
    "kind": "bridge",
    "probe": "runbook.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/runbook.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/runbook.py"
    ],
    "status": "installed",
    "use": "tools/runbook.py",
@@ -2241,7 +2241,7 @@
    "kind": "bridge",
    "probe": "sched_exempt_send.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/sched_exempt_send.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/sched_exempt_send.py"
    ],
    "status": "installed",
    "use": "tools/sched_exempt_send.py",
@@ -2255,7 +2255,7 @@
    "kind": "bridge",
    "probe": "selftest.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/selftest.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/selftest.py"
    ],
    "status": "installed",
    "use": "tools/selftest.py",
@@ -2269,7 +2269,7 @@
    "kind": "bridge",
    "probe": "setup.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/setup.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/setup.py"
    ],
    "status": "installed",
    "use": "tools/setup.py",
@@ -2283,7 +2283,7 @@
    "kind": "bridge",
    "probe": "shmulik.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/shmulik.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/shmulik.py"
    ],
    "status": "installed",
    "use": "tools/shmulik.py",
@@ -2297,7 +2297,7 @@
    "kind": "bridge",
    "probe": "shmulik_specs.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/shmulik_specs.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/shmulik_specs.py"
    ],
    "status": "installed",
    "use": "tools/shmulik_specs.py",
@@ -2311,7 +2311,7 @@
    "kind": "bridge",
    "probe": "sign_form_link.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/sign_form_link.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/sign_form_link.py"
    ],
    "status": "installed",
    "use": "tools/sign_form_link.py",
@@ -2325,7 +2325,7 @@
    "kind": "bridge",
    "probe": "sms_send.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/sms_send.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/sms_send.py"
    ],
    "status": "installed",
    "use": "tools/sms_send.py",
@@ -2339,7 +2339,7 @@
    "kind": "bridge",
    "probe": "sms_sync.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/sms_sync.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/sms_sync.py"
    ],
    "status": "installed",
    "use": "tools/sms_sync.py",
@@ -2353,7 +2353,7 @@
    "kind": "bridge",
    "probe": "suit_form.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/suit_form.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/suit_form.py"
    ],
    "status": "installed",
    "use": "tools/suit_form.py",
@@ -2367,7 +2367,7 @@
    "kind": "bridge",
    "probe": "sync_job.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/sync_job.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/sync_job.py"
    ],
    "status": "installed",
    "use": "tools/sync_job.py",
@@ -2381,7 +2381,7 @@
    "kind": "bridge",
    "probe": "tailscale_watch.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/tailscale_watch.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/tailscale_watch.py"
    ],
    "status": "installed",
    "use": "tools/tailscale_watch.py",
@@ -2395,7 +2395,7 @@
    "kind": "bridge",
    "probe": "telegram_channel.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/telegram_channel.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/telegram_channel.py"
    ],
    "status": "installed",
    "use": "tools/telegram_channel.py",
@@ -2409,7 +2409,7 @@
    "kind": "bridge",
    "probe": "test_app_server.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/test_app_server.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/test_app_server.py"
    ],
    "status": "installed",
    "use": "tools/test_app_server.py",
@@ -2423,7 +2423,7 @@
    "kind": "bridge",
    "probe": "test_narration.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/test_narration.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/test_narration.py"
    ],
    "status": "installed",
    "use": "tools/test_narration.py",
@@ -2437,7 +2437,7 @@
    "kind": "bridge",
    "probe": "test_nikud_bold.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/test_nikud_bold.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/test_nikud_bold.py"
    ],
    "status": "installed",
    "use": "tools/test_nikud_bold.py",
@@ -2451,7 +2451,7 @@
    "kind": "bridge",
    "probe": "toolbox_office.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/toolbox_office.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/toolbox_office.py"
    ],
    "status": "installed",
    "use": "tools/toolbox_office.py",
@@ -2465,7 +2465,7 @@
    "kind": "bridge",
    "probe": "tools_catalog.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/tools_catalog.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/tools_catalog.py"
    ],
    "status": "installed",
    "use": "tools/tools_catalog.py",
@@ -2479,7 +2479,7 @@
    "kind": "bridge",
    "probe": "tts_engines.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/tts_engines.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/tts_engines.py"
    ],
    "status": "installed",
    "use": "tools/tts_engines.py",
@@ -2493,7 +2493,7 @@
    "kind": "bridge",
    "probe": "tts_server.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/tts_server.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/tts_server.py"
    ],
    "status": "installed",
    "use": "tools/tts_server.py",
@@ -2507,7 +2507,7 @@
    "kind": "bridge",
    "probe": "uniform_bulk_draft.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/uniform_bulk_draft.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/uniform_bulk_draft.py"
    ],
    "status": "installed",
    "use": "tools/uniform_bulk_draft.py",
@@ -2521,7 +2521,7 @@
    "kind": "bridge",
    "probe": "update.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/update.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/update.py"
    ],
    "status": "installed",
    "use": "tools/update.py",
@@ -2535,7 +2535,7 @@
    "kind": "bridge",
    "probe": "versioning.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/versioning.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/versioning.py"
    ],
    "status": "installed",
    "use": "tools/versioning.py",
@@ -2549,7 +2549,7 @@
    "kind": "bridge",
    "probe": "wa_admin.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_admin.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_admin.py"
    ],
    "status": "installed",
    "use": "tools/wa_admin.py",
@@ -2563,7 +2563,7 @@
    "kind": "bridge",
    "probe": "wa_design.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_design.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_design.py"
    ],
    "status": "installed",
    "use": "tools/wa_design.py",
@@ -2577,7 +2577,7 @@
    "kind": "bridge",
    "probe": "wa_draft_cancel.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_draft_cancel.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_draft_cancel.py"
    ],
    "status": "installed",
    "use": "tools/wa_draft_cancel.py",
@@ -2591,7 +2591,7 @@
    "kind": "bridge",
    "probe": "wa_draft_card.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_draft_card.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_draft_card.py"
    ],
    "status": "installed",
    "use": "tools/wa_draft_card.py",
@@ -2605,7 +2605,7 @@
    "kind": "bridge",
    "probe": "wa_history.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_history.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_history.py"
    ],
    "status": "installed",
    "use": "tools/wa_history.py",
@@ -2619,7 +2619,7 @@
    "kind": "bridge",
    "probe": "wa_learn.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_learn.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_learn.py"
    ],
    "status": "installed",
    "use": "tools/wa_learn.py",
@@ -2633,7 +2633,7 @@
    "kind": "bridge",
    "probe": "wa_push.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_push.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_push.py"
    ],
    "status": "installed",
    "use": "tools/wa_push.py",
@@ -2647,7 +2647,7 @@
    "kind": "bridge",
    "probe": "wa_remind.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_remind.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_remind.py"
    ],
    "status": "installed",
    "use": "tools/wa_remind.py",
@@ -2661,7 +2661,7 @@
    "kind": "bridge",
    "probe": "wa_rich.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_rich.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_rich.py"
    ],
    "status": "installed",
    "use": "tools/wa_rich.py",
@@ -2675,7 +2675,7 @@
    "kind": "bridge",
    "probe": "wa_send.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_send.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_send.py"
    ],
    "status": "installed",
    "use": "tools/wa_send.py",
@@ -2689,7 +2689,7 @@
    "kind": "bridge",
    "probe": "wa_transport.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/wa_transport.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/wa_transport.py"
    ],
    "status": "installed",
    "use": "tools/wa_transport.py",
@@ -2703,7 +2703,7 @@
    "kind": "bridge",
    "probe": "walkman.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/walkman.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/walkman.py"
    ],
    "status": "installed",
    "use": "tools/walkman.py",
@@ -2717,7 +2717,7 @@
    "kind": "bridge",
    "probe": "walkman_server.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/walkman_server.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/walkman_server.py"
    ],
    "status": "installed",
    "use": "tools/walkman_server.py",
@@ -2731,7 +2731,7 @@
    "kind": "bridge",
    "probe": "watchdog.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/watchdog.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/watchdog.py"
    ],
    "status": "installed",
    "use": "tools/watchdog.py",
@@ -2745,7 +2745,7 @@
    "kind": "bridge",
    "probe": "weather_forecast.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/weather_forecast.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/weather_forecast.py"
    ],
    "status": "installed",
    "use": "tools/weather_forecast.py",
@@ -2759,7 +2759,7 @@
    "kind": "bridge",
    "probe": "y_remote.py",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/y_remote.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/y_remote.py"
    ],
    "status": "installed",
    "use": "tools/y_remote.py",
@@ -2773,7 +2773,7 @@
    "kind": "bridge",
    "probe": "get_weather_haifa",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/box/kilo/get_weather_haifa/main.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/box/kilo/get_weather_haifa/main.py"
    ],
    "status": "installed",
    "use": "tools/box/kilo/get_weather_haifa/main.py",
@@ -2787,7 +2787,7 @@
    "kind": "bridge",
    "probe": "ask_done_485",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/box/shared/ask_done_485/main.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/box/shared/ask_done_485/main.py"
    ],
    "status": "installed",
    "use": "tools/box/shared/ask_done_485/main.py",
@@ -2801,7 +2801,7 @@
    "kind": "bridge",
    "probe": "get_weather",
    "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/box/shared/get_weather/main.py"
+    "<<YB_HOME_FWD>>/whatsapp-mcp/tools/box/shared/get_weather/main.py"
    ],
    "status": "installed",
    "use": "tools/box/shared/get_weather/main.py",

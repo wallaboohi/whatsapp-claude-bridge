@@ -21,7 +21,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AGENT_DB = os.environ.get("WA_AGENT_DB") or os.path.join(ROOT, "agent", "agent.db")
-SEG_DB = os.environ.get("WA_SEGMENT_DB") or "C:/Users/walla/ppe-tracker/segment_d_state/segment_d.db"
+SEG_DB = os.environ.get("WA_SEGMENT_DB") or "<<YB_HOME_FWD>>/ppe-tracker/segment_d_state/segment_d.db"
 UNKNOWN = "איש קשר לא מזוהה"
 _MARKS = "\u200f\u200e\u202a\u202b\u202c\u202d\u202e"
 

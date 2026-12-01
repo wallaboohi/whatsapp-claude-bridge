@@ -65,8 +65,8 @@ class MessageContext:
     after: List[Message]
 
 # Owner 25.11.2026 (#596): the live bridge runs only on the desktop; on the laptop the read tools ran against nothing.
-PEER_PY = "C:/Users/walla/AppData/Local/Python/bin/python.exe"  # not uv: uv fails over ssh (error 448)
-PEER_HELPER = "C:/Users/walla/whatsapp-mcp/tools/bridge_read.py"
+PEER_PY = "<<YB_HOME_FWD>>/AppData/Local/Python/bin/python.exe"  # not uv: uv fails over ssh (error 448)
+PEER_HELPER = "<<YB_HOME_FWD>>/whatsapp-mcp/tools/bridge_read.py"
 
 
 def _on_laptop() -> bool:

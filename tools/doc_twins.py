@@ -10,7 +10,7 @@ import sys
 import tempfile
 from typing import Any, Dict, List, Optional
 
-TYPST = r"C:\Users\walla\tools\bin\typst.exe"
+TYPST = r"<<YB_HOME_BS1>>\tools\bin\typst.exe"
 if not os.path.exists(TYPST):
     TYPST = shutil.which("typst") or "typst"
 

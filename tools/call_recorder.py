@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRATCH_REC = os.path.join(ROOT, "scratch", "recordings")
-LEGAL_EVIDENCE_DIR = r"C:\Users\walla\Desktop\התיק המשפטי - הכל במקום אחד\04_סיכומי_מידע\הקלטות_ותמלולים"
+LEGAL_EVIDENCE_DIR = r"<<YB_HOME_BS1>>\Desktop\התיק המשפטי - הכל במקום אחד\04_סיכומי_מידע\הקלטות_ותמלולים"
 
 SEARCH_DIRS = [
     "/sdcard/MIUI/sound_recorder/call_rec",

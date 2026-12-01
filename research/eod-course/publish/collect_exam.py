@@ -6,7 +6,7 @@ Usage examples:
 
   # Poll ntfy topic (secret in env, not in git) and save new results:
   set EOD_NTFY_TOPIC=<secret-topic>
-  uv run -q --no-project python -I -X utf8 research/eod-course/publish/collect_exam.py --poll-ntfy --close --site-repo C:/Users/walla/ppe-tracker/site --published C:/Users/walla/ppe-tracker/site/eod/<id>.html
+  uv run -q --no-project python -I -X utf8 research/eod-course/publish/collect_exam.py --poll-ntfy --close --site-repo <<YB_HOME_FWD>>/ppe-tracker/site --published <<YB_HOME_FWD>>/ppe-tracker/site/eod/<id>.html
 
 Behavior:
 - Saves results under research/eod-course/results/<YYYY-MM-DD>/ .

@@ -1,5 +1,5 @@
 import sqlite3
-conn = sqlite3.connect('C:/Users/walla/ppe-tracker/segment_d_state/segment_d.db')
+conn = sqlite3.connect('<<YB_HOME_FWD>>/ppe-tracker/segment_d_state/segment_d.db')
 cur = conn.cursor()
 cur.execute("PRAGMA table_info(people)")
 print("SCHEMA:", cur.fetchall())

@@ -18,7 +18,7 @@ def store(tmp_path, monkeypatch):
 
 
 TB = "\n".join(["control_groups sync failed Traceback (most recent call last):",
-                '  File "C:/Users/walla/whatsapp-mcp/agent/agent.py", line 123, in sync_control_groups',
+                '  File "<<YB_HOME_FWD>>/whatsapp-mcp/agent/agent.py", line 123, in sync_control_groups',
                 "    open(P)",
                 "FileNotFoundError: [Errno 2] No such file or directory: 'send_policy.json'"])
 

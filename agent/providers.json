@@ -350,7 +350,7 @@
   "label": "Claude · חשבון העבודה (רץ בלפטופ)",
   "kind": "claude-remote",
   "ssh": "4-MINE",
-  "home": "C:\\Users\\walla\\whatsapp-mcp\\agent\\home",
+  "home": "<<YB_HOME_BS2>>\\whatsapp-mcp\\agent\\home",
   "how": "Claude Code רץ בלפטופ, בחשבון העבודה שמחובר שם (yakirb@4-mine.com, מנוי Team). הנייח מארח את השיחה ושולח אליו את ההודעה ב-ssh, בלי להתחבר לשום חשבון בנייח. אין מעבר אוטומטי אליו: רק בבחירה ידנית.",
   "short": "Claude עבודה",
   "aliases": [
