@@ -1829,6 +1829,8 @@ def load_groups():
     for jid, v in raw.items():
         if jid not in g and jid != LOCAL and v.get("enabled", True):
             g[jid] = dict(v)
+            if v.get("public"):  # owner 01.12: "public" group = the isolation of the old private flag, without its provider limit
+                g[jid]["private"] = True
     g[LOCAL] = {"name": "שיחה מקומית", "purpose": "local", **(raw.get(LOCAL) or {})}
     live = live_names()
     for jid, v in g.items():  # the name always comes from WhatsApp (one source for every place that shows it)
@@ -1949,14 +1951,14 @@ def active_provider(chat=None):
     g = (o.get("groups") or {}).get(chat) if chat else None
     blocked = None
     if g and g.get("provider") in providers():
-        if chat and private_chat(chat) and not _direct_kind(g["provider"]):
+        if chat and private_chat(chat) and not public_chat(chat) and not _direct_kind(g["provider"]):
             # owner 01.12: a private group may only run on a direct provider (the run path refuses everything else with "private group: direct providers only"). A group
             # that was switched by hand to Ollama / Claude-work was answered with a fake "bridge connection cut" three times and never recovered: use the direct ladder.
             blocked = g["provider"]
         else:
             return g["provider"], g.get("model") or None
     name = blocked or (o.get("provider") if o.get("provider") in providers() else "claude")
-    if chat and private_chat(chat) and not _direct_kind(name):
+    if chat and private_chat(chat) and not public_chat(chat) and not _direct_kind(name):
         # owner 28.11: a private group (Rita) runs only on a direct provider; none of its own -> the first ready direct one of the ladder
         # owner 28.11 live test: Gemini 8/9, Cloudflare 3/9 (wrote tool calls as text) -> CFG "private_providers" order first, then the ladder
         pref = list(CFG.get("private_providers") or ["gemini", "kilo", "salon_gateway"]) + auto_ladder()
@@ -5153,6 +5155,17 @@ def private_chat(chat):
     return bool(g and g.get("private"))
 
 
+def public_chat(chat):
+    """Owner 01.12: "public": true = a conversation like the owner's own (every provider, every tool and option) but without his personal files, messages,
+    contacts, phone or mail. Replaces the old "private" flag, which limited a group to the direct providers."""
+    g = load_groups().get(chat) if chat and chat != PRIMARY and chat != LOCAL else None
+    return bool(g and g.get("public"))
+
+
+PUBLIC_NOTE = ("אתה רץ בקבוצה ציבורית של הגשר. כל הכלים זמינים, אבל אסור לך לקרוא, לחפש או לצטט קבצים אישיים של יקיר במחשב "
+               "(מחוץ לתיקיית הקבוצה), וגם לא את ההודעות, אנשי הקשר, הטלפון והמייל שלו.\n\n")
+
+
 def whatsapp_scope(chat):
     """Owner 15.11: conversations configured with whatsapp_scope expose only their own WhatsApp chat to MCP tools."""
     g = load_groups().get(chat) if chat and chat != PRIMARY and chat != LOCAL else None
@@ -7569,8 +7582,12 @@ def _run_claude(prompt, model, resume, timeout, on_stage=None, append=None, chat
     _pc = providers().get(getattr(_ctx, "provider_used", None)) or {}
     private_claude = bool(private_chat(chat) and _pc.get("kind") == "claude" and eng == "claude" and tools != "")  # owner 28.11: Claude is the default of the private groups
     if private_chat(chat) and not private_claude and not (_pc.get("kind") == "anthropic" and _pc.get("upstream")):
-        # owner 28.11: a private group never runs where a shell or file tool sees the whole computer; the next provider is tried
-        raise ProviderDown(getattr(_ctx, "provider_used", None) or "claude", "bridge", 0, raw="קבוצה פרטית: רק ספקים ישירים")
+        if public_chat(chat):  # owner 01.12: any provider; the personal files are kept out by this note (the bridge's own tools are guarded in bridge_direct)
+            if not str(prompt or "").startswith(PUBLIC_NOTE[:20]):
+                prompt = PUBLIC_NOTE + (prompt or "")
+        else:
+            # owner 28.11: a private group never runs where a shell or file tool sees the whole computer; the next provider is tried
+            raise ProviderDown(getattr(_ctx, "provider_used", None) or "claude", "bridge", 0, raw="קבוצה פרטית: רק ספקים ישירים")
     if _pc.get("kind") == "anthropic" and _pc.get("upstream") and not guest and tools != "":  # owner 21.11: no Claude Code, no translator
         _ctx.engine_used = "direct"
         return _run_direct(_ctx.provider_used, _pc, prompt, pmodel or None, chat, on_stage, timeout)
