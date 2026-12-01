@@ -213,7 +213,7 @@
 - `C:/Users/walla/whatsapp-mcp/agent/hebdate_cache.json` · *(ללא תרגום עדיין)* — {"2026-11-28": "י״ח בכסלו תשפ״ז", "2026-11-29": "י״ט בכסלו תשפ״ז", "2026-11-30": "כ׳ בכסלו תשפ״ז", "2026-11-24
 - `C:/Users/walla/whatsapp-mcp/agent/history.py` · *זיכרון ארוך טווח בכונן Y* — הזיכרון ארוך הטווח של כל בינה בכונן Y (22.11, CONTINUITY-SPEC חלק ב')
 - `C:/Users/walla/whatsapp-mcp/agent/identity_aliases.json` · *(ללא תרגום עדיין)* — {"built": "2026-12-01T08:04:21", "people": [{"name": "ליטל לוי", "aliases": ["ליטל לוי", "Lital Levy", "ליטל",
-- `C:/Users/walla/whatsapp-mcp/agent/identity_learn_state.json` · *(ללא תרגום עדיין)* — {"msg": 43732, "ev": {"דודו|דודו חייק ארגמן": {"alias": "דודו", "person": "דודו חייק ארגמן", "phones": ["97252
+- `C:/Users/walla/whatsapp-mcp/agent/identity_learn_state.json` · *(ללא תרגום עדיין)* — {"msg": 43754, "ev": {"דודו|דודו חייק ארגמן": {"alias": "דודו", "person": "דודו חייק ארגמן", "phones": ["97252
 - `C:/Users/walla/whatsapp-mcp/agent/identity_learned.json` · *(ללא תרגום עדיין)* — [
 - `C:/Users/walla/whatsapp-mcp/agent/lowvol_synced.json` · *(ללא תרגום עדיין)* — {"engine": "gemini"}
 - `C:/Users/walla/whatsapp-mcp/agent/mail_voice_state.json` · *(ללא תרגום עדיין)* — {"last": "2026-12-01T05:00:28"}
@@ -234,7 +234,7 @@
 - `C:/Users/walla/whatsapp-mcp/agent/phone_grid.json` · *(ללא תרגום עדיין)* — {"bounds": [114, 1403, 1104, 2393], "at": "2026-11-29 18:26"}
 - `C:/Users/walla/whatsapp-mcp/agent/phone_push_state.json` · *(ללא תרגום עדיין)* — {
 - `C:/Users/walla/whatsapp-mcp/agent/phone_wake.json` · *(ללא תרגום עדיין)* — {}
-- `C:/Users/walla/whatsapp-mcp/agent/playwa_script.json` · *(ללא תרגום עדיין)* — {"sha": "53bd0f99fd76"}
+- `C:/Users/walla/whatsapp-mcp/agent/playwa_script.json` · *(ללא תרגום עדיין)* — {"sha": "3171ca9553b2"}
 - `C:/Users/walla/whatsapp-mcp/agent/portwarp_monitor_state.json` · *(ללא תרגום עדיין)* — {"seen": ["hJw42t8WBOYK", "xVc2FSLjI9a1", "s9tTBTWoVBU6", "r2taUqn4V37z", "7D05jZW8DgBi", "A2C82BmyoHsa", "XJk
 - `C:/Users/walla/whatsapp-mcp/agent/prefetch.py` · *(ללא תרגום עדיין)* — Tools run in code, before the model answers (owner 28.11: "אל תעביר ספק כדי להשתמש בכלי — הכל בקוד").
 - `C:/Users/walla/whatsapp-mcp/agent/private_mcp.py` · *(ללא תרגום עדיין)* — The bridge's tools for Claude Code inside a PRIVATE group (Rita's, Rif's) — owner 28.11: "Claude is the defaul
@@ -251,10 +251,10 @@
 - `C:/Users/walla/whatsapp-mcp/agent/telegram_offset.json` · *(ללא תרגום עדיין)* — {"offset": 777022542}
 - `C:/Users/walla/whatsapp-mcp/agent/translate.py` · *כלי תרגום של הגשר* — תרגום אנגלית ← עברית ככלי של הגשר (22.11, ACTION-PLAN 2.3)
 - `C:/Users/walla/whatsapp-mcp/agent/tts_gemini_block.json` · *(ללא תרגום עדיין)* — {"gemini-3.1-flash-tts-preview": {"until": 1796111999.4389758, "at": "30.11 11:02"}, "gemini-3.8-flash-tts": {
-- `C:/Users/walla/whatsapp-mcp/agent/tts_usage.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "edge": 38}
+- `C:/Users/walla/whatsapp-mcp/agent/tts_usage.json` · *(ללא תרגום עדיין)* — {"day": "2026-12-01", "edge": 43}
 - `C:/Users/walla/whatsapp-mcp/agent/update_check.json` · *בדיקת עדכון* — הגרסה הנוכחית והאחרונה שפורסמה, עם הערות הגרסה
 - `C:/Users/walla/whatsapp-mcp/agent/wa_format.py` · *עיצוב טקסט בווצאפ* — עיצוב טקסט ווצאפ ככלים של הגשר (17.11)
-- `C:/Users/walla/whatsapp-mcp/agent/wa_speed_state.json` · *(ללא תרגום עדיין)* — {"since": 1796105525}
+- `C:/Users/walla/whatsapp-mcp/agent/wa_speed_state.json` · *(ללא תרגום עדיין)* — {"since": 1796106463}
 - `C:/Users/walla/whatsapp-mcp/agent/watchdog.json` · *מצב כלב השמירה* — הקומיט התקין האחרון שאליו חוזרים אם הסוכן נופל אחרי עדכון
 
 ## בית הבינה — agent/home/

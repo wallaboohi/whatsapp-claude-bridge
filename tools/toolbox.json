@@ -899,6 +899,111 @@
    "kw": "weasyprint"
   },
   {
+   "id": "cleanup_c_28-11",
+   "he": "ניקוי כונן C",
+   "kind": "script",
+   "probe": "cleanup_c_28-11",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/cleanup_c_28-11.ps1"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "סקריפט ניקוי חד-פעמי לכונן C, עם יומן ב-agent/cleanup_c.log (28.11)",
+   "kw": "cleanup c 28-11 tools/cleanup_c_28-11.ps1",
+   "use": "tools/cleanup_c_28-11.ps1",
+   "auto": "shmulik"
+  },
+  {
+   "id": "install_dash",
+   "he": "התקנת לוח הבקרה",
+   "kind": "script",
+   "probe": "install_dash",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/install_dash.ps1"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "מתקין את WhatsAppDash האחרון למשתמש + קיצורי דרך",
+   "kw": "install dash tools/install_dash.ps1",
+   "use": "tools/install_dash.ps1",
+   "auto": "shmulik"
+  },
+  {
+   "id": "phone_mirror",
+   "he": "מראת טלפון",
+   "kind": "script",
+   "probe": "phone_mirror",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/phone_mirror.ps1"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "מרפא את חיבור ה-adb, מפעיל scrcpy ומציג שגיאה בעברית (18.11)",
+   "kw": "phone mirror tools/phone_mirror.ps1",
+   "use": "tools/phone_mirror.ps1",
+   "auto": "shmulik"
+  },
+  {
+   "id": "requirements-bridge",
+   "he": "תלויות הכלים",
+   "kind": "script",
+   "probe": "requirements-bridge",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/requirements-bridge.txt"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "כל חבילות הצד השלישי שהכלים מייבאים; מותקנות ל-agent/.venv",
+   "kw": "requirements-bridge tools/requirements-bridge.txt",
+   "use": "tools/requirements-bridge.txt",
+   "auto": "shmulik"
+  },
+  {
+   "id": "uvr",
+   "he": "uv עם נתיב פייתון אמיתי",
+   "kind": "script",
+   "probe": "uvr",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/uvr.cmd"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "פותר שגיאה 448 ב-ssh",
+   "kw": "uvr tools/uvr.cmd",
+   "use": "tools/uvr.cmd",
+   "auto": "shmulik"
+  },
+  {
+   "id": "walkman_page",
+   "he": "ווקמן הגשר (עמוד נייד)",
+   "kind": "script",
+   "probe": "walkman_page",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/walkman_page.html"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "עמוד HTML לנייד של הגשר: השמעת הודעות ושליטה מרחוק",
+   "kw": "walkman page tools/walkman_page.html",
+   "use": "tools/walkman_page.html",
+   "auto": "shmulik"
+  },
+  {
+   "id": "toolbox_ctx",
+   "he": "מפת ההקשרים של הגשר (לשונית בעורף הכלים). עץ חדרים ומסדרונות + כרטיסי כלים + סוגי ההזרקה; לחיצה על צומת פותחת מקרא וכללים לעריכה (בסגנון עורך האוטומציות, בלי מר",
+   "kind": "script",
+   "probe": "toolbox_ctx",
+   "paths": [
+    "C:/Users/walla/whatsapp-mcp/tools/toolbox_ctx.js"
+   ],
+   "status": "installed",
+   "install": "",
+   "why": "מפת ההקשרים של הגשר (לשונית בעורף הכלים). עץ חדרים ומסדרונות + כרטיסי כלים + סוגי ההזרקה; לחיצה על צומת פותחת מקרא וכללים לעריכה (בסגנון עורך האוטומציות, בלי מר",
+   "kw": "toolbox ctx tools/toolbox_ctx.js",
+   "use": "tools/toolbox_ctx.js",
+   "auto": "shmulik"
+  },
+  {
    "id": "script:adb_keeper",
    "he": "שומר ADB",
    "kind": "bridge",
@@ -2703,111 +2808,6 @@
    "why": "מזג אוויר עכשיו ותחזית לכל מקום (עברית או אנגלית) — Open-Meteo · Weather now and forecast for any place",
    "kw": "shared get_weather מזג אוויר עכשיו ותחזית לכל מקום (עברית או אנגלית) — Open-Meteo · Weather now and forecast for any place",
    "auto": true
-  },
-  {
-   "id": "cleanup_c_28-11",
-   "he": "ניקוי כונן C",
-   "kind": "script",
-   "probe": "cleanup_c_28-11",
-   "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/cleanup_c_28-11.ps1"
-   ],
-   "status": "installed",
-   "install": "",
-   "why": "סקריפט ניקוי חד-פעמי לכונן C, עם יומן ב-agent/cleanup_c.log (28.11)",
-   "kw": "cleanup c 28-11 tools/cleanup_c_28-11.ps1",
-   "use": "tools/cleanup_c_28-11.ps1",
-   "auto": "shmulik"
-  },
-  {
-   "id": "install_dash",
-   "he": "התקנת לוח הבקרה",
-   "kind": "script",
-   "probe": "install_dash",
-   "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/install_dash.ps1"
-   ],
-   "status": "installed",
-   "install": "",
-   "why": "מתקין את WhatsAppDash האחרון למשתמש + קיצורי דרך",
-   "kw": "install dash tools/install_dash.ps1",
-   "use": "tools/install_dash.ps1",
-   "auto": "shmulik"
-  },
-  {
-   "id": "phone_mirror",
-   "he": "מראת טלפון",
-   "kind": "script",
-   "probe": "phone_mirror",
-   "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/phone_mirror.ps1"
-   ],
-   "status": "installed",
-   "install": "",
-   "why": "מרפא את חיבור ה-adb, מפעיל scrcpy ומציג שגיאה בעברית (18.11)",
-   "kw": "phone mirror tools/phone_mirror.ps1",
-   "use": "tools/phone_mirror.ps1",
-   "auto": "shmulik"
-  },
-  {
-   "id": "requirements-bridge",
-   "he": "תלויות הכלים",
-   "kind": "script",
-   "probe": "requirements-bridge",
-   "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/requirements-bridge.txt"
-   ],
-   "status": "installed",
-   "install": "",
-   "why": "כל חבילות הצד השלישי שהכלים מייבאים; מותקנות ל-agent/.venv",
-   "kw": "requirements-bridge tools/requirements-bridge.txt",
-   "use": "tools/requirements-bridge.txt",
-   "auto": "shmulik"
-  },
-  {
-   "id": "uvr",
-   "he": "uv עם נתיב פייתון אמיתי",
-   "kind": "script",
-   "probe": "uvr",
-   "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/uvr.cmd"
-   ],
-   "status": "installed",
-   "install": "",
-   "why": "פותר שגיאה 448 ב-ssh",
-   "kw": "uvr tools/uvr.cmd",
-   "use": "tools/uvr.cmd",
-   "auto": "shmulik"
-  },
-  {
-   "id": "walkman_page",
-   "he": "ווקמן הגשר (עמוד נייד)",
-   "kind": "script",
-   "probe": "walkman_page",
-   "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/walkman_page.html"
-   ],
-   "status": "installed",
-   "install": "",
-   "why": "עמוד HTML לנייד של הגשר: השמעת הודעות ושליטה מרחוק",
-   "kw": "walkman page tools/walkman_page.html",
-   "use": "tools/walkman_page.html",
-   "auto": "shmulik"
-  },
-  {
-   "id": "toolbox_ctx",
-   "he": "מפת ההקשרים של הגשר (לשונית בעורף הכלים). עץ חדרים ומסדרונות + כרטיסי כלים + סוגי ההזרקה; לחיצה על צומת פותחת מקרא וכללים לעריכה (בסגנון עורך האוטומציות, בלי מר",
-   "kind": "script",
-   "probe": "toolbox_ctx",
-   "paths": [
-    "C:/Users/walla/whatsapp-mcp/tools/toolbox_ctx.js"
-   ],
-   "status": "installed",
-   "install": "",
-   "why": "מפת ההקשרים של הגשר (לשונית בעורף הכלים). עץ חדרים ומסדרונות + כרטיסי כלים + סוגי ההזרקה; לחיצה על צומת פותחת מקרא וכללים לעריכה (בסגנון עורך האוטומציות, בלי מר",
-   "kw": "toolbox ctx tools/toolbox_ctx.js",
-   "use": "tools/toolbox_ctx.js",
-   "auto": "shmulik"
   }
  ]
 }
