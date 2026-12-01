@@ -1903,9 +1903,15 @@ def active_provider(chat=None):
     o = _provider_state()
     chat = chat or getattr(_ctx, "chat", None)
     g = (o.get("groups") or {}).get(chat) if chat else None
+    blocked = None
     if g and g.get("provider") in providers():
-        return g["provider"], g.get("model") or None
-    name = o.get("provider") if o.get("provider") in providers() else "claude"
+        if chat and private_chat(chat) and not _direct_kind(g["provider"]):
+            # owner 01.12: a private group may only run on a direct provider (the run path refuses everything else with "private group: direct providers only"). A group
+            # that was switched by hand to Ollama / Claude-work was answered with a fake "bridge connection cut" three times and never recovered: use the direct ladder.
+            blocked = g["provider"]
+        else:
+            return g["provider"], g.get("model") or None
+    name = blocked or (o.get("provider") if o.get("provider") in providers() else "claude")
     if chat and private_chat(chat) and not _direct_kind(name):
         # owner 28.11: a private group (Rita) runs only on a direct provider; none of its own -> the first ready direct one of the ladder
         # owner 28.11 live test: Gemini 8/9, Cloudflare 3/9 (wrote tool calls as text) -> CFG "private_providers" order first, then the ladder
@@ -1913,7 +1919,7 @@ def active_provider(chat=None):
         alt = next((n for n in pref if n in providers() and _direct_kind(n) and provider_ready(n)), None)
         if alt:
             return alt, None
-    return name, o.get("model") or None
+    return name, (None if blocked else o.get("model") or None)
 
 
 def _direct_kind(name):
