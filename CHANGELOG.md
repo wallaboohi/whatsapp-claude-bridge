@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.5 — 2026-12-01
+- Phone access: the bridge never touches the screen, unlocks or narrates during a call; the relock watcher skips calls and the owner's own use (owner 1.12)
+- Portwarp tunnel to the phone (SSH, ADB, player) with auto-start after a power cut; Tailscale stays a backup (owner 30.11)
+- Bosh Bot app server: chat, voice turns and a daily timeline over the tunnel, without WhatsApp (owner 1.12)
+- Telegram bot channel, stability monitor and one-command status check (owner 1.12)
+- Narration over WhatsApp voice note + ntfy, speed and stop controls (owner 30.11)
+
 ## 1.2.4 — 2026-11-22
 - Daily sync YB-PC-HW 2026-11-22: 4 new files
 - A provider that answers a check counts as answered; the phone helper plan (owner 22.11)
