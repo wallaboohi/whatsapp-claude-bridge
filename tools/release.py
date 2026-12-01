@@ -181,7 +181,40 @@ def github_rehearsal(ref=""):
     return ""
 
 
+def finish(ver):
+    """2.12: resumes a release that stopped after "Release vX.Y.Z" was committed (and pushed) but before the tag: GitHub's build was slow or cancelled.
+    Nothing is bumped or committed again. Needs: VERSION == ver, a "Release v<ver>" commit in HEAD's history, no tag yet. Pushes main, waits for GitHub's
+    build of HEAD, then tags HEAD and pushes the tag."""
+    if open(os.path.join(ROOT, "VERSION"), encoding="utf-8").read().split()[0] != ver:
+        sys.exit(f"✖ VERSION אינו {ver}: אין מה להשלים")
+    if not run(["git", "log", "--format=%H", "--fixed-strings", f"--grep=Release v{ver}", "-1"]).strip():
+        sys.exit(f"✖ אין קומיט 'Release v{ver}' בהיסטוריה")
+    if run(["git", "ls-remote", "--tags", "origin", f"v{ver}"]).strip():
+        sys.exit(f"✖ התג v{ver} כבר קיים ב-GitHub")
+    if run(["git", "status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)agent/home/FILES-INDEX.md"]).strip():
+        sys.exit("✖ יש שינויים שלא נשמרו (commit) — שמור אותם קודם.")
+    keys = key_scan()
+    if keys:
+        sys.exit("✖ נמצא מה שנראה כמפתח בקומיטים שעוד לא עלו:\n" + "\n".join(f"{c} {f}" for c, f in keys[:10]))
+    personal = [os.path.expanduser("~").replace("\\", "/"), os.path.expanduser("~")]
+    hits = personal_data_scan([x for x in personal if len(x) > 6])
+    if hits:
+        sys.exit("✖ נמצא מידע אישי בקבצים שעולים לגיט:\n" + "\n".join(hits))
+    branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"]).strip()
+    sha = run(["git", "rev-parse", "HEAD"]).strip()
+    run(["git", "push", "origin", f"{branch}:main"])
+    print("▶ ממתין לבנייה של GitHub על הקוד הזה (בלי תג)…", flush=True)
+    result = wait_github_build(sha)
+    if result != "success":
+        sys.exit(f"✖ הבנייה ב-GitHub: {result}. לא נוצר תג.\nhttps://github.com/WallaBoohi/whatsapp-claude-bridge/actions")
+    run(["git", "tag", "-a", f"v{ver}", "-m", f"v{ver}"])
+    run(["git", "push", "origin", f"v{ver}"])
+    print(f"✔ v{ver} פורסמה (הושלם). https://github.com/WallaBoohi/whatsapp-claude-bridge/actions")
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--finish":
+        return finish(sys.argv[2])
     if len(sys.argv) < 2 or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[1]):
         sys.exit("שימוש: release.cmd X.Y.Z \"מה השתנה\" [--dry-run]")
     ver, notes, dry = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else ""), "--dry-run" in sys.argv
@@ -192,7 +225,8 @@ def main():
     why = versioning.check(ver)
     if why:
         sys.exit("✖ " + why)
-    if run(["git", "status", "--porcelain", "--untracked-files=no"]).strip() and not dry:
+    # 2.12: agent/home/FILES-INDEX.md is rewritten by the pre-commit hook after every commit; it always looked "unsaved" and stopped nightly releases
+    if run(["git", "status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)agent/home/FILES-INDEX.md"]).strip() and not dry:
         sys.exit("✖ יש שינויים שלא נשמרו (commit) — שמור אותם קודם.")
     keys = key_scan()
     if keys:
@@ -289,7 +323,7 @@ def main():
 BUMPED = ["VERSION", "dash/VERSION", ".claude-plugin/plugin.json", "agent/pyproject.toml", "agent/uv.lock", "CHANGELOG.md"]
 
 
-def wait_github_build(sha, minutes=30):
+def wait_github_build(sha, minutes=40):
     """The result of GitHub's build of this commit on main: "success", "failure", ... or "no answer" after `minutes`."""
     import time
     gh = shutil.which("gh") or r"C:\Program Files\GitHub CLI\gh.exe"

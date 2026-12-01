@@ -44,7 +44,7 @@ jobs:
 
       - name: Agent — unit tests
         working-directory: agent
-        run: uv run --python 3.14 --group dev pytest -q tests   # owner 14.11: Python 3.14 (3.12 and 3.13 are security-only now)
+        run: uv run --python 3.14 --group dev pytest -q -o faulthandler_timeout=120 tests   # owner 14.11: Python 3.14 (3.12 and 3.13 are security-only now)
 
       - name: MCP server — import check
         working-directory: whatsapp-mcp-server
