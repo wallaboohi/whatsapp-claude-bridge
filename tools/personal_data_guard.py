@@ -11,8 +11,13 @@ personal data lives OUTSIDE the code (on disk, NAS and Y: backups, in .gitignore
 
   python tools/personal_data_guard.py staged          check what is staged right now (exit 1 = blocked)
   python tools/personal_data_guard.py check <paths>   verdict for given paths (new-file rules)
+  python tools/personal_data_guard.py catalog-scan    catalog every personal file in the repo folder that is not in git
+  python tools/personal_data_guard.py verify          alarm if a cataloged file disappeared from disk (exit 1)
 Override for one commit (owner's explicit decision only): ALLOW_PERSONAL_DATA=1
 """
+import datetime as dt
+import hashlib
+import json
 import os
 import re
 import subprocess
@@ -65,6 +70,68 @@ def holds_key(path):
         return False
 
 
+# The catalog of held / blocked personal files (owner 1.12: "a rejected personal file is catalogued, never deleted"). It lives OUTSIDE the
+# code (file names of personal documents are personal too): Y:\YB-bridge-memory\personal-data, else agent/home (ignored by git).
+CATALOG = os.environ.get("PERSONAL_CATALOG") or ("Y:/YB-bridge-memory/personal-data/CATALOG.jsonl" if os.path.isdir("Y:/YB-bridge-memory")
+                                                  else ROOT + "/agent/home/personal-data-catalog.jsonl")
+
+
+def _sha(path):
+    try:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        return h.hexdigest()[:16]
+    except OSError:
+        return ""
+
+
+def catalog_entries():
+    try:
+        return [json.loads(x) for x in open(CATALOG, encoding="utf-8") if x.strip()]
+    except OSError:
+        return []
+
+
+def catalog(path, reason, action, root=None):
+    """Records a personal file the guard held or blocked. Never touches the file (no move, no delete); one record per path+content."""
+    full = os.path.join(root or ROOT, path)
+    rec = {"at": dt.datetime.now().isoformat(timespec="seconds"), "path": path.replace("\\", "/"), "reason": reason, "action": action,
+           "exists": os.path.isfile(full), "size": os.path.getsize(full) if os.path.isfile(full) else 0, "sha": _sha(full),
+           "status": "kept on disk, not in git" if os.path.isfile(full) else "not on disk here"}
+    seen = {(e.get("path"), e.get("sha")) for e in catalog_entries()}
+    if (rec["path"], rec["sha"]) in seen:
+        return False
+    os.makedirs(os.path.dirname(CATALOG), exist_ok=True)
+    with open(CATALOG, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return True
+
+
+def verify_catalog():
+    """Cataloged files that are NOT on disk any more (and not just on another computer): [(path, last record)]. A missing one is a deletion alarm."""
+    last = {}
+    for e in catalog_entries():
+        last[e["path"]] = e
+    return [(p, e) for p, e in last.items() if e.get("exists") and not os.path.isfile(os.path.join(ROOT, p))]
+
+
+def scan_and_catalog():
+    """Catalogs every personal file that exists in the repo folder and is not in git (ignored or untracked). Returns how many were new."""
+    # only the personal folders are walked for ignored files (a full ignored listing also walks every .venv and takes minutes)
+    dirs = [d for d in sorted(PERSONAL_DIRS) if os.path.isdir(os.path.join(ROOT, d)) and d != "store"]
+    out = _git("ls-files", "--others", "--exclude-standard", "-z").split("\0")
+    if dirs:
+        out += _git("ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", *dirs).split("\0")
+    n = 0
+    for f in sorted({x for x in out if x}):
+        r = personal_reason(f)
+        if r and catalog(f, r, "scan: ignored/untracked, kept on disk"):
+            n += 1
+    return n
+
+
 def _git(*args):
     r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout
@@ -88,6 +155,8 @@ def main(argv):
         if os.environ.get("ALLOW_PERSONAL_DATA") == "1":
             return 0
         bad = staged_violations()
+        for f, why in bad:
+            catalog(f, why, "blocked by pre-commit (file left untouched on disk)")
         if bad:
             sys.stderr.write("⛔ הקומיט נחסם: נתונים אישיים או מפתחות לא נכנסים לקוד (הם נשארים בדיסק, ב-NAS וב-Y:).\n")
             for f, why in bad:
@@ -100,6 +169,15 @@ def main(argv):
         for f in argv[2:]:
             print(f, "→", new_file_verdict(f, known) or "ok (קוד)")
         return 0
+    if cmd == "catalog-scan":
+        print("נרשמו בקטלוג:", scan_and_catalog(), "| קובץ:", CATALOG)
+        return 0
+    if cmd == "verify":
+        missing = verify_catalog()
+        print("קבצים רשומים שנעלמו מהדיסק:", len(missing))
+        for p, e in missing[:20]:
+            print("  ", p, "←", e.get("reason"))
+        return 1 if missing else 0
     print(__doc__)
     return 0
 

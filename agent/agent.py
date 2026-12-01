@@ -986,6 +986,15 @@ def personal_guard_verdict(path, known_top):
         return "בדיקת נתונים אישיים נכשלה"
 
 
+def personal_guard_catalog(path, reason):
+    """Owner 1.12: a file the daily sync holds back is recorded in the personal-data catalog (outside the code) and left exactly where it is."""
+    try:
+        import personal_data_guard as pdg
+        pdg.catalog(path, reason, "held by the daily sync (file left untouched on disk)", root=ROOT)
+    except Exception as e:  # noqa: BLE001
+        log("personal data catalog failed:", path, e)
+
+
 def holds_key(path):
     """Owner 21.11: a new file whose text holds an API key / token or personal data is never committed by the daily sync (a name
     check missed whatsapp-mcp-server/providers/*.toml on 20.11, and GitHub's secret scanning refused the 1.2.2 release)."""
@@ -1277,6 +1286,8 @@ def day_sync():
         # owner 1.12: personal data never goes in with the code. A new file is saved only when it is code, in a known code folder
         # (tools/personal_data_guard.py, the same rule as the pre-commit hook and the release); the rest is held and named.
         not_code = personal_guard_verdict(f, known_top)
+        if not_code:  # catalogued, never deleted or moved (owner 1.12)
+            personal_guard_catalog(f, not_code)
         (held if secretish or big or not_code or low.endswith((".db", ".db-wal", ".db-shm")) else new_ok).append(f)
     if new_ok:
         fail = _day_sync_tests(False, day_sync_plan(new_ok)[1])

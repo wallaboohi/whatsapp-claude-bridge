@@ -36,3 +36,37 @@ def test_key_text_is_detected(tmp_path):
 def test_day_sync_is_wired_to_the_guard():
     src = open(os.path.join(os.path.dirname(__file__), "..", "agent.py"), encoding="utf-8").read()
     assert "personal_guard_verdict(f, known_top)" in src and "import personal_data_guard as pdg" in src
+
+
+def test_a_held_personal_file_is_catalogued_not_deleted(tmp_path, monkeypatch):
+    """Owner 1.12: a rejected personal file is recorded as personal data and stays exactly where it is."""
+    cat = tmp_path / "CATALOG.jsonl"
+    monkeypatch.setattr(g, "CATALOG", str(cat))
+    f = tmp_path / "research" / "sent" / "doc.pdf"
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"%PDF personal")
+    assert g.catalog("research/sent/doc.pdf", g.personal_reason("research/sent/doc.pdf"), "held by the daily sync", root=str(tmp_path))
+    assert f.exists() and f.read_bytes() == b"%PDF personal", "never moved, changed or deleted"
+    e = g.catalog_entries()
+    assert len(e) == 1 and e[0]["path"] == "research/sent/doc.pdf" and e[0]["exists"] and e[0]["sha"] and e[0]["status"].startswith("kept on disk")
+    assert g.catalog("research/sent/doc.pdf", "x", "again", root=str(tmp_path)) is False, "one record per path + content"
+    f.write_bytes(b"%PDF personal v2")  # edited: a new record (content differs)
+    assert g.catalog("research/sent/doc.pdf", "x", "again", root=str(tmp_path)) is True and len(g.catalog_entries()) == 2
+
+
+def test_verify_alarms_when_a_catalogued_file_disappears(tmp_path, monkeypatch):
+    monkeypatch.setattr(g, "CATALOG", str(tmp_path / "CATALOG.jsonl"))
+    monkeypatch.setattr(g, "ROOT", str(tmp_path))
+    f = tmp_path / "research" / "a.jpg"
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"x" * 10)
+    g.catalog("research/a.jpg", "personal", "scan", root=str(tmp_path))
+    assert g.verify_catalog() == []
+    f.unlink()
+    assert [p for p, _ in g.verify_catalog()] == ["research/a.jpg"], "a catalogued file that vanished raises the alarm"
+
+
+def test_the_guard_never_deletes_or_moves_files():
+    src = open(os.path.join(os.path.dirname(__file__), "..", "..", "tools", "personal_data_guard.py"), encoding="utf-8").read()
+    for bad in ("os.remove", "os.unlink", "shutil.rmtree", "shutil.move", "os.rename", "send2trash", "git rm", "Remove-Item"):
+        assert bad not in src, bad
